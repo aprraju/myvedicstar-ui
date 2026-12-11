@@ -1,6 +1,8 @@
+import { useStartSignIn } from '../../../shared/auth/useStartSignIn';
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import styles from './Capabilities.module.css';
 import { CapabilitiesPanel } from './CapabilitiesPanel';
+import { capabilityFailureGuidance } from './capabilityFailureGuidance';
 import { useCapabilities } from './useCapabilities';
 
 /**
@@ -21,7 +23,9 @@ import { useCapabilities } from './useCapabilities';
  */
 export function CapabilitiesHost() {
   const { t } = useTranslation();
-  const { status, capabilities, reload } = useCapabilities();
+  const { status, capabilities, errorKind, reload } = useCapabilities();
+  const signIn = useStartSignIn();
+  const guidance = capabilityFailureGuidance(errorKind ?? 'unknown');
 
   // Three states, three announcements. A two-valued ternary over this state said "unavailable" on ready - and
   // because the region is permanent and polite, that false text mounted once on success and never changed, so the
@@ -32,7 +36,10 @@ export function CapabilitiesHost() {
     status === 'loading'
       ? t('kundali.capabilities.loading')
       : status === 'error'
-        ? t('kundali.capabilities.unavailable')
+        ? // The announcement names the cause too. A single-region live region was the hard-won structure here; its
+          // text varying per cause costs nothing and saves a screen-reader user from hearing "unavailable" for a
+          // session problem they could have fixed by signing in.
+          t(capabilityFailureGuidance(errorKind ?? 'unknown').message)
         : t('kundali.capabilities.ready');
 
   return (
@@ -54,11 +61,20 @@ export function CapabilitiesHost() {
           {t('kundali.capabilities.loading')}
         </p>
       ) : status === 'error' || capabilities === null ? (
-        <div className={styles.failure} data-testid="capabilities-failure">
-          <p>{t('kundali.capabilities.unavailable')}</p>
-          <button type="button" className={styles.retry} onClick={reload}>
-            {t('kundali.capabilities.retry')}
-          </button>
+        // One action per cause, and the auth case gets a different one, not a disabled retry: a retry against a missing
+        // or expired token repeats the same request for the same answer. The cause is already computed by the hook; this
+        // is the first place it is used.
+        <div className={styles.failure} data-testid="capabilities-failure" data-kind={errorKind ?? 'unknown'}>
+          <p>{t(capabilityFailureGuidance(errorKind ?? 'unknown').message)}</p>
+          {guidance.retryable ? (
+            <button type="button" className={styles.retry} onClick={reload}>
+              {t('kundali.capabilities.retry')}
+            </button>
+          ) : guidance.action === 'signIn' ? (
+            <button type="button" className={styles.retry} onClick={() => void signIn.start('login')}>
+              {t('kundali.capabilities.signInAgain')}
+            </button>
+          ) : null}
         </div>
       ) : (
         <CapabilitiesPanel capabilities={capabilities} />
