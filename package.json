@@ -61,6 +61,7 @@
   },
   "overrides": {
     "react": "19.2.3",
+    "terser": "^5.51.3",
     "react-dom": "19.2.3",
     "eslint-plugin-jsx-a11y": {
       "eslint": "$eslint"
