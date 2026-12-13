@@ -1,4 +1,5 @@
 import type { KundaliAshtakootaComparison, KundaliCapabilities } from '@myvedicstar/contracts';
+import { publishesAshtakootaComparison } from '@myvedicstar/contracts';
 import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -9,15 +10,14 @@ import { server } from '../../../test/msw/server';
 import { renderWithProviders } from '../../../test/render';
 import { type ComparisonView, fromComparisonPayload } from './comparisonAdapter';
 import { ComparisonBody } from './ComparisonBody';
-import { publishesAshtakootaComparison } from './useComparison';
 
 const A = '11111111-1111-4111-8111-111111111111';
 const B = '22222222-2222-4222-8222-222222222222';
 const signedIn = () => createInMemoryAuthClient({ user: { id: 'u1', displayName: 'Asha' } });
 const api = (path: string) => `${TEST_API_BASE_URL}/api/v1${path}`;
 
-/** The boundary as the API ships it today: the nine KUN-20 fields, no comparison claim. */
-const boundaryAsShipped: KundaliCapabilities = {
+/** A boundary that does NOT claim the comparison: an older API, or one that stops publishing the flag. */
+const boundaryWithoutClaim: KundaliCapabilities = {
   supportedDivisionalCharts: [1, 9],
   provisionalDivisionalCharts: [],
   supportedShadbalaComponents: ['Sthana'],
@@ -26,11 +26,21 @@ const boundaryAsShipped: KundaliCapabilities = {
   ascendantConvention: 'GeocentricTrueSidereal',
   minimumSupportedBirthDate: '1800-01-01',
   maximumSupportedBirthDate: '2200-12-31',
+  supportsAshtakootaComparison: false,
+  ashtakootaComparisonIndeterminateReasons: [],
   unsupportedCapabilities: [],
 };
 
-/** A boundary that names the comparison. Not a shipped shape - the gate test uses it to prove the gate can open. */
-const boundaryClaimingComparison = { ...boundaryAsShipped, ashtakootaComparison: { available: true } };
+/** The boundary as it ships since api#275: the same fields plus the declared comparison claim. */
+const boundaryClaimingComparison: KundaliCapabilities = {
+  ...boundaryWithoutClaim,
+  supportsAshtakootaComparison: true,
+  ashtakootaComparisonIndeterminateReasons: [
+    'birth-time-uncertainty',
+    'missing-placement',
+    'unsupported-input',
+  ],
+};
 
 const category = (
   code: string,
@@ -65,21 +75,34 @@ describe('KUN-15 comparison — the capability gate', () => {
   /**
    * The gate, measured rather than assumed.
    *
-   * `publishesAshtakootaComparison` reads the OPEN boundary shape on purpose: the parsed `KundaliCapabilities` cannot
-   * carry an undeclared key, so a check against the type could never open this gate for a capability KUN-20 adds
-   * later. Both halves are pinned here - today's shipped boundary says no, a boundary naming the comparison says yes.
+   * Both halves are pinned here - a boundary that does not declare the flag says no, the boundary that does says yes -
+   * and the "no" half is what keeps this surface honest if an API ever stops publishing the claim.
    */
-  it('opens only when the boundary names the comparison, read from the open shape', () => {
-    expect(publishesAshtakootaComparison(boundaryAsShipped)).toBe(false);
+  it('opens only when the boundary declares the comparison claim, and never infers it', () => {
+    expect(publishesAshtakootaComparison(boundaryWithoutClaim)).toBe(false);
     expect(publishesAshtakootaComparison(boundaryClaimingComparison)).toBe(true);
     expect(publishesAshtakootaComparison(null)).toBe(false);
+
+    // A neighbouring field is not a claim: reasons without the flag stay closed, the flag without reasons stays open.
+    expect(
+      publishesAshtakootaComparison({
+        ...boundaryWithoutClaim,
+        ashtakootaComparisonIndeterminateReasons: ['birth-time-uncertainty'],
+      }),
+    ).toBe(false);
+    expect(
+      publishesAshtakootaComparison({
+        ...boundaryClaimingComparison,
+        ashtakootaComparisonIndeterminateReasons: [],
+      }),
+    ).toBe(true);
   });
 
   it('renders the capability-gap state, and NEVER a score, when the boundary does not declare Ashtakoota', async () => {
     // No comparison response is installed. The surface must reach its conclusion from the boundary ALONE - if it
     // requested a comparison anyway, the default handler's 404 would land on the 'not found' arm instead, and this
     // assertion would fail. That is the point of the test.
-    server.use(http.get(api('/kundali/capabilities'), () => HttpResponse.json(boundaryAsShipped)));
+    server.use(http.get(api('/kundali/capabilities'), () => HttpResponse.json(boundaryWithoutClaim)));
     renderWithProviders(<ComparisonBody profileA={A} profileB={B} />, { auth: signedIn() });
 
     const gap = await screen.findByTestId('compare-not-supported');
@@ -96,6 +119,36 @@ describe('KUN-15 comparison — the capability gate', () => {
     expect(screen.queryByTestId('comparison-table')).not.toBeInTheDocument();
     expect(screen.queryByTestId('comparison-total')).not.toBeInTheDocument();
     expect(gap).not.toHaveTextContent(/\b\d+ of \d+\b/);
+  });
+});
+
+describe('KUN-15 comparison — the claim flips the surface from gap to a rendered comparison', () => {
+  /**
+   * The falsifier for ui#169: with the flag declared, the SAME surface must leave the gap state and render the
+   * comparison. Asserting the gap only (the previous test) would pass even if the surface ignored the claim entirely;
+   * asserting the render only would pass even if it rendered without one. Both directions are required.
+   */
+  it('renders the comparison, not the gap, when the boundary declares the claim', async () => {
+    server.use(
+      http.get(api('/kundali/capabilities'), () => HttpResponse.json(boundaryClaimingComparison)),
+      http.get(api('/kundali/comparisons/:profileA/:profileB'), () =>
+        HttpResponse.json(
+          payload({
+            categories: [category('varna', 1, 1), category('nadi', 8, 8)],
+            total: 9,
+            scoredMaximum: 9,
+            certainty: 'complete',
+          }),
+        ),
+      ),
+    );
+    renderWithProviders(<ComparisonBody profileA={A} profileB={B} />, { auth: signedIn() });
+
+    const table = await screen.findByTestId('comparison-table');
+    expect(table).toBeInTheDocument();
+    expect(screen.getByTestId('comparison-total')).toHaveTextContent('9');
+    // The gap is gone in this direction too, so a surface that rendered both would fail one of the two tests.
+    expect(screen.queryByTestId('compare-not-supported')).not.toBeInTheDocument();
   });
 });
 

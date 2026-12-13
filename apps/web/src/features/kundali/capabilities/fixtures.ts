@@ -16,6 +16,12 @@ export const capabilitiesFixture: KundaliCapabilities = {
   ascendantConvention: 'GeocentricTrueSidereal',
   minimumSupportedBirthDate: '1800-01-01',
   maximumSupportedBirthDate: '2200-12-31',
+  supportsAshtakootaComparison: true,
+  ashtakootaComparisonIndeterminateReasons: [
+    'birth-time-uncertainty',
+    'missing-placement',
+    'unsupported-input',
+  ],
   unsupportedCapabilities: [
     'D60 and divisionals finer than D9 are returned provisional only, with a boundary distance; they are never asserted as definitive.',
     'Shadbala Chesta Bala is not computed; any Shadbala total is partial and is not a classical required-rupas verdict.',
@@ -32,5 +38,7 @@ export const capabilitiesEmpty: KundaliCapabilities = {
   ascendantConvention: 'GeocentricTrueSidereal',
   minimumSupportedBirthDate: '1800-01-01',
   maximumSupportedBirthDate: '2200-12-31',
+  supportsAshtakootaComparison: false,
+  ashtakootaComparisonIndeterminateReasons: [],
   unsupportedCapabilities: [],
 };

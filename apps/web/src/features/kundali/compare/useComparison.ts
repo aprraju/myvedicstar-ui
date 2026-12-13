@@ -1,4 +1,5 @@
 import { isApiError, queryKeys } from '@myvedicstar/api-client';
+import { publishesAshtakootaComparison } from '@myvedicstar/contracts';
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '../../../shared/auth/useAuth';
@@ -12,15 +13,10 @@ import { type ComparisonView, fromComparisonPayload } from './comparisonAdapter'
  * KUN-20's published boundary rather than hardcode support. The comparison is requested only when the boundary claims
  * it; when it does not, the surface says so instead of asking for a feature nothing advertised.
  *
- * **The capability boundary cannot vouch for Ashtakoota in this build, and this hook does not pretend otherwise.** The
- * transport parses every response through `kundaliCapabilitiesSchema`, which is an allowlist over the fields KUN-20
- * enumerates. Measured, not assumed: a boundary payload carrying an extra `ashtakootaComparison` arrives at the caller
- * with the nine known keys and the extra one gone, so no UI code can ever observe a claim the type does not declare.
- * A gate written against the parsed boundary is therefore closed for every capability the API adds after this build -
- * which is why this surface renders 'not supported' rather than requesting a comparison the boundary does not publish.
- *
- * When KUN-20 grows the field, `publishesAshtakootaComparison` starts returning true with no further change: it reads
- * the open shape a widened contract or an unparsed boundary would supply, so the wiring is already in place.
+ * `supportsAshtakootaComparison` is now declared by both the API (api#275) and `kundaliCapabilitiesSchema`, so the
+ * claim survives the parse. The gate is the contract's `publishesAshtakootaComparison` over the parsed boundary — the
+ * API's own word, never a proxy for it. Before the widening the allowlist stripped an undeclared claim and the surface
+ * rendered its gap state; that behaviour is retained for any API that stops declaring the flag.
  *
  * Ownership: a profile the caller does not own is a 404 from the API, deliberately identical to a missing one.
  * `kind: 'not-found'` is that single case, and it never says which side was foreign - see `ownershipMessage`.
@@ -28,24 +24,6 @@ import { type ComparisonView, fromComparisonPayload } from './comparisonAdapter'
  * No caching beyond react-query's request lifetime: the response is a computed report (the KUN-17 rule forbids
  * client-side report persistence), so `staleTime` is 0 and nothing is written to storage.
  */
-
-/**
- * Whether a published capability boundary claims Ashtakoota comparison.
- *
- * Reads an open shape rather than `KundaliCapabilities`. That type is inferred from an allowlist schema over the fields
- * KUN-20 enumerates, so a boundary that has been through the transport cannot carry an undeclared key at all - the type
- * is right, and a check against it can never open for a capability the type does not name. Keeping the check on the open
- * shape means the day KUN-20 declares the field (or a boundary arrives unparsed), this gate starts working without an
- * edit here, and until then it answers the honest "no".
- *
- * So the question this asks is narrow and honest: does the boundary, as published, mention the comparison at all? A
- * non-null value opens the gate and the adapter then decides whether the shape is usable; null or absent means the
- * API does not claim the feature and the surface says so instead of requesting it.
- */
-export function publishesAshtakootaComparison(boundary: unknown): boolean {
-  if (typeof boundary !== 'object' || boundary === null) return false;
-  return (boundary as Record<string, unknown>).ashtakootaComparison != null;
-}
 
 type ComparisonStatus = 'loading' | 'ready' | 'indeterminate' | 'not-found' | 'error' | 'not-supported';
 
@@ -88,12 +66,9 @@ export function useComparison(profileA: string, profileB: string): ComparisonSta
     return { status: 'error', view: null, errorKind: 'capabilities', reload };
   }
 
-  // The PARSED boundary. It cannot carry a key this build's schema does not declare, so a comparison claim added to
-  // KUN-20 after this build would be dropped before it reached here — the gate would stay shut even once the API ships
-  // the feature. That is a measured property of the transport (it parses every response through the contract schema), and
-  // it is why the gate is written on the open-shape helper: the day the contract type widens, this opens with no edit.
-  // Until then the honest answer is "not published", and the surface says exactly that instead of requesting a feature
-  // the boundary does not claim.
+  // The parsed boundary, read through the contract's gate. A boundary that does not declare the flag — an older API,
+  // or one that stops publishing it — reads as "not published" here and the surface says so rather than requesting a
+  // feature nothing advertised.
   const publishesComparison = publishesAshtakootaComparison(capabilities.data);
   if (!publishesComparison) return { status: 'not-supported', view: null, errorKind: null, reload };
 

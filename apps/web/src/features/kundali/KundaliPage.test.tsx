@@ -67,6 +67,8 @@ describe('KundaliPage — Ashtakoota compare surface (KUN-15)', () => {
           ascendantConvention: 'GeocentricTrueSidereal',
           minimumSupportedBirthDate: '1800-01-01',
           maximumSupportedBirthDate: '2200-12-31',
+          supportsAshtakootaComparison: false,
+          ashtakootaComparisonIndeterminateReasons: [],
           unsupportedCapabilities: [],
         }),
       ),
