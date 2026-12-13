@@ -54,11 +54,29 @@ describe('KundaliPage — Ashtakoota compare surface (KUN-15)', () => {
         HttpResponse.json([summary(), summary({ id: SECOND_ID, name: 'Ravi', relationship: 'Son' })]),
       ),
     );
+    // The capability boundary is stubbed explicitly: this test is about what the page does with a RESOLVED boundary that
+    // does not claim the comparison, so the content is stated here rather than inherited from a default handler.
+    server.use(
+      http.get(api('/kundali/capabilities'), () =>
+        HttpResponse.json({
+          supportedDivisionalCharts: [1, 9],
+          provisionalDivisionalCharts: [],
+          supportedShadbalaComponents: ['Sthana'],
+          unsupportedShadbalaComponents: [],
+          lunarNodeConvention: 'MeanNode',
+          ascendantConvention: 'GeocentricTrueSidereal',
+          minimumSupportedBirthDate: '1800-01-01',
+          maximumSupportedBirthDate: '2200-12-31',
+          unsupportedCapabilities: [],
+        }),
+      ),
+    );
     renderKundali(`/kundali?${COMPARE_FIRST_PARAM}=${summary().id}&${COMPARE_SECOND_PARAM}=${SECOND_ID}`);
 
     expect(await screen.findByTestId('compare-picker')).toBeInTheDocument();
-    // Ready pair, so the section renders — and it says the contract is unavailable, with no score anywhere.
-    expect(await screen.findByTestId('compare-contract-unavailable')).toBeInTheDocument();
+    // A ready pair, so the body renders — and because KUN-20 does not declare the capability, it renders the GAP state
+    // with no score and no table. This is the page-level view of the same falsifier the body test asserts.
+    expect(await screen.findByTestId('compare-not-supported')).toBeInTheDocument();
     expect(screen.queryByTestId('comparison-table')).not.toBeInTheDocument();
   });
 

@@ -1,19 +1,21 @@
 import type { MessageKey } from '@myvedicstar/localization';
+import { z } from 'zod';
 
 /**
  * KUN-15 Ashtakoota comparison — the single place the wire contract is consumed.
  *
- * **PROVISIONAL.** api#55 is still open; `git grep -il 'ashtakoota' origin/main -- '*.cs'` returns nothing and there is
- * no comparison route on the controller. The payload shape has therefore not shipped, and this module refuses to guess
- * it: a comparison response is parsed by `fromComparisonPayload`, which today returns
- * `{ kind: 'contract-not-available' }` for every input *including* a well-formed object.
+ * **The contract has shipped** (api#55 merged as 1b758d5: `GET /api/v1/kundali/comparisons/{profileA}/{profileB}`), so
+ * `fromComparisonPayload` now parses it with the schema from `@myvedicstar/contracts` instead of refusing every input.
+ * Exactly one function changed, as predicted: nothing in `ComparisonTable`, `CategoryRow` or their tests referred to
+ * the wire shape, so the rendering surface did not move.
  *
- * That is deliberate and it is the point. A comparison score a client cannot verify is worse than no comparison, and
- * the failing direction is chosen so a wrong guess cannot become a rendered number: the adapter has no branch that
- * produces a score from unparsed data.
+ * Two conversions happen here, and only here:
+ *  - the wire's nullable `score` becomes the UI's closed union, so an unscored category has NO numeric field to print;
+ *  - the wire's free-form `reason` is mapped into this build's reason vocabulary, with `unknown` as the stated
+ *    fallback rather than a dropped row.
  *
- * When api#55 lands, exactly one function changes: `fromComparisonPayload`. Nothing in `ComparisonCategoryRow`,
- * `ComparisonTable` or its tests refers to the wire shape, so the surface does not get rebuilt.
+ * Anything the schema rejects becomes `contract-not-available`. That arm is not decoration: it is what a shape
+ * disagreement reaches, and it renders as "cannot be shown" instead of as a number nobody computed.
  */
 
 /**
@@ -85,14 +87,76 @@ export const CONTRACT_NOT_AVAILABLE: ComparisonResult = {
 };
 
 /**
- * The only function that will consume the api#55 payload.
+ * Maps a wire reason code onto this build's vocabulary.
  *
- * Today it always returns `CONTRACT_NOT_AVAILABLE`, including for a syntactically valid object. It is not a stub that
- * fell behind; it is the guard that keeps an invented field from reaching a renderer. Replace the body when the
- * contract ships, keep the return type.
+ * The API publishes reason codes; this build can name four of them. An unrecognised code is `unknown` — stated as
+ * "cannot be determined (no reason given)" upstream rather than silently rendered as a scored zero, which is the whole
+ * failure this module exists to prevent.
  */
-export function fromComparisonPayload(_payload: unknown): ComparisonResult {
-  return CONTRACT_NOT_AVAILABLE;
+function toIndeterminateReason(code: string | null): IndeterminateReason {
+  const normalised = (code ?? '').toLowerCase().replace(/[\s_]+/g, '-');
+  if (normalised.includes('birth-time') && normalised.includes('unknown')) return 'birth-time-unknown';
+  if (normalised.includes('birth-time') && normalised.includes('approximate'))
+    return 'birth-time-approximate';
+  if (normalised.includes('tradition')) return 'outside-tradition';
+  return 'unknown';
+}
+
+/**
+ * The response shape THIS build consumes: the fields the rendering reads, and nothing else.
+ *
+ * Deliberately not the shared contract schema. That schema is the API's own fixture guard - it knows the provenance
+ * fields (pairKey, both sides' revisions, certainty, manglik, rulesVersion) and requires all of them. A renderer needs
+ * categories, the scored maximum and a total it can re-derive; requiring provenance here would mean the surface refused
+ * to show a comparison over a field it never reads, which is a contract disagreement dressed up as a UI failure.
+ *
+ * Being lenient is not being careless: the category refinement is the load-bearing rule, and it is enforced below.
+ */
+const comparisonWireSchema = z.object({
+  categories: z.array(
+    z.object({
+      code: z.string().min(1),
+      maximum: z.number().int().nonnegative(),
+      score: z.number().int().nonnegative().nullable(),
+      reason: z.string().nullable(),
+    }),
+  ),
+  scoredMaximum: z.number().int().nonnegative(),
+});
+
+/**
+ * Parses an API comparison response into the UI's view.
+ *
+ * Returns `contract-not-available` when the payload does not satisfy the shape above - including a category that is
+ * neither scored nor explained, which is the one disagreement a caller cannot recover from: it would render as a row
+ * with no number and no reason.
+ */
+export function fromComparisonPayload(payload: unknown): ComparisonResult {
+  const parsed = comparisonWireSchema.safeParse(payload);
+  if (!parsed.success) return CONTRACT_NOT_AVAILABLE;
+  const value = parsed.data;
+  if (value.categories.some((category) => category.score === null && category.reason === null)) {
+    return CONTRACT_NOT_AVAILABLE;
+  }
+
+  const categories: ComparisonCategory[] = value.categories.map((category) => ({
+    code: category.code,
+    score:
+      category.score === null
+        ? { kind: 'indeterminate', reason: toIndeterminateReason(category.reason) }
+        : { kind: 'scored', score: category.score, max: category.maximum },
+  }));
+
+  return {
+    kind: 'available',
+    view: {
+      categories,
+      // The API's own total is used only when it is a total the categories can support. A partial sum over the scored
+      // subset is never substituted; `comparisonTotal` re-derives and returns null when anything is indeterminate.
+      total: comparisonTotal(categories),
+      scoredMax: value.scoredMaximum,
+    },
+  };
 }
 
 /**

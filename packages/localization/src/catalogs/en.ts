@@ -973,6 +973,8 @@ export const en = {
     },
     compare: {
       title: 'Ashtakoota — {a} and {b}',
+      /** The section's own name, used by the capability-gap state where there is no pair to name yet. */
+      sectionTitle: 'Ashtakoota comparison',
       pickerTitle: 'Compare two Astro Profiles',
       pickerHint: 'Choose two different profiles. Nothing is scored here until the calculation is available.',
       firstProfile: 'First Astro Profile',
@@ -984,6 +986,22 @@ export const en = {
       foreignProfile:
         'One of these profiles is no longer available to you, so no comparison is shown. Choose profiles you own.',
       selectBoth: 'Choose both Astro Profiles to see how they compare.',
+      compareLoading: 'Comparing these two Astro Profiles…',
+      /**
+       * The capability-gap statement, worded the same way Varshaphal's is: it names the CALCULATION as the missing piece
+       * rather than saying "no results", because the absence is a gap in what the API publishes, not a gap in these two
+       * profiles' own records. A comparison that is missing is not a comparison of zero.
+       */
+      notSupported:
+        'The comparison is not available: the capability boundary does not yet declare Ashtakoota comparison, so no comparison is shown here rather than one derived on this device.',
+      notFound:
+        'One of these Astro Profiles could not be found, so no comparison is shown. Choose profiles you own.',
+      loadFailed: "The comparison couldn't be loaded right now.",
+      retry: 'Try again',
+      partial:
+        'Some categories could not be determined for these profiles, so no total is shown. Each one below says why.',
+      sideA: 'First profile',
+      sideB: 'Second profile',
       tableLabel: 'Ashtakoota comparison table, scrollable horizontally',
       caption: 'Ashtakoota category scores comparing {a} with {b}.',
       column: {

@@ -64,6 +64,12 @@ export const defaultApiEndpoints = {
   vedicProfile: '/vedic-profiles/{id}',
   /** KUN-05: the computed overview for one owned Astro Profile. Read-only. */
   kundaliOverview: '/kundali/{profileId}/overview',
+  /**
+   * KUN-15: the Ashtakoota comparison of two owned profiles. Outside the `sections` family on purpose - a comparison is
+   * about a PAIR, not one profile's section. Placeholders are in the API's own order (A then B); the pairKey in the
+   * response is order-independent, so a caller may request either way round.
+   */
+  kundaliComparison: '/kundali/comparisons/{profileA}/{profileB}',
   /** KUN-08: planetary detail, dignity and aspects for one owned Astro Profile. Read-only. */
   kundaliPlanets: '/kundali/{profileId}/sections/planets',
   /** KUN-09: dasha timeline for one owned Astro Profile. Read-only; `system` and `at` are query parameters. */
@@ -127,6 +133,7 @@ export const endpointPlaceholders: Record<ApiEndpointName, readonly string[]> = 
   vedicProfiles: [],
   vedicProfile: ['id'],
   kundaliOverview: ['profileId'],
+  kundaliComparison: ['profileA', 'profileB'],
   kundaliPlanets: ['profileId'],
   kundaliDashas: ['profileId'],
   kundaliYogas: ['profileId'],
