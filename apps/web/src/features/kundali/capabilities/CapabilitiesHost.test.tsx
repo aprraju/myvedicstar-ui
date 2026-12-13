@@ -118,3 +118,43 @@ describe('capabilityFailureGuidance — closed mapping, and unknown never guesse
     expect(guidance.retryable).toBe(false);
   });
 });
+
+describe('useCapabilities — the auth-ordering half (ui#163)', () => {
+  /**
+   * The copy fix above is only honest if an `authentication` failure really means a token was rejected. Before this
+   * gate the request fired while the session was still being restored, so the same `kind` also covered "no token was
+   * sent yet" — two different situations the UI could not tell apart. These tests pin the gate so that cannot regress.
+   */
+  it('does not request capabilities while the session is still loading', async () => {
+    const calls: string[] = [];
+    server.use(
+      http.get(api('/kundali/capabilities'), () => {
+        calls.push('capabilities');
+        return HttpResponse.json({ yogas: true, ashtakavarga: true, transits: true, dashas: true });
+      }),
+    );
+    // A client whose session is still being restored: `getState().status === 'loading'`, which is exactly what
+    // `useAuth().loading` reads. Stubbing the state (not the user) is what makes this the real gate condition.
+    const pendingAuth = {
+      ...signedIn(),
+      getState: () => ({ status: 'loading' as const, user: null }),
+    };
+    renderWithProviders(<CapabilitiesHost />, { auth: pendingAuth as never });
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    // The panel stays in its loading state and, critically, nothing was requested: no half-authenticated call.
+    expect(calls).toEqual([]);
+    expect(screen.getByTestId('capabilities-loading')).toBeInTheDocument();
+  });
+
+  it('requests capabilities once the session is ready', async () => {
+    const calls: string[] = [];
+    server.use(
+      http.get(api('/kundali/capabilities'), () => {
+        calls.push('capabilities');
+        return HttpResponse.json({ yogas: true, ashtakavarga: true, transits: true, dashas: true });
+      }),
+    );
+    renderWithProviders(<CapabilitiesHost />, { auth: signedIn() });
+    await waitFor(() => expect(calls).toEqual(['capabilities']));
+  });
+});
