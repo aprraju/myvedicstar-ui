@@ -47,8 +47,7 @@ export function publishesAshtakootaComparison(boundary: unknown): boolean {
   return (boundary as Record<string, unknown>).ashtakootaComparison != null;
 }
 
-export type ComparisonStatus =
-  'loading' | 'ready' | 'indeterminate' | 'not-found' | 'error' | 'not-supported';
+type ComparisonStatus = 'loading' | 'ready' | 'indeterminate' | 'not-found' | 'error' | 'not-supported';
 
 export interface ComparisonState {
   status: ComparisonStatus;
@@ -118,11 +117,3 @@ export function useComparison(profileA: string, profileB: string): ComparisonSta
 function errorKindOf(error: unknown): string {
   return isApiError(error) ? error.kind : 'unknown';
 }
-
-/**
- * The ownership message for a 404.
- *
- * One sentence for both sides on purpose: the API answers 404 for a foreign profile exactly as for a missing one, so
- * the UI must not name which id was refused - doing so would re-open the enumeration oracle the API closed.
- */
-export const OWNERSHIP_NOT_FOUND_KEY = 'kundali.compare.notFound' as const;
