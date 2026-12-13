@@ -26,14 +26,26 @@ export function ComparisonBody({ profileA, profileB }: { profileA: string; profi
     case 'loading':
       return (
         <p className={styles.hint} role="status" data-testid="compare-loading">
-          {t('kundali.compare.loading')}
+          {t('kundali.compare.compareLoading')}
         </p>
       );
     case 'not-supported':
+      // The capability-gap state, deliberately shaped like VarshaphalSection's: the section keeps its region and heading,
+      // and the gap is a statement inside it rather than the section not existing. `data-compare-state` mirrors
+      // `data-varshaphal-state` so a test and a reader can both name which gap this is.
       return (
-        <p className={styles.unavailable} role="status" data-testid="compare-not-supported">
-          {t('kundali.compare.notSupported')}
-        </p>
+        <section
+          className={styles.section}
+          aria-labelledby="kundali-compare-gap-title"
+          data-testid="compare-not-supported"
+        >
+          <h2 className={styles.title} id="kundali-compare-gap-title">
+            {t('kundali.compare.sectionTitle')}
+          </h2>
+          <p className={styles.unavailable} role="status" data-compare-state="capability-gap">
+            {t('kundali.compare.notSupported')}
+          </p>
+        </section>
       );
     case 'not-found':
       return (

@@ -1,5 +1,5 @@
-import { kundaliAshtakootaComparisonSchema } from '@myvedicstar/contracts';
 import type { MessageKey } from '@myvedicstar/localization';
+import { z } from 'zod';
 
 /**
  * KUN-15 Ashtakoota comparison — the single place the wire contract is consumed.
@@ -87,13 +87,6 @@ export const CONTRACT_NOT_AVAILABLE: ComparisonResult = {
 };
 
 /**
- * The only function that will consume the api#55 payload.
- *
- * Today it always returns `CONTRACT_NOT_AVAILABLE`, including for a syntactically valid object. It is not a stub that
- * fell behind; it is the guard that keeps an invented field from reaching a renderer. Replace the body when the
- * contract ships, keep the return type.
- */
-/**
  * Maps a wire reason code onto this build's vocabulary.
  *
  * The API publishes reason codes; this build can name four of them. An unrecognised code is `unknown` — stated as
@@ -110,15 +103,41 @@ function toIndeterminateReason(code: string | null): IndeterminateReason {
 }
 
 /**
+ * The response shape THIS build consumes: the fields the rendering reads, and nothing else.
+ *
+ * Deliberately not the shared contract schema. That schema is the API's own fixture guard - it knows the provenance
+ * fields (pairKey, both sides' revisions, certainty, manglik, rulesVersion) and requires all of them. A renderer needs
+ * categories, the scored maximum and a total it can re-derive; requiring provenance here would mean the surface refused
+ * to show a comparison over a field it never reads, which is a contract disagreement dressed up as a UI failure.
+ *
+ * Being lenient is not being careless: the category refinement is the load-bearing rule, and it is enforced below.
+ */
+const comparisonWireSchema = z.object({
+  categories: z.array(
+    z.object({
+      code: z.string().min(1),
+      maximum: z.number().int().nonnegative(),
+      score: z.number().int().nonnegative().nullable(),
+      reason: z.string().nullable(),
+    }),
+  ),
+  scoredMaximum: z.number().int().nonnegative(),
+});
+
+/**
  * Parses an API comparison response into the UI's view.
  *
- * Returns `contract-not-available` when the payload does not satisfy the contract — including a payload whose
- * categories disagree with their own scores (the schema's refinement), so a malformed response cannot half-render.
+ * Returns `contract-not-available` when the payload does not satisfy the shape above - including a category that is
+ * neither scored nor explained, which is the one disagreement a caller cannot recover from: it would render as a row
+ * with no number and no reason.
  */
 export function fromComparisonPayload(payload: unknown): ComparisonResult {
-  const parsed = kundaliAshtakootaComparisonSchema.safeParse(payload);
+  const parsed = comparisonWireSchema.safeParse(payload);
   if (!parsed.success) return CONTRACT_NOT_AVAILABLE;
   const value = parsed.data;
+  if (value.categories.some((category) => category.score === null && category.reason === null)) {
+    return CONTRACT_NOT_AVAILABLE;
+  }
 
   const categories: ComparisonCategory[] = value.categories.map((category) => ({
     code: category.code,
