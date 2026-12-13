@@ -178,11 +178,13 @@ test('mobile Panchang card opens in full and folds; the account opens from the h
   await expect(panchang).not.toContainText('Karana');
   await panchang.getByRole('button', { name: 'See all' }).click();
   await expect(panchang).toContainText('Karana');
-  // Four app sections in the bottom bar; the account opens from the header's icon as a "Your Account"
-  // sheet. Kundali lives under More, never in the bar (owner decision #79).
+  // Four app destinations in the bottom bar, plus the More control that opens the sheet; the account opens from the
+  // header's icon as a "Your Account" sheet. Kundali lives under More, never in the bar (owner decision #79), so the
+  // link count stays 4 and the ONLY button in the bar is More.
   const navigation = page.getByRole('navigation', { name: 'App navigation' });
   await expect(navigation.getByRole('link')).toHaveCount(4);
-  await expect(navigation.getByRole('button')).toHaveCount(0);
+  await expect(navigation.getByRole('button')).toHaveCount(1);
+  await expect(navigation.getByRole('button', { name: 'More' })).toBeVisible();
   await expect(page.getByRole('banner').getByRole('button', { name: 'Open account menu' })).toBeHidden();
   await expect(page.getByRole('banner').getByRole('button', { name: 'Open menu' })).toBeHidden();
   const account = page.getByRole('banner').getByRole('button', { name: 'Your account' });
