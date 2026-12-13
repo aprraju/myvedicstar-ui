@@ -27,6 +27,16 @@
   white-space: nowrap;
   letter-spacing: -0.01em;
 }
+/* The More control is a <button> sharing .navItem with the links. A button does not inherit `color` from a class the
+   way an anchor does, so without this reset its label falls back to the UA default and fails WCAG contrast in dark
+   mode (measured 2.51:1 against a 4.5:1 requirement). Resetting to `inherit` makes it use the .navItem colour. */
+button.navItem {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
 @media (max-width: 389px) {
   .navItem {
     font-size: clamp(0.625rem, 3vw, var(--font-size-xs));

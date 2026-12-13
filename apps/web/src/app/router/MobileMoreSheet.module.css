@@ -1,0 +1,63 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  align-content: end;
+  background: rgb(0 0 0 / 45%);
+}
+
+.sheet {
+  max-block-size: 70vh;
+  overflow-y: auto;
+  padding: var(--space-s) var(--space-s) max(var(--space-s), env(safe-area-inset-bottom));
+  border-start-start-radius: var(--radius-l);
+  border-start-end-radius: var(--radius-l);
+  background: var(--color-surface);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  margin-block-end: var(--space-xs);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-m);
+}
+
+.close {
+  padding: var(--space-xxs) var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.links {
+  display: grid;
+  gap: var(--space-xxs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-block-size: 44px;
+  padding: var(--space-xs);
+  border-radius: var(--radius-s);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.link:hover,
+.link:focus-visible {
+  background: var(--color-surface-raised);
+}
