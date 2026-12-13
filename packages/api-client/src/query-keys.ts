@@ -86,6 +86,13 @@ export const queryKeys = {
     bala: (userId: string, profileId: string) => ['kundali', 'bala', userId, profileId] as const,
     /** Account-independent: no user or profile in the key, because the answer does not depend on either. */
     capabilities: () => ['kundali', 'capabilities'] as const,
+    /**
+     * KUN-15. Keyed by user and by BOTH profiles: a comparison belongs to a pair and an account, and a result must never
+     * be served for another pair or for somebody else's profiles. Order is preserved as requested - the API's pairKey is
+     * order-independent, but the key stays literal so a cached A/B answer is never handed to a B/A caller by accident.
+     */
+    comparison: (userId: string, profileA: string, profileB: string) =>
+      ['kundali', 'comparison', userId, profileA, profileB] as const,
     /** KUN-10. Same user+profile scoping as overview, for the same reason. */
     yogas: (userId: string, profileId: string) => ['kundali', 'yogas', userId, profileId] as const,
     /** KUN-11. Same user+profile scoping as overview, for the same reason. */

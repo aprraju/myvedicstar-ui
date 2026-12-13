@@ -15,6 +15,8 @@ import {
   type KundaliAlertSubscriptionRequest,
   type KundaliAshtakavarga,
   kundaliAshtakavargaSchema,
+  type KundaliAshtakootaComparison,
+  kundaliAshtakootaComparisonSchema,
   type KundaliBala,
   kundaliBalaSchema,
   type KundaliCapabilities,
@@ -567,6 +569,22 @@ export function createApiClient(options: ApiClientOptions) {
        * a foreign or missing profile; 409 is a stale input revision, which must not be presented as current; 503 is the
        * calculation engine being unavailable, which the UI turns into explained unavailable cells, not an error page.
        */
+      /**
+       * KUN-15: the Ashtakoota comparison of two owned profiles.
+       *
+       * Ownership is enforced by the API with a 404 for a profile the caller does not own - deliberately identical to a
+       * missing one, so this call cannot be used to probe for another account's profiles. The UI must render that 404 as
+       * "not found" and never as a distinguishable "forbidden". A 400 means the same profile was named twice; a 409
+       * means a stored comparison is behind a current revision and must not be shown as current.
+       */
+      comparison: (profileA: string, profileB: string, call?: CallOptions) =>
+        transport.request<KundaliAshtakootaComparison>({
+          operation: 'kundali.comparison',
+          path: path('kundaliComparison', { profileA, profileB }),
+          schema: kundaliAshtakootaComparisonSchema,
+          signal: call?.signal,
+          auth: 'required',
+        }),
       planets: (profileId: string, call?: CallOptions) =>
         transport.request<KundaliPlanets>({
           operation: 'kundali.planets',

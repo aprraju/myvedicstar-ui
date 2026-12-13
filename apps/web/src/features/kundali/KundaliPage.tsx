@@ -2,7 +2,8 @@ import { type DashaSystem, dashaSystemValues } from '@myvedicstar/contracts';
 import { useSearchParams } from 'react-router';
 
 import { useTranslation } from '../../shared/i18n/I18nProvider';
-import { CompareProfiles, ComparisonSection } from './compare/ComparisonTable';
+import { ComparisonBody } from './compare/ComparisonBody';
+import { CompareProfiles } from './compare/ComparisonTable';
 import { DashasSection } from './dashas/DashasSection';
 import { EmptyProfiles } from './EmptyProfiles';
 import styles from './Kundali.module.css';
@@ -180,7 +181,7 @@ export function KundaliPage() {
           secondId={compareSecond}
           onChange={chooseCompare}
         >
-          {({ a, b }) => <ComparisonSection withLabels={{ a: a.name, b: b.name }} />}
+          {({ a, b }) => <ComparisonBody profileA={a.id} profileB={b.id} />}
         </CompareProfiles>
       )}
     </div>

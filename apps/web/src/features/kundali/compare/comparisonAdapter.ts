@@ -1,19 +1,21 @@
+import { kundaliAshtakootaComparisonSchema } from '@myvedicstar/contracts';
 import type { MessageKey } from '@myvedicstar/localization';
 
 /**
  * KUN-15 Ashtakoota comparison — the single place the wire contract is consumed.
  *
- * **PROVISIONAL.** api#55 is still open; `git grep -il 'ashtakoota' origin/main -- '*.cs'` returns nothing and there is
- * no comparison route on the controller. The payload shape has therefore not shipped, and this module refuses to guess
- * it: a comparison response is parsed by `fromComparisonPayload`, which today returns
- * `{ kind: 'contract-not-available' }` for every input *including* a well-formed object.
+ * **The contract has shipped** (api#55 merged as 1b758d5: `GET /api/v1/kundali/comparisons/{profileA}/{profileB}`), so
+ * `fromComparisonPayload` now parses it with the schema from `@myvedicstar/contracts` instead of refusing every input.
+ * Exactly one function changed, as predicted: nothing in `ComparisonTable`, `CategoryRow` or their tests referred to
+ * the wire shape, so the rendering surface did not move.
  *
- * That is deliberate and it is the point. A comparison score a client cannot verify is worse than no comparison, and
- * the failing direction is chosen so a wrong guess cannot become a rendered number: the adapter has no branch that
- * produces a score from unparsed data.
+ * Two conversions happen here, and only here:
+ *  - the wire's nullable `score` becomes the UI's closed union, so an unscored category has NO numeric field to print;
+ *  - the wire's free-form `reason` is mapped into this build's reason vocabulary, with `unknown` as the stated
+ *    fallback rather than a dropped row.
  *
- * When api#55 lands, exactly one function changes: `fromComparisonPayload`. Nothing in `ComparisonCategoryRow`,
- * `ComparisonTable` or its tests refers to the wire shape, so the surface does not get rebuilt.
+ * Anything the schema rejects becomes `contract-not-available`. That arm is not decoration: it is what a shape
+ * disagreement reaches, and it renders as "cannot be shown" instead of as a number nobody computed.
  */
 
 /**
@@ -91,8 +93,51 @@ export const CONTRACT_NOT_AVAILABLE: ComparisonResult = {
  * fell behind; it is the guard that keeps an invented field from reaching a renderer. Replace the body when the
  * contract ships, keep the return type.
  */
-export function fromComparisonPayload(_payload: unknown): ComparisonResult {
-  return CONTRACT_NOT_AVAILABLE;
+/**
+ * Maps a wire reason code onto this build's vocabulary.
+ *
+ * The API publishes reason codes; this build can name four of them. An unrecognised code is `unknown` — stated as
+ * "cannot be determined (no reason given)" upstream rather than silently rendered as a scored zero, which is the whole
+ * failure this module exists to prevent.
+ */
+function toIndeterminateReason(code: string | null): IndeterminateReason {
+  const normalised = (code ?? '').toLowerCase().replace(/[\s_]+/g, '-');
+  if (normalised.includes('birth-time') && normalised.includes('unknown')) return 'birth-time-unknown';
+  if (normalised.includes('birth-time') && normalised.includes('approximate'))
+    return 'birth-time-approximate';
+  if (normalised.includes('tradition')) return 'outside-tradition';
+  return 'unknown';
+}
+
+/**
+ * Parses an API comparison response into the UI's view.
+ *
+ * Returns `contract-not-available` when the payload does not satisfy the contract — including a payload whose
+ * categories disagree with their own scores (the schema's refinement), so a malformed response cannot half-render.
+ */
+export function fromComparisonPayload(payload: unknown): ComparisonResult {
+  const parsed = kundaliAshtakootaComparisonSchema.safeParse(payload);
+  if (!parsed.success) return CONTRACT_NOT_AVAILABLE;
+  const value = parsed.data;
+
+  const categories: ComparisonCategory[] = value.categories.map((category) => ({
+    code: category.code,
+    score:
+      category.score === null
+        ? { kind: 'indeterminate', reason: toIndeterminateReason(category.reason) }
+        : { kind: 'scored', score: category.score, max: category.maximum },
+  }));
+
+  return {
+    kind: 'available',
+    view: {
+      categories,
+      // The API's own total is used only when it is a total the categories can support. A partial sum over the scored
+      // subset is never substituted; `comparisonTotal` re-derives and returns null when anything is indeterminate.
+      total: comparisonTotal(categories),
+      scoredMax: value.scoredMaximum,
+    },
+  };
 }
 
 /**

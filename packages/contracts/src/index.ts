@@ -11,6 +11,7 @@ export * from './kundali-planets';
 export * from './kundali-remedies';
 export * from './kundali-reports';
 export * from './kundali-transits';
+export * from './kundali-comparison';
 export * from './kundali-varshaphal';
 export * from './kundali-yogas';
 export * from './location-search';
