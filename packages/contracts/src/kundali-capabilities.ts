@@ -40,6 +40,19 @@ export const kundaliCapabilitiesSchema = z.object({
   /** `YYYY-MM-DD`. Instants outside this range are refused by the engine, not extrapolated. */
   minimumSupportedBirthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   maximumSupportedBirthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  /**
+   * KUN-15 support flag: true when the two-profile Ashtakoota comparison is served. Declared here because the published
+   * boundary is the only thing a client may claim from — an endpoint the boundary does not mention is, by ADR-0016
+   * section 3, unsupported. Required like every other field: a boundary that omits it is a partial report, and
+   * defaulting it to `false` would silently darken a feature the API does serve.
+   */
+  supportsAshtakootaComparison: z.boolean(),
+  /**
+   * The closed set of reasons an Ashtakoota category can be indeterminate, so the UI maps each to localized copy instead
+   * of hard-coding server vocabulary. Empty is legal (the boundary may publish the flag before it publishes reasons);
+   * a non-empty list must carry non-blank entries.
+   */
+  ashtakootaComparisonIndeterminateReasons: z.array(z.string().min(1)),
   /** Human-readable caveats published alongside the structured boundary. Shown as provenance, never parsed. */
   unsupportedCapabilities: z.array(z.string().min(1)),
 });
@@ -71,6 +84,18 @@ export function shadbalaState(capabilities: KundaliCapabilities, component: stri
   // Not listed either way: the UI does not know, and saying "supported" would be an assumption. Absent is the honest
   // reading of "the boundary does not claim this".
   return { kind: 'absent' };
+}
+
+/**
+ * Whether the boundary claims the KUN-15 Ashtakoota comparison.
+ *
+ * Keyed on the declared flag, not on a nearby proxy (an endpoint existing, a reasons list being non-empty): the flag is
+ * the API's own word, and deriving support from a side effect is the client-side inference this contract exists to
+ * remove. The parameter is the open shape so a caller holding an unparsed boundary can ask the same question.
+ */
+export function publishesAshtakootaComparison(boundary: unknown): boolean {
+  if (typeof boundary !== 'object' || boundary === null) return false;
+  return (boundary as Record<string, unknown>).supportsAshtakootaComparison === true;
 }
 
 /** Divisions the payload declares provisional, in ascending order, for rendering. */

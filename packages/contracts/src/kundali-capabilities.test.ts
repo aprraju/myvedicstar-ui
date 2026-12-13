@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import type { KundaliCapabilities } from './kundali-capabilities';
-import { divisionalState, kundaliCapabilitiesSchema, shadbalaState } from './kundali-capabilities';
+import {
+  divisionalState,
+  kundaliCapabilitiesSchema,
+  publishesAshtakootaComparison,
+  shadbalaState,
+} from './kundali-capabilities';
 
 /**
  * Deserialisation of a RAW JSON payload in the API's own casing.
@@ -29,6 +34,12 @@ const RAW_API_JSON = `{
   "ascendantConvention": "GeocentricTrueSidereal",
   "minimumSupportedBirthDate": "1800-01-01",
   "maximumSupportedBirthDate": "2200-12-31",
+  "supportsAshtakootaComparison": true,
+  "ashtakootaComparisonIndeterminateReasons": [
+    "birth-time-uncertainty",
+    "missing-placement",
+    "unsupported-input"
+  ],
   "unsupportedCapabilities": [
     "D60 and divisionals finer than D9 are returned provisional only, with a boundary distance; they are never asserted as definitive.",
     "Shadbala Chesta Bala is not computed; any Shadbala total is partial and is not a classical required-rupas verdict."
@@ -69,6 +80,8 @@ const FIELDS_REQUIRED_BY_THE_CONTRACT = [
   'ascendantConvention',
   'minimumSupportedBirthDate',
   'maximumSupportedBirthDate',
+  'supportsAshtakootaComparison',
+  'ashtakootaComparisonIndeterminateReasons',
   'unsupportedCapabilities',
 ] as const;
 
@@ -158,12 +171,48 @@ describe('capabilities — the exported contract TYPE keeps every field required
       ascendantConvention: true,
       minimumSupportedBirthDate: true,
       maximumSupportedBirthDate: true,
+      supportsAshtakootaComparison: true,
+      ashtakootaComparisonIndeterminateReasons: true,
       unsupportedCapabilities: true,
     } satisfies Record<RequiredKeysAreNotOptional, true>;
 
     // Runtime fence, second: every contract key must be one the type also calls required, and vice versa. Kept as a
     // comparison of two derived lists rather than a literal so nothing here restates the field set by hand.
     expect(Object.keys(witnesses).sort()).toEqual([...FIELDS_REQUIRED_BY_THE_CONTRACT].sort());
+  });
+});
+
+describe('capabilities — the boundary carries the KUN-15 comparison claim', () => {
+  it('reads support from the declared flag, and refuses to infer it from anything nearby', () => {
+    const parsed = kundaliCapabilitiesSchema.parse(JSON.parse(RAW_API_JSON));
+    expect(publishesAshtakootaComparison(parsed)).toBe(true);
+
+    // The flag is the whole answer: a boundary that lists reasons but does not claim support is still unsupported, and
+    // a boundary that claims support with no reasons is still supported. Inferring from either neighbour is the
+    // client-side derivation the contract forbids.
+    expect(
+      publishesAshtakootaComparison({
+        supportsAshtakootaComparison: false,
+        ashtakootaComparisonIndeterminateReasons: ['birth-time-uncertainty'],
+      }),
+    ).toBe(false);
+    expect(
+      publishesAshtakootaComparison({
+        supportsAshtakootaComparison: true,
+        ashtakootaComparisonIndeterminateReasons: [],
+      }),
+    ).toBe(true);
+  });
+
+  it('answers false for a boundary that never declares the field, rather than throwing or guessing', () => {
+    // The pre-widening payload: this build must read it as "not published", which is what renders the gap state.
+    const withoutFlag = withoutField(
+      rawApiFixture() as Record<string, unknown>,
+      'supportsAshtakootaComparison',
+    );
+    expect(publishesAshtakootaComparison(withoutFlag)).toBe(false);
+    expect(publishesAshtakootaComparison(null)).toBe(false);
+    expect(publishesAshtakootaComparison(undefined)).toBe(false);
   });
 });
 
