@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { NavLink } from 'react-router';
 
 import { useAuth } from '../../shared/auth';
@@ -6,10 +7,12 @@ import { Icon, type IconName } from '../../shared/components/Icon';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
 import { DEFAULT_AUTHENTICATED_PATH, routes } from '../../shared/routing/paths';
 import styles from './MobileBottomNavigation.module.css';
+import { MobileMoreSheet } from './MobileMoreSheet';
 
 export function MobileBottomNavigation() {
   const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
+  const [moreOpen, setMoreOpen] = useState(false);
   if (!isAuthenticated) return <GuestBottomNavigation />;
   // Home is the Panchang page; only Panchang is highlighted there so two items are never active together.
   const items: {
@@ -37,6 +40,20 @@ export function MobileBottomNavigation() {
           <span>{t(item.label)}</span>
         </NavLink>
       ))}
+      {/* ui#164: the More half of the #79 decision. The bar still renders four destinations; More is a control, not a
+          fifth destination, so the five-slot grid and the owner decision both hold. Kundali is reachable only from
+          here on a phone, which is why its absence was reported as the Kundali menu missing. */}
+      <button
+        type="button"
+        className={styles.navItem}
+        aria-expanded={moreOpen}
+        aria-haspopup="dialog"
+        onClick={() => setMoreOpen(true)}
+      >
+        <Icon name="more" size={21} />
+        <span>{t('nav.more')}</span>
+      </button>
+      {moreOpen ? <MobileMoreSheet onClose={() => setMoreOpen(false)} /> : null}
     </nav>
   );
 }
