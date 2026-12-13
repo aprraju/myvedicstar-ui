@@ -2,6 +2,7 @@ import { isApiError, queryKeys } from '@myvedicstar/api-client';
 import type { KundaliCapabilities } from '@myvedicstar/contracts';
 import { useQuery } from '@tanstack/react-query';
 
+import { useAuth } from '../../../shared/auth/useAuth';
 import { useServices } from '../../../shared/services/ServicesContext';
 
 export interface CapabilitiesState {
@@ -23,11 +24,18 @@ export interface CapabilitiesState {
  */
 export function useCapabilities(): CapabilitiesState {
   const { api, config } = useServices();
+  const auth = useAuth();
 
   const query = useQuery({
     queryKey: queryKeys.kundali.capabilities(),
     queryFn: ({ signal }) => api.kundali.capabilities({ signal }),
-    enabled: config !== undefined,
+    // ui#163: gate on auth readiness, not only on config. The endpoint is `[Authorize(ApiScope)]`, so firing it while
+    // the session is still being restored produces an `authentication` failure that is NOT a real auth problem — it is
+    // the request going out before there is a token to send. That failure was indistinguishable from an expired token
+    // (transport turns "no token" into `kind: 'authentication'` without an HTTP call), which is why the copy fix alone
+    // could not be honest about the cause. Waiting for the session means an `authentication` kind now means a token
+    // existed and was rejected, so "signed out / token expired" is an accurate claim rather than a guess.
+    enabled: config !== undefined && !auth.loading && auth.isAuthenticated,
     // Reference data tied to an engine version: deployment-scoped by construction, not clock-scoped.
     staleTime: Number.POSITIVE_INFINITY,
   });

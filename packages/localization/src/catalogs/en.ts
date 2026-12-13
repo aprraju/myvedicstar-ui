@@ -786,6 +786,26 @@ export const en = {
       },
     },
     capabilities: {
+      failure: {
+        authentication:
+          'This chart needs you to be signed in, and your session is not active. Sign in again to load it.',
+        authorization:
+          'Your account is signed in but is not permitted to load this. Signing in again will refresh your access.',
+        network: 'You appear to be offline, or the connection dropped. Check your connection and try again.',
+        timeout: 'The request took too long. Try again — the connection may recover.',
+        server: 'The service reported a fault of its own. Trying again may work.',
+        rateLimit: 'Too many requests just now. Wait a moment, then try again.',
+        notFound:
+          'The service does not publish this feature. This is a deployment problem, not something retrying will change.',
+        validation:
+          'The request was rejected as invalid. This is a fault in the app rather than your input, and retrying will not help.',
+        conflict:
+          'The request conflicted with a change made at the same time. Reloading the page will pick up the current state.',
+        cancelled: 'The request was cancelled before it finished. Try again.',
+        unknown:
+          'It is not known why this failed, so trying the same request again may not help. Reload the page to start afresh.',
+      },
+      signInAgain: 'Sign in again',
       title: 'What this chart can calculate',
       intro:
         "The calculation service publishes exactly what it supports. These are its answers, not this app's guesses.",
