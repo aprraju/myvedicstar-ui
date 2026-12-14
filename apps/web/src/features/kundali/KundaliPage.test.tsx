@@ -301,3 +301,44 @@ describe('KundaliPage — zero profile guidance (KUN-02)', () => {
     ).not.toBeInTheDocument();
   });
 });
+
+/**
+ * KUN-PROD-1 (ui#175). The page used to print "Chart sections are being delivered in a later release" for EVERY ready
+ * profile, directly above sections that were already rendering. Both directions are asserted here: the absent case is
+ * the one that failed, so a test that only checked the empty state would have passed with the bug still in place.
+ */
+describe('KundaliPage — no false "later release" promise (KUN-PROD-1)', () => {
+  const PENDING_COPY = /delivered in a later release/i;
+
+  it('does not claim sections are unreleased when the selected profile has sections rendering', async () => {
+    server.use(http.get(api('/vedic-profiles'), () => HttpResponse.json([summary()])));
+    renderKundali(`/kundali?profile=${summary().id}`);
+
+    // The sections are mounted, so the promise would be a visible contradiction of the page itself.
+    expect(await screen.findByRole('heading', { name: 'Kundali for Asha' })).toBeInTheDocument();
+    await waitFor(() => expect(document.querySelector('#kundali-selected-title')).not.toBeNull());
+    expect(screen.queryByText(PENDING_COPY)).not.toBeInTheDocument();
+  });
+
+  it('does not print that promise for a ready profile with no selection either', async () => {
+    server.use(http.get(api('/vedic-profiles'), () => HttpResponse.json([summary()])));
+    renderKundali('/kundali');
+
+    // Ready, nothing chosen: the page asks for a profile instead of promising a release. The prompt appears twice
+    // (the selector's hint and the page hint), so match on all rather than assuming exactly one.
+    expect((await screen.findAllByText('Choose which profile this Kundali is for.')).length).toBeGreaterThan(
+      0,
+    );
+    expect(screen.queryByText(PENDING_COPY)).not.toBeInTheDocument();
+  });
+
+  it('still explains the zero-profile state accurately, without the release promise', async () => {
+    server.use(http.get(api('/vedic-profiles'), () => HttpResponse.json([])));
+    renderKundali('/kundali');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Create your first Astro Profile' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(PENDING_COPY)).not.toBeInTheDocument();
+  });
+});
