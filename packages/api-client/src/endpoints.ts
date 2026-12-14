@@ -95,6 +95,23 @@ export const defaultApiEndpoints = {
 export type ApiEndpointName = keyof typeof defaultApiEndpoints;
 export type ApiEndpoints = Record<ApiEndpointName, string>;
 
+/** Location resolution belongs to Day. Address and GeoNames lookups belong to Star. */
+export function isStarRoute(path: string): boolean {
+  return /^\/(?:auth|settings|email|vedic-profiles|kundali|locations\/(?:search|postal|reverse|timezone|countries|regions|address-cities))(?:\/|$)/.test(
+    path,
+  );
+}
+
+/** Select a backend for every default template before applying explicit environment overrides. */
+export function gatewayEndpoints(prefix: string): ApiEndpoints {
+  return Object.fromEntries(
+    Object.entries(defaultApiEndpoints).map(([name, path]) => {
+      const base = prefix === '/myvedicday/api/v1' && isStarRoute(path) ? '/myvedicstar/api/v1' : prefix;
+      return [name, base + path];
+    }),
+  ) as ApiEndpoints;
+}
+
 /** Placeholders each endpoint must contain — no more, no fewer. */
 export const endpointPlaceholders: Record<ApiEndpointName, readonly string[]> = {
   traditions: [],

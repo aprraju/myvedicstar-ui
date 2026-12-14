@@ -1,3 +1,4 @@
+import { gatewayEndpoints } from '@myvedicstar/api-client';
 import { type ConfigResult, parseAppConfig } from '@myvedicstar/config';
 import { Platform } from 'react-native';
 
@@ -34,12 +35,19 @@ export function readMobileConfig(env: Record<string, string | undefined> = readE
   if (locationSearch === INVALID_JSON)
     return { ok: false, issues: ['locationSearch: EXPO_PUBLIC_LOCATION_SEARCH is not valid JSON'] };
 
+  // Older EAS profiles include the Day prefix. Split it from the origin for both APIs.
+  const base = env.EXPO_PUBLIC_API_BASE_URL?.replace(/\/+$/, '');
+  const prefix = '/myvedicday/api/v1';
+  const split = base?.endsWith(prefix) === true;
   return parseAppConfig({
     environment,
     apiBaseUrl:
-      env.EXPO_PUBLIC_API_BASE_URL ??
+      (split ? base?.slice(0, -prefix.length) : base) ??
       (environment === 'local' || environment === 'development' ? localApi : undefined),
-    endpoints,
+    endpoints:
+      split && endpoints && typeof endpoints === 'object' && !Array.isArray(endpoints)
+        ? { ...gatewayEndpoints(prefix), ...endpoints }
+        : endpoints,
     featureFlags,
     auth,
     cache,
