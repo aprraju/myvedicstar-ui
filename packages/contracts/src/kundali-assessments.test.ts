@@ -183,3 +183,87 @@ describe('KUN-11 ashtakavarga contract', () => {
     expect(result.success).toBe(false);
   });
 });
+
+/**
+ * myvedicstar#308 — the drift guard.
+ *
+ * Every existing test above parses a hand-written fixture, so the fixture and the schema could drift from what the
+ * API actually serialises and stay green. That is exactly what happened in production: the API emitted
+ * `{ rulesVersion, evaluated, notEvaluated, unsupported }` for yogas and `{ rulesVersion, bhinna: {...}, sarva,
+ * totals, unsupported }` for ashtakavarga, while these schemas require `{ availability, assessments, families,
+ * ruleSetVersions }` and `{ availability, bhinna: [...], ... }`. Every response failed safeParse.
+ *
+ * These tests pin the DISAGREEMENT so it is visible in CI. They assert `success === false` against a payload that
+ * mirrors the real API serialisation (PascalCase-derived camelCase, from
+ * `MyVedicStar.Kundali.Api/Contracts/KundaliContracts.cs` — `KundaliYogasResponse` and
+ * `KundaliAshtakavargaResponse`). They are NOT an endorsement of the API shape: the schema is the authority and is
+ * deliberately unchanged. When the API is corrected to emit the schema's shape, flip these to `success === true` so a
+ * future rename breaks the UI test rather than production.
+ */
+describe('myvedicstar#308 — API serialisation vs schema (drift guard)', () => {
+  /**
+   * The yoga payload as the API serialises it today. Note what is missing relative to the schema: no `availability`
+   * discriminator, `evaluated`/`notEvaluated` instead of `assessments`, no `families`, no `ruleSetVersions`.
+   */
+  const apiYogasResponse = {
+    rulesVersion: 'yoga-2026.1',
+    evaluated: [
+      {
+        code: 'gaja-kesari',
+        name: 'Gaja Kesari Yoga',
+        scope: 'natal',
+        status: 'satisfied',
+        conditions: [{ text: 'Jupiter in a kendra from the Moon', truth: true }],
+        supporting: ['Jupiter in the 4th from the Moon'],
+        opposing: [],
+        exceptions: [],
+        cancellations: [],
+        complete: true,
+        reason: null,
+        untestedComponents: [],
+      },
+    ],
+    notEvaluated: [],
+    unsupported: [],
+  };
+
+  it('rejects the yogas payload the API actually serialises (this is the drift being guarded)', () => {
+    // The rejection IS the finding. If this ever passes, either the API was fixed (flip it, see file header) or the
+    // schema was loosened without anyone saying so — both need a human, so neither may happen silently.
+    expect(kundaliYogasSchema.safeParse(apiYogasResponse).success).toBe(false);
+  });
+
+  it('rejects it for the structural reason, not an incidental one', () => {
+    const result = kundaliYogasSchema.safeParse(apiYogasResponse);
+    expect(result.success).toBe(false);
+    const paths = result.success ? [] : result.error.issues.map((issue) => issue.path.join('.'));
+    // `availability` is the first field required and the only one the API never sends; its absence is the mismatch.
+    expect(paths).toContain('availability');
+  });
+
+  /**
+   * The ashtakavarga payload as the API serialises it today: `bhinna` is a dictionary keyed by planet rather than the
+   * array of `{ planet, bindus, total }` the schema expects, and there is no `availability` discriminator.
+   */
+  const apiAshtakavargaResponse = {
+    rulesVersion: 'ashtakavarga-2026.1',
+    bhinna: {
+      sun: [1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4],
+      moon: [2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4, 5],
+    },
+    sarva: [3, 5, 7, 9, 11, 13, 15, 9, 3, 5, 7, 9],
+    totals: { perPlanet: { sun: 46, moon: 50 }, grandTotal: 96 },
+    unsupported: [],
+  };
+
+  it('rejects the ashtakavarga payload the API actually serialises (this is the drift being guarded)', () => {
+    expect(kundaliAshtakavargaSchema.safeParse(apiAshtakavargaResponse).success).toBe(false);
+  });
+
+  it('rejects it for the structural reason, not an incidental one', () => {
+    const result = kundaliAshtakavargaSchema.safeParse(apiAshtakavargaResponse);
+    expect(result.success).toBe(false);
+    const paths = result.success ? [] : result.error.issues.map((issue) => issue.path.join('.'));
+    expect(paths).toContain('availability');
+  });
+});
