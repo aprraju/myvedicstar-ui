@@ -165,7 +165,7 @@ export default defineConfig(({ mode, command, isPreview }) => ({
       // It does not answer CORS preflights, so the browser must call it same-origin. `secure: false` only skips
       // verifying its local ASP.NET development certificate, on the dev server.
       '/api/v1/auth': { target: DEV_AUTH_API_ORIGIN, changeOrigin: true, secure: false },
-      '^/api/v1/(panchang|traditions|festivals|muhurta|locations/resolve)(/|[?]|$)': {
+      '^/api/v1/(panchang|traditions|festivals|muhurta|locations)(/|[?]|$)': {
         target: DEV_DAY_API_ORIGIN,
         changeOrigin: true,
       },

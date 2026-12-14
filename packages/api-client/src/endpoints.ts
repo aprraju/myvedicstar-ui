@@ -97,9 +97,8 @@ export type ApiEndpoints = Record<ApiEndpointName, string>;
 
 /** Location resolution belongs to Day. Address and GeoNames lookups belong to Star. */
 export function isStarRoute(path: string): boolean {
-  return /^\/(?:auth|settings|email|vedic-profiles|kundali|locations\/(?:search|postal|reverse|timezone|countries|regions|address-cities))(?:\/|$)/.test(
-    path,
-  );
+  // Every /locations route belongs to MyVedicDay: the GeoNames lookups moved there with the repository split.
+  return /^\/(?:auth|settings|email|vedic-profiles|kundali)(?:\/|$)/.test(path);
 }
 
 /** Select a backend for every default template before applying explicit environment overrides. */
