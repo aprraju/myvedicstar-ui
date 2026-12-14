@@ -187,83 +187,112 @@ describe('KUN-11 ashtakavarga contract', () => {
 /**
  * myvedicstar#308 — the drift guard.
  *
- * Every existing test above parses a hand-written fixture, so the fixture and the schema could drift from what the
- * API actually serialises and stay green. That is exactly what happened in production: the API emitted
- * `{ rulesVersion, evaluated, notEvaluated, unsupported }` for yogas and `{ rulesVersion, bhinna: {...}, sarva,
- * totals, unsupported }` for ashtakavarga, while these schemas require `{ availability, assessments, families,
- * ruleSetVersions }` and `{ availability, bhinna: [...], ... }`. Every response failed safeParse.
+ * Every other test in this file parses a hand-written fixture, so a fixture and a schema could drift away from what
+ * the API actually serialises and stay green. That is exactly what happened in production: the API emitted
+ * `{ rulesVersion, evaluated, notEvaluated, unsupported }` for yogas and `{ rulesVersion, bhinna: {...}, ... }` for
+ * ashtakavarga while the schemas require `{ availability, assessments, families, ruleSetVersions }` and
+ * `{ availability, bhinna: [...] }`. Every response failed safeParse.
  *
- * These tests pin the DISAGREEMENT so it is visible in CI. They assert `success === false` against a payload that
- * mirrors the real API serialisation (PascalCase-derived camelCase, from
- * `MyVedicStar.Kundali.Api/Contracts/KundaliContracts.cs` — `KundaliYogasResponse` and
- * `KundaliAshtakavargaResponse`). They are NOT an endorsement of the API shape: the schema is the authority and is
- * deliberately unchanged. When the API is corrected to emit the schema's shape, flip these to `success === true` so a
- * future rename breaks the UI test rather than production.
+ * api#309 corrected the API to emit the schemas' shape, so these payloads now mirror the REAL serialisation from
+ * `MyVedicStar.Kundali.Api/Contracts/KundaliContracts.cs` (`KundaliYogasResponse`, `KundaliAshtakavargaResponse`) and
+ * the schema must ACCEPT them. Each section also carries a deliberately wrong payload the schema must REJECT, so the
+ * guard can still detect a rename: a future API change breaks a test here rather than the page in production.
+ *
+ * Two serialisation details are load-bearing and easy to get wrong:
+ *  - `reason` is OMITTED when null (`JsonIgnoreCondition.WhenWritingNull`), never `reason: null`. The schema's optional
+ *    enum rejects an explicit null, so a computed section serialises with no `reason` key at all.
+ *  - a computed section sends `availability: "computed"`. `From` in `KundaliContracts.cs` hardcodes that literal, so
+ *    the API cannot emit any other member of `assessmentAvailabilityValues` (`unsupported`, `stale`, `not-found`,
+ *    `error`) today. Those values are valid to the schema but unreachable from this API, so there is deliberately NO
+ *    fixture here claiming the API produces one.
  */
 describe('myvedicstar#308 — API serialisation vs schema (drift guard)', () => {
   /**
-   * The yoga payload as the API serialises it today. Note what is missing relative to the schema: no `availability`
-   * discriminator, `evaluated`/`notEvaluated` instead of `assessments`, no `families`, no `ruleSetVersions`.
+   * The yoga payload as `KundaliYogasResponse` serialises it after api#309: Evaluated+NotEvaluated are merged into one
+   * `assessments` list, families carry per-family availability, and a computed section omits `reason` entirely.
    */
   const apiYogasResponse = {
-    rulesVersion: 'yoga-2026.1',
-    evaluated: [
+    availability: 'computed',
+    assessments: [
       {
+        key: 'gaja-kesari:natal',
+        family: 'gaja-kesari',
         code: 'gaja-kesari',
         name: 'Gaja Kesari Yoga',
         scope: 'natal',
         status: 'satisfied',
-        conditions: [{ text: 'Jupiter in a kendra from the Moon', truth: true }],
-        supporting: ['Jupiter in the 4th from the Moon'],
+        conditions: [{ code: 'c-jupiter-kendra', text: 'Jupiter in a kendra from the Moon', truth: 'true' }],
+        supporting: [{ code: 'Jupiter in the 4th from the Moon', text: 'Jupiter in the 4th from the Moon' }],
         opposing: [],
         exceptions: [],
         cancellations: [],
-        complete: true,
-        reason: null,
-        untestedComponents: [],
+        ruleSetVersion: 'yoga-2026.1',
       },
     ],
-    notEvaluated: [],
-    unsupported: [],
+    families: [
+      { family: 'gaja-kesari', available: true, ruleSetVersion: 'yoga-2026.1' },
+      { family: 'raja', available: false, reason: 'rule-not-implemented' },
+    ],
+    ruleSetVersions: ['yoga-2026.1'],
   };
 
-  it('rejects the yogas payload the API actually serialises (this is the drift being guarded)', () => {
-    // The rejection IS the finding. If this ever passes, either the API was fixed (flip it, see file header) or the
-    // schema was loosened without anyone saying so — both need a human, so neither may happen silently.
-    expect(kundaliYogasSchema.safeParse(apiYogasResponse).success).toBe(false);
+  it('accepts the yogas payload the API actually serialises (api#309 shape)', () => {
+    const result = kundaliYogasSchema.safeParse(apiYogasResponse);
+    expect(result.success).toBe(true);
   });
 
-  it('rejects it for the structural reason, not an incidental one', () => {
-    const result = kundaliYogasSchema.safeParse(apiYogasResponse);
-    expect(result.success).toBe(false);
-    const paths = result.success ? [] : result.error.issues.map((issue) => issue.path.join('.'));
-    // `availability` is the first field required and the only one the API never sends; its absence is the mismatch.
-    expect(paths).toContain('availability');
+  it('rejects a yogas payload whose field names drifted, so a rename breaks CI rather than production', () => {
+    // The pre-api#309 naming: plural `evaluated` instead of merged `assessments`, and no `availability`. This is the
+    // exact regression that shipped to production, kept as the negative half of the pair.
+    const drifted = {
+      rulesVersion: 'yoga-2026.1',
+      evaluated: apiYogasResponse.assessments,
+      notEvaluated: [],
+      unsupported: [],
+    };
+    expect(kundaliYogasSchema.safeParse(drifted).success).toBe(false);
+  });
+
+  it('rejects a computed yogas section that carries a reason, as the API omits it when null', () => {
+    expect(kundaliYogasSchema.safeParse({ ...apiYogasResponse, reason: null }).success).toBe(false);
+    expect(kundaliYogasSchema.safeParse({ ...apiYogasResponse, reason: 'engine-unavailable' }).success).toBe(
+      false,
+    );
   });
 
   /**
-   * The ashtakavarga payload as the API serialises it today: `bhinna` is a dictionary keyed by planet rather than the
-   * array of `{ planet, bindus, total }` the schema expects, and there is no `availability` discriminator.
+   * The ashtakavarga payload as `KundaliAshtakavargaResponse` serialises it after api#309: `bhinna` is an array of
+   * `{ planet, bindus, total }` rows, `totals` carries per-planet and a grand total that reconciles with `sarva`.
    */
   const apiAshtakavargaResponse = {
+    availability: 'computed',
     rulesVersion: 'ashtakavarga-2026.1',
-    bhinna: {
-      sun: [1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4],
-      moon: [2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4, 5],
-    },
+    bhinna: [
+      { planet: 'sun', bindus: [1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4], total: 46 },
+      { planet: 'moon', bindus: [2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4, 5], total: 50 },
+    ],
     sarva: [3, 5, 7, 9, 11, 13, 15, 9, 3, 5, 7, 9],
     totals: { perPlanet: { sun: 46, moon: 50 }, grandTotal: 96 },
-    unsupported: [],
+    legend: { version: 'ashtakavarga-2026.1', name: 'Sarvashtakavarga' },
   };
 
-  it('rejects the ashtakavarga payload the API actually serialises (this is the drift being guarded)', () => {
-    expect(kundaliAshtakavargaSchema.safeParse(apiAshtakavargaResponse).success).toBe(false);
+  it('accepts the ashtakavarga payload the API actually serialises (api#309 shape)', () => {
+    const result = kundaliAshtakavargaSchema.safeParse(apiAshtakavargaResponse);
+    expect(result.success).toBe(true);
   });
 
-  it('rejects it for the structural reason, not an incidental one', () => {
-    const result = kundaliAshtakavargaSchema.safeParse(apiAshtakavargaResponse);
-    expect(result.success).toBe(false);
-    const paths = result.success ? [] : result.error.issues.map((issue) => issue.path.join('.'));
-    expect(paths).toContain('availability');
+  it('rejects an ashtakavarga payload with a renamed field, so a rename breaks CI rather than production', () => {
+    // `bhinna` as a dictionary was the pre-api#309 serialisation; the schema requires the array of rows.
+    const drifted = {
+      availability: 'computed',
+      rulesVersion: 'ashtakavarga-2026.1',
+      bhinna: {
+        sun: [1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4],
+        moon: [2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4, 5],
+      },
+      sarva: [3, 5, 7, 9, 11, 13, 15, 9, 3, 5, 7, 9],
+      totals: { perPlanet: { sun: 46, moon: 50 }, grandTotal: 96 },
+    };
+    expect(kundaliAshtakavargaSchema.safeParse(drifted).success).toBe(false);
   });
 });
