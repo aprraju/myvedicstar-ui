@@ -86,7 +86,8 @@ describe('runtime config from environment variables', () => {
     expect(config.endpoints.vedicProfiles).toBe('/myvedicstar/api/v1/vedic-profiles');
     expect(config.endpoints.kundaliOverview).toBe('/myvedicstar/api/v1/kundali/{profileId}/overview');
     expect(config.endpoints.locationsResolve).toBe('/myvedicday/api/v1/locations/resolve');
-    expect(config.endpoints.locationsSearch).toBe('/myvedicstar/api/v1/locations/search');
+    expect(config.endpoints.locationsSearch).toBe('/myvedicday/api/v1/locations/search');
+    expect(config.endpoints.locationsCountries).toBe('/myvedicday/api/v1/locations/countries');
   });
 
   it('treats blank variables (unset GitHub variables) as unset', () => {
