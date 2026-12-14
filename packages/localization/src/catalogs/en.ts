@@ -1041,8 +1041,6 @@ export const en = {
     },
     selected: {
       title: 'Kundali for {name}',
-      pendingBody:
-        'Chart sections are being delivered in a later release. Your profile is selected and ready.',
       change: 'Change profile',
     },
   },

@@ -145,7 +145,12 @@ export function KundaliPage() {
           <h2 className={styles.selectedTitle} id="kundali-selected-title">
             {t('kundali.selected.title', { name: selected.name })}
           </h2>
-          <p className={styles.selectedBody}>{t('kundali.selected.pendingBody')}</p>
+          {/*
+            Nothing here claims the sections are unreleased. They render immediately below, each loading its own data,
+            and a blanket "delivered in a later release" line sat above them contradicting what the reader could see
+            (KUN-PROD-1, ui#175). A section that genuinely has no result explains that in its own place, next to itself;
+            the page cannot know better than the section what the section has.
+          */}
           {/*
             KUN-10 and KUN-11. The profile summary carries no timezone, so the sections render transit instants in UTC
             and label them as such rather than guessing a zone from the browser. No calculation input comes from here.
