@@ -201,8 +201,10 @@ describe('KUN-11 ashtakavarga contract', () => {
  * Two serialisation details are load-bearing and easy to get wrong:
  *  - `reason` is OMITTED when null (`JsonIgnoreCondition.WhenWritingNull`), never `reason: null`. The schema's optional
  *    enum rejects an explicit null, so a computed section serialises with no `reason` key at all.
- *  - a computed section sends `availability: "computed"`; every other value in `assessmentAvailabilityValues`
- *    (`unsupported`, `stale`, `not-found`, `error`) is for a section that could not be produced.
+ *  - a computed section sends `availability: "computed"`. `From` in `KundaliContracts.cs` hardcodes that literal, so
+ *    the API cannot emit any other member of `assessmentAvailabilityValues` (`unsupported`, `stale`, `not-found`,
+ *    `error`) today. Those values are valid to the schema but unreachable from this API, so there is deliberately NO
+ *    fixture here claiming the API produces one.
  */
 describe('myvedicstar#308 — API serialisation vs schema (drift guard)', () => {
   /**
