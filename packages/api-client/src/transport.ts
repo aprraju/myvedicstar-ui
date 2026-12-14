@@ -29,6 +29,11 @@ export interface HttpTransportOptions {
   onRequestComplete?: (metrics: RequestMetrics) => void;
   /** Called when the backend rejects the caller's credentials (401). */
   onUnauthorized?: () => void;
+  /**
+   * Mobile development calls Kestrel directly: send Star routes from a local Day base (port 5275) to Star (5289).
+   * The web app uses its dev proxy instead, so it leaves this off.
+   */
+  splitLocalDevHosts?: boolean;
   fetchImpl?: typeof fetch;
   createCorrelationId?: () => string;
   now?: () => number;
@@ -111,8 +116,9 @@ export function createHttpTransport(options: HttpTransportOptions): HttpTranspor
     try {
       let response: Response;
       try {
-        // Mobile development calls Kestrel directly instead of going through the web proxy.
-        const localDay = /^http:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2):5275\/api\/v1$/.test(baseUrl);
+        const localDay =
+          options.splitLocalDevHosts === true &&
+          /^http:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2):5275\/api\/v1$/.test(baseUrl);
         const origin = localDay && isStarRoute(req.path) ? baseUrl.replace(':5275/', ':5289/') : baseUrl;
         response = await fetchImpl(buildUrl(origin, req.path, req.query), {
           method,

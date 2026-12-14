@@ -57,6 +57,7 @@ export function createMobileServices(
 
   const api = createApiClient({
     baseUrl: config.apiBaseUrl,
+    splitLocalDevHosts: true,
     endpoints: config.endpoints,
     timeoutMs: config.apiTimeoutMs,
     // Location search keeps ~11 m precision (stable URLs and cache keys); the backend rounds further for calculations.
