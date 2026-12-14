@@ -7,7 +7,7 @@
  * Everything here is delivered to browsers and is PUBLIC. Unknown `MVS_*` variables are rejected, which catches typos
  * and stops anyone wiring a secret (e.g. MVS_AUTH_CLIENT_SECRET) into the page.
  */
-import { defaultApiEndpoints } from '@myvedicstar/api-client';
+import { gatewayEndpoints } from '@myvedicstar/api-client';
 import { type AppConfig, featureFlagNames, parseAppConfig } from '@myvedicstar/config';
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -110,11 +110,7 @@ export function renderRuntimeConfig(env: Env): RenderResult {
   if (prefix && (!prefix.startsWith('/') || prefix.startsWith('//'))) {
     issues.push('MVS_API_ENDPOINT_PREFIX: must be a path starting with "/", e.g. /myvedicday/api/v1');
   }
-  const endpoints: Record<string, unknown> = prefix
-    ? Object.fromEntries(
-        Object.entries(defaultApiEndpoints).map(([name, path]) => [name, `${prefix}${path}`]),
-      )
-    : {};
+  const endpoints: Record<string, unknown> = prefix ? gatewayEndpoints(prefix) : {};
   const overrides = read(env, 'MVS_API_ENDPOINTS');
   if (overrides) {
     try {

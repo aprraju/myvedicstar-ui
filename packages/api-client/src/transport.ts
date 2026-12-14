@@ -1,5 +1,6 @@
 import type { ZodType } from 'zod';
 
+import { isStarRoute } from './endpoints';
 import { ApiError, errorFromResponse } from './errors';
 
 export const CORRELATION_ID_HEADER = 'X-Correlation-ID';
@@ -110,7 +111,10 @@ export function createHttpTransport(options: HttpTransportOptions): HttpTranspor
     try {
       let response: Response;
       try {
-        response = await fetchImpl(buildUrl(baseUrl, req.path, req.query), {
+        // Mobile development calls Kestrel directly instead of going through the web proxy.
+        const localDay = /^http:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2):5275\/api\/v1$/.test(baseUrl);
+        const origin = localDay && isStarRoute(req.path) ? baseUrl.replace(':5275/', ':5289/') : baseUrl;
+        response = await fetchImpl(buildUrl(origin, req.path, req.query), {
           method,
           headers,
           ...(req.body === undefined ? {} : { body: JSON.stringify(req.body) }),

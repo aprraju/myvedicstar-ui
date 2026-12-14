@@ -83,6 +83,10 @@ describe('runtime config from environment variables', () => {
     expect(config.endpoints.panchangToday).toBe('/myvedicday/api/v1/panchang/today');
     expect(config.endpoints.panchangMonth).toBe('/myvedicday/api/v1/panchang/month/{year}/{month}');
     expect(config.endpoints.authLogin).toBe('/api/v1/auth/login');
+    expect(config.endpoints.vedicProfiles).toBe('/myvedicstar/api/v1/vedic-profiles');
+    expect(config.endpoints.kundaliOverview).toBe('/myvedicstar/api/v1/kundali/{profileId}/overview');
+    expect(config.endpoints.locationsResolve).toBe('/myvedicday/api/v1/locations/resolve');
+    expect(config.endpoints.locationsSearch).toBe('/myvedicstar/api/v1/locations/search');
   });
 
   it('treats blank variables (unset GitHub variables) as unset', () => {

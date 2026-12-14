@@ -25,7 +25,7 @@ const LOCAL_API_ORIGIN = 'http://localhost:5275';
  * `MVS_DEV_API_ORIGIN=http://localhost:5000 npm run web:dev`.
  */
 const DEV_API_ORIGIN = process.env.MVS_DEV_API_ORIGIN ?? 'http://localhost:5289';
-/** Auth is hosted with Star and Day by default; an explicit override supports separate development services. */
+const DEV_DAY_API_ORIGIN = process.env.MVS_DEV_DAY_API_ORIGIN ?? 'http://localhost:5275';
 const DEV_AUTH_API_ORIGIN = process.env.MVS_DEV_AUTH_API_ORIGIN ?? DEV_API_ORIGIN;
 /**
  * Simulated Entra External ID authority used only by the E2E sign-in test (e2e/entra-pkce.spec.ts); Playwright answers
@@ -157,7 +157,7 @@ export default defineConfig(({ mode, command, isPreview }) => ({
     ...(command === 'serve' && !isPreview && hasTrustedDevCert
       ? { https: { cert: readFileSync(DEV_CERT), key: readFileSync(DEV_CERT_KEY) } }
       : {}),
-    // The page is https://localhost:5173 but the shared API is http://localhost:5289, whose development CORS list allows
+    // The page is https://localhost:5173 but the Star API is http://localhost:5289, whose development CORS list allows
     // only http origins. Proxying /api keeps API calls same-origin (no CORS, no mixed content) without changing the
     // backend; config.development.json therefore uses apiBaseUrl https://localhost:5173/api/v1.
     proxy: {
@@ -165,6 +165,10 @@ export default defineConfig(({ mode, command, isPreview }) => ({
       // It does not answer CORS preflights, so the browser must call it same-origin. `secure: false` only skips
       // verifying its local ASP.NET development certificate, on the dev server.
       '/api/v1/auth': { target: DEV_AUTH_API_ORIGIN, changeOrigin: true, secure: false },
+      '^/api/v1/(panchang|traditions|festivals|muhurta|locations/resolve)(/|[?]|$)': {
+        target: DEV_DAY_API_ORIGIN,
+        changeOrigin: true,
+      },
       '/api': { target: DEV_API_ORIGIN, changeOrigin: true },
     },
   },

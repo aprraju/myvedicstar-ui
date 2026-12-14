@@ -18,6 +18,7 @@ export {
   defaultApiEndpoints,
   endpointPlaceholders,
   expandEndpoint,
+  gatewayEndpoints,
   validateEndpointTemplate,
 } from './endpoints';
 export { ApiError, type ApiErrorKind, isApiError } from './errors';
