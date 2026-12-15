@@ -683,6 +683,8 @@ export const en = {
         'chart-style-unsupported': 'the saved chart style is not supported for this section',
         'transit-data-unavailable': 'transit data is not available for the requested date',
         'reference-date-invalid': 'the reference date for this finding is not valid',
+        'unvalidated-reference':
+          'the ascendant this calculation needs has not been validated, so this section cannot be built',
         'reconciliation-failed': 'the calculated values did not reconcile, so they are not shown',
         unknown: 'the reason was not reported',
       },
