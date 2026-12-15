@@ -46,6 +46,19 @@ export function YogaAssessmentItem({
           {t('kundali.yogas.ruleSet', { version: assessment.ruleSetVersion })}
         </p>
 
+        {/*
+          ui#183 / api#325: the family was never shown at all. `families` is the full set when the API sends it (the
+          owner asked for multiple family associations); a cached payload predates that field and carries only
+          `family`, so fall back to the single value rather than rendering nothing. All labels are shown, never
+          truncated to one — the whole point of the additive field is that an assessment can belong to more than one.
+        */}
+        <p className={styles.ruleSet}>
+          {t('kundali.yogas.familyLabel')}:{' '}
+          {(assessment.families ?? [assessment.family])
+            .map((family) => t(`kundali.yogas.family.${family}`))
+            .join(' · ')}
+        </p>
+
         {/* A transit finding is dated: it is a moving sky, never a permanent natal statement. */}
         {assessment.scope === 'transit' && assessment.referenceInstant && (
           <p className={styles.transitNote}>

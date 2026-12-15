@@ -165,6 +165,35 @@ describe('KUN-10 yogas — accessibility', () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 
+  it('renders the assessment family label (ui#183)', () => {
+    renderWithProviders(<YogasSection yogas={yogasComputed} timeZoneId={zone} />);
+
+    const summary = screen.getAllByText('Gaja Kesari Yoga').find((el) => el.closest('summary') !== null)!;
+    const disclosure = summary.closest('details') as HTMLElement;
+    // The family used to be invisible: only the coverage list named families. A cached payload with no `families`
+    // array still shows its single `family`.
+    expect(within(disclosure).getByText('Family: Gaja Kesari Yoga')).toBeInTheDocument();
+  });
+
+  it('renders BOTH family labels for an assessment that belongs to more than one (ui#183)', () => {
+    const multiFamilyYogas: typeof yogasComputed = {
+      ...yogasComputed,
+      assessments: [
+        {
+          ...yogasComputed.assessments[0]!,
+          family: 'arishta',
+          families: ['arishta', 'raja'],
+        },
+      ],
+    };
+    renderWithProviders(<YogasSection yogas={multiFamilyYogas} timeZoneId={zone} />);
+
+    const label = screen.getByText(/^Family:/).closest('p') as HTMLElement;
+    // Not truncated to one: the whole point of the additive families[] field is that an assessment can belong to
+    // more than one family, and a single-family render is exactly the half-delivery this issue is about. Both labels
+    // appear on the one comma/·-separated line.
+    expect(label).toHaveTextContent('Family: Arishta Yoga · Raja Yoga');
+  });
   it('has no axe violations in the unsupported state', async () => {
     const { container } = renderWithProviders(
       <YogasSection yogas={yogasRuleNotImplemented} timeZoneId={zone} />,
