@@ -57,6 +57,7 @@ export const assessmentReasonValues = [
   'chart-style-unsupported',
   'transit-data-unavailable',
   'reference-date-invalid',
+  'unvalidated-reference',
   'reconciliation-failed',
   'unknown',
 ] as const;

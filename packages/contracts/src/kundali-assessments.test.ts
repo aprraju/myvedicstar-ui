@@ -48,6 +48,20 @@ describe('KUN-10 yogas contract', () => {
     expect(result.success).toBe(true);
   });
 
+  it('accepts unvalidated-reference as a section reason (ui#179, api#311)', () => {
+    // The API's KundaliUnsupportedReasons.UnvalidatedReference has no other honest home: the ascendant a chart needs
+    // is unvalidated, which is NOT the same fact as a missing or inexact birth time. Without this value api#311 had
+    // to collapse it into `unknown`, losing the only thing the reader needed to know.
+    const result = kundaliYogasSchema.safeParse({
+      availability: 'unsupported',
+      reason: 'unvalidated-reference',
+      assessments: [],
+      families: [],
+      ruleSetVersions: [],
+    });
+    expect(result.success).toBe(true);
+  });
+
   it('rejects an unsupported section without a reason', () => {
     const result = kundaliYogasSchema.safeParse({
       availability: 'unsupported',
@@ -134,6 +148,13 @@ describe('KUN-11 ashtakavarga contract', () => {
   it('accepts an unsupported section with a reason', () => {
     expect(
       kundaliAshtakavargaSchema.safeParse({ availability: 'unsupported', reason: 'rule-not-implemented' })
+        .success,
+    ).toBe(true);
+  });
+
+  it('accepts unvalidated-reference as an ashtakavarga reason (ui#179)', () => {
+    expect(
+      kundaliAshtakavargaSchema.safeParse({ availability: 'unsupported', reason: 'unvalidated-reference' })
         .success,
     ).toBe(true);
   });
