@@ -90,6 +90,15 @@ export const yogaFamilyCodes = [
   'manglik',
   'kaal-sarp',
   'pitra',
+  /**
+   * Arishta Yoga (affliction). Added for api#325: `kemadruma` is an arishta, not a Raja Yoga, and the old enum
+   * forced it under `raja` merely because no better member existed (owner decision, api#310).
+   */
+  'arishta',
+  /**
+   * Graha Samyoga (planetary conjunction). Added for api#325: `budha-aditya` belongs here, again not under `raja`.
+   */
+  'graha-samyoga',
 ] as const;
 export const yogaFamilyCodeSchema = z.enum(yogaFamilyCodes);
 export type YogaFamilyCode = z.infer<typeof yogaFamilyCodeSchema>;
@@ -121,7 +130,19 @@ export type AssessmentFactor = z.infer<typeof assessmentFactorSchema>;
  */
 export const yogaAssessmentSchema = z.object({
   key: z.string().min(1),
+  /**
+   * The single family this assessment was originally filed under. Kept, and still required, because cached responses
+   * on the wire carry `raja` for yogas whose correct family is now known — a stale cache must still parse rather than
+   * blank the section (api#325 backward-compatibility requirement).
+   */
   family: yogaFamilyCodeSchema,
+  /**
+   * Every family the assessment legitimately belongs to (api#325, owner decision: support multiple family
+   * associations where the classical references justify it). Optional and additive: an older payload has only
+   * `family`, and `family` remains the one it was filed under. When present it must not be truncated to one value, and
+   * it must include `family` — a payload that contradicts itself is rejected below.
+   */
+  families: z.array(yogaFamilyCodeSchema).min(1).optional(),
   code: z.string().min(1),
   name: z.string().min(1),
   scope: assessmentScopeSchema,
@@ -189,6 +210,23 @@ export const kundaliYogasSchema = z
     }
 
     for (const assessment of value.assessments) {
+      // `families`, when sent, is the full set for this assessment and must be self-consistent: it has to contain the
+      // `family` the row is filed under (otherwise the two disagree and the UI would have to pick which to believe),
+      // and it must not repeat a value (a duplicate is a rule error, not two family memberships).
+      if (assessment.families !== undefined) {
+        if (!assessment.families.includes(assessment.family)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `assessment "${assessment.key}" lists families without its own family "${assessment.family}"`,
+          });
+        }
+        if (new Set(assessment.families).size !== assessment.families.length) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `assessment "${assessment.key}" repeats a family in families[]`,
+          });
+        }
+      }
       if (assessment.scope === 'transit' && !assessment.referenceInstant) {
         ctx.addIssue({
           code: 'custom',

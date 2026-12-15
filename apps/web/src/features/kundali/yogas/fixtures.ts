@@ -16,6 +16,8 @@ const allFamilies: YogaFamilyCode[] = [
   'manglik',
   'kaal-sarp',
   'pitra',
+  'arishta',
+  'graha-samyoga',
 ];
 
 const noFamiliesAvailable: KundaliYogas['families'] = allFamilies.map((family) => ({

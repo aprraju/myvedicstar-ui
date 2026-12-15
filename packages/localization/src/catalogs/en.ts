@@ -731,6 +731,8 @@ export const en = {
         manglik: 'Manglik Dosha',
         'kaal-sarp': 'Kaal Sarp Dosha',
         pitra: 'Pitra Dosha',
+        arishta: 'Arishta Yoga',
+        'graha-samyoga': 'Graha Samyoga',
       },
     },
     ashtakavarga: {
