@@ -706,6 +706,7 @@ export const en = {
       noneRecorded: 'None recorded by this rule set.',
       noneFound: 'No assessments were returned for this profile under the current rule set.',
       ruleSet: 'Rule set {version}',
+      familyLabel: 'Family',
       coverageTitle: 'Assessment coverage',
       coverageAvailable: 'Available',
       coverageUnavailable: 'Not available: {reason}',
