@@ -176,13 +176,13 @@ describe('KUN-10 yogas — accessibility', () => {
   });
 
   it('renders BOTH family labels for an assessment that belongs to more than one (ui#183)', () => {
-    const multiFamilyYogas = {
+    const multiFamilyYogas: typeof yogasComputed = {
       ...yogasComputed,
       assessments: [
         {
           ...yogasComputed.assessments[0]!,
-          family: 'arishta' as const,
-          families: ['arishta', 'raja'] as const,
+          family: 'arishta',
+          families: ['arishta', 'raja'],
         },
       ],
     };
