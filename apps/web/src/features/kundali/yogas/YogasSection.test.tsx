@@ -47,7 +47,8 @@ describe('KUN-10 yogas — unsupported states are rendered, not omitted', () => 
   it('lists every owned family with its own availability in the unsupported state', () => {
     renderWithProviders(<YogasSection yogas={yogasRuleNotImplemented} timeZoneId={zone} />);
 
-    // Even when the section itself is unavailable, coverage still names the seven families rather than showing nothing.
+    // Even when the section itself is unavailable, coverage still names every family rather than showing nothing.
+    // Nine now: arishta and graha-samyoga were added for api#325 so kemadruma/budha-aditya stop being forced under raja.
     const coverageTitle = screen.getByText('Assessment coverage');
     const coverage = coverageTitle.parentElement;
     expect(coverage).not.toBeNull();
@@ -59,6 +60,8 @@ describe('KUN-10 yogas — unsupported states are rendered, not omitted', () => 
       'Manglik Dosha',
       'Kaal Sarp Dosha',
       'Pitra Dosha',
+      'Arishta Yoga',
+      'Graha Samyoga',
     ]) {
       expect(within(coverage as HTMLElement).getByText(family)).toBeInTheDocument();
     }

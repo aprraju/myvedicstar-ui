@@ -62,6 +62,68 @@ describe('KUN-10 yogas contract', () => {
     expect(result.success).toBe(true);
   });
 
+  it('accepts the corrected api#325 families: arishta and graha-samyoga', () => {
+    // kemadruma and budha-aditya used to be forced under raja because the enum had no better member. With the
+    // corrected families in the enum a payload naming them parses instead of being rejected and blanking the section.
+    const result = kundaliYogasSchema.safeParse({
+      ...yogas,
+      assessments: [
+        {
+          ...natalAssessment,
+          key: 'kemadruma:natal',
+          family: 'arishta',
+          code: 'kemadruma',
+          name: 'Kemadruma',
+        },
+        {
+          ...natalAssessment,
+          key: 'budha-aditya:natal',
+          family: 'graha-samyoga',
+          code: 'budha-aditya',
+          name: 'Budha-Aditya',
+        },
+      ],
+      families: [
+        { family: 'arishta', available: true, ruleSetVersion: 'yoga-2026.1' },
+        { family: 'graha-samyoga', available: true, ruleSetVersion: 'yoga-2026.1' },
+      ],
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('accepts a yoga carrying more than one family (api#325 families[])', () => {
+    // The owner asked for multiple family associations where the references justify it. families is additive: the
+    // single family is kept so a cached payload still parses, and families is the full set.
+    const result = kundaliYogasSchema.safeParse({
+      ...yogas,
+      assessments: [{ ...natalAssessment, family: 'arishta', families: ['arishta', 'raja'] }],
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects a families[] that omits the assessment own family', () => {
+    const result = kundaliYogasSchema.safeParse({
+      ...yogas,
+      assessments: [{ ...natalAssessment, family: 'arishta', families: ['raja'] }],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects a families[] that repeats a family', () => {
+    const result = kundaliYogasSchema.safeParse({
+      ...yogas,
+      assessments: [{ ...natalAssessment, family: 'arishta', families: ['arishta', 'arishta'] }],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('still accepts a cached assessment that has only the old single family', () => {
+    const result = kundaliYogasSchema.safeParse({
+      ...yogas,
+      assessments: [{ ...natalAssessment, family: 'raja' }],
+    });
+    expect(result.success).toBe(true);
+  });
   it('rejects an unsupported section without a reason', () => {
     const result = kundaliYogasSchema.safeParse({
       availability: 'unsupported',
