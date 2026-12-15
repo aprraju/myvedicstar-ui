@@ -194,6 +194,45 @@ describe('KUN-10 yogas — accessibility', () => {
     // appear on the one comma/·-separated line.
     expect(label).toHaveTextContent('Family: Arishta Yoga · Raja Yoga');
   });
+  it('renders the api#325 corrected families from a payload shaped exactly as the API now emits it', () => {
+    // Built to mirror KundaliYogaAssessmentResponse after api#325: the single `family` is FamiliesOf(code)[0] and
+    // `families` is the same list. kemadruma -> arishta, budha-aditya -> graha-samyoga; neither is raja any more.
+    const apiShaped: typeof yogasComputed = {
+      ...yogasComputed,
+      assessments: [
+        {
+          ...yogasComputed.assessments[0]!,
+          key: 'kemadruma',
+          family: 'arishta',
+          families: ['arishta'],
+          code: 'kemadruma',
+          name: 'Kemadruma',
+        },
+        {
+          ...yogasComputed.assessments[0]!,
+          key: 'budha-aditya',
+          family: 'graha-samyoga',
+          families: ['graha-samyoga'],
+          code: 'budha-aditya',
+          name: 'Budha-Aditya',
+        },
+      ],
+      families: [
+        { family: 'arishta', available: true, ruleSetVersion: 'yoga-2026.1' },
+        { family: 'graha-samyoga', available: true, ruleSetVersion: 'yoga-2026.1' },
+      ],
+    };
+    renderWithProviders(<YogasSection yogas={apiShaped} timeZoneId={zone} />);
+
+    const kemadruma = screen.getByText('Kemadruma').closest('details') as HTMLElement;
+    expect(within(kemadruma).getByText(/Family:/)).toHaveTextContent('Family: Arishta Yoga');
+    // Not the old forced classification.
+    expect(within(kemadruma).queryByText(/Raja Yoga/)).not.toBeInTheDocument();
+
+    const budha = screen.getByText('Budha-Aditya').closest('details') as HTMLElement;
+    expect(within(budha).getByText(/Family:/)).toHaveTextContent('Family: Graha Samyoga');
+    expect(within(budha).queryByText(/Raja Yoga/)).not.toBeInTheDocument();
+  });
   it('has no axe violations in the unsupported state', async () => {
     const { container } = renderWithProviders(
       <YogasSection yogas={yogasRuleNotImplemented} timeZoneId={zone} />,
