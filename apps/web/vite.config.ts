@@ -4,9 +4,16 @@ import { existsSync, readFileSync } from 'node:fs';
 
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import react from '@vitejs/plugin-react';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, type Plugin, type Rolldown } from 'vite';
 
 import { buildContentSecurityPolicy, buildSecurityHeaders } from './security/headers.ts';
+import { ROUTE_MODULE_SOURCES, routeModulesFor } from './src/app/router/route-module-sources.ts';
+import {
+  APP_ONLY_PATHS,
+  GATED_PATH_PREFIXES,
+  GATED_PATHS,
+  PUBLIC_PAGE_PATHS,
+} from './src/shared/routing/served-routes.ts';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
   version: string;
@@ -122,6 +129,79 @@ function preloadStartupChunks(): Plugin {
   };
 }
 
+/**
+ * Page-chunk preload script. Gated pages are all served the same shell (`/index.html`), so the HTML cannot name the
+ * current page's chunks; the entry only requests them once it starts evaluating (`early-route-request.ts`). This build
+ * step emits a tiny classic script, `/assets/route-preload-<hash>.js`, holding a URL → chunk map built from
+ * `ROUTE_MODULE_SOURCES`, and links it from the shell with `async`. It runs as soon as it arrives (in parallel with the
+ * entry download) and adds `modulepreload` / stylesheet `preload` links (all `crossorigin`, like the links Vite's own preload helper adds,
+ * so the browser reuses them) for the current URL's page chunks, so a refresh
+ * downloads them alongside the entry. External file, not inline: the CSP forbids inline scripts.
+ */
+function preloadPageChunks(): Plugin {
+  /** Written by generateBundle (order `pre`: before Vite writes index.html), read by transformIndexHtml. */
+  let scriptFile: string | undefined;
+  return {
+    name: 'myvedicstar:preload-page-chunks',
+    apply: 'build',
+    generateBundle: {
+      order: 'pre',
+      handler(_options, bundle) {
+        const chunks = Object.values(bundle).filter(
+          (output): output is Rolldown.OutputChunk => output.type === 'chunk',
+        );
+        const byFile = new Map(chunks.map((chunk) => [chunk.fileName, chunk]));
+        const closure = (start: Rolldown.OutputChunk, into: Set<string>) => {
+          const visit = (chunk: Rolldown.OutputChunk) => {
+            if (into.has(chunk.fileName)) return;
+            into.add(chunk.fileName);
+            for (const css of chunk.viteMetadata?.importedCss ?? []) into.add(css);
+            for (const file of chunk.imports) {
+              const next = byFile.get(file);
+              if (next) visit(next);
+            }
+          };
+          visit(start);
+          return into;
+        };
+        const entry = chunks.find((chunk) => chunk.isEntry && chunk.facadeModuleId?.endsWith('/index.html'));
+        if (!entry) throw new Error('Entry chunk not found');
+        const shell = closure(entry, new Set());
+        const moduleFiles = Object.fromEntries(
+          Object.entries(ROUTE_MODULE_SOURCES).map(([name, source]) => {
+            // A page module also imported statically by another page (festivals, by the calendar) has no chunk of its
+            // own: it lives in a shared chunk, so look for the chunk that contains it.
+            const id = `/apps/web/${source}`;
+            const chunk =
+              chunks.find((candidate) => candidate.facadeModuleId?.endsWith(id)) ??
+              chunks.find((candidate) => candidate.moduleIds.some((moduleId) => moduleId.endsWith(id)));
+            if (!chunk) throw new Error(`Page module ${source} (${name}) is not a chunk of the build`);
+            return [name, [...closure(chunk, new Set())].filter((file) => !shell.has(file))];
+          }),
+        );
+        const filesFor = (path: string) => [
+          ...new Set(routeModulesFor(path).flatMap((name) => moduleFiles[name] ?? [])),
+        ];
+        const map: Record<string, string[]> = {};
+        for (const path of [...PUBLIC_PAGE_PATHS, ...GATED_PATHS, ...APP_ONLY_PATHS]) {
+          const files = filesFor(path);
+          if (files.length > 0) map[path] = files;
+        }
+        for (const prefix of GATED_PATH_PREFIXES) map[`${prefix}*`] = filesFor(`${prefix}x`);
+        const source = `(function(){var m=${JSON.stringify(map)};var p=location.pathname.replace(/\\/+$/,"")||"/";var f=m[p];if(!f){for(var k in m){if(k.slice(-1)==="*"&&p.indexOf(k.slice(0,-1))===0){f=m[k];break}}}if(!f)return;for(var i=0;i<f.length;i++){var l=document.createElement("link");if(/\\.css$/.test(f[i])){l.rel="preload";l.as="style"}else{l.rel="modulepreload"}l.crossOrigin="";l.href="/"+f[i];document.head.appendChild(l)}})();\n`;
+        scriptFile = this.getFileName(this.emitFile({ type: 'asset', name: 'route-preload.js', source }));
+      },
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler() {
+        if (!scriptFile) throw new Error('The page-chunk preload script was not generated before index.html');
+        return [{ tag: 'script', attrs: { async: true, src: `/${scriptFile}` }, injectTo: 'head-prepend' }];
+      },
+    },
+  };
+}
+
 function readJson(file: URL): Record<string, unknown> {
   return JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
 }
@@ -143,6 +223,7 @@ export default defineConfig(({ mode, command, isPreview }) => ({
     react(),
     environmentConfig(mode),
     preloadStartupChunks(),
+    preloadPageChunks(),
     // Dev server over HTTPS (https://localhost:5173), so sign-in redirects, secure cookies and Web Crypto behave as in
     // production: the trusted mkcert certificate when present, otherwise a self-signed one. Preview/E2E stay on
     // http://localhost:4173.

@@ -153,7 +153,7 @@ if (values.staged && deployingSourceMaps.length)
 
 let totalGzip = 0;
 let entryGzip = 0;
-const entryScript = /<script[^>]+src="\/(assets\/[^"]+\.js)"/.exec(indexHtml)?.[1];
+const entryScript = /<script(?=[^>]*\btype="module")[^>]+src="\/(assets\/[^"]+\.js)"/.exec(indexHtml)?.[1];
 
 for (const file of files) {
   const name = rel(file);

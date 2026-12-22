@@ -2,7 +2,11 @@ import { CacheProvider } from '@myvedicstar/query-cache';
 import { type ReactNode, useState } from 'react';
 import { RouterProvider } from 'react-router';
 
-import { type GeolocationProvider, LocationDialog, LocationStateProvider } from '../features/location';
+import {
+  DeferredLocationDialog,
+  type GeolocationProvider,
+  LocationStateProvider,
+} from '../features/location';
 import { TraditionStateProvider } from '../features/tradition';
 import { useRefetchOnUserChange } from '../shared/auth';
 import { AppErrorBoundary } from '../shared/errors/AppErrorBoundary';
@@ -52,7 +56,7 @@ export function AppProviders({
             <TraditionStateProvider>
               <LocationStateProvider {...(geolocation ? { geolocation } : {})}>
                 {children}
-                <LocationDialog />
+                <DeferredLocationDialog />
               </LocationStateProvider>
             </TraditionStateProvider>
           </ThemeProvider>
