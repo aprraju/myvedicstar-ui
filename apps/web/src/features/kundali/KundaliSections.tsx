@@ -4,7 +4,15 @@ import { useTranslation } from '../../shared/i18n/I18nProvider';
 import { AshtakavargaSection } from './ashtakavarga/AshtakavargaSection';
 import { useAshtakavarga } from './ashtakavarga/useAshtakavarga';
 import { AssessmentHost } from './assessment/AssessmentHost';
+import { BalaSection } from './bala/BalaSection';
+import { useBala } from './bala/useBala';
+import { useCapabilities } from './capabilities/useCapabilities';
+import { ChartsSection } from './charts/ChartsSection';
 import styles from './Kundali.module.css';
+import { OverviewSection } from './overview/OverviewSection';
+import { useOverview } from './overview/useOverview';
+import { PlanetsSection } from './planets/PlanetsSection';
+import { usePlanets } from './planets/usePlanets';
 import { RemediesSection } from './remedies/RemediesSection';
 import { useRemedies } from './remedies/useRemedies';
 import { TransitsSection } from './transits/TransitsSection';
@@ -26,6 +34,10 @@ import { YogasSection } from './yogas/YogasSection';
  */
 export function KundaliSections({ profileId, timeZoneId }: { profileId: string; timeZoneId: string }) {
   const { t } = useTranslation();
+  const overview = useOverview(profileId);
+  const capabilities = useCapabilities();
+  const planets = usePlanets(profileId);
+  const bala = useBala(profileId);
   const yogas = useYogas(profileId);
   const ashtakavarga = useAshtakavarga(profileId);
   const transits = useTransits(profileId);
@@ -36,6 +48,48 @@ export function KundaliSections({ profileId, timeZoneId }: { profileId: string; 
 
   return (
     <div className={styles.sections}>
+      {/* KUN-03/04: who the chart is for and what could be calculated, before any section that reads from it. */}
+      <AssessmentHost
+        title={t('kundali.overview.title')}
+        status={overview.status}
+        data={overview.overview}
+        errorKind={overview.errorKind}
+        reload={overview.reload}
+      >
+        {(data) => <OverviewSection overview={data} />}
+      </AssessmentHost>
+
+      {/* KUN-07: the picker needs the capability boundary to label each division honestly, so it waits for it. */}
+      <AssessmentHost
+        title={t('kundali.charts.title')}
+        status={capabilities.status}
+        data={capabilities.capabilities}
+        errorKind={capabilities.errorKind}
+        reload={capabilities.reload}
+      >
+        {(data) => <ChartsSection profileId={profileId} capabilities={data} />}
+      </AssessmentHost>
+
+      <AssessmentHost
+        title={t('kundali.planets.title')}
+        status={planets.status}
+        data={planets.section}
+        errorKind={planets.errorKind}
+        reload={planets.reload}
+      >
+        {(data) => <PlanetsSection section={data} />}
+      </AssessmentHost>
+
+      <AssessmentHost
+        title={t('kundali.bala.title')}
+        status={bala.status}
+        data={bala.section}
+        errorKind={bala.errorKind}
+        reload={bala.reload}
+      >
+        {(data) => <BalaSection section={data} />}
+      </AssessmentHost>
+
       <AssessmentHost
         title={t('kundali.yogas.title')}
         status={yogas.status}
