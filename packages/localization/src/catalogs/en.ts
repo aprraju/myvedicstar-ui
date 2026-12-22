@@ -264,7 +264,7 @@ export const en = {
         lahiri: 'N.C. Lahiri',
         raman: 'Raman',
         krishnamurti: 'Krishnamurti (KP)',
-        'true-chitra': 'True Chitra',
+        'true-chitra': 'True Chitra (calculated as Lahiri for now)',
       },
     },
   },
