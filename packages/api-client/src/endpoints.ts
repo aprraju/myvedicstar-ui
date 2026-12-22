@@ -80,6 +80,10 @@ export const defaultApiEndpoints = {
   kundaliYogas: '/kundali/{profileId}/sections/yogas',
   /** KUN-11: Bhinnashtakavarga and Sarvashtakavarga for one owned Astro Profile. Read-only. */
   kundaliAshtakavarga: '/kundali/{profileId}/sections/ashtakavarga',
+  /** Shodashvarga: all sixteen divisional charts in one response, one engine run. Read-only. */
+  kundaliVargas: '/kundali/{profileId}/sections/vargas',
+  /** Bhava (Chalit) table and chart, with drishti on each bhava madhya. Read-only. */
+  kundaliBhavas: '/kundali/{profileId}/sections/bhavas',
   /** KUN-12: Shadbala and Bhava Bala for one owned Astro Profile. Read-only. */
   kundaliBala: '/kundali/{profileId}/sections/bala',
   /** KUN-20: the published capability boundary. Account-independent reference data. */
@@ -165,6 +169,8 @@ export const endpointPlaceholders: Record<ApiEndpointName, readonly string[]> = 
   kundaliDashas: ['profileId'],
   kundaliYogas: ['profileId'],
   kundaliAshtakavarga: ['profileId'],
+  kundaliVargas: ['profileId'],
+  kundaliBhavas: ['profileId'],
   kundaliBala: ['profileId'],
   kundaliCapabilities: [],
   kundaliTransits: ['profileId'],

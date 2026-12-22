@@ -86,6 +86,28 @@ export const ashtakavargaLegendSchema = z.object({
 });
 export type AshtakavargaLegend = z.infer<typeof ashtakavargaLegendSchema>;
 
+/** The eight points a bindu is contributed from: the seven grahas and the Lagna. */
+export const ashtakavargaContributorValues = [...ashtakavargaPlanetValues, 'ascendant'] as const;
+export const ashtakavargaContributorSchema = z.enum(ashtakavargaContributorValues);
+export type AshtakavargaContributor = z.infer<typeof ashtakavargaContributorSchema>;
+
+/** One contributor's row in a Prastharashtakavarga: 1 where it gives the planet a bindu in that sign, else 0. */
+export const prastaraContributorRowSchema = z.object({
+  contributor: ashtakavargaContributorSchema,
+  bindus: z.array(z.number().int().min(0).max(1)).length(BINDUS_PER_SIGN),
+});
+export type PrastaraContributorRow = z.infer<typeof prastaraContributorRowSchema>;
+
+/**
+ * Prastharashtakavarga for one planet: the contributor-by-sign matrix its Bhinnashtakavarga is the column sum of. All
+ * eight contributors are always present, in `ashtakavargaContributorValues` order.
+ */
+export const prastaraSchema = z.object({
+  planet: ashtakavargaPlanetSchema,
+  contributors: z.array(prastaraContributorRowSchema).length(ashtakavargaContributorValues.length),
+});
+export type Prastara = z.infer<typeof prastaraSchema>;
+
 export const kundaliAshtakavargaSchema = z
   .object({
     /** Section-level availability. `unsupported` with a reason is the day-one state. */
@@ -113,6 +135,11 @@ export const kundaliAshtakavargaSchema = z
      * derives this itself from `sarva`: the threshold is rule-set knowledge, not a client constant.
      */
     weakSigns: z.array(signSchema).optional(),
+    /**
+     * Optional Prastharashtakavarga, one matrix per bhinna planet. When present, every matrix's column sums must equal
+     * that planet's bhinna row - the same reconciliation rule as bhinna to sarva, one level down.
+     */
+    prastara: z.array(prastaraSchema).optional(),
   })
   .superRefine((value, ctx) => {
     if (value.availability !== 'computed' && !value.reason) {
@@ -177,6 +204,27 @@ export const kundaliAshtakavargaSchema = z
         code: 'custom',
         message: `grandTotal ${value.totals.grandTotal} does not equal the sarva sum ${grandTotal}`,
       });
+    }
+
+    for (const matrix of value.prastara ?? []) {
+      const row = bhinna.find((candidate) => candidate.planet === matrix.planet);
+      if (!row) {
+        ctx.addIssue({ code: 'custom', message: `prastara for ${matrix.planet} has no bhinna row` });
+        continue;
+      }
+      const contributors = new Set(matrix.contributors.map((entry) => entry.contributor));
+      if (contributors.size !== ashtakavargaContributorValues.length) {
+        ctx.addIssue({ code: 'custom', message: `prastara for ${matrix.planet} repeats a contributor` });
+      }
+      for (let index = 0; index < BINDUS_PER_SIGN; index += 1) {
+        const column = matrix.contributors.reduce((acc, entry) => acc + (entry.bindus[index] ?? 0), 0);
+        if (column !== row.bindus[index]) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `prastara for ${matrix.planet} sums to ${column} in ${signOrder[index]} but bhinna reports ${row.bindus[index]}`,
+          });
+        }
+      }
     }
 
     for (const row of bhinna) {

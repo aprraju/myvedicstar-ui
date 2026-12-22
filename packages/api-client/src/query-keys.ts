@@ -87,6 +87,9 @@ export const queryKeys = {
     dashas: (userId: string, profileId: string, system: string, at: string | null) =>
       ['kundali', 'dashas', userId, profileId, system, at] as const,
     bala: (userId: string, profileId: string) => ['kundali', 'bala', userId, profileId] as const,
+    /** All sixteen vargas for one profile, one cache entry. */
+    vargas: (userId: string, profileId: string) => ['kundali', 'vargas', userId, profileId] as const,
+    bhavas: (userId: string, profileId: string) => ['kundali', 'bhavas', userId, profileId] as const,
     /** Account-independent: no user or profile in the key, because the answer does not depend on either. */
     capabilities: () => ['kundali', 'capabilities'] as const,
     /**
