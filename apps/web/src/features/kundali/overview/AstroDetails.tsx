@@ -12,7 +12,7 @@ import styles from './Overview.module.css';
  */
 export function AstroDetails({ overview }: { overview: KundaliOverview }) {
   const { t } = useTranslation();
-  const { dateTime } = useFormatters();
+  const { dateTimeWithYear } = useFormatters();
   const zone = overview.birthDetails.timeZoneId;
 
   const ascendant = resolveField(overview, 'ascendant', overview.ascendant, (value) => ({
@@ -32,7 +32,8 @@ export function AstroDetails({ overview }: { overview: KundaliOverview }) {
     value: t('kundali.overview.dashaValue', {
       lord: value.lord,
       level: value.level,
-      ends: dateTime(value.endUtc, zone),
+      // A Mahadasha spans years, so its end is meaningless without one.
+      ends: dateTimeWithYear(value.endUtc, zone),
     }),
   }));
 
@@ -45,25 +46,25 @@ export function AstroDetails({ overview }: { overview: KundaliOverview }) {
         <div className={styles.row}>
           <dt className={styles.term}>{t('kundali.overview.ascendant')}</dt>
           <dd className={styles.value}>
-            <FieldValue view={ascendant} label={t('kundali.overview.ascendant')} />
+            <FieldValue view={ascendant} />
           </dd>
         </div>
         <div className={styles.row}>
           <dt className={styles.term}>{t('kundali.overview.moonSign')}</dt>
           <dd className={styles.value}>
-            <FieldValue view={moon} label={t('kundali.overview.moonSign')} />
+            <FieldValue view={moon} />
           </dd>
         </div>
         <div className={styles.row}>
           <dt className={styles.term}>{t('kundali.overview.sunSign')}</dt>
           <dd className={styles.value}>
-            <FieldValue view={sun} label={t('kundali.overview.sunSign')} />
+            <FieldValue view={sun} />
           </dd>
         </div>
         <div className={styles.row}>
           <dt className={styles.term}>{t('kundali.overview.currentDasha')}</dt>
           <dd className={styles.value}>
-            <FieldValue view={dasha} label={t('kundali.overview.currentDasha')} />
+            <FieldValue view={dasha} />
           </dd>
         </div>
       </dl>

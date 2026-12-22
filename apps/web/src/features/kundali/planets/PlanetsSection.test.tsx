@@ -64,8 +64,27 @@ describe('KUN-08 planetary detail — the unsupported path is first class', () =
     renderWithProviders(<PlanetsSection section={planetsEnginePartial} />);
 
     const methods = screen.getByTestId('planet-methods');
-    expect(methods).toHaveTextContent('whole-sign');
+    expect(methods).toHaveTextContent('Houses use the whole-sign system');
     expect(methods).toHaveTextContent('parashari-full-partial');
+  });
+
+  it('labels the API house-system and ayanamsa codes instead of printing them raw', () => {
+    renderWithProviders(
+      <PlanetsSection
+        section={{
+          ...planetsEnginePartial,
+          houseSystem: 'WholeSign',
+          conventions: planetsEnginePartial.conventions && {
+            ...planetsEnginePartial.conventions,
+            ayanamsa: 'lahiri',
+          },
+        }}
+      />,
+    );
+
+    expect(screen.getByTestId('planet-methods')).toHaveTextContent('Houses use the whole-sign system');
+    expect(screen.getByTestId('planet-conventions')).toHaveTextContent('Lahiri ayanamsa');
+    expect(screen.queryByText(/WholeSign|lahiri/)).not.toBeInTheDocument();
   });
 
   it('states the calculation provenance when the payload carries it', () => {

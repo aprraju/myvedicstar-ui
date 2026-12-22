@@ -141,3 +141,30 @@ describe('KUN-12 Shadbala — honest empty and accessibility states', () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 });
+
+describe('KUN-12 Shadbala — component values are formatted like the totals', () => {
+  it('rounds a long float to three places instead of printing every digit', () => {
+    const [sun] = balaWithChestaWithheld.shadbala;
+    if (!sun) throw new Error('fixture has a Sun row');
+    renderWithProviders(
+      <BalaSection
+        section={{
+          ...balaWithChestaWithheld,
+          shadbala: [
+            {
+              ...sun,
+              components: { ...sun.components, sthana: 0.5765873508358829, kala: 1 },
+              total: 1.5765873,
+            },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByTestId('cell-Sun-sthana')).toHaveTextContent(/^0\.577$/);
+    // A whole number stays whole: rounding is to at most three places, not padded to three.
+    expect(screen.getByTestId('cell-Sun-kala')).toHaveTextContent(/^1$/);
+    expect(within(screen.getByTestId('shadbala-row-Sun')).getByText(/1\.577 rupas/)).toBeInTheDocument();
+    expect(screen.queryByText(/0\.5765873508358829/)).not.toBeInTheDocument();
+  });
+});

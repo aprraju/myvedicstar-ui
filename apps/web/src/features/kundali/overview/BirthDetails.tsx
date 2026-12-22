@@ -15,7 +15,7 @@ import styles from './Overview.module.css';
  */
 export function BirthDetails({ details }: { details: BirthDetailsData }) {
   const { t } = useTranslation();
-  const { date } = useFormatters();
+  const { fullDate } = useFormatters();
 
   return (
     <section className={styles.section} aria-labelledby="kundali-birth-heading">
@@ -29,7 +29,7 @@ export function BirthDetails({ details }: { details: BirthDetailsData }) {
         </div>
         <div className={styles.row}>
           <dt className={styles.term}>{t('kundali.overview.birthDate')}</dt>
-          <dd className={styles.value}>{date(details.birthDate)}</dd>
+          <dd className={styles.value}>{fullDate(details.birthDate)}</dd>
         </div>
         <div className={styles.row}>
           <dt className={styles.term}>{t('kundali.overview.birthTime')}</dt>
