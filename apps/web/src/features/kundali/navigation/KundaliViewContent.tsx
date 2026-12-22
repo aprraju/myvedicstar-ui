@@ -6,6 +6,7 @@ import { type DetailsSectionKey, KundaliDetailsSections } from '../details/Kunda
 import { KundaliInterpretations } from '../interpretations/KundaliInterpretations';
 import { KpPage } from '../kp/KpPage';
 import { type KundaliSectionKey, KundaliSections } from '../KundaliSections';
+import { KundaliDashboard } from '../overview/dashboard/KundaliDashboard';
 import { KundaliReports } from '../reports/KundaliReports';
 import { DivisionalPage } from '../vargas/DivisionalPage';
 import { LagnaChandraCharts } from '../vargas/LagnaChandraCharts';
@@ -58,7 +59,7 @@ const details =
  * page lists only sections that exist: a view id with no entry here is not offered in the menu.
  */
 export const KUNDALI_VIEW_CONTENT: Partial<Record<KundaliViewId, (ctx: KundaliViewContext) => ReactNode>> = {
-  overview: sections('overview'),
+  overview: (ctx) => <KundaliDashboard profileId={ctx.profileId} />,
   basic: details('basic', 'avakhada'),
   charts: (ctx) => (
     <>
@@ -84,6 +85,7 @@ export const KUNDALI_VIEW_CONTENT: Partial<Record<KundaliViewId, (ctx: KundaliVi
   // One long page with every section, for reading straight through or printing.
   all: (ctx) => (
     <>
+      <KundaliDashboard profileId={ctx.profileId} />
       {details('basic', 'avakhada')(ctx)}
       <KundaliSections profileId={ctx.profileId} timeZoneId={ctx.timeZoneId} />
       <DivisionalPage profileId={ctx.profileId} />

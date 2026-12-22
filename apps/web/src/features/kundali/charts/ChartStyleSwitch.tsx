@@ -1,5 +1,6 @@
 import type { ChartStyle } from '@myvedicstar/contracts';
 import { chartStyleValues } from '@myvedicstar/contracts';
+import { useId } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import styles from './Charts.module.css';
@@ -14,7 +15,7 @@ import styles from './Charts.module.css';
 export function ChartStyleSwitch({
   style,
   onChange,
-  name = 'chart-style',
+  name,
 }: {
   style: ChartStyle;
   onChange: (next: ChartStyle) => void;
@@ -22,6 +23,9 @@ export function ChartStyleSwitch({
   name?: string;
 }) {
   const { t } = useTranslation();
+  // Unique per switch unless the caller names the group: the overview and the Charts page can both be on one page.
+  const generated = useId();
+  const group = name ?? generated;
 
   return (
     <fieldset className={styles.switcher}>
@@ -30,7 +34,7 @@ export function ChartStyleSwitch({
         <label key={option} className={styles.switcherOption}>
           <input
             type="radio"
-            name={name}
+            name={group}
             value={option}
             checked={style === option}
             onChange={() => onChange(option)}

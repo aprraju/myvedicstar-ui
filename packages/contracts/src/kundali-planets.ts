@@ -96,10 +96,33 @@ export const planetDetailSchema = z.object({
   /** Localizable relationship keys, e.g. `friendly`, `neutral`, `enemy` — codes, not prose. */
   relationships: z.array(z.string().min(1)).optional(),
   aspects: z.array(planetAspectSchema).optional(),
+  /** Ruler of the occupied sign (BPHS rulership). A lookup the server makes; absent when the sign is. */
+  signLord: planetSchema.optional(),
+  /** Vimshottari lord of the occupied nakshatra; absent when the nakshatra is. */
+  nakshatraLord: planetSchema.optional(),
+  /** Whole-sign houses this planet lords, counted from the Lagna. Absent without a Lagna; empty for the nodes. */
+  lordOfHouses: z.array(z.number().int().min(1).max(12)).optional(),
+  /** Whole-sign houses this planet fully aspects (Parashari), counted from the Lagna. Absent without a Lagna. */
+  aspectedHouses: z.array(z.number().int().min(1).max(12)).optional(),
   /** Why a fact in THIS row is missing. Paths are planet-relative; see the section note above. */
   unsupported: z.array(unsupportedEntrySchema),
 });
 export type PlanetDetail = z.infer<typeof planetDetailSchema>;
+
+/**
+ * The Lagna as the first row of a planet table. The whole row is absent when the server withheld the ascendant (no
+ * exact birth time, or the reference gate did not pass), so the table never shows a guessed Lagna.
+ */
+export const lagnaDetailSchema = z.object({
+  longitude: z.number().min(0).lt(360),
+  sign: z.string().min(1),
+  degreeInSign: z.number().min(0).lt(30),
+  nakshatra: z.string().min(1),
+  pada: z.number().int().min(1).max(4),
+  signLord: planetSchema,
+  nakshatraLord: planetSchema,
+});
+export type LagnaDetail = z.infer<typeof lagnaDetailSchema>;
 
 export const kundaliPlanetsSchema = z.object({
   /** Named method, e.g. `whole-sign`. Required: AC2 forbids showing houses without naming the method. */
@@ -107,6 +130,8 @@ export const kundaliPlanetsSchema = z.object({
   /** Named method, e.g. `parashari-full-partial`. Required, for the same reason. */
   aspectMethod: z.string().min(1),
   planets: z.array(planetDetailSchema),
+  /** The Lagna's row; absent when the ascendant was withheld. */
+  ascendant: lagnaDetailSchema.optional(),
   /** Provenance for the section's calculation settings, snapshot at computation time. */
   conventions: z
     .object({

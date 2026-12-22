@@ -1,9 +1,9 @@
-import { type ChartStyle, type KundaliVargas, shodashvargaValues } from '@myvedicstar/contracts';
-import { useState } from 'react';
+import { type KundaliVargas, shodashvargaValues } from '@myvedicstar/contracts';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { ChartStyleSwitch } from '../charts/ChartStyleSwitch';
 import { ChartView } from '../charts/ChartView';
+import { useChartStyle } from '../charts/useChartStyle';
 import { LazyMount } from './LazyMount';
 import { ShodashvargaTable } from './ShodashvargaTable';
 import styles from './Vargas.module.css';
@@ -18,7 +18,7 @@ const isVarga = (value: string): value is Varga => (shodashvargaValues as readon
  */
 export function VargasSection({ section }: { section: KundaliVargas }) {
   const { t } = useTranslation();
-  const [style, setStyle] = useState<ChartStyle>('north-indian');
+  const [style, setStyle] = useChartStyle();
 
   return (
     <section className={styles.section} aria-labelledby="kundali-vargas-heading">

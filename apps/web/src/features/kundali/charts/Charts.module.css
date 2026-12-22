@@ -219,3 +219,34 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
 }
+
+/* Graha glyphs: the degree and the retrograde/combust markers sit as small raised text beside the glyph. */
+.glyphDegree {
+  font-size: 1.8px;
+  fill: var(--color-text-secondary);
+}
+
+.glyphMarker {
+  font-size: 1.8px;
+  font-weight: 700;
+  fill: var(--color-primary);
+}
+
+.legend {
+  margin: var(--space-xxs) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.tableDisclosure {
+  margin-block-start: var(--space-xs);
+  font-size: var(--font-size-sm);
+}
+
+.tableDisclosure > summary {
+  min-block-size: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+}

@@ -13,6 +13,7 @@ import { useYogas } from './yogas/useYogas';
 
 /** The Rashi chart, which the charts section opens on. */
 const DEFAULT_CHART_DIVISIONS = 1;
+const NAVAMSA_DIVISIONS = 9;
 
 /**
  * Starts every section request for the profile named in the URL while the profile list is still loading, so a reload
@@ -25,6 +26,8 @@ export function KundaliPrefetch({ profileId, system }: { profileId: string; syst
   useOverview(profileId);
   usePlanets(profileId);
   useChart(profileId, DEFAULT_CHART_DIVISIONS);
+  // The overview draws the Navamsa beside the Rashi chart.
+  useChart(profileId, NAVAMSA_DIVISIONS);
   useBala(profileId);
   useYogas(profileId);
   useAshtakavarga(profileId);

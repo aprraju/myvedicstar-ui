@@ -1,10 +1,10 @@
-import type { ChartStyle, DivisionalChartResponse, KundaliVargas } from '@myvedicstar/contracts';
-import { useState } from 'react';
+import type { DivisionalChartResponse, KundaliVargas } from '@myvedicstar/contracts';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { AssessmentHost } from '../assessment/AssessmentHost';
 import { ChartStyleSwitch } from '../charts/ChartStyleSwitch';
 import { ChartView } from '../charts/ChartView';
+import { useChartStyle } from '../charts/useChartStyle';
 import { useVargas } from './useVargas';
 import styles from './Vargas.module.css';
 
@@ -18,7 +18,7 @@ export function chandraChart(rasi: DivisionalChartResponse): DivisionalChartResp
 
 function LagnaChandraBody({ section }: { section: KundaliVargas }) {
   const { t } = useTranslation();
-  const [style, setStyle] = useState<ChartStyle>('north-indian');
+  const [style, setStyle] = useChartStyle();
   const rasi = section.vargas.find((varga) => varga.divisional === 'D1');
   const chandra = rasi ? chandraChart(rasi) : null;
 
