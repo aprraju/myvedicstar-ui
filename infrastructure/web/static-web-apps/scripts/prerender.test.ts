@@ -106,6 +106,14 @@ describe('prerender', () => {
     expect(html).toContain('<link rel="modulepreload" crossorigin href="/assets/zod-bbb222.js" />');
   });
 
+  it('requests the runtime config with the entry script instead of after it has run', () => {
+    const out = fakeBuild();
+    prerenderPublicPages(out, site);
+    const html = readFileSync(join(out, 'about', 'index.html'), 'utf8');
+    expect(html).toContain('<link rel="preload" href="/config.json" as="fetch" crossorigin />');
+    expect(html.indexOf('/config.json')).toBeLessThan(html.indexOf('<script type="module"'));
+  });
+
   it('fails when the shell references an asset missing from the build', () => {
     const out = fakeBuild();
     rmSync(join(out, 'assets', 'zod-bbb222.js'));

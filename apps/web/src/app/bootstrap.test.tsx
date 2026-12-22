@@ -33,6 +33,14 @@ describe('bootstrap', () => {
     expect(screen.queryByText(/could not start/i)).not.toBeInTheDocument();
   });
 
+  it('opens the connection to the API gateway as soon as the configuration is known', async () => {
+    serveConfig(HttpResponse.json({ environment: 'test', apiBaseUrl: `${TEST_API_BASE_URL}/api/v1` }));
+    await start();
+    const link = document.head.querySelector<HTMLLinkElement>('link[rel="preconnect"]');
+    expect(link?.href).toBe(`${new URL(TEST_API_BASE_URL).origin}/`);
+    expect(link?.crossOrigin).toBe('anonymous');
+  });
+
   it.each([
     [
       'invalid',

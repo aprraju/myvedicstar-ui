@@ -227,3 +227,42 @@ export const balaFromStarEngine: KundaliBala = {
     { path: 'BhavaBala/10', reason: 'requires-planetary-latitude' },
   ],
 };
+
+/** A complete planet with the full breakdown: sub-parts in virupas, rank and Ishta / Kashta Phala (synthetic). */
+const [moonComplete] = balaComplete.shadbala;
+if (!moonComplete) throw new Error('fixture must contain the Moon row');
+
+export const balaWithBreakdown: KundaliBala = {
+  ...balaComplete,
+  shadbala: [
+    {
+      ...moonComplete,
+      componentParts: {
+        sthana: [
+          { name: 'uchcha', virupas: 30 },
+          { name: 'saptavargaja', virupas: 30 },
+          { name: 'ojayugma', virupas: 15 },
+          { name: 'kendradi', virupas: 15 },
+          { name: 'drekkana', virupas: 0 },
+        ],
+        kala: [
+          { name: 'natonnata', virupas: 12 },
+          { name: 'paksha', virupas: 40 },
+          { name: 'tribhaga', virupas: 0 },
+          { name: 'abda', virupas: 0 },
+          { name: 'masa', virupas: 0 },
+          { name: 'vara', virupas: 0 },
+          { name: 'hora', virupas: 0 },
+          { name: 'ayana', virupas: 20 },
+        ],
+      },
+      rank: 1,
+      ishtaPhala: 31.62,
+      kashtaPhala: 24.49,
+    },
+  ],
+  bhavaBala: [
+    { house: 1, components: { adhipati: 5.2, dig: 0.4, drishti: 0.1 }, total: 5.7, rank: 1 },
+    { house: 2, components: { adhipati: 4.8, dig: 0.3, drishti: 0 }, total: 5.1, rank: 2 },
+  ],
+};

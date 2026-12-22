@@ -161,3 +161,15 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
 }
+
+/* Breakdown table: component totals stand out from their sub-parts, which are indented beneath them. */
+.strongRow th,
+.strongRow td {
+  font-weight: 600;
+}
+
+.subRow {
+  padding-inline-start: var(--space-md);
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}

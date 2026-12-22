@@ -12,6 +12,8 @@
     <meta name="theme-color" content="#13151A" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>My Vedic Star</title>
+    <!-- Everything at start-up waits for /config.json: fetch it with the entry script, not after the entry has run. -->
+    <link rel="preload" href="/config.json" as="fetch" crossorigin />
   </head>
   <body>
     <noscript>My Vedic Star needs JavaScript to show your Panchang.</noscript>

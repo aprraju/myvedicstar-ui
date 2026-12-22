@@ -229,6 +229,7 @@ export function renderPage(options: {
     <meta name="theme-color" content="#FBFAF7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#13151A" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/config.json" as="fetch" crossorigin />
 ${stylesheets.map((href) => `    <link rel="stylesheet" href="${escapeHtml(href)}" />\n`).join('')}    <script type="application/ld+json">${structuredData}</script>
     <script type="module" crossorigin src="${escapeHtml(script)}"></script>
 ${modulePreloads.map((href) => `    <link rel="modulepreload" crossorigin href="${escapeHtml(href)}" />\n`).join('')}  </head>

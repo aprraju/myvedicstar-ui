@@ -6,13 +6,14 @@ import { DEFAULT_AUTHENTICATED_PATH, routes } from '../../shared/routing/paths';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { RouteErrorPage } from '../pages/RouteErrorPage';
 import { StartupFallback } from '../pages/StartupFallback';
+import { routeModules } from './route-modules';
 import { SiteLayout } from './SiteLayout';
 
 const handle = (screen: string, titleKey: RouteHandle['titleKey']): RouteHandle => ({ screen, titleKey });
 
 /** Wraps a lazily loaded page in ProtectedRoute (loaded in the same chunk as the auth feature). */
 const protectedPage = (load: () => Promise<ComponentType>) => async () => {
-  const [{ ProtectedRoute }, Page] = await Promise.all([import('../../features/auth'), load()]);
+  const [{ ProtectedRoute }, Page] = await Promise.all([routeModules.auth(), load()]);
   return {
     Component: () => (
       <ProtectedRoute>
@@ -37,57 +38,57 @@ export const appRoutes: RouteObject[] = [
       {
         path: routes.home,
         handle: handle('Home', 'pages.home.title'),
-        lazy: async () => ({ Component: (await import('../../features/home')).HomePage }),
+        lazy: async () => ({ Component: (await routeModules.home()).HomePage }),
       },
       {
         path: routes.about,
         handle: handle('About', 'pages.about.title'),
-        lazy: async () => ({ Component: (await import('../../features/content')).AboutPage }),
+        lazy: async () => ({ Component: (await routeModules.content()).AboutPage }),
       },
       {
         path: routes.howItWorks,
         handle: handle('HowItWorks', 'pages.howItWorks.title'),
-        lazy: async () => ({ Component: (await import('../../features/content')).HowItWorksPage }),
+        lazy: async () => ({ Component: (await routeModules.content()).HowItWorksPage }),
       },
       {
         path: routes.privacy,
         handle: handle('Privacy', 'pages.privacy.title'),
-        lazy: async () => ({ Component: (await import('../../features/content')).PrivacyPage }),
+        lazy: async () => ({ Component: (await routeModules.content()).PrivacyPage }),
       },
       {
         path: routes.terms,
         handle: handle('Terms', 'pages.terms.title'),
-        lazy: async () => ({ Component: (await import('../../features/content')).TermsPage }),
+        lazy: async () => ({ Component: (await routeModules.content()).TermsPage }),
       },
       {
         path: routes.disclaimer,
         handle: handle('Disclaimer', 'pages.disclaimer.title'),
-        lazy: async () => ({ Component: (await import('../../features/content')).DisclaimerPage }),
+        lazy: async () => ({ Component: (await routeModules.content()).DisclaimerPage }),
       },
       {
         path: routes.cookies,
         handle: handle('Cookies', 'pages.cookies.title'),
-        lazy: async () => ({ Component: (await import('../../features/content')).CookiePolicyPage }),
+        lazy: async () => ({ Component: (await routeModules.content()).CookiePolicyPage }),
       },
       {
         path: routes.accessibility,
         handle: handle('Accessibility', 'pages.accessibility.title'),
-        lazy: async () => ({ Component: (await import('../../features/content')).AccessibilityPage }),
+        lazy: async () => ({ Component: (await routeModules.content()).AccessibilityPage }),
       },
       {
         path: routes.contact,
         handle: handle('Contact', 'pages.contact.title'),
-        lazy: async () => ({ Component: (await import('../../features/contact')).ContactPage }),
+        lazy: async () => ({ Component: (await routeModules.contact()).ContactPage }),
       },
       {
         path: routes.help,
         handle: handle('Help', 'pages.help.title'),
-        lazy: async () => ({ Component: (await import('../../features/content')).HelpPage }),
+        lazy: async () => ({ Component: (await routeModules.content()).HelpPage }),
       },
       {
         path: routes.authCallback,
         handle: handle('AuthCallback', 'pages.authCallback.title'),
-        lazy: async () => ({ Component: (await import('../../features/auth')).AuthCallbackPage }),
+        lazy: async () => ({ Component: (await routeModules.auth()).AuthCallbackPage }),
       },
       {
         // The old Today page: links and bookmarks open Home (the Panchang page).
@@ -97,38 +98,38 @@ export const appRoutes: RouteObject[] = [
       {
         path: routes.calendar,
         handle: handle('Calendar', 'nav.calendar'),
-        lazy: protectedPage(async () => (await import('../../features/calendar')).CalendarPage),
+        lazy: protectedPage(async () => (await routeModules.calendar()).CalendarPage),
       },
       {
         path: routes.kundali,
         handle: handle('Kundali', 'pages.kundali.title'),
-        lazy: protectedPage(async () => (await import('../../features/kundali')).KundaliPage),
+        lazy: protectedPage(async () => (await routeModules.kundali()).KundaliPage),
       },
       {
         // Opened from the account menu; settings ship in Phase 5.
         path: routes.settings,
         handle: handle('Settings', 'nav.settings'),
-        lazy: protectedPage(async () => (await import('../../features/settings/SettingsPage')).SettingsPage),
+        lazy: protectedPage(async () => (await routeModules.settings()).SettingsPage),
       },
       {
         path: routes.profile,
         handle: handle('Profile', 'nav.profile'),
-        lazy: protectedPage(async () => (await import('../../features/profile/ProfilePage')).ProfilePage),
+        lazy: protectedPage(async () => (await routeModules.profile()).ProfilePage),
       },
       {
         path: routes.astroProfiles,
         handle: handle('VedicProfiles', 'nav.vedicProfiles'),
-        lazy: protectedPage(async () => (await import('../../features/vedic-profiles')).VedicProfilesPage),
+        lazy: protectedPage(async () => (await routeModules.vedicProfiles()).VedicProfilesPage),
       },
       {
         path: routes.festivals,
         handle: handle('Festivals', 'nav.festivals'),
-        lazy: protectedPage(async () => (await import('../../features/festivals')).FestivalsPage),
+        lazy: protectedPage(async () => (await routeModules.festivals()).FestivalsPage),
       },
       {
         path: routes.goodTime,
         handle: handle('GoodTime', 'home.findGoodTime'),
-        lazy: protectedPage(async () => (await import('../../features/good-time')).GoodTimePage),
+        lazy: protectedPage(async () => (await routeModules.goodTime()).GoodTimePage),
       },
       { path: '*', handle: handle('NotFound', 'pages.notFound.title'), element: <NotFoundPage /> },
     ],
