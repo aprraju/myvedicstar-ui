@@ -166,3 +166,106 @@
     font-size: var(--font-size-xs);
   }
 }
+
+/* --- Sarvashtakavarga chart: bindu badges, strong/weak from the server's weakSigns --- */
+
+.sarvaFigure {
+  margin: 0 0 var(--space-md);
+}
+
+.sarvaSvg {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 22rem;
+  block-size: auto;
+  margin: 0 auto var(--space-xs);
+}
+
+.sarvaFrame,
+.sarvaCell {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 0.5;
+}
+
+.sarvaSign {
+  font-family: var(--font-sans);
+  font-size: 3.2px;
+  fill: var(--color-text-secondary);
+}
+
+.badge-strong {
+  fill: var(--color-favorable-surface);
+  stroke: var(--color-favorable);
+  stroke-width: 0.6;
+}
+
+.badge-weak {
+  fill: var(--color-caution-surface);
+  stroke: var(--color-caution);
+  stroke-width: 0.6;
+}
+
+.badge-neutral {
+  fill: var(--color-surface-subtle);
+  stroke: var(--color-border-strong);
+  stroke-width: 0.6;
+}
+
+.badgeText {
+  font-family: var(--font-sans);
+  font-size: 4.2px;
+  font-weight: 600;
+  fill: var(--color-text-primary);
+}
+
+.sarvaLegend {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+.legend-strong,
+.legend-weak {
+  display: inline-block;
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-md);
+}
+
+.legend-strong {
+  border: 1px solid var(--color-favorable);
+  background: var(--color-favorable-surface);
+}
+
+.legend-weak {
+  border: 1px solid var(--color-caution);
+  background: var(--color-caution-surface);
+}
+
+/* --- Prastharashtakavarga --- */
+
+.prastara {
+  margin: var(--space-md) 0 0;
+}
+
+.subheading {
+  margin: 0 0 var(--space-xs);
+  font-size: var(--font-size-md);
+}
+
+.prastaraItem {
+  margin: 0 0 var(--space-xs);
+}
+
+.prastaraItem > summary {
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+}
+
+.tableScroll {
+  overflow-x: auto;
+}
+
+.totalRow {
+  font-weight: 600;
+}

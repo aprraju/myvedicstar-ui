@@ -21,6 +21,8 @@ export interface AshtakavargaValues {
   grandTotal: number;
   maxBindu: number;
   weakSigns: readonly Sign[];
+  /** True when the server stated a strength threshold (it sends `weakSigns`, possibly empty). */
+  strongThresholdKnown: boolean;
 }
 
 const planetOrder: AshtakavargaPlanet[] = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'];
@@ -50,6 +52,7 @@ export function toValues(payload: KundaliAshtakavarga): AshtakavargaValues | nul
     grandTotal: totals.grandTotal,
     maxBindu,
     weakSigns: payload.weakSigns ?? [],
+    strongThresholdKnown: payload.weakSigns !== undefined,
   };
 }
 
