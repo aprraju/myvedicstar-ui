@@ -867,7 +867,7 @@ export const en = {
       shadbalaTitle: 'Shadbala — planetary strength',
       bhavaTitle: 'Bhava Bala — house strength',
       shadbalaCaption: 'Shadbala components and totals by planet',
-      bhavaCaption: 'Bhava Bala totals by house',
+      bhavaCaption: 'Bhava Bala components and totals by house',
       shadbalaTableLabel: 'Shadbala table, scrollable horizontally',
       bhavaTableLabel: 'Bhava Bala table, scrollable horizontally',
       valueWithUnit: '{value} {unit}',
@@ -897,6 +897,15 @@ export const en = {
         chesta: 'Chesta',
         naisargika: 'Naisargika',
         drik: 'Drik',
+        /** Sub-parts the engine can name as withheld: Kendradi is part of Sthana, Yuddha of Kala. */
+        kendradi: 'Kendradi',
+        yuddha: 'Yuddha (planetary war)',
+      },
+      /** Bhava Bala's three components. A separate namespace: Bhava Dig is not the planetary Dig Bala. */
+      bhavaComponent: {
+        adhipati: 'Lord (Adhipati)',
+        dig: 'Directional (Dig)',
+        drishti: 'Aspects (Drishti)',
       },
       column: {
         planet: 'Planet',

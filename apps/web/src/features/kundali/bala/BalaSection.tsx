@@ -10,7 +10,10 @@ import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider
 import { useFormatters } from '../../../shared/i18n/useFormatters';
 import { AssessmentSection } from '../assessment/AssessmentSection';
 import styles from './Bala.module.css';
-import { componentLabel, componentView, StrengthBar } from './StrengthBar';
+import { bhavaComponentLabel, componentLabel, componentView, StrengthBar } from './StrengthBar';
+
+/** Bhava Bala's components in their classical order (BPHS 27.26-29); anything else follows in arrival order. */
+const BHAVA_COMPONENT_ORDER = ['adhipati', 'dig', 'drishti'] as const;
 
 /**
  * KUN-12: Shadbala and Bhava Bala.
@@ -47,6 +50,18 @@ export function BalaSection({ section }: { section: KundaliBala }) {
     ...componentColumns.filter(
       (component) => !(CLASSICAL_SHADBALA_COMPONENTS as readonly string[]).includes(component),
     ),
+  ];
+
+  // Same union rule for the houses: a house lacking a component leaves its own cell empty, not a shifted row.
+  const bhavaSeen = section.bhavaBala.reduce<string[]>((columns, entry) => {
+    for (const component of Object.keys(entry.components)) {
+      if (!columns.includes(component)) columns.push(component);
+    }
+    return columns;
+  }, []);
+  const bhavaColumns = [
+    ...BHAVA_COMPONENT_ORDER.filter((component) => bhavaSeen.includes(component)),
+    ...bhavaSeen.filter((component) => !(BHAVA_COMPONENT_ORDER as readonly string[]).includes(component)),
   ];
 
   return (
@@ -193,13 +208,27 @@ export function BalaSection({ section }: { section: KundaliBala }) {
                     <thead>
                       <tr>
                         <th scope="col">{t('kundali.bala.column.house')}</th>
+                        {bhavaColumns.map((component) => (
+                          <th key={component} scope="col">
+                            {bhavaComponentLabel(translator, component)}
+                          </th>
+                        ))}
                         <th scope="col">{t('kundali.bala.column.total')}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {section.bhavaBala.map((entry) => (
-                        <tr key={entry.house}>
+                        <tr key={entry.house} data-testid={`bhava-row-${entry.house}`}>
                           <th scope="row">{t('kundali.bala.house', { house: entry.house })}</th>
+                          {bhavaColumns.map((component) => {
+                            const value = entry.components[component];
+                            return (
+                              <td key={component} data-testid={`bhava-cell-${entry.house}-${component}`}>
+                                {/* A component the engine did not send is absent, not zero. */}
+                                {value === undefined ? '—' : decimal(value)}
+                              </td>
+                            );
+                          })}
                           <td>
                             {t('kundali.bala.valueWithUnit', { value: entry.total, unit: section.unit })}
                           </td>
