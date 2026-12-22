@@ -106,6 +106,9 @@ export const queryKeys = {
       ['kundali', 'ashtakavarga', userId, profileId] as const,
     /** KUN-13. Alerts are per profile and per user, like every other section read. */
     transits: (userId: string, profileId: string) => ['kundali', 'transits', userId, profileId] as const,
+    kp: (userId: string, profileId: string) => ['kundali', 'kp', userId, profileId] as const,
+    kpRulingPlanets: (latitude: number, longitude: number, timezoneId: string, at: string) =>
+      ['kundali', 'kp-ruling-planets', latitude, longitude, timezoneId, at] as const,
     remedies: (userId: string, profileId: string) => ['kundali', 'remedies', userId, profileId] as const,
     varshaphal: (userId: string, profileId: string) => ['kundali', 'varshaphal', userId, profileId] as const,
     alerts: (userId: string, profileId: string) => ['kundali', 'alerts', userId, profileId] as const,
