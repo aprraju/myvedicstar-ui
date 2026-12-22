@@ -101,6 +101,8 @@ describe('DashasSection — KUN-09 timeline', () => {
     // Rendered in Asia/Kolkata: 2042-03-01T00:00Z is 05:30 the same day there, not 00:00.
     expect(timelineRegion).toHaveTextContent(/5:30\sAM/);
     expect(timelineRegion).toHaveTextContent('Asia/Kolkata');
+    // A mahadasha spans years, so its dates carry the year: without it a 20-year period reads "Mar 1 – Mar 1".
+    expect(timelineRegion).toHaveTextContent(/Mar 1, 2042/);
   });
 
   it('marks the period path the server resolved, not one derived from the browser clock', async () => {

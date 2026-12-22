@@ -30,8 +30,8 @@ export function KundaliSections({ profileId, timeZoneId }: { profileId: string; 
   const ashtakavarga = useAshtakavarga(profileId);
   const transits = useTransits(profileId);
   const remedies = useRemedies(profileId);
-  // KUN-14: the engine has no Varshaphal yet. This section renders the server's capability gap by default; it becomes a
-  // chart only if a payload reports `computed`, and nothing here can construct one (ui#123).
+  // KUN-14: the annual chart, or the server's capability gap. It becomes a chart only when the payload reports
+  // `computed`, and nothing here can construct one (ui#123).
   const varshaphal = useVarshaphal(profileId);
 
   return (

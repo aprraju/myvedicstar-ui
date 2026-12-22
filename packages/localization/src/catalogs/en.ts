@@ -938,12 +938,32 @@ export const en = {
       capabilityGap:
         'The annual chart is not available: the calculation does not yet produce Varshaphal, so no annual chart is shown here rather than one derived on this device. {reason}',
       unavailable: 'The annual chart has not been received yet.',
-      annualYear: 'Hindu solar year {year}.',
+      annualYear: "Varsha year {year}: the chart cast for the Sun's return to its birth position.",
+      ascendant: 'Annual ascendant: {value}.',
       caption: 'Annual chart values as computed by the calculation service.',
       column: { path: 'Value', value: 'Result' },
       withheld: {
         label: 'Values the calculation did not provide',
         item: '{path} was not provided ({reason}).',
+      },
+      /** Labels for the engine's own value paths. A path with no label here is shown as the engine wrote it. */
+      path: {
+        returnInstant: 'Solar return (UTC)',
+        completedYears: 'Completed years',
+        natalSun: 'Natal Sun (sidereal)',
+        ayanamsa: 'Ayanamsa',
+        ascendant: 'Annual ascendant',
+        muntha: 'Muntha',
+        yearLord: 'Lord of the year',
+        sun: 'Sun at the return',
+        moon: 'Moon at the return',
+        mars: 'Mars at the return',
+        mercury: 'Mercury at the return',
+        jupiter: 'Jupiter at the return',
+        venus: 'Venus at the return',
+        saturn: 'Saturn at the return',
+        rahu: 'Rahu at the return',
+        ketu: 'Ketu at the return',
       },
     },
 
@@ -974,66 +994,6 @@ export const en = {
         notEvaluated: 'Not evaluated — an input was missing',
         withheld: 'Withheld — a capability gap',
         unknownCode: 'Unrecognised status — the catalogue may have changed',
-      },
-    },
-    compare: {
-      title: 'Ashtakoota — {a} and {b}',
-      /** The section's own name, used by the capability-gap state where there is no pair to name yet. */
-      sectionTitle: 'Ashtakoota comparison',
-      pickerTitle: 'Compare two Astro Profiles',
-      pickerHint: 'Choose two different profiles. Nothing is scored here until the calculation is available.',
-      firstProfile: 'First Astro Profile',
-      secondProfile: 'Second Astro Profile',
-      pickerPlaceholder: 'Choose an Astro Profile',
-      sameProfile: 'Choose a different profile for each side of the comparison.',
-      needTwoProfiles:
-        'A comparison needs two Astro Profiles. Create another profile to compare these charts.',
-      foreignProfile:
-        'One of these profiles is no longer available to you, so no comparison is shown. Choose profiles you own.',
-      selectBoth: 'Choose both Astro Profiles to see how they compare.',
-      compareLoading: 'Comparing these two Astro Profiles…',
-      /**
-       * The capability-gap statement, worded the same way Varshaphal's is: it names the CALCULATION as the missing piece
-       * rather than saying "no results", because the absence is a gap in what the API publishes, not a gap in these two
-       * profiles' own records. A comparison that is missing is not a comparison of zero.
-       */
-      notSupported:
-        'The comparison is not available: the capability boundary does not yet declare Ashtakoota comparison, so no comparison is shown here rather than one derived on this device.',
-      notFound:
-        'One of these Astro Profiles could not be found, so no comparison is shown. Choose profiles you own.',
-      loadFailed: "The comparison couldn't be loaded right now.",
-      retry: 'Try again',
-      partial:
-        'Some categories could not be determined for these profiles, so no total is shown. Each one below says why.',
-      sideA: 'First profile',
-      sideB: 'Second profile',
-      tableLabel: 'Ashtakoota comparison table, scrollable horizontally',
-      caption: 'Ashtakoota category scores comparing {a} with {b}.',
-      column: {
-        category: 'Category',
-        score: 'Score',
-      },
-      total: 'Total',
-      scoreOf: '{score} of {max}',
-      cannotDetermine: 'Cannot be determined ({reason})',
-      totalIndeterminate: 'Cannot be determined while any category is indeterminate',
-      contractUnavailable:
-        'A comparison cannot be shown yet. The calculation this depends on has not been published, so nothing is displayed in its place.',
-      category: {
-        varna: 'Varna',
-        vashya: 'Vashya',
-        tara: 'Tara',
-        yoni: 'Yoni',
-        grahaMaitri: 'Graha Maitri',
-        gana: 'Gana',
-        bhakoot: 'Bhakoot',
-        nadi: 'Nadi',
-      },
-      reason: {
-        birthTimeUnknown: 'the birth time is unknown',
-        birthTimeApproximate: 'the birth time is only approximate',
-        outsideTradition: 'the tradition in use does not define this category',
-        unknown: 'no reason was given',
       },
     },
     caching: {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { VarshaphalResponse } from './kundali-varshaphal';
-import { varshaphalResponseSchema, varshaphalState } from './kundali-varshaphal';
+import { VARSHAPHAL_ASCENDANT_PATH, varshaphalResponseSchema, varshaphalState } from './kundali-varshaphal';
 
 /**
  * Contract guards for the Varshaphal capability-gap surface (ui#123).
@@ -85,6 +85,19 @@ describe('Varshaphal contract — the gap is a state, never an empty chart', () 
 
   it('rejects an unknown extra key on the chart instead of silently ignoring it', () => {
     const payload = { ...computedPayload(), chart: { ...computedPayload().chart, annualPositions: [] } };
+    expect(varshaphalResponseSchema.safeParse(payload).success).toBe(false);
+  });
+
+  it('accepts a chart whose annual ascendant is withheld by name, with a reason', () => {
+    const payload = computedPayload();
+    delete (payload.chart as { annualAscendant?: string }).annualAscendant;
+    payload.chart.withheld = [{ path: VARSHAPHAL_ASCENDANT_PATH, reason: 'unvalidated-reference' }];
+    expect(varshaphalResponseSchema.safeParse(payload).success).toBe(true);
+  });
+
+  it('rejects a chart that lacks an annual ascendant without saying why', () => {
+    const payload = computedPayload();
+    delete (payload.chart as { annualAscendant?: string }).annualAscendant;
     expect(varshaphalResponseSchema.safeParse(payload).success).toBe(false);
   });
 });
