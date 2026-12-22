@@ -5,6 +5,7 @@ import { BhavasPage } from '../bhavas/BhavasPage';
 import { DashasSection } from '../dashas/DashasSection';
 import { type DetailsSectionKey, KundaliDetailsSections } from '../details/KundaliDetailsSections';
 import { KundaliInterpretations } from '../interpretations/KundaliInterpretations';
+import { JaiminiPage } from '../jaimini/JaiminiPage';
 import { KpPage } from '../kp/KpPage';
 import { type KundaliSectionKey, KundaliSections } from '../KundaliSections';
 import { KundaliDashboard } from '../overview/dashboard/KundaliDashboard';
@@ -79,9 +80,14 @@ export const KUNDALI_VIEW_CONTENT: Partial<Record<KundaliViewId, (ctx: KundaliVi
   strength: sections('bala'),
   ashtakavarga: sections('ashtakavarga'),
   dashas,
-  jaimini: details('karakas'),
   transits: sections('transits', 'varshaphal'),
   kp: (ctx) => <KpPage key={`kp-${ctx.profileId}`} profileId={ctx.profileId} />,
+  jaimini: (ctx) => (
+    <>
+      {details('karakas')(ctx)}
+      <JaiminiPage key={`jaimini-${ctx.profileId}`} profileId={ctx.profileId} />
+    </>
+  ),
   yogas: sections('yogas', 'remedies'),
   reports,
   // One long page with every section, for reading straight through or printing.
