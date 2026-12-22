@@ -1,18 +1,16 @@
 import { type DashaSystem, dashaSystemValues } from '@myvedicstar/contracts';
+import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 
 import { useTranslation } from '../../shared/i18n/I18nProvider';
+import { primaryProfile, PROFILE_PARAM, useKundaliProfile } from '../kundali-profile';
 import { EmptyProfiles } from './EmptyProfiles';
 import styles from './Kundali.module.css';
 import { KundaliPrefetch } from './KundaliPrefetch';
 import { KundaliNav } from './navigation/KundaliNav';
 import { availableKundaliViews, KUNDALI_VIEW_CONTENT } from './navigation/KundaliViewContent';
 import { resolveView, VIEW_PARAM } from './navigation/kundaliViews';
-import { ProfileSelector } from './ProfileSelector';
-import { useKundaliProfile } from './useKundaliProfile';
 
-/** Query parameter carrying the selected profile. Selection is client state held in the URL, never persisted server-side. */
-export const PROFILE_PARAM = 'profile';
 /** Query parameter carrying the dasha system being read. Presentation-level choice, validated against the contract. */
 const SYSTEM_PARAM = 'system';
 export const KUNDALI_PATH = '/kundali';
@@ -42,6 +40,22 @@ export function KundaliPage() {
   // Only consulted once the list resolved, so there is no flash of "unavailable" while the request is in flight.
   const selected = status === 'ready' ? (summaries.find((row) => row.id === requestedId) ?? null) : null;
   const isForeignId = requestedId !== null && status === 'ready' && selected === null;
+
+  // A link without a profile opens on the primary profile. The URL stays the source of truth (it is written, not
+  // shadowed in state), and replace keeps the back button from returning to the profile-less URL.
+  const defaultId =
+    status === 'ready' && requestedId === null ? (primaryProfile(summaries)?.id ?? null) : null;
+  useEffect(() => {
+    if (defaultId === null) return;
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        next.set(PROFILE_PARAM, defaultId);
+        return next;
+      },
+      { replace: true },
+    );
+  }, [defaultId, setSearchParams]);
 
   const chooseSystem = (next: DashaSystem) => {
     setSearchParams(
@@ -75,13 +89,7 @@ export function KundaliPage() {
         <p className={styles.subtitle}>{t('kundali.subtitle')}</p>
       </header>
 
-      {summaries.length > 0 && (
-        <ProfileSelector
-          options={summaries.map((row) => ({ id: row.id, name: row.name }))}
-          value={selected?.id ?? null}
-          onChange={choose}
-        />
-      )}
+      {/* The profile is chosen in the site header (KundaliHeaderProfile), where other pages show the location. */}
 
       {/* One polite live region for transient state changes, so a screen-reader user hears loading finish or a
           cancellation without the page needing focus. The prompts themselves are headings in the DOM. */}
@@ -116,7 +124,11 @@ export function KundaliPage() {
             {t('kundali.unavailableTitle')}
           </h2>
           <p className={styles.alertBody}>{t('kundali.unavailableBody')}</p>
-          <button type="button" className={styles.button} onClick={() => choose(summaries[0]?.id ?? '')}>
+          <button
+            type="button"
+            className={styles.button}
+            onClick={() => choose(primaryProfile(summaries)?.id ?? '')}
+          >
             {t('kundali.unavailableBack')}
           </button>
         </section>
@@ -151,10 +163,6 @@ export function KundaliPage() {
             </div>
           </div>
         </div>
-      )}
-
-      {status === 'ready' && !selected && !isForeignId && summaries.length > 0 && (
-        <p className={styles.muted}>{t('kundali.profileSelectHint')}</p>
       )}
     </div>
   );

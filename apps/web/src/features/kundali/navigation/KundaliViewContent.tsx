@@ -2,6 +2,7 @@ import type { DashaSystem } from '@myvedicstar/contracts';
 import type { ReactNode } from 'react';
 
 import { DashasSection } from '../dashas/DashasSection';
+import { type DetailsSectionKey, KundaliDetailsSections } from '../details/KundaliDetailsSections';
 import { KundaliInterpretations } from '../interpretations/KundaliInterpretations';
 import { KpPage } from '../kp/KpPage';
 import { type KundaliSectionKey, KundaliSections } from '../KundaliSections';
@@ -48,12 +49,17 @@ const sections =
     <KundaliSections profileId={ctx.profileId} timeZoneId={ctx.timeZoneId} only={only} />
   );
 
+const details =
+  (...only: DetailsSectionKey[]) =>
+  (ctx: KundaliViewContext) => <KundaliDetailsSections profileId={ctx.profileId} only={only} />;
+
 /**
  * The content of each Kundali page. Every section keeps loading on its own (one failing never blanks another), and a
  * page lists only sections that exist: a view id with no entry here is not offered in the menu.
  */
 export const KUNDALI_VIEW_CONTENT: Partial<Record<KundaliViewId, (ctx: KundaliViewContext) => ReactNode>> = {
   overview: sections('overview'),
+  basic: details('basic', 'avakhada'),
   charts: (ctx) => (
     <>
       <LagnaChandraCharts profileId={ctx.profileId} />
@@ -61,10 +67,16 @@ export const KUNDALI_VIEW_CONTENT: Partial<Record<KundaliViewId, (ctx: KundaliVi
     </>
   ),
   divisional: (ctx) => <DivisionalPage profileId={ctx.profileId} />,
-  planets: sections('planets'),
+  planets: (ctx) => (
+    <>
+      {sections('planets')(ctx)}
+      {details('friendship', 'avasthas')(ctx)}
+    </>
+  ),
   strength: sections('bala'),
   ashtakavarga: sections('ashtakavarga'),
   dashas,
+  jaimini: details('karakas'),
   transits: sections('transits', 'varshaphal'),
   kp: (ctx) => <KpPage key={`kp-${ctx.profileId}`} profileId={ctx.profileId} />,
   yogas: sections('yogas', 'remedies'),
@@ -72,8 +84,10 @@ export const KUNDALI_VIEW_CONTENT: Partial<Record<KundaliViewId, (ctx: KundaliVi
   // One long page with every section, for reading straight through or printing.
   all: (ctx) => (
     <>
+      {details('basic', 'avakhada')(ctx)}
       <KundaliSections profileId={ctx.profileId} timeZoneId={ctx.timeZoneId} />
       <DivisionalPage profileId={ctx.profileId} />
+      {details('friendship', 'avasthas', 'karakas')(ctx)}
       {dashas(ctx)}
       {reports(ctx)}
     </>

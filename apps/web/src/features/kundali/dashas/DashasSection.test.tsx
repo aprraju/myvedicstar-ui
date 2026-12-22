@@ -224,3 +224,68 @@ describe('DashasSection — KUN-09 timeline', () => {
     expect(within(section).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 });
+
+describe('DashasSection — drill-down to deeper levels', () => {
+  const period = (lord: string, level: string, start: string, end: string) => ({
+    lord,
+    level,
+    startUtc: `${start}T00:00:00+00:00`,
+    endUtc: `${end}T00:00:00+00:00`,
+  });
+
+  const drillTimeline = {
+    ...timeline,
+    periodPath: [
+      period('Venus', 'Mahadasha', '2022-03-01', '2042-03-01'),
+      period('Mercury', 'Antara', '2026-09-01', '2029-07-01'),
+      period('Saturn', 'Pratyantar', '2026-11-01', '2027-01-20'),
+      period('Rahu', 'Sookshma', '2026-11-10', '2026-11-25'),
+    ],
+    mahadashas: timeline.mahadashas.map((entry) => ({ ...entry, level: 'Mahadasha' })),
+  };
+
+  it('opens the current chain level by level, loading each level only when its parent opens', async () => {
+    const paths: string[] = [];
+    const children: Record<string, ReturnType<typeof period>[]> = {
+      '1': [
+        period('Venus', 'Antara', '2022-03-01', '2026-09-01'),
+        period('Mercury', 'Antara', '2026-09-01', '2029-07-01'),
+      ],
+      '1.1': [
+        period('Mercury', 'Pratyantar', '2026-09-01', '2026-11-01'),
+        period('Saturn', 'Pratyantar', '2026-11-01', '2027-01-20'),
+      ],
+      '1.1.1': [
+        period('Saturn', 'Sookshma', '2026-11-01', '2026-11-10'),
+        period('Rahu', 'Sookshma', '2026-11-10', '2026-11-25'),
+      ],
+    };
+    server.use(
+      profileHandler(),
+      http.get(api(`/kundali/${PROFILE_ID}/sections/dashas`), () => HttpResponse.json(drillTimeline)),
+      http.get(api(`/kundali/${PROFILE_ID}/sections/dashas/periods`), ({ request }) => {
+        const path = new URL(request.url).searchParams.get('path') ?? '';
+        paths.push(path);
+        return HttpResponse.json({
+          system: 'vimshottari',
+          displayTimezone: 'Asia/Kolkata',
+          path: path.split('.').map(Number),
+          chain: [],
+          periods: children[path] ?? [],
+          unsupported: [],
+        });
+      }),
+    );
+
+    renderDashas();
+
+    const timelineRegion = await screen.findByTestId('dasha-timeline');
+    await waitFor(() => expect(timelineRegion.querySelectorAll('[data-current="true"]')).toHaveLength(4));
+    const current = [...timelineRegion.querySelectorAll('[data-current="true"]')];
+    expect(current.map((node) => node.getAttribute('data-depth'))).toEqual(['0', '1', '2', '3']);
+    expect(current[3]).toHaveTextContent('Rahu');
+    expect(current[3]).toHaveTextContent('Sookshma');
+    // Only the current chain was loaded; the Ketu and Sun mahadashas were never opened, so never requested.
+    expect([...paths].sort()).toEqual(['1', '1.1', '1.1.1']);
+  });
+});

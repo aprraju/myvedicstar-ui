@@ -1,0 +1,133 @@
+/* Kundali chart-details sections (basic details, Avakhada, friendship, karakas, avasthas). Tokens only. */
+
+.grid {
+  display: grid;
+  gap: var(--space-md);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.group {
+  margin: 0;
+}
+
+.groupTitle {
+  margin: 0 0 var(--space-xs);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(8rem, 45%) 1fr;
+  gap: var(--space-xxs) var(--space-sm);
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.facts dt {
+  color: var(--color-text-secondary);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  margin-block-end: var(--space-md);
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.caption {
+  padding: var(--space-xs) var(--space-sm);
+  text-align: start;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.table th,
+.table td {
+  padding: var(--space-xs) var(--space-xs);
+  border-block-end: 1px solid var(--color-border);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.table thead th {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+
+.rowHeader {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--color-surface-elevated);
+  font-weight: 600;
+}
+
+.diagonal {
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.relationGreatFriend,
+.relationFriend {
+  color: var(--color-success, var(--color-text-primary));
+}
+
+.relationEnemy,
+.relationGreatEnemy {
+  color: var(--color-danger, var(--color-text-primary));
+}
+
+.relationGreatFriend,
+.relationGreatEnemy {
+  font-weight: 600;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-block-end: var(--space-sm);
+  font-size: var(--font-size-sm);
+}
+
+.note {
+  margin: var(--space-xs) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.withheld {
+  margin: var(--space-sm) 0 0;
+  padding-inline-start: var(--space-md);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 30rem) {
+  .table {
+    font-size: var(--font-size-xs);
+  }
+
+  .facts {
+    grid-template-columns: 1fr;
+  }
+
+  .facts dd {
+    margin-block-end: var(--space-xxs);
+  }
+}

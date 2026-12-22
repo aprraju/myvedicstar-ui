@@ -76,6 +76,8 @@ export const defaultApiEndpoints = {
   kundaliCharts: '/kundali/{profileId}/sections/charts',
   /** KUN-09: dasha timeline for one owned Astro Profile. Read-only; `system` and `at` are query parameters. */
   kundaliDashas: '/kundali/{profileId}/sections/dashas',
+  /** Dasha drill-down: the sub-periods of one period, one level per call (`system`, `path` query parameters). */
+  kundaliDashaPeriods: '/kundali/{profileId}/sections/dashas/periods',
   /** KUN-10: yoga and dosha assessments for one owned Astro Profile. Read-only. */
   kundaliYogas: '/kundali/{profileId}/sections/yogas',
   /** KUN-11: Bhinnashtakavarga and Sarvashtakavarga for one owned Astro Profile. Read-only. */
@@ -100,6 +102,16 @@ export const defaultApiEndpoints = {
   kundaliUpagrahas: '/kundali/{profileId}/sections/upagrahas',
   /** KUN-16: optional traditional remedies, each bound to the finding it addresses. Read-only. */
   kundaliRemedies: '/kundali/{profileId}/sections/remedies',
+  /** Basic details: birth data, the Panchang at birth and the astronomical constants. Read-only. */
+  kundaliBasicDetails: '/kundali/{profileId}/sections/basic-details',
+  /** The Avakhada chakra (favourable points and Ghatak reported unavailable with a reason). Read-only. */
+  kundaliAvakhada: '/kundali/{profileId}/sections/avakhada',
+  /** Natural, temporal and five-fold planetary friendship (BPHS 3.55-58). Read-only. */
+  kundaliFriendship: '/kundali/{profileId}/sections/friendship',
+  /** Jaimini Chara and Sthira karakas (BPHS 32). Read-only; `scheme` is a query parameter. */
+  kundaliKarakas: '/kundali/{profileId}/sections/karakas',
+  /** Baladi, Jagradadi and Deeptadi avasthas (BPHS 45). Read-only. */
+  kundaliAvasthas: '/kundali/{profileId}/sections/avasthas',
   /** KUN-14 Varshaphal: annual chart, or the server's capability gap. Never client-derived. */
   kundaliVarshaphal: '/kundali/{profileId}/sections/varshaphal',
   /** KUN-13: alert subscriptions for one owned Astro Profile. GET reads, PUT replaces. */
@@ -175,6 +187,7 @@ export const endpointPlaceholders: Record<ApiEndpointName, readonly string[]> = 
   kundaliPlanets: ['profileId'],
   kundaliCharts: ['profileId'],
   kundaliDashas: ['profileId'],
+  kundaliDashaPeriods: ['profileId'],
   kundaliYogas: ['profileId'],
   kundaliAshtakavarga: ['profileId'],
   kundaliVargas: ['profileId'],
@@ -187,6 +200,11 @@ export const endpointPlaceholders: Record<ApiEndpointName, readonly string[]> = 
   kundaliJaimini: ['profileId'],
   kundaliUpagrahas: ['profileId'],
   kundaliRemedies: ['profileId'],
+  kundaliBasicDetails: ['profileId'],
+  kundaliAvakhada: ['profileId'],
+  kundaliFriendship: ['profileId'],
+  kundaliKarakas: ['profileId'],
+  kundaliAvasthas: ['profileId'],
   kundaliVarshaphal: ['profileId'],
   kundaliAlerts: ['profileId'],
   kundaliInterpretations: ['profileId'],
