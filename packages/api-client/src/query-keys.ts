@@ -112,6 +112,9 @@ export const queryKeys = {
     kpRulingPlanets: (latitude: number, longitude: number, timezoneId: string, at: string) =>
       ['kundali', 'kp-ruling-planets', latitude, longitude, timezoneId, at] as const,
     remedies: (userId: string, profileId: string) => ['kundali', 'remedies', userId, profileId] as const,
+    /** Chart-details sections (basic details, avakhada, friendship, karakas, avasthas); `variant` is the karaka scheme. */
+    details: (userId: string, profileId: string, section: string, variant: string | null = null) =>
+      ['kundali', 'details', section, userId, profileId, variant] as const,
     varshaphal: (userId: string, profileId: string) => ['kundali', 'varshaphal', userId, profileId] as const,
     alerts: (userId: string, profileId: string) => ['kundali', 'alerts', userId, profileId] as const,
     /** One domain's narration attempt (KUN-14): the API narrates only the requested domain, so each is its own entry. */

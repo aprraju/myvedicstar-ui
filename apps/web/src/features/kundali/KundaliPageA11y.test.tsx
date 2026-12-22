@@ -161,9 +161,14 @@ describe('Kundali page — KUN-19 assembled accessibility', () => {
 
     // A live region that is destroyed on success never announces the completion: the user hears "Loading yogas…"
     // and then silence. The completion text must be in a region that exists once the section has arrived.
-    const statusRegions = screen.getAllByRole('status');
-    const announced = statusRegions.map((node) => node.textContent ?? '').join(' | ');
-    expect(announced).toMatch(/loaded/i);
+    // waitFor: sections load independently and in no fixed order, so the first status region may still be loading.
+    await waitFor(() => {
+      const announced = screen
+        .getAllByRole('status')
+        .map((node) => node.textContent ?? '')
+        .join(' | ');
+      expect(announced).toMatch(/loaded/i);
+    });
   });
 
   it('keeps the selected-profile wrapper out of the section outline', async () => {
