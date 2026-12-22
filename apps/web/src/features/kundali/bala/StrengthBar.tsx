@@ -17,6 +17,15 @@ export function componentLabel(t: ReturnType<typeof useTranslator>, component: s
   );
 }
 
+/** Bhava Bala components have their own labels: Bhava Dig is a house measure, not the planetary Dig Bala. */
+export function bhavaComponentLabel(t: ReturnType<typeof useTranslator>, component: string): string {
+  return t.tDynamic(
+    `kundali.bala.bhavaComponent.${component.toLowerCase()}`,
+    undefined,
+    t.t('kundali.bala.componentUnknown'),
+  );
+}
+
 /**
  * How one component value must be rendered.
  *

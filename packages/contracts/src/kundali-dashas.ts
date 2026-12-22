@@ -22,7 +22,8 @@ import { unsupportedEntrySchema } from './kundali-overview';
 
 /**
  * The dasha systems the API knows. `vimshottari` is the default when the parameter is omitted. `yogini` returns its
- * own periods with no sub-levels; `chara` currently withholds its timeline with `unvalidated-reference`.
+ * own periods with no sub-levels; `chara` returns the K. N. Rao Chara dasha (sign periods, two cycles, with antardashas
+ * as a second level) and, like the others, withholds only what a given chart cannot support, with a reason code.
  */
 export const dashaSystemValues = ['vimshottari', 'yogini', 'chara'] as const;
 export const dashaSystemSchema = z.enum(dashaSystemValues);

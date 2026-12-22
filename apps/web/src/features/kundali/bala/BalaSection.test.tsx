@@ -8,6 +8,7 @@ import {
   balaAllWithheld,
   balaComplete,
   balaEmptyPlanets,
+  balaFromStarEngine,
   balaWithChestaWithheld,
   balaWithoutThreshold,
 } from './fixtures';
@@ -166,5 +167,63 @@ describe('KUN-12 Shadbala — component values are formatted like the totals', (
     expect(screen.getByTestId('cell-Sun-kala')).toHaveTextContent(/^1$/);
     expect(within(screen.getByTestId('shadbala-row-Sun')).getByText(/1\.577 rupas/)).toBeInTheDocument();
     expect(screen.queryByText(/0\.5765873508358829/)).not.toBeInTheDocument();
+  });
+});
+
+describe('KUN-12 — the real Star engine payload (all six components, a planetary war)', () => {
+  it('reads a war-withheld Yuddha as a partial total for exactly the two planets at war', () => {
+    renderWithProviders(<BalaSection section={balaFromStarEngine} />);
+
+    for (const planet of ['Mercury', 'Jupiter']) {
+      const row = screen.getByTestId(`shadbala-row-${planet}`);
+      expect(within(row).getByText(/Yuddha \(planetary war\) is not calculated/)).toBeInTheDocument();
+    }
+    const sun = screen.getByTestId('shadbala-row-Sun');
+    expect(within(sun).getByText('All six components')).toBeInTheDocument();
+    expect(within(sun).queryByText(/Partial total/)).not.toBeInTheDocument();
+    // Every component is a measurement: no cell reads as withheld or a placeholder.
+    expect(screen.getByTestId('cell-Mercury-chesta')).toHaveTextContent(/^0\.406$/);
+    expect(screen.queryByText('Not measured')).not.toBeInTheDocument();
+  });
+
+  it("shows each house's three Bhava Bala components under their own labels", () => {
+    renderWithProviders(<BalaSection section={balaFromStarEngine} />);
+    const bhava = screen.getByTestId('bhava-table');
+
+    expect(
+      within(bhava)
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent),
+    ).toEqual(['House', 'Lord (Adhipati)', 'Directional (Dig)', 'Aspects (Drishti)', 'Total']);
+    expect(screen.getByTestId('bhava-cell-2-adhipati')).toHaveTextContent(/^5\.832$/);
+    expect(screen.getByTestId('bhava-cell-2-dig')).toHaveTextContent(/^0\.167$/);
+    // Malefic aspects subtract: a negative Drishti is printed as such, not clamped.
+    expect(screen.getByTestId('bhava-cell-5-drishti')).toHaveTextContent(/0\.121/);
+    expect(screen.getByTestId('bhava-cell-5-drishti').textContent).toMatch(/^[-\u2212]/);
+    expect(within(screen.getByTestId('bhava-row-5')).getByText(/7\.837 rupas/)).toBeInTheDocument();
+  });
+
+  it('leaves houses the engine withheld out rather than showing them as zero', () => {
+    renderWithProviders(<BalaSection section={balaFromStarEngine} />);
+    expect(screen.queryByTestId('bhava-row-1')).not.toBeInTheDocument();
+    expect(screen.getAllByTestId(/^bhava-row-/)).toHaveLength(3);
+  });
+
+  it('labels the Kendradi sub-part when the engine withholds it', () => {
+    const [sun] = balaFromStarEngine.shadbala;
+    if (!sun) throw new Error('fixture has a Sun row');
+    renderWithProviders(
+      <BalaSection
+        section={{ ...balaFromStarEngine, shadbala: [{ ...sun, componentsWithheld: ['kendradi'] }] }}
+      />,
+    );
+    expect(
+      within(screen.getByTestId('shadbala-row-Sun')).getByText(/Kendradi is not calculated/),
+    ).toBeInTheDocument();
+  });
+
+  it('has no axe violations', async () => {
+    const { container } = renderWithProviders(<BalaSection section={balaFromStarEngine} />);
+    expect(await axeViolations(container)).toEqual([]);
   });
 });
