@@ -101,8 +101,8 @@ export const queryKeys = {
      * be served for another pair or for somebody else's profiles. Order is preserved as requested - the API's pairKey is
      * order-independent, but the key stays literal so a cached A/B answer is never handed to a B/A caller by accident.
      */
-    comparison: (userId: string, profileA: string, profileB: string) =>
-      ['kundali', 'comparison', userId, profileA, profileB] as const,
+    comparison: (userId: string, profileA: string, profileB: string, bride: string | null = null) =>
+      ['kundali', 'comparison', userId, profileA, profileB, bride] as const,
     /** KUN-10. Same user+profile scoping as overview, for the same reason. */
     yogas: (userId: string, profileId: string) => ['kundali', 'yogas', userId, profileId] as const,
     /** KUN-11. Same user+profile scoping as overview, for the same reason. */
