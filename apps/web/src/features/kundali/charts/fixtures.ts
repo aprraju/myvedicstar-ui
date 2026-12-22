@@ -38,3 +38,43 @@ export const chartUnvalidated: DivisionalChartResponse = {
   ...chartComputed,
   precision: { status: 'unvalidated-reference', reason: 'not-implemented' },
 };
+
+const zodiac = [
+  'Aries',
+  'Taurus',
+  'Gemini',
+  'Cancer',
+  'Leo',
+  'Virgo',
+  'Libra',
+  'Scorpio',
+  'Sagittarius',
+  'Capricorn',
+  'Aquarius',
+  'Pisces',
+];
+
+/** The production shape: twelve sign houses in zodiac order, with the Lagna in Leo and the Moon in Scorpio. */
+export const chartWithLagna: DivisionalChartResponse = {
+  divisional: 'D1',
+  method: 'Rasi',
+  houses: zodiac.map((sign) => ({
+    sign,
+    placements:
+      sign === 'Scorpio'
+        ? [{ planet: 'Moon', sign, degree: 3.5 }]
+        : sign === 'Leo'
+          ? [{ planet: 'Sun', sign, degree: 21.25 }]
+          : [],
+  })),
+  precision: { status: 'computed' },
+  ascendantSign: 'Leo',
+};
+
+/** D60 as the API serves it: placed, provisional, and without a Lagna. */
+export const chartProvisional: DivisionalChartResponse = {
+  divisional: 'D60',
+  method: 'Shashtiamsa',
+  houses: chartWithLagna.houses,
+  precision: { status: 'approximate', reason: 'provisional-divisional' },
+};

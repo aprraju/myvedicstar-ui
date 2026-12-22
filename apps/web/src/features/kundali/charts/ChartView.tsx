@@ -1,8 +1,8 @@
 import type { ChartHouse, ChartPrecision, ChartStyle } from '@myvedicstar/contracts';
-import { type DivisionalChartResponse, isChartDrawable } from '@myvedicstar/contracts';
+import { type DivisionalChartResponse, isChartDrawable, isChartProvisional } from '@myvedicstar/contracts';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
-import { cellsWithHouses } from './chartLayout';
+import { cellsWithHouses, housesFromLagna } from './chartLayout';
 import styles from './Charts.module.css';
 
 /**
@@ -15,13 +15,19 @@ import styles from './Charts.module.css';
  * readable only as an image is not accessible, and because screen-reader users need the same facts.
  */
 /** Every reason the API can send, mapped to its catalog key. */
-type ChartReason = 'engine-unavailable' | 'birth-time-unknown' | 'birth-time-approximate' | 'not-implemented';
+type ChartReason =
+  | 'engine-unavailable'
+  | 'birth-time-unknown'
+  | 'birth-time-approximate'
+  | 'not-implemented'
+  | 'provisional-divisional';
 
 const REASON_MESSAGE_KEYS: Record<ChartReason, `kundali.charts.reason.${ChartReason}`> = {
   'engine-unavailable': 'kundali.charts.reason.engine-unavailable',
   'birth-time-unknown': 'kundali.charts.reason.birth-time-unknown',
   'birth-time-approximate': 'kundali.charts.reason.birth-time-approximate',
   'not-implemented': 'kundali.charts.reason.not-implemented',
+  'provisional-divisional': 'kundali.charts.reason.provisional-divisional',
 };
 
 /**
@@ -64,7 +70,8 @@ export function ChartView({
     );
   }
 
-  const cells = cellsWithHouses(style, response.houses);
+  const cells = cellsWithHouses(style, response.houses, response.ascendantSign);
+  const lagna = cells.find(({ isLagna }) => isLagna)?.house.sign;
 
   return (
     <section className={styles.chart} aria-labelledby={`chart-${title}`}>
@@ -73,6 +80,16 @@ export function ChartView({
       </h3>
       {response.precision.status === 'unvalidated-reference' && (
         <p className={styles.caveat}>{t('kundali.charts.unvalidated')}</p>
+      )}
+      {isChartProvisional(response) && (
+        <p className={styles.caveat} data-testid="chart-provisional">
+          {t('kundali.charts.provisional')}
+        </p>
+      )}
+      {lagna && (
+        <p className={styles.lagnaCaption} data-testid="chart-lagna">
+          {t('kundali.charts.lagnaCaption', { sign: lagna })}
+        </p>
       )}
       {/* Decorative: the table below carries the same information for assistive tech. */}
       <svg
@@ -84,9 +101,17 @@ export function ChartView({
         data-testid={`chart-svg-${style}`}
       >
         <rect x="0" y="0" width="100" height="100" className={styles.frame} />
-        {cells.map(({ cell, house }) => (
-          <g key={cell.house}>
-            <polygon points={cell.points} className={styles.cell} />
+        {cells.map(({ cell, house, isLagna }) => (
+          <g key={cell.house} data-lagna={isLagna ? 'true' : undefined} data-sign={house.sign}>
+            <polygon
+              points={cell.points}
+              className={isLagna ? `${styles.cell} ${styles.lagnaCell}` : styles.cell}
+            />
+            {isLagna && (
+              <text x={cell.x} y={cell.y - 4} className={styles.lagnaMarker} textAnchor="middle">
+                {t('kundali.charts.lagnaMarker')}
+              </text>
+            )}
             <text x={cell.x} y={cell.y} className={styles.cellText} textAnchor="middle">
               {house.sign}
             </text>
@@ -96,13 +121,21 @@ export function ChartView({
           </g>
         ))}
       </svg>
-      <PlacementsTable houses={response.houses} title={title} />
+      <PlacementsTable houses={response.houses} ascendantSign={response.ascendantSign} title={title} />
     </section>
   );
 }
 
 /** The accessible equivalent of the drawing: identical facts, no image required. */
-function PlacementsTable({ houses, title }: { houses: readonly ChartHouse[]; title: string }) {
+function PlacementsTable({
+  houses,
+  ascendantSign,
+  title,
+}: {
+  houses: readonly ChartHouse[];
+  ascendantSign: string | undefined;
+  title: string;
+}) {
   const { t } = useTranslation();
   return (
     <table className={styles.table}>
@@ -115,10 +148,11 @@ function PlacementsTable({ houses, title }: { houses: readonly ChartHouse[]; tit
         </tr>
       </thead>
       <tbody>
-        {houses.map((house, index) => (
-          <tr key={index}>
-            <th scope="row">{index + 1}</th>
-            <td>{house.sign}</td>
+        {/* With a Lagna the rows run from it, so the row number is the bhava; without one they run from Aries. */}
+        {housesFromLagna(houses, ascendantSign).map(({ house, bhava, number }) => (
+          <tr key={house.sign} data-lagna={bhava === 1 ? 'true' : undefined}>
+            <th scope="row">{bhava ?? number}</th>
+            <td>{bhava === 1 ? `${house.sign} (${t('kundali.charts.lagna')})` : house.sign}</td>
             <td>
               {house.placements.length === 0
                 ? t('kundali.charts.empty')

@@ -55,6 +55,25 @@
   stroke-width: 0.4;
 }
 
+.lagnaCell {
+  fill: var(--color-surface-subtle);
+  stroke: var(--color-primary);
+  stroke-width: 0.8;
+}
+
+.lagnaMarker {
+  font-family: var(--font-sans);
+  font-size: 2.6px;
+  font-weight: 600;
+  fill: var(--color-primary);
+}
+
+.lagnaCaption {
+  margin: 0 0 var(--space-xs);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
 .cellText {
   font-family: var(--font-sans);
   font-size: 3.2px;

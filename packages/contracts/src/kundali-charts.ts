@@ -51,19 +51,41 @@ export type ChartHouse = z.infer<typeof chartHouseSchema>;
 export const divisionalChartResponseSchema = z.object({
   divisional: divisionalChartSchema,
   method: z.string().min(1),
+  /** One entry per sign, in zodiac order from Aries. A house is a SIGN here; bhavas are counted from the Lagna. */
   houses: z.array(chartHouseSchema),
   precision: chartPrecisionSchema,
+  /**
+   * The Lagna's sign in this divisional, naming one of `houses[].sign`. Optional: absent when the ascendant was
+   * withheld (no exact birth time) and for a provisional division (D60), where a Lagna would be a guess. A chart
+   * without it draws no Lagna marker and numbers no bhavas.
+   */
+  ascendantSign: z.string().min(1).optional(),
 });
 export type DivisionalChartResponse = z.infer<typeof divisionalChartResponseSchema>;
 
 /**
- * A chart may only be drawn when its houses are present AND its precision is 'computed'.
+ * The one non-`computed` state that is still drawn: a division the capability boundary lists as provisional (D60),
+ * placed by its classical rule from validated positions, but with a cut narrower than the position accuracy budget.
+ * It is drawn with a visible "provisional" caveat, never as a definitive chart.
+ */
+export const PROVISIONAL_DIVISIONAL_REASON = 'provisional-divisional';
+
+export function isChartProvisional(response: DivisionalChartResponse | undefined): boolean {
+  return (
+    response?.precision.status === 'approximate' &&
+    response.precision.reason === PROVISIONAL_DIVISIONAL_REASON
+  );
+}
+
+/**
+ * A chart may only be drawn when its houses are present AND its precision is 'computed' - or it is a provisional
+ * division (see `isChartProvisional`), which the renderer draws with a caveat.
  *
  * This is the single predicate the renderer consults. Keeping it here means the "never draw a placeholder" rule is
  * one function with one test, rather than a condition duplicated across three style adapters.
  */
 export function isChartDrawable(response: DivisionalChartResponse | undefined): boolean {
   if (!response) return false;
-  if (response.precision.status !== 'computed') return false;
+  if (response.precision.status !== 'computed' && !isChartProvisional(response)) return false;
   return response.houses.length > 0;
 }
