@@ -356,8 +356,6 @@ export const en = {
       },
     },
     profileLabel: 'Astro Profile',
-    profileSelectHint: 'Choose which profile this Kundali is for.',
-    profileSelectPlaceholder: 'Select an Astro Profile…',
     loading: 'Loading profiles…',
     loadFailedTitle: 'Profiles could not be loaded',
     loadFailedBody: 'Your saved Astro Profiles could not be loaded right now. Try again in a moment.',

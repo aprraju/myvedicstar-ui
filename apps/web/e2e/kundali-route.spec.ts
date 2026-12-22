@@ -61,9 +61,14 @@ test('desktop: the header link opens Kundali and the page renders with a selecte
   await page.goto('/calendar');
 
   await page.getByRole('link', { name: 'Kundali' }).first().click();
-  await expect(page).toHaveURL(/\/kundali$/);
+  await expect(page).toHaveURL(/\/kundali/);
 
   await expect(page.getByRole('heading', { level: 1, name: 'Kundali' })).toBeVisible();
+  // No profile in the link: the page opens on the primary (Self) profile, chosen in the header in place of the location.
+  await expect(page).toHaveURL(new RegExp('profile=' + PROFILE.id));
+  await expect(page.getByRole('banner').getByRole('combobox', { name: 'Astro Profile' })).toHaveValue(
+    PROFILE.id,
+  );
   // The route is not a shell: the page offers the user's profiles and, once one is chosen, renders its sections.
   await page
     .getByRole('combobox', { name: 'Astro Profile', exact: true })
@@ -101,7 +106,7 @@ test('mobile: More -> Kundali is reachable and renders the page', async ({ page 
   await expect(sheet).toBeVisible();
   await sheet.getByRole('link', { name: 'Kundali' }).click();
 
-  await expect(page).toHaveURL(/\/kundali$/);
+  await expect(page).toHaveURL(/\/kundali/);
   await expect(page.getByRole('heading', { level: 1, name: 'Kundali' })).toBeVisible();
   // Kundali must stay out of the bottom bar even once it is reachable (owner decision #79).
   await expect(navigation.getByRole('link')).toHaveCount(4);

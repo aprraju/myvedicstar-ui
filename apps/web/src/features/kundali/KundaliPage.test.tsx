@@ -92,11 +92,8 @@ describe('KundaliPage — shell', () => {
     renderKundali();
 
     const select = await screen.findByLabelText('Astro Profile');
-    // Placeholder while nothing is selected, plus the two rows the server returned.
-    await waitFor(() => expect(select.querySelectorAll('option')).toHaveLength(3));
-    // Scoped to THIS selector on purpose: since KUN-15 the page also offers a two-profile compare picker, whose options
-    // carry the same names. A page-wide getByRole('option', {name}) would now match both and fail on the ambiguity, so
-    // the name is resolved within the single-profile selector whose option list is the subject here.
+    // Exactly the two rows the server returned: the header chooser has no placeholder, it opens on the primary profile.
+    await waitFor(() => expect(select.querySelectorAll('option')).toHaveLength(2));
     expect(within(select).getByRole('option', { name: 'Asha' })).toBeInTheDocument();
     expect(within(select).getByRole('option', { name: 'Ravi' })).toBeInTheDocument();
   });
@@ -278,15 +275,20 @@ describe('KundaliPage — no false "later release" promise (KUN-PROD-1)', () => 
     expect(screen.queryByText(PENDING_COPY)).not.toBeInTheDocument();
   });
 
-  it('does not print that promise for a ready profile with no selection either', async () => {
-    server.use(http.get(api('/vedic-profiles'), () => HttpResponse.json([summary()])));
-    renderKundali('/kundali');
-
-    // Ready, nothing chosen: the page asks for a profile instead of promising a release. The prompt appears twice
-    // (the selector's hint and the page hint), so match on all rather than assuming exactly one.
-    expect((await screen.findAllByText('Choose which profile this Kundali is for.')).length).toBeGreaterThan(
-      0,
+  it('opens a link without a profile on the primary (Self) profile, chosen in the header', async () => {
+    server.use(
+      http.get(api('/vedic-profiles'), () =>
+        HttpResponse.json([summary({ id: SECOND_ID, name: 'Ravi', relationship: 'Son' }), summary()]),
+      ),
     );
+    const { router } = renderKundali('/kundali');
+
+    expect(await screen.findByRole('heading', { name: 'Kundali for Asha' })).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.search).toContain(`profile=${summary().id}`));
+    const header = document.querySelector('header') as HTMLElement;
+    expect(within(header).getByLabelText('Astro Profile')).toHaveValue(summary().id);
+    // The header shows the profile chooser in place of the app-wide location chooser on this page.
+    expect(within(header).queryByRole('button', { name: /location/i })).not.toBeInTheDocument();
     expect(screen.queryByText(PENDING_COPY)).not.toBeInTheDocument();
   });
 
