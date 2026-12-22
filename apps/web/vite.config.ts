@@ -89,6 +89,39 @@ function environmentConfig(mode: string): Plugin {
   };
 }
 
+/**
+ * Chunks every signed-in start-up needs that Vite only reaches through a dynamic import, so it would not preload them:
+ * the identity client (`createAuthClient` imports it once /config.json says sign-in is configured). Listing them as
+ * module preloads in the shell lets the browser fetch them with the entry script instead of after it has run and
+ * /config.json has arrived. The prerender copies the shell's module preloads into every pre-rendered page.
+ */
+const STARTUP_DYNAMIC_MODULES = ['/src/shared/auth/oidc-auth-client.ts'];
+
+function preloadStartupChunks(): Plugin {
+  return {
+    name: 'myvedicstar:preload-startup-chunks',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, { bundle }) {
+        if (!bundle) return [];
+        const chunks = Object.values(bundle).filter(
+          (output) =>
+            output.type === 'chunk' &&
+            STARTUP_DYNAMIC_MODULES.some((module) => output.facadeModuleId?.endsWith(module)),
+        );
+        if (chunks.length !== STARTUP_DYNAMIC_MODULES.length)
+          throw new Error(`Start-up chunks not found in the bundle: ${STARTUP_DYNAMIC_MODULES.join(', ')}`);
+        return chunks.map((chunk) => ({
+          tag: 'link',
+          attrs: { rel: 'modulepreload', crossorigin: true, href: `/${chunk.fileName}` },
+          injectTo: 'head' as const,
+        }));
+      },
+    },
+  };
+}
+
 function readJson(file: URL): Record<string, unknown> {
   return JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
 }
@@ -109,6 +142,7 @@ export default defineConfig(({ mode, command, isPreview }) => ({
   plugins: [
     react(),
     environmentConfig(mode),
+    preloadStartupChunks(),
     // Dev server over HTTPS (https://localhost:5173), so sign-in redirects, secure cookies and Web Crypto behave as in
     // production: the trusted mkcert certificate when present, otherwise a self-signed one. Preview/E2E stay on
     // http://localhost:4173.
