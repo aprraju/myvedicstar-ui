@@ -68,8 +68,12 @@ export const shadbalaEntrySchema = z
     total: z.number(),
     /** Classical required rupas for this planet, when the rule set publishes one. Absent means no basis, not zero. */
     requiredRupas: z.number().positive().optional(),
-    /** total / requiredRupas. Absent when there is no basis, rather than defaulting to 1. */
-    ratioToThreshold: z.number().nonnegative().optional(),
+    /**
+     * total / requiredRupas. Absent when there is no basis, rather than defaulting to 1. May be negative: classical
+     * Drik Bala is signed (malefic aspects subtract), so a partial total - and its ratio - can fall below zero. Rejecting
+     * that made the whole section unparseable in production once every graha was placed.
+     */
+    ratioToThreshold: z.number().optional(),
     /** Classical components the engine does not compute. Empty only when the total really is complete. */
     componentsWithheld: z.array(componentName),
     /** Exactly which components the total sums. */
