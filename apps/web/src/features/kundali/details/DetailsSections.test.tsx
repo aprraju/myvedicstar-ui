@@ -67,12 +67,58 @@ describe('Basic details', () => {
 });
 
 describe('Avakhada', () => {
-  it('lists the table and every attribute without a cited source', () => {
+  it('shows Paya, Yunja, the name syllable, favourable points and Ghatak with their conventions', () => {
     renderWithProviders(<AvakhadaSection section={avakhada} />);
     expect(screen.getByText('Punarvasu, pada 4')).toBeInTheDocument();
-    expect(screen.getByText('Paya')).toBeInTheDocument();
-    expect(screen.getByText('Ghatak (malefic) table')).toBeInTheDocument();
-    expect(screen.getAllByText(/no cited source/).length).toBe(5);
+    const [main, favourable, ghatak] = screen.getAllByRole('table');
+    const row = (table: HTMLElement, label: string) =>
+      within(table).getByRole('rowheader', { name: label }).closest('tr')!;
+    expect(row(main!, 'Paya')).toHaveTextContent("Copper (by the Moon's house from the Lagna)");
+    expect(row(main!, 'Paya (by nakshatra)')).toHaveTextContent('Silver');
+    expect(row(main!, 'Yunja')).toHaveTextContent('Madhya');
+    expect(row(main!, 'Name syllable (Namakshar)')).toHaveTextContent('Hi (ही)');
+    expect(row(favourable!, 'Favourable day')).toHaveTextContent('Monday');
+    expect(row(favourable!, 'Gem')).toHaveTextContent('Pearl');
+    expect(row(ghatak!, 'Tithi')).toHaveTextContent('Bhadra (2, 7, 12)');
+    expect(row(ghatak!, 'Lagna (opposite sex)')).toHaveTextContent('Aries');
+    expect(screen.queryByText('Not shown')).not.toBeInTheDocument();
+  });
+
+  it('names a Paya withheld with the Lagna instead of leaving it blank', () => {
+    const section = {
+      ...avakhada,
+      avakhada: { ...avakhada.avakhada!, lagna: null, lagnaLord: null, paya: null },
+      unsupported: [
+        { path: 'Lagna', reason: 'requires-exact-birth-time' },
+        { path: 'Paya', reason: 'requires-exact-birth-time' },
+      ],
+    };
+    expect(kundaliAvakhadaSchema.safeParse(section).success).toBe(true);
+    expect(kundaliAvakhadaSchema.safeParse({ ...section, unsupported: [] }).success).toBe(false);
+    renderWithProviders(<AvakhadaSection section={section} />);
+    expect(screen.getByText('Not shown')).toBeInTheDocument();
+    expect(screen.getAllByText('Paya').length).toBeGreaterThan(1);
+  });
+
+  it('still renders a response from before the tables were added', () => {
+    const {
+      paya: _paya,
+      payaByNakshatra: _payaByNakshatra,
+      yunja: _yunja,
+      namakshar: _namakshar,
+      favourablePoints: _favourablePoints,
+      ghatak: _ghatak,
+      ...legacy
+    } = avakhada.avakhada!;
+    const section = { ...avakhada, avakhada: legacy };
+    expect(kundaliAvakhadaSchema.safeParse(section).success).toBe(true);
+    renderWithProviders(<AvakhadaSection section={section} />);
+    expect(screen.getAllByRole('table')).toHaveLength(1);
+  });
+
+  it('has no axe violations', async () => {
+    const { container } = renderWithProviders(<AvakhadaSection section={avakhada} />);
+    expect(await axeViolations(container)).toEqual([]);
   });
 });
 
