@@ -39,6 +39,8 @@ import {
   kundaliDashaTimelineSchema,
   type KundaliFriendship,
   kundaliFriendshipSchema,
+  type KundaliGochar,
+  kundaliGocharSchema,
   type KundaliInterpretations,
   kundaliInterpretationsSchema,
   type KundaliKarakas,
@@ -629,6 +631,16 @@ export function createApiClient(options: ApiClientOptions) {
        * A division the API has no rule for is a 400, never a nearest approximation. When the response's precision is
        * not `computed` the UI draws no chart at all (see `isChartDrawable`).
        */
+      /** Gochar at `at` (the server's now when omitted; the response echoes the instant used). */
+      gochar: (profileId: string, at: string | undefined, call?: CallOptions) =>
+        transport.request<KundaliGochar>({
+          operation: 'kundali.gochar',
+          path: path('kundaliGochar', { profileId }),
+          query: { at },
+          schema: kundaliGocharSchema,
+          signal: call?.signal,
+          auth: 'required',
+        }),
       chart: (profileId: string, divisions: number, call?: CallOptions) =>
         transport.request<DivisionalChartResponse>({
           operation: 'kundali.chart',

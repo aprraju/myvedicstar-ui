@@ -9,6 +9,7 @@ import { useBala } from './bala/useBala';
 import { useCapabilities } from './capabilities/useCapabilities';
 import { ChartsSection } from './charts/ChartsSection';
 import { useChart } from './charts/useChart';
+import { GocharSection } from './gochar/GocharSection';
 import styles from './Kundali.module.css';
 import { OverviewSection } from './overview/OverviewSection';
 import { useOverview } from './overview/useOverview';
@@ -149,6 +150,8 @@ export function KundaliSections({
           {(data) => <AshtakavargaSection ashtakavarga={data} />}
         </AssessmentHost>
       )}
+
+      {show('transits') && <GocharSection profileId={profileId} />}
 
       {show('transits') && (
         <AssessmentHost
