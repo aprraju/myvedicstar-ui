@@ -78,7 +78,8 @@ describe('Kundali — progressive loading (500 ms page budget)', () => {
       recordSections(events),
       http.get(api('/vedic-profiles'), () => HttpResponse.json([profile])),
     );
-    renderRoute(`/kundali?profile=${PROFILE_ID}`, {
+    // The Charts page is the one that waits on the capability boundary.
+    renderRoute(`/kundali?profile=${PROFILE_ID}&view=charts`, {
       auth: createInMemoryAuthClient({ user: { id: 'u1', displayName: 'Asha' } }),
     });
 

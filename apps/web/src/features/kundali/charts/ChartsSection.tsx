@@ -1,4 +1,4 @@
-import { type ChartStyle, divisionalChartValues, type KundaliCapabilities } from '@myvedicstar/contracts';
+import { divisionalChartValues, type KundaliCapabilities } from '@myvedicstar/contracts';
 import { useState } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
@@ -8,6 +8,7 @@ import { ChartStyleSwitch } from './ChartStyleSwitch';
 import { ChartView } from './ChartView';
 import { DivisionPicker } from './DivisionPicker';
 import { useChart } from './useChart';
+import { useChartStyle } from './useChartStyle';
 
 /** The Rashi chart is the one every reader starts from, so it is the default rather than "nothing selected". */
 const DEFAULT_LABEL = 'D1';
@@ -28,7 +29,7 @@ export function ChartsSection({
 }) {
   const { t } = useTranslation();
   const [label, setLabel] = useState<string>(DEFAULT_LABEL);
-  const [style, setStyle] = useState<ChartStyle>('north-indian');
+  const [style, setStyle] = useChartStyle();
   const chart = useChart(profileId, divisionsOf(label));
 
   return (

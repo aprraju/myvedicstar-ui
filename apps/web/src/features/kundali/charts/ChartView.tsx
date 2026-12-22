@@ -1,5 +1,6 @@
 import type { ChartHouse, ChartPrecision, ChartStyle } from '@myvedicstar/contracts';
 import { type DivisionalChartResponse, isChartDrawable, isChartProvisional } from '@myvedicstar/contracts';
+import { useId } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { cellsWithHouses, housesFromLagna } from './chartLayout';
@@ -39,6 +40,11 @@ const REASON_MESSAGE_KEYS: Record<ChartReason, `kundali.charts.reason.${ChartRea
 const asChartReason = (reason: string): ChartReason =>
   reason in REASON_MESSAGE_KEYS ? (reason as ChartReason) : 'engine-unavailable';
 
+/** Motion and combustion of a graha, from the planets section, keyed by lower-case planet id (`sun`). */
+export type ChartMarkers = Readonly<
+  Record<string, { retrograde?: boolean | undefined; combust?: boolean | undefined } | undefined>
+>;
+
 export function ChartView({
   response,
   style,
@@ -46,6 +52,9 @@ export function ChartView({
   subtitle,
   compact = false,
   reference,
+  markers,
+  showDegrees = false,
+  collapseTable = false,
 }: {
   response: DivisionalChartResponse | undefined;
   style: ChartStyle;
@@ -60,14 +69,22 @@ export function ChartView({
    * never told the Moon's sign is the ascendant.
    */
   reference?: { marker: string; caption: string };
+  /** When given, a retrograde or combust graha carries a marker beside its glyph. */
+  markers?: ChartMarkers | undefined;
+  /** Print each graha's degree within its sign as a superscript (meaningful for the Rashi chart). */
+  showDegrees?: boolean;
+  /** Fold the text-equivalent table behind a disclosure, for compact layouts. It stays in the DOM either way. */
+  collapseTable?: boolean;
 }) {
   const { t } = useTranslation();
+  // Generated, not built from the title: a title with spaces would split into several ids in aria-labelledby.
+  const headingId = useId();
 
   if (!isChartDrawable(response) || !response) {
     const precision: ChartPrecision | undefined = response?.precision;
     return (
-      <section className={styles.unavailable} aria-labelledby={`chart-${title}`}>
-        <h3 className={styles.unavailableTitle} id={`chart-${title}`}>
+      <section className={styles.unavailable} aria-labelledby={headingId}>
+        <h3 className={styles.unavailableTitle} id={headingId}>
           {title}
         </h3>
         <p className={styles.unavailableBody}>{t('kundali.charts.notDrawn')}</p>
@@ -87,8 +104,8 @@ export function ChartView({
   const lagna = cells.find(({ isLagna }) => isLagna)?.house.sign;
 
   return (
-    <section className={styles.chart} aria-labelledby={`chart-${title}`}>
-      <h3 className={styles.chartTitle} id={`chart-${title}`}>
+    <section className={styles.chart} aria-labelledby={headingId}>
+      <h3 className={styles.chartTitle} id={headingId}>
         {title}
       </h3>
       {subtitle && <p className={styles.chartSubtitle}>{subtitle}</p>}
@@ -129,18 +146,91 @@ export function ChartView({
             <text x={cell.x} y={cell.y} className={styles.cellText} textAnchor="middle">
               {house.sign}
             </text>
-            <text x={cell.x} y={cell.y + 4} className={styles.cellPlanets} textAnchor="middle">
-              {house.placements.map((placement) => placement.planet).join(', ')}
-            </text>
+            {glyphLines(house.placements).map((line, index) => (
+              <text
+                key={index}
+                x={cell.x}
+                y={cell.y + 4 + index * 3.4}
+                className={styles.cellPlanets}
+                textAnchor="middle"
+              >
+                {line.map((placement, position) => {
+                  const marker = markers?.[placement.planet.toLowerCase()];
+                  return (
+                    <tspan key={placement.planet} data-planet={placement.planet}>
+                      {position > 0 ? ' ' : ''}
+                      {abbreviation(t, placement.planet)}
+                      {showDegrees && (
+                        <tspan className={styles.glyphDegree} dy="-1">
+                          {Math.floor(placement.degree)}
+                        </tspan>
+                      )}
+                      {marker?.retrograde && (
+                        <tspan className={styles.glyphMarker} dy={showDegrees ? undefined : '-1'}>
+                          {t('kundali.charts.retrogradeMark')}
+                        </tspan>
+                      )}
+                      {marker?.combust && (
+                        <tspan
+                          className={styles.glyphMarker}
+                          dy={showDegrees || marker.retrograde ? undefined : '-1'}
+                        >
+                          {t('kundali.charts.combustMark')}
+                        </tspan>
+                      )}
+                      {/* Back to the baseline for the next glyph on this line. */}
+                      {(showDegrees || marker?.retrograde || marker?.combust) && <tspan dy="1"></tspan>}
+                    </tspan>
+                  );
+                })}
+              </text>
+            ))}
           </g>
         ))}
       </svg>
-      {!compact && (
+      {(showDegrees || markers) && (
+        <p className={styles.legend} data-testid="chart-legend">
+          {t(showDegrees ? 'kundali.charts.legend' : 'kundali.charts.legendMarkers')}
+        </p>
+      )}
+      {compact ? null : collapseTable ? (
+        <details className={styles.tableDisclosure}>
+          <summary>{t('kundali.charts.tableToggle', { chart: title })}</summary>
+          <PlacementsTable houses={response.houses} ascendantSign={response.ascendantSign} title={title} />
+        </details>
+      ) : (
         <PlacementsTable houses={response.houses} ascendantSign={response.ascendantSign} title={title} />
       )}
     </section>
   );
 }
+
+/** Two grahas per line keeps a crowded house inside its cell in every style. */
+function glyphLines<T>(placements: readonly T[]): T[][] {
+  const lines: T[][] = [];
+  for (let index = 0; index < placements.length; index += 2) lines.push(placements.slice(index, index + 2));
+  return lines;
+}
+
+/** The short glyph for a graha (Su, Mo...). A name the catalog does not know is shown by its first two letters. */
+function abbreviation(t: ReturnType<typeof useTranslation>['t'], planet: string): string {
+  const id = planet.toLowerCase();
+  return KNOWN_GLYPHS.has(id) ? t(`kundali.charts.abbr.${id as KnownGlyph}`) : planet.slice(0, 2);
+}
+
+const KNOWN_GLYPH_IDS = [
+  'sun',
+  'moon',
+  'mars',
+  'mercury',
+  'jupiter',
+  'venus',
+  'saturn',
+  'rahu',
+  'ketu',
+] as const;
+type KnownGlyph = (typeof KNOWN_GLYPH_IDS)[number];
+const KNOWN_GLYPHS: ReadonlySet<string> = new Set(KNOWN_GLYPH_IDS);
 
 /** The accessible equivalent of the drawing: identical facts, no image required. */
 function PlacementsTable({

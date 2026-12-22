@@ -44,15 +44,15 @@ describe('planets — the exported contract TYPE keeps every required field requ
     expect(Object.keys(witnesses).sort()).toEqual([...FIELDS_REQUIRED_BY_THE_CONTRACT].sort());
   });
 
-  it('keeps conventions optional on the type, so the witness above is a decision and not an accident', () => {
+  it('keeps conventions and the Lagna row optional on the type, so the witness above is a decision and not an accident', () => {
     // The negative half of the witness: a key the type allows to be absent must NOT be in the required union. If
     // `conventions` were ever made required, this assertion is what tells the next author to move it into the list
     // above instead of silently widening the check.
-    const optionalByDesign = { conventions: true } satisfies Record<
+    const optionalByDesign = { conventions: true, ascendant: true } satisfies Record<
       Exclude<keyof KundaliPlanets, RequiredKeysAreNotOptional>,
       true
     >;
-    expect(Object.keys(optionalByDesign)).toEqual(['conventions']);
+    expect(Object.keys(optionalByDesign)).toEqual(['conventions', 'ascendant']);
     expect(
       kundaliPlanetsSchema.safeParse({ houseSystem: 'whole-sign', aspectMethod: 'x', planets: [] }).success,
     ).toBe(true);

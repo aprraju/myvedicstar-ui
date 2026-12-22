@@ -1,5 +1,6 @@
 import type { ChartStyle } from '@myvedicstar/contracts';
 import { chartStyleValues } from '@myvedicstar/contracts';
+import { useId } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import styles from './Charts.module.css';
@@ -22,6 +23,8 @@ export function ChartStyleSwitch({
   name?: string;
 }) {
   const { t } = useTranslation();
+  // Unique per switch: the overview and the Charts page can both be on one page (view=all).
+  const name = useId();
 
   return (
     <fieldset className={styles.switcher}>
