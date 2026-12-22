@@ -114,6 +114,17 @@ Other text, profiles and mutations are excluded. Protected data can be reused in
 identity. Logout/account switches cancel and remove the previous account's queries without deleting public caches.
 This deliberately avoids restoring data that would bypass a fresh authorization check after app termination.
 
+**Reload snapshot (web, signed in).** Separately from the persister above, the web app keeps a tab-scoped snapshot in
+`sessionStorage` (key `mvs.query.session`; never localStorage, never IndexedDB). It has the same lifetime as the session
+tokens beside it and is cleared on sign-out or when the tab closes, so it never outlives the authorization it was fetched
+with. It holds the signed-in account's reference data (traditions, settings, saved locations, login user info) and the
+page data it last looked at: Panchang month/day/Today, upcoming festivals and Good Time results (never searches with
+free "Other" text). Every entry is scoped to the owning account and validated with the API schema on restore; a
+different or absent account drops it. A refresh draws these at once, marked stale, and each page refetches them in the
+background (stale-while-revalidate). Vedic profiles, birth details, Kundali results and mutations are never written. The
+snapshot is limited to 3 MiB (page entries up to 1.5 MiB each, dropped largest first) and 12 hours
+(`apps/web/src/shared/services/session-query-snapshot.ts`).
+
 Persistence is bounded to 512 KiB per response and 2 MiB total, with a 24-hour max age. Oversized entries are not
 persisted; oversized total storage is removed. Browser preferences and recent locations keep their existing small
 preference storage. Query datasets never use localStorage. Tokens remain in their existing auth storage.

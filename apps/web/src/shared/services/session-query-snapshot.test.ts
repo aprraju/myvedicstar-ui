@@ -1,6 +1,7 @@
 import { queryKeys } from '@myvedicstar/api-client';
 import { chartStyleValues } from '@myvedicstar/contracts';
 import { scopedKey } from '@myvedicstar/query-cache';
+import { buildPanchangMonth, fixtures } from '@myvedicstar/testing';
 import { QueryClient } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -72,6 +73,54 @@ describe('session query snapshot', () => {
     expect(reloaded.getQueryData(traditionsKey)).toEqual(traditions);
     // Stale-while-revalidate: a page that uses it refetches in the background.
     expect(reloaded.getQueryState(['auth', 'settings', 'user-a'])?.isInvalidated).toBe(true);
+  });
+
+  it("restores the account's last Panchang month, festivals and Good Times, never Other text or Kundali", async () => {
+    const params = {
+      location: { latitude: 30.27, longitude: -97.74, timeZone: 'America/Chicago' },
+      tradition: 'telugu',
+      language: 'en',
+    };
+    const month = buildPanchangMonth(fixtures.panchang.austinTelugu, 2026, 9);
+    const monthKey = scopedKey(queryKeys.panchang.month(2026, 9, params), 'user-a');
+    const festivalsKey = scopedKey(queryKeys.festivals.upcoming(params, 60), 'user-a');
+    const goodTimesKey = scopedKey(
+      queryKeys.muhurta.goodTimes({ ...params, date: '2026-10-20', activity: 'general' }),
+      'user-a',
+    );
+    const otherKey = scopedKey(
+      queryKeys.muhurta.goodTimes({ ...params, date: '2026-10-01', activity: 'other', otherText: 'bakery' }),
+      'user-a',
+    );
+    const first = new QueryClient();
+    install(first, signedIn());
+    first.setQueryData(monthKey, month);
+    first.setQueryData(festivalsKey, fixtures.festivals);
+    first.setQueryData(goodTimesKey, fixtures.muhurta.goodTimes.austinGeneral);
+    first.setQueryData(otherKey, fixtures.muhurta.goodTimes.austinOther);
+    first.setQueryData(scopedKey(['kundali', 'overview', 'user-a', 'p1'], 'user-a'), { secret: true });
+    first.setQueryData(scopedKey(queryKeys.festivals.upcoming(params, 60), 'user-b'), fixtures.festivals);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(stored()?.state.queries).toHaveLength(3);
+    stops.splice(0).forEach((stop) => stop());
+
+    const reloaded = new QueryClient();
+    install(reloaded, signedIn());
+    expect(reloaded.getQueryData(monthKey)).toEqual(month);
+    expect(reloaded.getQueryData(festivalsKey)).toEqual(fixtures.festivals);
+    expect(reloaded.getQueryData(goodTimesKey)).toEqual(fixtures.muhurta.goodTimes.austinGeneral);
+    expect(reloaded.getQueryData(otherKey)).toBeUndefined();
+    expect(reloaded.getQueryState(monthKey)?.isInvalidated).toBe(true);
+  });
+
+  it('keeps reference data and leaves out page data that does not fit the storage budget', async () => {
+    const client = new QueryClient();
+    install(client, signedIn());
+    client.setQueryData(['auth', 'settings', 'user-a'], settings);
+    const huge = { days: [], padding: 'x'.repeat(800_000) };
+    client.setQueryData(scopedKey(['panchang', 'month', 2026, 9, {}], 'user-a'), huge);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(stored()?.state.queries.map((query) => query.queryKey)).toEqual([['auth', 'settings', 'user-a']]);
   });
 
   it('drops a restored account that is not the one signed in, and clears storage when signed out', async () => {
