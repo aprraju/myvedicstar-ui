@@ -24,9 +24,11 @@ function fakeBuild(): string {
   writeFileSync(join(dir, 'assets', 'Button-aaa111.css'), '.b{display:flex}\n');
   writeFileSync(join(dir, 'assets', 'zod-bbb222.js'), 'export const z = 1;\n');
   writeFileSync(join(dir, 'assets', 'I18nProvider-ccc333.js'), 'export const i = 1;\n');
+  writeFileSync(join(dir, 'assets', 'route-preload-ddd444.js'), '(function(){})();\n');
   writeFileSync(
     join(dir, 'index.html'),
     '<!doctype html><html><head>' +
+      '<script async src="/assets/route-preload-ddd444.js"></script>' +
       '<script type="module" crossorigin src="/assets/index-abc123.js"></script>' +
       '<link rel="modulepreload" crossorigin href="/assets/I18nProvider-ccc333.js">' +
       '<link rel="modulepreload" crossorigin href="/assets/zod-bbb222.js">' +
@@ -112,6 +114,14 @@ describe('prerender', () => {
     const html = readFileSync(join(out, 'about', 'index.html'), 'utf8');
     expect(html).toContain('<link rel="preload" href="/config.json" as="fetch" crossorigin />');
     expect(html.indexOf('/config.json')).toBeLessThan(html.indexOf('<script type="module"'));
+  });
+
+  it('keeps the page-chunk preload script, before the entry', () => {
+    const out = fakeBuild();
+    prerenderPublicPages(out, site);
+    const html = readFileSync(join(out, 'about', 'index.html'), 'utf8');
+    expect(html).toContain('<script async src="/assets/route-preload-ddd444.js"></script>');
+    expect(html.indexOf('route-preload')).toBeLessThan(html.indexOf('<script type="module"'));
   });
 
   it('fails when the shell references an asset missing from the build', () => {

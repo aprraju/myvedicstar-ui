@@ -110,6 +110,8 @@ interface BuildAssets {
   stylesheets: string[];
   /** The entry's static imports, so the browser fetches them in parallel with the entry instead of after parsing it. */
   modulePreloads: string[];
+  /** Classic `async` scripts of the shell (the page-chunk preload script), loaded before the entry. */
+  asyncScripts: string[];
 }
 
 /**
@@ -125,7 +127,10 @@ function readBuildAssets(dist: string): BuildAssets {
   const indexHtml = readFileSync(indexPath, 'utf8');
 
   // Attribute order is not guaranteed (Vite emits cross|src vs src|crossorigin), so match the src attribute itself.
-  const scriptMatch = /<script\b[^>]*\bsrc="(\/assets\/[^"]+\.js)"[^>]*>/.exec(indexHtml);
+  // The entry is the module script; the shell also has a classic async script (page-chunk preload).
+  const scriptMatch = /<script\b(?=[^>]*\btype="module")[^>]*\bsrc="(\/assets\/[^"]+\.js)"[^>]*>/.exec(
+    indexHtml,
+  );
   if (!scriptMatch?.[1])
     throw new PrerenderError('index.html does not load a hashed entry script from /assets/');
 
@@ -142,11 +147,16 @@ function readBuildAssets(dist: string): BuildAssets {
   if (stylesheets.length === 0)
     throw new PrerenderError('index.html does not link a hashed stylesheet from /assets/');
   const modulePreloads = linkHrefs('modulepreload', '.js');
-  for (const asset of [scriptMatch[1], ...stylesheets, ...modulePreloads]) {
+  const asyncScripts = [
+    ...indexHtml.matchAll(
+      /<script\b(?=[^>]*\basync\b)(?![^>]*\btype="module")[^>]*\bsrc="(\/assets\/[^"]+\.js)"[^>]*>/g,
+    ),
+  ].flatMap((match) => (match[1] ? [match[1]] : []));
+  for (const asset of [scriptMatch[1], ...stylesheets, ...modulePreloads, ...asyncScripts]) {
     if (!existsSync(join(dist, asset.replace(/^\//, ''))))
       throw new PrerenderError(`index.html references ${asset}, which is not in the build`);
   }
-  return { script: scriptMatch[1], stylesheets, modulePreloads };
+  return { script: scriptMatch[1], stylesheets, modulePreloads, asyncScripts };
 }
 
 /**
@@ -206,8 +216,18 @@ export function renderPage(options: {
   script: string;
   stylesheets: readonly string[];
   modulePreloads?: readonly string[];
+  asyncScripts?: readonly string[];
 }): string {
-  const { path, title, description, siteUrl, script, stylesheets, modulePreloads = [] } = options;
+  const {
+    path,
+    title,
+    description,
+    siteUrl,
+    script,
+    stylesheets,
+    modulePreloads = [],
+    asyncScripts = [],
+  } = options;
   const canonical = new URL(path, siteUrl).href;
   const body = pageBody(path, description);
   const h1 = body.h1 || title;
@@ -230,7 +250,7 @@ export function renderPage(options: {
     <meta name="theme-color" content="#13151A" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/config.json" as="fetch" crossorigin />
-${stylesheets.map((href) => `    <link rel="stylesheet" href="${escapeHtml(href)}" />\n`).join('')}    <script type="application/ld+json">${structuredData}</script>
+${asyncScripts.map((src) => `    <script async src="${escapeHtml(src)}"></script>\n`).join('')}${stylesheets.map((href) => `    <link rel="stylesheet" href="${escapeHtml(href)}" />\n`).join('')}    <script type="application/ld+json">${structuredData}</script>
     <script type="module" crossorigin src="${escapeHtml(script)}"></script>
 ${modulePreloads.map((href) => `    <link rel="modulepreload" crossorigin href="${escapeHtml(href)}" />\n`).join('')}  </head>
   <body>
@@ -274,6 +294,7 @@ export function prerenderPublicPages(out: string, siteUrl: string): PrerenderRes
       script: assets.script,
       stylesheets: assets.stylesheets,
       modulePreloads: assets.modulePreloads,
+      asyncScripts: assets.asyncScripts,
     });
     // '/' writes to index.html; every other route to <path>/index.html.
     const target =

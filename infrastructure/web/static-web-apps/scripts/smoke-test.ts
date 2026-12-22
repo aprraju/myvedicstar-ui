@@ -40,7 +40,7 @@ if (!siteUrl || !staged) {
 }
 
 const stagedIndex = readFileSync(join(staged, 'index.html'), 'utf8');
-const entry = /<script[^>]+src="(\/assets\/[^"]+\.js)"/.exec(stagedIndex)?.[1];
+const entry = /<script(?=[^>]*\btype="module")[^>]+src="(\/assets\/[^"]+\.js)"/.exec(stagedIndex)?.[1];
 const stagedConfig = JSON.parse(readFileSync(join(staged, 'config.json'), 'utf8')) as unknown;
 const swaConfig = JSON.parse(readFileSync(join(staged, 'staticwebapp.config.json'), 'utf8')) as {
   globalHeaders: Record<string, string>;
