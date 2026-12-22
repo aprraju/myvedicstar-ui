@@ -98,7 +98,9 @@ describe('KUN-12 bala contract', () => {
 
   it('accepts a negative partial total and ratio, because Drik Bala is signed', () => {
     // Production: Mercury's partial Shadbala went below zero once every graha's aspects were counted.
-    const result = kundaliBalaSchema.safeParse(value({ shadbala: [planet({ total: -0.4, ratioToThreshold: -0.058 })] }));
+    const result = kundaliBalaSchema.safeParse(
+      value({ shadbala: [planet({ total: -0.4, ratioToThreshold: -0.058 })] }),
+    );
     expect(result.success).toBe(true);
   });
 
