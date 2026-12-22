@@ -243,6 +243,13 @@ export const en = {
   },
   /** Account Settings preference fields (codes are the API wire values; labels are display only). */
   settingsPreferences: {
+    kundali: {
+      title: 'Kundali Settings',
+      intro: 'Used on every Kundali page. Switching the style on a chart changes this setting too.',
+      save: 'Save Kundali settings',
+      saved: 'Your Kundali settings have been saved.',
+      saveFailed: 'Kundali settings could not be saved. Reload settings if another session changed them.',
+    },
     chartStyle: {
       label: 'Chart Style',
       options: {

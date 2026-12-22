@@ -32,6 +32,7 @@ export { CacheProvider, useCacheOnline } from './provider';
 export {
   accountStartLocation,
   findSavedLocation,
+  settingsKey,
   toAccountLocation,
   useAccountSettings,
   useSavedLocations,
