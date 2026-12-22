@@ -48,6 +48,8 @@ export const kundaliJaiminiSchema = z
   .object({
     availability: assessmentAvailabilitySchema,
     reason: assessmentReasonSchema.optional(),
+    /** The Chara karaka scheme the Atmakaraka was taken from: `bphs-7` or `bphs-8`, the same codes as the Karakas
+     * section, so the two always agree. (Older payloads sent `seven-karaka`.) */
     karakaScheme: z.string().min(1),
     padaRules: z.string().min(1),
     karakas: z
@@ -59,6 +61,9 @@ export const kundaliJaiminiSchema = z
         }),
       )
       .optional(),
+    /** The Atmakaraka the Karakamsa is taken from. `degreesInSign` is the ranking degree (for Rahu in the eight-karaka
+     * scheme, 30 minus his degrees). */
+    atmakaraka: z.object({ planet: kpPlanetSchema, degreesInSign: z.number().min(0).max(30) }).optional(),
     karakamsaSign: z.string().min(1).optional(),
     karakamsaChart: signChartSchema.optional(),
     swamsaChart: signChartSchema.optional(),
@@ -71,8 +76,8 @@ export const kundaliJaiminiSchema = z
         ctx.addIssue({ code: 'custom', message: 'an unavailable Jaimini section needs a reason' });
       return;
     }
-    if (value.karakas?.length !== charaKarakaValues.length) {
-      ctx.addIssue({ code: 'custom', message: 'a computed Jaimini section names all seven karakas' });
+    if (!value.atmakaraka && value.karakas?.length !== charaKarakaValues.length) {
+      ctx.addIssue({ code: 'custom', message: 'a computed Jaimini section names its Atmakaraka' });
     }
     if (value.arudhaPadas?.length !== 12) {
       ctx.addIssue({ code: 'custom', message: 'a computed Jaimini section has twelve padas' });

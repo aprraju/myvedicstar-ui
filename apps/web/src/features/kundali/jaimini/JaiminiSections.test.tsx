@@ -95,6 +95,21 @@ describe('Jaimini section', () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 
+  it('still reads the Atmakaraka from an older payload that lists every karaka', () => {
+    const { atmakaraka: _atmakaraka, ...rest } = jaimini;
+    const older = kundaliJaiminiSchema.parse({
+      ...rest,
+      karakaScheme: 'seven-karaka',
+      karakas: karakaIds.map((karaka, index) => ({
+        karaka,
+        planet: planets[index],
+        degreesInSign: 29 - index * 3,
+      })),
+    });
+    renderWithProviders(<JaiminiSection section={older} />);
+    expect(screen.getByTestId('jaimini-conventions')).toHaveTextContent('Atmakaraka Mars');
+  });
+
   it('explains a withheld section instead of drawing anything', () => {
     renderWithProviders(
       <JaiminiSection
