@@ -329,7 +329,7 @@ export const en = {
      * duplicating them per section is how the original three-vs-five mismatch survived review.
      */
     reason: {
-      'engine-unavailable': 'the calculation service did not return this',
+      'engine-unavailable': 'not available yet',
       'birth-time-unknown': 'no birth time was recorded',
       'birth-time-approximate': 'the birth time is only approximate',
       'requires-exact-birth-time': 'an exact birth time is required',
@@ -438,7 +438,7 @@ export const en = {
           'The download link for this report has expired. Produce the report again to get a fresh link.',
         expiredAt: 'The link expired {when}.',
         failedWithReason: 'No file was produced, because {reason}.',
-        failedNoReason: 'No file was produced, and the service did not state a reason.',
+        failedNoReason: 'The report could not be created. Please try again.',
         notIssuedWithReason: 'No download link was issued for this report, because {reason}.',
         notIssuedNoReason:
           'No download link was issued for this report, and no reason was recorded. Generating the report again will produce a new one.',
@@ -534,7 +534,7 @@ export const en = {
       lagnaMarker: 'Asc',
       lagnaCaption: 'Lagna (ascendant) in {sign}; houses are counted from it.',
       reason: {
-        'engine-unavailable': 'The calculation service did not return this chart.',
+        'engine-unavailable': 'This chart is not available yet.',
         'birth-time-unknown': 'A birth time is needed to calculate this chart.',
         'birth-time-approximate': 'The birth time is only approximate, so this chart would be imprecise.',
         'not-implemented': 'This divisional chart is not implemented yet.',
@@ -605,7 +605,7 @@ export const en = {
     planets: {
       title: 'Planetary detail',
       subtitle:
-        'Sign, degree, Nakshatra and pada, house, dignity and aspects for each graha, exactly as the calculation returned them.',
+        'Sign, degree, Nakshatra and pada, house, dignity and aspects for each graha.',
       tableLabel: 'Planetary detail table, scrollable horizontally',
       tableCaption: 'Positions, dignity and aspects by graha',
       methods: 'Houses use the {houseSystem} system; aspects use {aspectMethod}.',
@@ -627,7 +627,7 @@ export const en = {
       unknownPlanet: 'Unnamed planet',
       unknownValue: 'Not recognized',
       unavailableNote:
-        'A cell marked “Not available” is not zero and not an accidental gap: the calculation did not return that fact, and the reason is stated beside it.',
+        'A cell marked “Not available” has its reason stated beside it.',
       column: {
         planet: 'Graha',
         sign: 'Sign',
@@ -679,7 +679,7 @@ export const en = {
     dashas: {
       title: 'Dashas',
       subtitle:
-        'Your planetary periods, as the calculation returned them. Every period is a pair of instants; the highlighted one contains the selected moment.',
+        'Your planetary periods. The highlighted period contains the selected moment.',
       systemLabel: 'Dasha system',
       system: {
         vimshottari: 'Vimshottari',
@@ -732,10 +732,8 @@ export const en = {
       unavailableTitle: 'Not available yet',
       unavailableBody: 'This section could not be calculated: {reason}',
       reasonCode: 'Reason code: {code}',
-      provenance:
-        'Values are shown exactly as the calculation service returned them. Nothing is estimated on this device.',
       reason: {
-        'engine-unavailable': 'the calculation service is not available right now',
+        'engine-unavailable': 'temporarily unavailable',
         'rule-not-implemented': 'the rule set for this is not implemented yet',
         'rule-set-version-missing': 'the rule set version could not be established',
         postponed: 'this section is scheduled for a later release',
@@ -959,8 +957,7 @@ export const en = {
       },
       signInAgain: 'Sign in again',
       title: 'What this chart can calculate',
-      intro:
-        "The calculation service publishes exactly what it supports. These are its answers, not this app's guesses.",
+      intro: 'The charts and divisions available for this profile.',
       divisionalHeading: 'Divisional charts',
       shadbalaHeading: 'Shadbala components',
       limitsHeading: 'Known limits',
@@ -983,7 +980,7 @@ export const en = {
     bala: {
       title: 'Shadbala and Bhava Bala',
       intro:
-        'Planetary strength (Shadbala) and house strength (Bhava Bala), shown as the calculation returned them. The two are separate measures and are not added together.',
+        'Planetary strength (Shadbala) and house strength (Bhava Bala). The two are separate measures and are not added together.',
       shadbalaTitle: 'Shadbala — planetary strength',
       bhavaTitle: 'Bhava Bala — house strength',
       shadbalaCaption: 'Shadbala components and totals by planet',
@@ -1178,11 +1175,11 @@ export const en = {
        * absence is a capability gap in the calculation, not a gap in this profile's own records.
        */
       capabilityGap:
-        'The annual chart is not available: the calculation does not yet produce Varshaphal, so no annual chart is shown here rather than one derived on this device. {reason}',
+        'The annual chart is not available yet. {reason}',
       unavailable: 'The annual chart has not been received yet.',
       annualYear: "Varsha year {year}: the chart cast for the Sun's return to its birth position.",
       ascendant: 'Annual ascendant: {value}.',
-      caption: 'Annual chart values as computed by the calculation service.',
+      caption: 'Annual chart values.',
       column: { path: 'Value', value: 'Result' },
       withheld: {
         label: 'Values the calculation did not provide',
