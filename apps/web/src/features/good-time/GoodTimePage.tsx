@@ -37,6 +37,7 @@ import {
   useGoodTimes,
   useMuhurtaActivities,
   useMuhurtaNakshatras,
+  usePrefetchGoodTimeDay,
 } from './useGoodTimes';
 
 const OTHER = 'other';
@@ -105,10 +106,15 @@ export function GoodTimePage() {
     params.nakshatra === nakshatra &&
     params.otherText === otherText;
   const response = matchesSelection && !query.isPlaceholderData ? query.data : undefined;
+  // Requested alongside the evaluation (same parameters), not after it: waiting for the evaluation first added a whole
+  // round trip before "In brief" could appear. It still waits for the selection to settle (the evaluation request
+  // going out is that signal) and is skipped once the evaluation itself failed.
   const explanation = useGoodTimeExplanation(
     params,
-    matchesSelection && query.isSuccess && !query.isPlaceholderData,
+    matchesSelection && !query.isError && (query.isFetching || (query.isSuccess && !query.isPlaceholderData)),
   );
+
+  const prefetchDay = usePrefetchGoodTimeDay(params);
 
   const mobile = useSyncExternalStore(
     subscribeWidth,
@@ -312,6 +318,7 @@ export function GoodTimePage() {
                 onRetry={() => void query.refetch()}
                 retrying={query.isFetching}
                 explanation={explanation.data}
+                explanationLoading={explanation.isFetching}
                 onNextDate={shownDate ? () => selectDay(addDays(shownDate, 1)) : undefined}
               />
             </div>
@@ -324,6 +331,9 @@ export function GoodTimePage() {
               days={days}
               onDaysChange={(next) => update({ range: next === RANGE_OPTIONS[0] ? undefined : String(next) })}
               selectedDate={shownDate}
+              onPreviewDay={(day) => {
+                if (day !== shownDate) prefetchDay(day);
+              }}
               // A best day becomes the shown day; the range keeps its start.
               onSelectDay={(day) =>
                 update({
@@ -448,6 +458,7 @@ function Results({
   onRetry,
   retrying,
   explanation,
+  explanationLoading,
   onNextDate,
 }: Readonly<{
   showAllCards: boolean;
@@ -459,6 +470,8 @@ function Results({
   onRetry: () => void;
   retrying: boolean;
   explanation: { source: string; summary: string } | undefined;
+  /** "In brief" is still on its way: show a placeholder rather than claiming it is unavailable. */
+  explanationLoading: boolean;
   onNextDate: (() => void) | undefined;
 }>) {
   const { t } = useTranslation();
@@ -517,7 +530,11 @@ function Results({
             <h2 id="in-brief-title" className={styles.sectionTitle}>
               {t('goodTime.inBrief')}
             </h2>
-            <p>{explanation?.summary ?? t('goodTime.briefUnavailable')}</p>
+            {!explanation && explanationLoading ? (
+              <Skeleton height="3rem" />
+            ) : (
+              <p>{explanation?.summary ?? t('goodTime.briefUnavailable')}</p>
+            )}
             {explanation?.source === 'ai' && <p className={styles.hint}>{t('goodTime.writtenWithAi')}</p>}
           </section>
         )}

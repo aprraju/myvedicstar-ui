@@ -25,6 +25,7 @@ export function BestGoodTimes({
   otherText,
   nakshatra,
   onSelectDay,
+  onPreviewDay,
   days = 30,
   onDaysChange,
   selectedDate,
@@ -35,6 +36,8 @@ export function BestGoodTimes({
   otherText: string | undefined;
   nakshatra?: string | undefined;
   onSelectDay: (date: LocalDate) => void;
+  /** The pointer or focus rests on a day's "View day": a chance to load that day before it is chosen. */
+  onPreviewDay?: ((date: LocalDate) => void) | undefined;
   /** Days searched: 30, 60 or 90. */
   days?: number;
   onDaysChange?: (days: number) => void;
@@ -162,6 +165,8 @@ export function BestGoodTimes({
                 <Button
                   variant="secondary"
                   onClick={() => onSelectDay(item.date)}
+                  onPointerEnter={() => onPreviewDay?.(item.date)}
+                  onFocus={() => onPreviewDay?.(item.date)}
                   aria-label={t('goodTime.bestViewDayFor', { date: format.date(item.date) })}
                 >
                   {t('goodTime.bestViewDay')}

@@ -38,7 +38,11 @@ const KEYS = {
   selected: 'location.selected',
   recent: 'location.recent',
   denied: 'location.permissionDenied',
+  /** The start location last applied for a signed-in account on this device (`{ userId, location }`). */
+  accountStart: 'location.accountStart',
 };
+
+const accountStartSchema = z.object({ userId: z.string(), location: selectedLocationSchema });
 
 export type DetectError =
   { kind: 'geolocation'; reason: GeolocationErrorKind } | { kind: 'api'; error: unknown };
@@ -94,6 +98,8 @@ export function LocationStateProvider({
   const addSaved = saved.add.mutate;
   const deleteSaved = saved.remove.mutate;
   const defaultsApplied = useRef<string | undefined>(undefined);
+  /** The account whose cached start location was applied while its settings load. */
+  const provisionalFor = useRef<string | undefined>(undefined);
   const anonymous = useRef<SelectedLocation | null>(readStored(KEYS.selected));
   const [location, setLocation] = useState<SelectedLocation | null>(() => readStored(KEYS.selected));
   const [recent, setRecent] = useState<SelectedLocation[]>(
@@ -234,15 +240,33 @@ export function LocationStateProvider({
 
   useEffect(() => {
     if (!userId) {
-      if (defaultsApplied.current) setLocation(anonymous.current);
+      if (defaultsApplied.current || provisionalFor.current) setLocation(anonymous.current);
       defaultsApplied.current = undefined;
+      provisionalFor.current = undefined;
       return;
     }
     if (defaultsApplied.current === userId) return;
     const start = accountStartLocation(accountSettings, saved.query);
-    if (start === undefined) return;
+    if (start === undefined) {
+      // Settings are still loading. Start from the location this account started with last time on this device, so
+      // every page can request its data now instead of waiting for the settings round trip; the account's answer
+      // replaces it below if it changed (rare: a default chosen on another device).
+      if (provisionalFor.current !== userId) {
+        provisionalFor.current = userId;
+        const cached = preferenceStorage.read(KEYS.accountStart, accountStartSchema);
+        if (cached?.userId === userId) setLocation(cached.location as SelectedLocation);
+      }
+      return;
+    }
     defaultsApplied.current = userId;
-    if (start) setLocation(start);
+    if (start) {
+      setLocation(start);
+      preferenceStorage.write(KEYS.accountStart, { userId, location: start });
+    } else if (provisionalFor.current === userId) {
+      // The cached start no longer applies (the account has no locations now): back to the signed-out behaviour.
+      preferenceStorage.remove(KEYS.accountStart);
+      setLocation(anonymous.current);
+    }
   }, [userId, accountSettings, saved.query]);
 
   const accountRecent = userId ? (saved.query.data ?? []).map(toAccountLocation) : recent;

@@ -278,6 +278,55 @@ describe('signed-in saved locations', () => {
     expect(backend.added).toHaveLength(0);
   });
 
+  it('on a refresh, starts from the location this account started with last time, before settings answer', async () => {
+    accountBackend([saved(AUSTIN_ID, austin)], AUSTIN_ID);
+    const first = renderRoute('/');
+    expect(
+      await screen.findByRole('button', { name: /^Change location: Austin, Texas/ }),
+    ).toBeInTheDocument();
+    first.unmount();
+
+    // Settings never answer this time: the page must not wait for them to request its data.
+    const pending = () => new Promise<never>(() => undefined);
+    server.use(
+      http.get(`${TEST_API_BASE_URL}/api/v1/settings`, pending),
+      http.get(`${TEST_API_BASE_URL}/api/v1/settings/locations`, pending),
+    );
+    apiRequests.length = 0;
+    renderRoute('/');
+    expect(
+      await screen.findByRole('button', { name: /^Change location: Austin, Texas/ }),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        apiRequests.some(
+          (url) =>
+            url.pathname.includes('/panchang/month/') && url.searchParams.get('latitude')?.startsWith('30.'),
+        ),
+      ).toBe(true),
+    );
+  });
+
+  it('never starts another account from the cached location', async () => {
+    accountBackend([saved(AUSTIN_ID, austin)], AUSTIN_ID);
+    const first = renderRoute('/');
+    expect(
+      await screen.findByRole('button', { name: /^Change location: Austin, Texas/ }),
+    ).toBeInTheDocument();
+    first.unmount();
+
+    const pending = () => new Promise<never>(() => undefined);
+    server.use(
+      http.get(`${TEST_API_BASE_URL}/api/v1/settings`, pending),
+      http.get(`${TEST_API_BASE_URL}/api/v1/settings/locations`, pending),
+    );
+    renderRoute('/', { auth: createInMemoryAuthClient({ user: { id: 'someone-else' } }) });
+    expect(await screen.findByRole('banner')).toBeInTheDocument();
+    // The calendar asks for a location instead of showing the other account's.
+    expect(await screen.findByText('Choose a location to see today’s Panchang')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Change location: Austin, Texas/ })).not.toBeInTheDocument();
+  });
+
   it('keeps the existing location when the account has no saved locations', async () => {
     accountBackend([]);
     storeSelectedLocation(hyderabad);

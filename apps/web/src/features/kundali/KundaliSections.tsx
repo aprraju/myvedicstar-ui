@@ -8,6 +8,7 @@ import { BalaSection } from './bala/BalaSection';
 import { useBala } from './bala/useBala';
 import { useCapabilities } from './capabilities/useCapabilities';
 import { ChartsSection } from './charts/ChartsSection';
+import { useChart } from './charts/useChart';
 import styles from './Kundali.module.css';
 import { OverviewSection } from './overview/OverviewSection';
 import { useOverview } from './overview/useOverview';
@@ -45,6 +46,9 @@ export function KundaliSections({ profileId, timeZoneId }: { profileId: string; 
   // KUN-14: the annual chart, or the server's capability gap. It becomes a chart only when the payload reports
   // `computed`, and nothing here can construct one (ui#123).
   const varshaphal = useVarshaphal(profileId);
+  // The charts section opens on the Rashi chart (D1) but can only mount once the capability boundary has arrived;
+  // requesting D1 here runs the two in parallel. ChartsSection reads the same cache entry.
+  useChart(profileId, 1);
 
   return (
     <div className={styles.sections}>

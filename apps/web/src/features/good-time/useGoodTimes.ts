@@ -13,14 +13,15 @@ import {
   yearMonthOf,
 } from '@myvedicstar/domain-models';
 import {
+  goodTimeOptions,
   panchangMonthOptions,
   scopedKey,
   useGoodTime,
   useLocalDate,
   useRefreshAtWindowEnd,
 } from '@myvedicstar/query-cache';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useMemo } from 'react';
 
 import { useAuth } from '../../shared/auth';
 import { useDebouncedValue } from '../../shared/hooks/useDebouncedValue';
@@ -105,6 +106,20 @@ export function useGoodTimes(selection: GoodTimeSelection | null) {
   return { query, params };
 }
 
+/** Query options for the "In brief" narrative of one evaluation; `date` must already be resolved. */
+function explanationOptions(
+  api: ReturnType<typeof useServices>['api'],
+  params: GoodTimesParams & { date: string },
+  userId: string | null,
+  settings: ReturnType<typeof useServices>['config']['cache'],
+) {
+  return queryOptions({
+    queryKey: scopedKey(queryKeys.muhurta.explanation(params), userId, settings),
+    queryFn: ({ signal }) => api.muhurta.explanation(params, { signal }),
+    retry: false,
+  });
+}
+
 /** The "In brief" narrative for the same evaluation (`/muhurta/good-times/explanation`). Optional: never blocks. */
 export function useGoodTimeExplanation(params: GoodTimesParams | null, enabled: boolean) {
   const { api, config } = useServices();
@@ -121,6 +136,27 @@ export function useGoodTimeExplanation(params: GoodTimesParams | null, enabled: 
     enabled: enabled && params !== null && isAuthenticated && !loading,
     retry: false,
   });
+}
+
+/**
+ * Warms the cache for another day of the same selection (its evaluation and "In brief"), e.g. when the pointer rests on
+ * a "View day" button, so choosing it renders at once. Cheap and idempotent: fresh entries are not requested again.
+ */
+export function usePrefetchGoodTimeDay(params: GoodTimesParams | null) {
+  const { api, config } = useServices();
+  const { user, isAuthenticated, loading } = useAuth();
+  const client = useQueryClient();
+  const userId = user?.id ?? null;
+  return useCallback(
+    (date: LocalDate) => {
+      if (!params || !isAuthenticated || loading || userId === null) return;
+      if (params.activity === 'other' && !params.otherText?.trim()) return;
+      const day = { ...params, date };
+      void client.prefetchQuery(goodTimeOptions({ api, params: day, userId, settings: config.cache }));
+      void client.prefetchQuery(explanationOptions(api, day, userId, config.cache));
+    },
+    [api, client, config.cache, isAuthenticated, loading, params, userId],
+  );
 }
 
 /** Location, tradition and language for the multi-day queries; null until a location is chosen. */

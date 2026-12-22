@@ -1,10 +1,11 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { createInMemoryAuthClient } from '../../shared/auth';
 import { storeSelectedLocation } from '../../test/location-fixtures';
-import { apiRequests, scenarios } from '../../test/msw/handlers';
+import { apiRequests, scenarios, TEST_API_BASE_URL } from '../../test/msw/handlers';
 import { server } from '../../test/msw/server';
 import { renderRoute, renderWithProviders } from '../../test/render';
 import { TraditionSelector } from './TraditionSelector';
@@ -64,5 +65,40 @@ describe('TraditionSelector', () => {
     );
     const last = apiRequests.filter(month).at(-1)!;
     expect(last.searchParams.get('latitude')).toBe('30.27');
+  });
+
+  it('on a refresh, requests with the account default tradition it had last time, before settings answer', async () => {
+    const settingsUrl = `${TEST_API_BASE_URL}/api/v1/settings`;
+    server.use(
+      http.get(settingsUrl, () =>
+        HttpResponse.json({
+          defaultTradition: 'tamil',
+          defaultLocationId: null,
+          defaultLocation: null,
+          revision: 1,
+          chartStyle: 'south-indian',
+          ayanamsa: 'lahiri',
+        }),
+      ),
+    );
+    storeSelectedLocation();
+    const auth = () => createInMemoryAuthClient({ user: { id: 'u1' } });
+    const first = renderRoute('/calendar', { auth: auth() });
+    await waitFor(() =>
+      expect(apiRequests.some((url) => url.searchParams.get('tradition') === 'tamil')).toBe(true),
+    );
+    first.unmount();
+
+    server.use(http.get(settingsUrl, () => new Promise<never>(() => undefined)));
+    apiRequests.length = 0;
+    renderRoute('/calendar', { auth: auth() });
+    await waitFor(() =>
+      expect(apiRequests.some((url) => url.pathname.includes('/panchang/month/'))).toBe(true),
+    );
+    expect(
+      apiRequests
+        .filter((url) => url.pathname.includes('/panchang/'))
+        .every((url) => url.searchParams.get('tradition') === 'tamil'),
+    ).toBe(true);
   });
 });

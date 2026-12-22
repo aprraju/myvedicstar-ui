@@ -1,11 +1,13 @@
+import { buildPanchangMonth, fixtures } from '@myvedicstar/testing';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { createInMemoryAuthClient } from '../../shared/auth';
 import { axeViolations } from '../../test/axe';
 import { atInstant, storeSelectedLocation } from '../../test/location-fixtures';
-import { apiRequests, scenarios } from '../../test/msw/handlers';
+import { apiRequests, scenarios, TEST_API_BASE_URL } from '../../test/msw/handlers';
 import { server } from '../../test/msw/server';
 import { renderRoute } from '../../test/render';
 
@@ -180,5 +182,42 @@ describe('Calendar', () => {
     const { container } = renderRoute('/calendar?month=2026-10', { auth: signedIn() });
     await screen.findByRole('region', { name: /^Times to avoid on \w+ \d{1,2}$/ });
     expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("requests today's Good Time alongside the month, not after the month arrives", async () => {
+    await atInstant('2026-09-29T10:00:00-05:00');
+    const events: string[] = [];
+    const goodTimesSeen = () =>
+      new Promise<void>((resolve) => {
+        const started = Date.now();
+        const poll = () => {
+          if (events.includes('good-times:start') || Date.now() - started > 3000) resolve();
+          else setTimeout(poll, 5);
+        };
+        poll();
+      });
+    server.use(
+      http.get(`${TEST_API_BASE_URL}/api/v1/panchang/month/:year/:month`, async ({ request, params }) => {
+        apiRequests.push(new URL(request.url));
+        events.push('month:start');
+        // The month answers only once today's Good Time has been requested: parallel, not serial.
+        await goodTimesSeen();
+        events.push('month:end');
+        return HttpResponse.json(
+          buildPanchangMonth(fixtures.panchang.austinTelugu, Number(params.year), Number(params.month)),
+        );
+      }),
+      http.get(`${TEST_API_BASE_URL}/api/v1/muhurta/good-times`, ({ request }) => {
+        apiRequests.push(new URL(request.url));
+        events.push('good-times:start');
+        return HttpResponse.json(fixtures.muhurta.goodTimes.austinToday);
+      }),
+    );
+    storeSelectedLocation();
+    renderRoute('/calendar', { auth: signedIn() });
+    const summary = await screen.findByRole('region', { name: "Today's summary" });
+    await waitFor(() => expect(within(summary).getByText('Next good time')).toBeInTheDocument());
+    expect(events.indexOf('good-times:start')).toBeGreaterThanOrEqual(0);
+    expect(events.indexOf('good-times:start')).toBeLessThan(events.indexOf('month:end'));
   });
 });
