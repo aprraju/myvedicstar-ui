@@ -14,9 +14,12 @@ import styles from './Charts.module.css';
 export function ChartStyleSwitch({
   style,
   onChange,
+  name = 'chart-style',
 }: {
   style: ChartStyle;
   onChange: (next: ChartStyle) => void;
+  /** Radio group name; distinct per switch so two switches on one page do not share a selection. */
+  name?: string;
 }) {
   const { t } = useTranslation();
 
@@ -27,7 +30,7 @@ export function ChartStyleSwitch({
         <label key={option} className={styles.switcherOption}>
           <input
             type="radio"
-            name="chart-style"
+            name={name}
             value={option}
             checked={style === option}
             onChange={() => onChange(option)}
