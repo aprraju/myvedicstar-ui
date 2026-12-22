@@ -3,8 +3,11 @@ import type { ReactNode } from 'react';
 
 import { DashasSection } from '../dashas/DashasSection';
 import { KundaliInterpretations } from '../interpretations/KundaliInterpretations';
+import { KpPage } from '../kp/KpPage';
 import { type KundaliSectionKey, KundaliSections } from '../KundaliSections';
 import { KundaliReports } from '../reports/KundaliReports';
+import { DivisionalPage } from '../vargas/DivisionalPage';
+import { LagnaChandraCharts } from '../vargas/LagnaChandraCharts';
 import { DEFAULT_VIEW, type KundaliViewId, kundaliViewIds } from './kundaliViews';
 
 /** What a Kundali page is given to render: the selected profile and the page-level choices held in the URL. */
@@ -51,18 +54,26 @@ const sections =
  */
 export const KUNDALI_VIEW_CONTENT: Partial<Record<KundaliViewId, (ctx: KundaliViewContext) => ReactNode>> = {
   overview: sections('overview'),
-  charts: sections('charts'),
+  charts: (ctx) => (
+    <>
+      <LagnaChandraCharts profileId={ctx.profileId} />
+      {sections('charts')(ctx)}
+    </>
+  ),
+  divisional: (ctx) => <DivisionalPage profileId={ctx.profileId} />,
   planets: sections('planets'),
   strength: sections('bala'),
   ashtakavarga: sections('ashtakavarga'),
   dashas,
   transits: sections('transits', 'varshaphal'),
+  kp: (ctx) => <KpPage key={`kp-${ctx.profileId}`} profileId={ctx.profileId} />,
   yogas: sections('yogas', 'remedies'),
   reports,
   // One long page with every section, for reading straight through or printing.
   all: (ctx) => (
     <>
       <KundaliSections profileId={ctx.profileId} timeZoneId={ctx.timeZoneId} />
+      <DivisionalPage profileId={ctx.profileId} />
       {dashas(ctx)}
       {reports(ctx)}
     </>
