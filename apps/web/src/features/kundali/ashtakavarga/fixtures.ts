@@ -49,3 +49,17 @@ export const ashtakavargaComputed: KundaliAshtakavarga = {
   },
   weakSigns: ['aries', 'scorpio', 'pisces'],
 };
+
+/** The Sun's Prastara for `ashtakavargaComputed`: in each sign, the first n contributors give the n bindus. */
+const sunBindus = [3, 4, 5, 6, 7, 8, 3, 4, 5, 6, 7, 2];
+export const ashtakavargaWithPrastara: KundaliAshtakavarga = {
+  ...ashtakavargaComputed,
+  prastara: [
+    {
+      planet: 'sun',
+      contributors: (
+        ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'ascendant'] as const
+      ).map((contributor, row) => ({ contributor, bindus: sunBindus.map((count) => (row < count ? 1 : 0)) })),
+    },
+  ],
+};

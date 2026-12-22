@@ -6,6 +6,8 @@ import { AssessmentSection, type SectionState } from '../assessment/AssessmentSe
 import styles from './Ashtakavarga.module.css';
 import { AshtakavargaHeatMap } from './AshtakavargaHeatMap';
 import { AshtakavargaTable } from './AshtakavargaTable';
+import { PrastaraTables } from './PrastaraTables';
+import { SarvaChart } from './SarvaChart';
 import { toValues } from './values';
 
 function sectionState(payload: KundaliAshtakavarga): SectionState {
@@ -68,6 +70,7 @@ export function AshtakavargaSection({ ashtakavarga }: { ashtakavarga: KundaliAsh
               </div>
             </dl>
 
+            <SarvaChart values={values} />
             <AshtakavargaHeatMap values={values} />
             <AshtakavargaTable values={values} />
 
@@ -77,6 +80,10 @@ export function AshtakavargaSection({ ashtakavarga }: { ashtakavarga: KundaliAsh
                   signs: values.weakSigns.map((sign) => t(`kundali.ashtakavarga.sign.${sign}`)).join(', '),
                 })}
               </p>
+            )}
+
+            {ashtakavarga.prastara && ashtakavarga.prastara.length > 0 && (
+              <PrastaraTables prastara={ashtakavarga.prastara} values={values} />
             )}
           </>
         )

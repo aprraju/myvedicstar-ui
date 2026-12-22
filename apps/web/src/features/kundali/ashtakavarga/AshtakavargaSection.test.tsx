@@ -67,7 +67,10 @@ describe('KUN-11 ashtakavarga — accessible values', () => {
 
   it('marks the heat map aria-hidden so screen readers get the table, not a second rendering', () => {
     renderWithProviders(<AshtakavargaSection ashtakavarga={ashtakavargaComputed} />);
-    const figure = screen.getByRole('figure');
+    // The heat map is the figure captioned "Bindus by planet and sign"; the Sarva chart is a separate figure.
+    const figure = screen
+      .getAllByRole('figure')
+      .find((candidate) => /Bindus by planet and sign/.test(candidate.textContent ?? '')) as HTMLElement;
     const grid = figure.querySelector('[aria-hidden="true"]');
     expect(grid).not.toBeNull();
     // The visible caption explains the relationship.

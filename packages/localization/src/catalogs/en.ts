@@ -871,6 +871,18 @@ export const en = {
       totalHeader: 'Total',
       sarva: 'Sarva',
       weakSigns: 'Signs below the stated strength threshold: {signs}.',
+      sarvaChartCaption:
+        'Sarvashtakavarga on the zodiac: each sign shows its total bindus. The same values are in the Sarva row of the table below.',
+      strongBadge: 'Strong: at or above the rule set’s threshold',
+      weakBadge: 'Weak: below the threshold',
+      ascendant: 'Lagna',
+      contributor: 'Contributor',
+      bhinnaRow: 'Bindus (Bhinna)',
+      prastaraTitle: 'Prastharashtakavarga',
+      prastaraIntro:
+        'For each planet, which of the eight contributors (the seven planets and the Lagna) gives it a bindu in each sign. The bottom row is that planet’s Bhinnashtakavarga.',
+      prastaraSummary: '{planet}: {total} bindus',
+      prastaraCaption: '{planet} — bindus by contributor and sign.',
       planet: {
         sun: 'Sun',
         moon: 'Moon',
