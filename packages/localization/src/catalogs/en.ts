@@ -329,7 +329,7 @@ export const en = {
      * duplicating them per section is how the original three-vs-five mismatch survived review.
      */
     reason: {
-      'engine-unavailable': 'not available yet',
+      'engine-unavailable': 'not calculated for this chart',
       'birth-time-unknown': 'no birth time was recorded',
       'birth-time-approximate': 'the birth time is only approximate',
       'requires-exact-birth-time': 'an exact birth time is required',

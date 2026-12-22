@@ -27,7 +27,7 @@ describe('KUN-07 charts — never a placeholder', () => {
 
   it('names the reason for the unavailable chart', () => {
     renderWithProviders(<ChartView response={chartNotComputed} style="north-indian" title="D9" />);
-    expect(screen.getByText(/calculation service did not return this chart/i)).toBeInTheDocument();
+    expect(screen.getByText(/This chart is not available yet/i)).toBeInTheDocument();
   });
 
   it('renders no svg when the response is missing entirely', () => {

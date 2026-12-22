@@ -204,7 +204,7 @@ describe('DashasSection — KUN-09 timeline', () => {
     const timelineRegion = await screen.findByTestId('dasha-timeline');
     expect(within(timelineRegion).queryByTestId('dasha-path')).not.toBeInTheDocument();
     expect(timelineRegion).toHaveTextContent(/outside the calculated span/i);
-    expect(timelineRegion).toHaveTextContent(/calculation service did not return this/i);
+    expect(timelineRegion).toHaveTextContent(/not calculated for this chart/i);
   });
 
   it('shows an error with a retry when the timeline cannot be read', async () => {
