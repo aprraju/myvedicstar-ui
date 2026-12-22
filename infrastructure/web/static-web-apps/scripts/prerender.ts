@@ -104,8 +104,21 @@ function pageBody(path: string, description: string): PageBody {
   return { h1, html };
 }
 
-/** The build's own entry script and stylesheet, read from the emitted `index.html` — never hardcoded. */
-function readBuildAssets(dist: string): { script: string; stylesheet: string | null } {
+interface BuildAssets {
+  script: string;
+  /** Every stylesheet the shell links, in document order (shared chunks first, then the entry's own). */
+  stylesheets: string[];
+  /** The entry's static imports, so the browser fetches them in parallel with the entry instead of after parsing it. */
+  modulePreloads: string[];
+}
+
+/**
+ * The build's own entry script, stylesheets and module preloads, read from the emitted `index.html` — never hardcoded.
+ * Every one of them is carried over: dropping a stylesheet leaves the page unstyled until a lazy chunk happens to load
+ * it (and Vite's preload helper then delays that chunk until the stylesheet has loaded), and dropping the module
+ * preloads turns the entry's static imports into a second network round trip.
+ */
+function readBuildAssets(dist: string): BuildAssets {
   const indexPath = join(dist, 'index.html');
   if (!existsSync(indexPath))
     throw new PrerenderError(`No build at ${indexPath} (run npm run web:build first)`);
@@ -116,16 +129,24 @@ function readBuildAssets(dist: string): { script: string; stylesheet: string | n
   if (!scriptMatch?.[1])
     throw new PrerenderError('index.html does not load a hashed entry script from /assets/');
 
-  const styleMatch = /<link\b(?=[^>]*\brel="stylesheet")[^>]*\bhref="(\/assets\/[^"]+\.css)"[^>]*>/.exec(
-    indexHtml,
-  );
-  if (!styleMatch?.[1])
+  const linkHrefs = (rel: string, extension: string) =>
+    [
+      ...indexHtml.matchAll(
+        new RegExp(
+          `<link\\b(?=[^>]*\\brel="${rel}")[^>]*\\bhref="(\\/assets\\/[^"]+\\${extension})"[^>]*>`,
+          'g',
+        ),
+      ),
+    ].flatMap((match) => (match[1] ? [match[1]] : []));
+  const stylesheets = linkHrefs('stylesheet', '.css');
+  if (stylesheets.length === 0)
     throw new PrerenderError('index.html does not link a hashed stylesheet from /assets/');
-  for (const asset of [scriptMatch[1], styleMatch[1]]) {
+  const modulePreloads = linkHrefs('modulepreload', '.js');
+  for (const asset of [scriptMatch[1], ...stylesheets, ...modulePreloads]) {
     if (!existsSync(join(dist, asset.replace(/^\//, ''))))
       throw new PrerenderError(`index.html references ${asset}, which is not in the build`);
   }
-  return { script: scriptMatch[1], stylesheet: styleMatch[1] };
+  return { script: scriptMatch[1], stylesheets, modulePreloads };
 }
 
 /**
@@ -183,9 +204,10 @@ export function renderPage(options: {
   description: string;
   siteUrl: string;
   script: string;
-  stylesheet: string;
+  stylesheets: readonly string[];
+  modulePreloads?: readonly string[];
 }): string {
-  const { path, title, description, siteUrl, script, stylesheet } = options;
+  const { path, title, description, siteUrl, script, stylesheets, modulePreloads = [] } = options;
   const canonical = new URL(path, siteUrl).href;
   const body = pageBody(path, description);
   const h1 = body.h1 || title;
@@ -207,10 +229,9 @@ export function renderPage(options: {
     <meta name="theme-color" content="#FBFAF7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#13151A" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="${escapeHtml(stylesheet)}" />
-    <script type="application/ld+json">${structuredData}</script>
+${stylesheets.map((href) => `    <link rel="stylesheet" href="${escapeHtml(href)}" />\n`).join('')}    <script type="application/ld+json">${structuredData}</script>
     <script type="module" crossorigin src="${escapeHtml(script)}"></script>
-  </head>
+${modulePreloads.map((href) => `    <link rel="modulepreload" crossorigin href="${escapeHtml(href)}" />\n`).join('')}  </head>
   <body>
     <noscript>My Vedic Star needs JavaScript to show your Panchang.</noscript>
     <div id="root">
@@ -234,12 +255,10 @@ export interface PrerenderResult {
  * metadata or no body source is a build error, not a silently missing page.
  */
 export function prerenderPublicPages(out: string, siteUrl: string): PrerenderResult {
-  const { script, stylesheet } = readBuildAssets(out);
-  if (!stylesheet) throw new PrerenderError('No stylesheet in the build');
+  const assets = readBuildAssets(out);
 
   // The build's own index.html is the source of the script/stylesheet tags. Read it before writing anything, so a
   // re-run over an already pre-rendered tree cannot read a page as the shell.
-  const assets = { script, stylesheet };
 
   const publicPaths = new Set<string>(PUBLIC_PAGE_PATHS);
   const files: string[] = [];
@@ -252,7 +271,8 @@ export function prerenderPublicPages(out: string, siteUrl: string): PrerenderRes
       description: meta.description,
       siteUrl,
       script: assets.script,
-      stylesheet: assets.stylesheet,
+      stylesheets: assets.stylesheets,
+      modulePreloads: assets.modulePreloads,
     });
     // '/' writes to index.html; every other route to <path>/index.html.
     const target =

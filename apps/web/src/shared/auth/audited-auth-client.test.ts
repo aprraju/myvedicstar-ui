@@ -2,6 +2,7 @@ import { createApiClient } from '@myvedicstar/api-client';
 import { describe, expect, it, vi } from 'vitest';
 
 import { withAuthAudit } from './audited-auth-client';
+import { createAuditedSessions } from './audited-sessions';
 import { createInMemoryAuthClient } from './auth-client';
 
 function setup() {
@@ -129,5 +130,59 @@ describe('authentication audits', () => {
     expect(failure.mock.calls).toEqual([['login'], ['logout']]);
     expect(fetchImpl).toHaveBeenCalledTimes(2);
     expect(auth.getState().user).toBeNull();
+  });
+
+  describe('a reload restoring a session this tab already registered', () => {
+    function restoredSetup(remembered: string | null) {
+      const storage = window.sessionStorage;
+      storage.clear();
+      const sessions = createAuditedSessions(storage);
+      if (remembered) sessions.remember(remembered);
+      const client = createInMemoryAuthClient({ user: { id: 'mock-user', displayName: 'Test User' } });
+      let finish!: (response: Response) => void;
+      const fetchImpl = vi.fn<typeof fetch>(async (input) =>
+        String(input).endsWith('/auth/login')
+          ? new Promise<Response>((resolve) => {
+              finish = resolve;
+            })
+          : new Response(null, { status: 204 }),
+      );
+      const api = createApiClient({
+        baseUrl: 'https://api.example/api/v1',
+        getAccessToken: client.getAccessToken,
+        fetchImpl,
+      });
+      const onLogin = vi.fn();
+      const auth = withAuthAudit(client, api, vi.fn(), onLogin, sessions);
+      return { auth, client, fetchImpl, onLogin, sessions, finish: (r: Response) => finish(r) };
+    }
+
+    it('publishes the account at once and audits in the background', async () => {
+      const { auth, fetchImpl, onLogin, finish } = restoredSetup('mock-user');
+      expect(auth.getState()).toMatchObject({ status: 'ready', user: { id: 'mock-user' } });
+      await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(1));
+      finish(Response.json(userInfo));
+      await auth.completeSignIn();
+      expect(onLogin).toHaveBeenCalledExactlyOnceWith('mock-user', userInfo);
+      expect(auth.getState()).toMatchObject({ status: 'ready', user: { id: 'mock-user' } });
+    });
+
+    it('still waits for the audit when this tab has not registered that account', async () => {
+      const { auth, sessions, fetchImpl, finish } = restoredSetup('someone-else');
+      expect(auth.getState()).toEqual({ status: 'loading', user: null });
+      await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(1));
+      finish(Response.json(userInfo));
+      await vi.waitFor(() => expect(auth.getState().user).toMatchObject({ id: 'mock-user' }));
+      expect(sessions.has('mock-user')).toBe(true);
+    });
+
+    it('forgets the account on sign-out, so the next sign-in waits for its audit again', async () => {
+      const { auth, client, sessions, fetchImpl, finish } = restoredSetup('mock-user');
+      await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(1));
+      finish(Response.json(userInfo));
+      await client.signOut();
+      expect(sessions.has('mock-user')).toBe(false);
+      expect(auth.getState().user).toBeNull();
+    });
   });
 });

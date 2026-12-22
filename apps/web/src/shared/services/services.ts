@@ -20,9 +20,11 @@ import type { QueryClient } from '@tanstack/react-query';
 import type { Persister } from '@tanstack/react-query-persist-client';
 
 import { withAuthAudit } from '../auth/audited-auth-client';
+import { createAuditedSessions } from '../auth/audited-sessions';
 import { type AuthClient, createAuthClient } from '../auth/auth-client';
 import { createIndexedDbCacheStorage } from './cache-storage';
 import { createQueryClient } from './query-client';
+import { installSessionQuerySnapshot } from './session-query-snapshot';
 
 /**
  * Everything the UI needs from the outside world, created once at startup and provided through context.
@@ -117,7 +119,11 @@ export function createServices(config: AppConfig, overrides: ServiceOverrides = 
     api,
     (operation) => telemetry.trackMetric('auth.auditFailed', 1, { operation }),
     (userId, userInfo) => seedUserInfo(queryClient, userId, userInfo),
+    // Only the real identity provider restores sessions across reloads; injected clients (tests) always audit first.
+    overrides.auth ? undefined : createAuditedSessions(),
   );
+  // A reload draws from the account's reference data at once and revalidates it in the background.
+  if (auth.enabled && !overrides.auth) installSessionQuerySnapshot(queryClient, auditedAuth);
   return {
     config,
     api,
