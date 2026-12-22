@@ -98,7 +98,7 @@ export function DashasSection({
       )}
 
       {status === 'ready' && timeline && (!withheld || mahadashaReason === undefined) && (
-        <DashaTimeline timeline={timeline} failedPath={pathReason} />
+        <DashaTimeline timeline={timeline} failedPath={pathReason} profileId={profileId} />
       )}
     </section>
   );

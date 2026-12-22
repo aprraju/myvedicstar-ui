@@ -76,6 +76,8 @@ export const defaultApiEndpoints = {
   kundaliCharts: '/kundali/{profileId}/sections/charts',
   /** KUN-09: dasha timeline for one owned Astro Profile. Read-only; `system` and `at` are query parameters. */
   kundaliDashas: '/kundali/{profileId}/sections/dashas',
+  /** Dasha drill-down: the sub-periods of one period, one level per call (`system`, `path` query parameters). */
+  kundaliDashaPeriods: '/kundali/{profileId}/sections/dashas/periods',
   /** KUN-10: yoga and dosha assessments for one owned Astro Profile. Read-only. */
   kundaliYogas: '/kundali/{profileId}/sections/yogas',
   /** KUN-11: Bhinnashtakavarga and Sarvashtakavarga for one owned Astro Profile. Read-only. */
@@ -171,6 +173,7 @@ export const endpointPlaceholders: Record<ApiEndpointName, readonly string[]> = 
   kundaliPlanets: ['profileId'],
   kundaliCharts: ['profileId'],
   kundaliDashas: ['profileId'],
+  kundaliDashaPeriods: ['profileId'],
   kundaliYogas: ['profileId'],
   kundaliAshtakavarga: ['profileId'],
   kundaliVargas: ['profileId'],

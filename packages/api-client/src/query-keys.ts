@@ -86,6 +86,8 @@ export const queryKeys = {
      */
     dashas: (userId: string, profileId: string, system: string, at: string | null) =>
       ['kundali', 'dashas', userId, profileId, system, at] as const,
+    dashaPeriods: (userId: string, profileId: string, system: string, path: string) =>
+      ['kundali', 'dashaPeriods', userId, profileId, system, path] as const,
     bala: (userId: string, profileId: string) => ['kundali', 'bala', userId, profileId] as const,
     /** All sixteen vargas for one profile, one cache entry. */
     vargas: (userId: string, profileId: string) => ['kundali', 'vargas', userId, profileId] as const,

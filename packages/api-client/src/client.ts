@@ -26,6 +26,8 @@ import {
   kundaliBhavasSchema,
   type KundaliCapabilities,
   kundaliCapabilitiesSchema,
+  type KundaliDashaPeriods,
+  kundaliDashaPeriodsSchema,
   type KundaliDashaTimeline,
   kundaliDashaTimelineSchema,
   type KundaliInterpretations,
@@ -665,6 +667,23 @@ export function createApiClient(options: ApiClientOptions) {
           path: path('kundaliDashas', { profileId }),
           query: { system: options.system, at: options.at },
           schema: kundaliDashaTimelineSchema,
+          signal: call?.signal,
+          auth: 'required',
+        }),
+      /**
+       * Dasha drill-down: the sub-periods of the period named by `path` (zero-based indices, one per level; empty =
+       * the top level). Loaded one level at a time when a period is opened, so no response carries a whole tree.
+       */
+      dashaPeriods: (
+        profileId: string,
+        options: { system: DashaSystem; path: readonly number[] },
+        call?: CallOptions,
+      ) =>
+        transport.request<KundaliDashaPeriods>({
+          operation: 'kundali.dashaPeriods',
+          path: path('kundaliDashaPeriods', { profileId }),
+          query: { system: options.system, path: options.path.join('.') || undefined },
+          schema: kundaliDashaPeriodsSchema,
           signal: call?.signal,
           auth: 'required',
         }),

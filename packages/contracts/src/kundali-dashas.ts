@@ -74,3 +74,28 @@ export const kundaliDashaTimelineSchema = z.object({
   unsupported: z.array(unsupportedEntrySchema),
 });
 export type KundaliDashaTimeline = z.infer<typeof kundaliDashaTimelineSchema>;
+
+/**
+ * Dasha drill-down: `GET /api/v1/kundali/{profileId}/sections/dashas/periods?system=&path=2.5`.
+ *
+ * One level per request, so each response stays small: `chain` is the periods the dot-separated zero-based `path`
+ * selects (outermost first) and `periods` the sub-periods of the last of them. Vimshottari opens to four levels
+ * (Mahadasha, Antara, Pratyantar, Sookshma); Yogini and Chara to two. Empty `periods` with an `unsupported` entry
+ * means the system is withheld for this chart.
+ */
+export const kundaliDashaPeriodsSchema = z.object({
+  system: z.string().min(1),
+  displayTimezone: z.string().min(1),
+  path: z.array(z.number().int().min(0)),
+  chain: z.array(kundaliDashaPeriodSchema),
+  periods: z.array(kundaliDashaPeriodSchema),
+  unsupported: z.array(unsupportedEntrySchema),
+});
+export type KundaliDashaPeriods = z.infer<typeof kundaliDashaPeriodsSchema>;
+
+/** How many levels each system can be opened to. */
+export const dashaLevelsBySystem: Readonly<Record<DashaSystem, number>> = {
+  vimshottari: 4,
+  yogini: 2,
+  chara: 2,
+};
