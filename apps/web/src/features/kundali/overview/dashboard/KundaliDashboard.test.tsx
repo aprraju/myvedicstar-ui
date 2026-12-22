@@ -234,6 +234,46 @@ describe('Kundali overview page', () => {
     expect(within(card).getByText(/Venus: /)).toBeInTheDocument();
   });
 
+  it('opens any other mahadasha to its antardashas, loaded only when opened', async () => {
+    const requested: string[] = [];
+    server.use(
+      http.get(api('/kundali/:profileId/sections/dashas/periods'), ({ request }) => {
+        const url = new URL(request.url);
+        requested.push(`${url.searchParams.get('system')}:${url.searchParams.get('path')}`);
+        return HttpResponse.json({
+          system: 'vimshottari',
+          displayTimezone: 'UTC',
+          path: [1],
+          chain: [dashas.mahadashas[1]],
+          periods: [
+            {
+              lord: 'Mercury',
+              level: 'antara',
+              startUtc: '2007-01-01T06:00:00+00:00',
+              endUtc: '2009-05-30T00:00:00+00:00',
+            },
+            {
+              lord: 'Ketu',
+              level: 'antara',
+              startUtc: '2009-05-30T00:00:00+00:00',
+              endUtc: '2010-05-27T00:00:00+00:00',
+            },
+          ],
+          unsupported: [],
+        });
+      }),
+    );
+    renderDashboard();
+    await screen.findByTestId('dasha-balance');
+    expect(requested).toEqual([]);
+
+    await userEvent.click(screen.getByText('Mercury', { selector: 'summary *' }));
+    const antardashas = await screen.findByTestId('antardashas-1');
+    expect(within(antardashas).getAllByRole('listitem')).toHaveLength(2);
+    expect(antardashas).toHaveTextContent('Ketu: ');
+    expect(requested).toEqual(['vimshottari:1']);
+  });
+
   it('has no axe violations', async () => {
     const { container } = renderDashboard();
     await screen.findByRole('table', { name: /Planets and the Lagna/ });

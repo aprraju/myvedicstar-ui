@@ -39,7 +39,7 @@ export function KundaliDashboard({ profileId }: { profileId: string }) {
           errorKind={dashas.errorKind}
           reload={dashas.reload}
         >
-          {(data: KundaliDashaTimeline) => <VimshottariCard timeline={data} />}
+          {(data: KundaliDashaTimeline) => <VimshottariCard timeline={data} profileId={profileId} />}
         </AssessmentHost>
       </div>
 
