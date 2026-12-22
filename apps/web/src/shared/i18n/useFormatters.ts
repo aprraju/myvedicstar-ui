@@ -22,6 +22,11 @@ export function useFormatters() {
       range: (start: string, end: string, timeZone: string, referenceDate: LocalDate) =>
         formatRangeForDay(start, end, { timeZone, locale }, referenceDate, t('summary.nextDay')),
       date: (date: LocalDate) => formatLocalDate(date, locale),
+      /** `Tuesday, February 6, 1973` — a date where the year is the point (a date of birth). */
+      fullDate: (date: LocalDate) => formatLocalDate(date, locale, 'full'),
+      /** A measured quantity, rounded to at most `maximumFractionDigits` places (3 by default) in the UI locale. */
+      decimal: (value: number, maximumFractionDigits = 3) =>
+        new Intl.NumberFormat(locale, { maximumFractionDigits }).format(value),
       /** `October 14` — the day in card headings ("Times to avoid on October 14"). */
       day: (date: LocalDate) => formatDayMonth(date, locale),
       /** `Oct 5, 3:37 PM` in the given zone — for windows that can span days (festival Tithi, observance). */

@@ -1,9 +1,9 @@
 import { type varshaphalState } from '@myvedicstar/contracts';
 import { useId } from 'react';
 
-import { useTranslation } from '../../../shared/i18n/I18nProvider';
+import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
 import { reasonKey } from '../reasonText';
-import { varshaphalPathLabel } from './pathLabels';
+import { varshaphalPathLabel, varshaphalValueText } from './pathLabels';
 import styles from './VarshaphalSection.module.css';
 
 /**
@@ -26,6 +26,7 @@ export function VarshaphalSection({
   state: ReturnType<typeof varshaphalState>;
 }) {
   const { t } = useTranslation();
+  const translator = useTranslator();
   // The host renders the loading and error shells as `section`s, but hands the ready payload straight to this renderer.
   // Owning the section element here keeps the region name identical across all three states, so a user (and a screen
   // reader) never sees the section boundary appear and disappear with the load.
@@ -38,7 +39,10 @@ export function VarshaphalSection({
         <h2 className={styles.title} id={titleId}>
           {title}
         </h2>
-        <p className={styles.summary}>{t('kundali.varshaphal.annualYear', { year: chart.annualYear })}</p>
+        <p className={styles.summary}>
+          {/* A year is an identifier, not a quantity: passed as a string so the translator does not print "2,026". */}
+          {t('kundali.varshaphal.annualYear', { year: String(chart.annualYear) })}
+        </p>
         {chart.annualAscendant !== undefined && (
           <p className={styles.summary}>
             {t('kundali.varshaphal.ascendant', { value: chart.annualAscendant })}
@@ -56,7 +60,7 @@ export function VarshaphalSection({
             {chart.values.map((entry) => (
               <tr key={entry.path}>
                 <th scope="row">{varshaphalPathLabel(entry.path, t)}</th>
-                <td>{entry.value}</td>
+                <td>{varshaphalValueText(entry.path, entry.value, translator)}</td>
               </tr>
             ))}
           </tbody>

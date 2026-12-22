@@ -7,6 +7,7 @@ import {
 import type { Translator } from '@myvedicstar/localization';
 
 import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
+import { useFormatters } from '../../../shared/i18n/useFormatters';
 import { AssessmentSection } from '../assessment/AssessmentSection';
 import styles from './Bala.module.css';
 import { componentLabel, componentView, StrengthBar } from './StrengthBar';
@@ -28,6 +29,7 @@ import { componentLabel, componentView, StrengthBar } from './StrengthBar';
 export function BalaSection({ section }: { section: KundaliBala }) {
   const { t } = useTranslation();
   const translator = useTranslator();
+  const { decimal } = useFormatters();
 
   const shadbalaMax = Math.max(...section.shadbala.map((entry) => entry.total), 0);
   const bhavaMax = Math.max(...section.bhavaBala.map((entry) => entry.total), 0);
@@ -129,7 +131,9 @@ export function BalaSection({ section }: { section: KundaliBala }) {
                                   data-testid={`cell-${entry.planet}-${component}`}
                                 >
                                   {view.kind === 'value' ? (
-                                    view.value
+                                    // Same precision as the totals (the translator rounds those to 3 places), so a
+                                    // component never prints as 0.5765873508358829 beside a total of 1.577.
+                                    decimal(view.value)
                                   ) : (
                                     // A withheld or placeholder component is NAMED as such in the cell. It never shows
                                     // the numeric value the engine sent for shape, which would read as a measurement.

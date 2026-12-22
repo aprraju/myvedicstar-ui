@@ -3,6 +3,7 @@ import type { KundaliOverview } from '@myvedicstar/contracts';
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { AstroDetails } from './AstroDetails';
 import { BirthDetails } from './BirthDetails';
+import { ConventionsLine } from './ConventionsLine';
 import styles from './Overview.module.css';
 
 /**
@@ -29,14 +30,7 @@ export function OverviewPage({ overview }: { overview: KundaliOverview }) {
       <BirthDetails details={overview.birthDetails} />
       <AstroDetails overview={overview} />
 
-      <p className={styles.conventions}>
-        {t('kundali.overview.conventions', {
-          ephemeris: overview.conventions.ephemerisProvider,
-          version: overview.conventions.ephemerisVersion,
-          ayanamsa: overview.conventions.ayanamsa,
-          houseSystem: overview.conventions.houseSystem,
-        })}
-      </p>
+      <ConventionsLine conventions={overview.conventions} />
     </div>
   );
 }

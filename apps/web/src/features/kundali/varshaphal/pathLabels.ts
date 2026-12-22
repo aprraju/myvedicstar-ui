@@ -1,4 +1,6 @@
-import type { MessageKey } from '@myvedicstar/localization';
+import type { MessageKey, Translator } from '@myvedicstar/localization';
+
+import { conventionLabel } from '../conventionLabels';
 
 /**
  * Catalog labels for the engine's Varshaphal value paths.
@@ -29,4 +31,16 @@ const PATH_KEYS: Readonly<Record<string, MessageKey>> = {
 /** The label for a path, or the path itself when it has none. */
 export function varshaphalPathLabel(path: string, t: (key: MessageKey) => string): string {
   return Object.prototype.hasOwnProperty.call(PATH_KEYS, path) ? t(PATH_KEYS[path] as MessageKey) : path;
+}
+
+/**
+ * The value text for a path. Values arrive preformatted from the engine and are shown as sent, with one exception: the
+ * ayanamsa row leads with the ayanamsa's code (`lahiri 24.2284°`), which is shown through the shared convention label
+ * (`Lahiri 24.2284°`). An unknown code, or a value of any other shape, is left untouched.
+ */
+export function varshaphalValueText(path: string, value: string, translator: Translator): string {
+  if (path !== 'varshaphal/ayanamsa') return value;
+  const match = /^(\S+)(\s.*)?$/.exec(value);
+  if (!match?.[1]) return value;
+  return conventionLabel(translator, 'ayanamsa', match[1]) + (match[2] ?? '');
 }

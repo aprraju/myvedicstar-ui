@@ -7,8 +7,11 @@ import styles from './Overview.module.css';
  * Renders any overview field through the same three states, so an unavailable block looks identical wherever it
  * appears and never falls back to a dash, a zero or a guess. The reason is localized from a code; server prose is
  * never rendered.
+ *
+ * The field's name is NOT repeated here: every caller renders the value inside a `<dd>` whose `<dt>` already names it,
+ * so a hidden copy of the label made the row read (and copy) as "Not available … Ascendant (Lagna)" after the term.
  */
-export function FieldValue({ view, label }: { view: FieldView; label: string }) {
+export function FieldValue({ view }: { view: FieldView }) {
   const { t } = useTranslation();
 
   if (view.kind === 'unavailable') {
@@ -19,7 +22,6 @@ export function FieldValue({ view, label }: { view: FieldView; label: string }) 
           {' — '}
           {t(reasonKey(view.reason))}
         </span>
-        <span className="visually-hidden"> {label}</span>
       </span>
     );
   }

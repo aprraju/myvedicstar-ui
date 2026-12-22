@@ -543,7 +543,34 @@ export const en = {
       placement: '{graha} in {sign}, house {house}',
       retrograde: '(retrograde)',
       unavailable: 'Not available',
-      conventions: 'Calculated with {ephemeris} {version}, {ayanamsa} ayanamsa, {houseSystem} houses.',
+      conventions: 'Calculated with {ephemeris}, {ayanamsa} ayanamsa, {houseSystem} houses.',
+    },
+    /**
+     * Display labels for the calculation convention codes the API sends (provider, ayanamsa, house system). Keys are
+     * the code lower-cased with every non-alphanumeric removed, so `WholeSign`, `whole-sign` and `whole_sign` share one
+     * label. A code with no entry here is shown verbatim, never hidden.
+     */
+    conventions: {
+      ephemerisWithVersion: '{ephemeris} {version}',
+      ephemeris: {
+        analytical: 'the analytical ephemeris',
+        spice: 'the SPICE ephemeris',
+        compare: 'the analytical and SPICE ephemerides (comparison)',
+        swisseph: 'Swiss Ephemeris',
+      },
+      ayanamsa: {
+        lahiri: 'Lahiri',
+        raman: 'Raman',
+        krishnamurti: 'Krishnamurti (KP)',
+        truechitra: 'True Chitra',
+      },
+      houseSystem: {
+        wholesign: 'whole-sign',
+        placidus: 'Placidus',
+        equal: 'equal',
+        sripati: 'Sripati',
+        koch: 'Koch',
+      },
     },
     planets: {
       title: 'Planetary detail',
@@ -551,7 +578,7 @@ export const en = {
         'Sign, degree, Nakshatra and pada, house, dignity and aspects for each graha, exactly as the calculation returned them.',
       tableLabel: 'Planetary detail table, scrollable horizontally',
       tableCaption: 'Positions, dignity and aspects by graha',
-      methods: 'Houses use {houseSystem}; aspects use {aspectMethod}.',
+      methods: 'Houses use the {houseSystem} system; aspects use {aspectMethod}.',
       conventions:
         'Calculated with {ayanamsa} ayanamsa, {dignityScheme} dignity, {combustionOrb} combustion orb.',
       degreeValue: '{degree}°',
@@ -916,6 +943,17 @@ export const en = {
       noDated: 'No dated transit events were reported for this range.',
       datedTableLabel: 'Dated transit events',
       datedCaption: 'Ingress and egress events the calculation dated exactly.',
+      /** Dated event codes. `{sign}` is the sign the event concerns. Unknown codes are shown verbatim. */
+      event: {
+        ingress: 'Enters {sign}',
+        egress: 'Leaves {sign}',
+      },
+      /** Sade Sati phase codes. Unknown codes are shown verbatim. */
+      sadeSatiPhase: {
+        rising: 'Rising (first phase)',
+        peak: 'Peak (second phase)',
+        setting: 'Setting (third phase)',
+      },
       unsupportedTitle: 'Not calculated',
       unsupportedItem: '{path} could not be calculated ({reason}).',
       column: {
