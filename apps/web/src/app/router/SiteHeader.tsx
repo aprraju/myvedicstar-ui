@@ -2,6 +2,7 @@ import type { MessageKey } from '@myvedicstar/localization';
 import { useEffect, useId, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 
+import { KundaliHeaderProfile } from '../../features/kundali-profile';
 import { LocationSelector } from '../../features/location';
 import { TraditionSelector } from '../../features/tradition';
 import { useAuth, useStartSignIn } from '../../shared/auth';
@@ -45,7 +46,10 @@ export function SiteHeader({ todayMobile = false }: { todayMobile?: boolean }) {
   const menuId = useId();
   const { pathname, hash } = useLocation();
   const here = `${pathname}${hash}`;
-  const showTradition = !NO_TRADITION_PATHS.has(pathname);
+  // A Kundali is calculated from the profile's own birth place and does not read the tradition, so its header swaps
+  // the location and tradition choosers for the Astro Profile chooser.
+  const onKundali = pathname === routes.kundali;
+  const showTradition = !onKundali && !NO_TRADITION_PATHS.has(pathname);
   const menuOpen = openAt === here;
   const setMenuOpen = (open: boolean) => setOpenAt(open ? here : null);
   useEffect(() => {
@@ -135,7 +139,7 @@ export function SiteHeader({ todayMobile = false }: { todayMobile?: boolean }) {
 
         {isAuthenticated && (
           <div className={styles.context}>
-            <LocationSelector />
+            {onKundali ? <KundaliHeaderProfile /> : <LocationSelector />}
             {showTradition && <TraditionSelector />}
           </div>
         )}
