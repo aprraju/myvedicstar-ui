@@ -80,6 +80,58 @@ export type KundaliBirthPanchang = z.infer<typeof kundaliBirthPanchangSchema>;
 
 // ---- Avakhada ----------------------------------------------------------------------------------------------------
 
+/**
+ * A classified Avakhada value and the convention it was read by (a code such as `moon-house-from-lagna`), because the
+ * printed tables for Paya, Yunja, the name syllable, favourable points and Ghatak differ between almanacs: the
+ * convention says which table answered. Sources per convention are in the Star repo's docs/kundali/avakhada-tables.md.
+ */
+export const kundaliAvakhadaClassSchema = z.object({
+  value: z.string().min(1),
+  convention: z.string().min(1),
+});
+export type KundaliAvakhadaClass = z.infer<typeof kundaliAvakhadaClassSchema>;
+
+/** The name syllable (Namakshar) of the Moon's nakshatra pada, transliterated and in Devanagari. */
+export const kundaliNamaksharSchema = z.object({
+  syllable: z.string().min(1),
+  devanagari: z.string().min(1),
+  convention: z.string().min(1),
+});
+export type KundaliNamakshar = z.infer<typeof kundaliNamaksharSchema>;
+
+/** Favourable points read from one planet (`lord`, e.g. the Moon-sign lord): weekday, number, colour, gem, direction
+ * and deity of that planet. */
+export const kundaliFavourablePointsSchema = z.object({
+  lord: z.string().min(1),
+  weekday: z.string().min(1),
+  number: z.number().int().min(1).max(9),
+  colour: z.string().min(1),
+  gem: z.string().min(1),
+  direction: z.string().min(1),
+  deity: z.string().min(1),
+  convention: z.string().min(1),
+});
+export type KundaliFavourablePoints = z.infer<typeof kundaliFavourablePointsSchema>;
+
+/** The Ghatak (Ghata) chakra row for the Moon sign: the month, tithis, weekday, nakshatra, yoga, karana, prahara and
+ * signs held malefic for the native. `tithis` are the tithi numbers of `tithiGroup` within a paksha (1-15). */
+export const kundaliGhatakSchema = z.object({
+  month: z.string().min(1),
+  tithiGroup: z.string().min(1),
+  tithis: z.array(z.number().int().min(1).max(15)).length(3),
+  weekday: z.string().min(1),
+  nakshatra: z.string().min(1),
+  yoga: z.string().min(1),
+  karana: z.string().min(1),
+  prahar: z.number().int().min(1).max(8),
+  moonSignMale: z.string().min(1),
+  moonSignFemale: z.string().min(1),
+  lagnaSameSex: z.string().min(1),
+  lagnaOppositeSex: z.string().min(1),
+  convention: z.string().min(1),
+});
+export type KundaliGhatak = z.infer<typeof kundaliGhatakSchema>;
+
 export const kundaliAvakhadaTableSchema = z.object({
   varna: z.string().min(1),
   vashya: z.string().min(1),
@@ -96,6 +148,15 @@ export const kundaliAvakhadaTableSchema = z.object({
   lagnaLord: z.string().nullable(),
   sunSignSidereal: z.string().min(1),
   sunSignTropical: z.string().min(1),
+  // Optional while the Star API rolls out rule set avakhada-bphs-3; required once it is live everywhere.
+  /** Paya by the Moon's house from the Lagna; null (and named `Paya` in unsupported) when the Lagna is withheld. */
+  paya: kundaliAvakhadaClassSchema.nullable().optional(),
+  /** Paya by the Moon's nakshatra. */
+  payaByNakshatra: kundaliAvakhadaClassSchema.optional(),
+  yunja: kundaliAvakhadaClassSchema.optional(),
+  namakshar: kundaliNamaksharSchema.optional(),
+  favourablePoints: kundaliFavourablePointsSchema.optional(),
+  ghatak: kundaliGhatakSchema.optional(),
 });
 
 export const kundaliAvakhadaSchema = z
@@ -106,6 +167,9 @@ export const kundaliAvakhadaSchema = z
   })
   .refine((value) => value.avakhada !== null || value.unsupported.some((u) => u.path === 'Avakhada'), {
     message: 'a withheld Avakhada table must be named in unsupported',
+  })
+  .refine((value) => value.avakhada?.paya !== null || value.unsupported.some((u) => u.path === 'Paya'), {
+    message: 'a withheld Paya must be named in unsupported',
   });
 export type KundaliAvakhada = z.infer<typeof kundaliAvakhadaSchema>;
 export type KundaliAvakhadaTable = z.infer<typeof kundaliAvakhadaTableSchema>;

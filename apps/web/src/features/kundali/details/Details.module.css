@@ -111,6 +111,12 @@
   font-size: var(--font-size-xs);
 }
 
+.convention {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  white-space: normal;
+}
+
 .withheld {
   margin: var(--space-sm) 0 0;
   padding-inline-start: var(--space-md);
