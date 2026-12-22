@@ -84,6 +84,8 @@ export const queryKeys = {
      * the resolved instant the caller asked for, `null` meaning "server now", so the response's own `at` echo is what
      * the UI uses to place the path rather than an assumed local clock.
      */
+    gochar: (userId: string, profileId: string, at: string | null) =>
+      ['kundali', 'gochar', userId, profileId, at] as const,
     dashas: (userId: string, profileId: string, system: string, at: string | null) =>
       ['kundali', 'dashas', userId, profileId, system, at] as const,
     dashaPeriods: (userId: string, profileId: string, system: string, path: string) =>

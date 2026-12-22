@@ -9,6 +9,7 @@ export * from './kundali-charts';
 export * from './kundali-comparison';
 export * from './kundali-dashas';
 export * from './kundali-details';
+export * from './kundali-gochar';
 export * from './kundali-interpretations';
 export * from './kundali-jaimini';
 export * from './kundali-kp';
