@@ -41,6 +41,8 @@ import {
   kundaliFriendshipSchema,
   type KundaliInterpretations,
   kundaliInterpretationsSchema,
+  type KundaliJaimini,
+  kundaliJaiminiSchema,
   type KundaliKarakas,
   kundaliKarakasSchema,
   type KundaliKp,
@@ -55,6 +57,8 @@ import {
   kundaliRemediesSectionSchema,
   type KundaliTransitsSection,
   kundaliTransitsSectionSchema,
+  type KundaliUpagrahas,
+  kundaliUpagrahasSchema,
   type KundaliVargas,
   kundaliVargasSchema,
   type KundaliYogas,
@@ -733,6 +737,24 @@ export function createApiClient(options: ApiClientOptions) {
           operation: 'kundali.kp',
           path: path('kundaliKp', { profileId }),
           schema: kundaliKpSchema,
+          signal: call?.signal,
+          auth: 'required',
+        }),
+      /** Jaimini points. The schema rejects a computed section missing a karaka, a pada or a chart. */
+      jaimini: (profileId: string, call?: CallOptions) =>
+        transport.request<KundaliJaimini>({
+          operation: 'kundali.jaimini',
+          path: path('kundaliJaimini', { profileId }),
+          schema: kundaliJaiminiSchema,
+          signal: call?.signal,
+          auth: 'required',
+        }),
+      /** Upagrahas. Gulika and Mandi may be absent, but only with the reason. */
+      upagrahas: (profileId: string, call?: CallOptions) =>
+        transport.request<KundaliUpagrahas>({
+          operation: 'kundali.upagrahas',
+          path: path('kundaliUpagrahas', { profileId }),
+          schema: kundaliUpagrahasSchema,
           signal: call?.signal,
           auth: 'required',
         }),

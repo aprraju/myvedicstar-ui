@@ -96,6 +96,10 @@ export const defaultApiEndpoints = {
   kundaliKp: '/kundali/{profileId}/sections/kp',
   /** KP ruling planets for a moment and place the caller chooses. Account-independent astronomy, signed-in only. */
   kundaliKpRulingPlanets: '/kundali/kp/ruling-planets',
+  /** Jaimini: Chara karakas, Karakamsa and Swamsa charts, Arudha padas. Read-only. */
+  kundaliJaimini: '/kundali/{profileId}/sections/jaimini',
+  /** Upagrahas (Sun-based and Gulika/Mandi) with a chart placing them. Read-only. */
+  kundaliUpagrahas: '/kundali/{profileId}/sections/upagrahas',
   /** KUN-16: optional traditional remedies, each bound to the finding it addresses. Read-only. */
   kundaliRemedies: '/kundali/{profileId}/sections/remedies',
   /** Basic details: birth data, the Panchang at birth and the astronomical constants. Read-only. */
@@ -193,6 +197,8 @@ export const endpointPlaceholders: Record<ApiEndpointName, readonly string[]> = 
   kundaliTransits: ['profileId'],
   kundaliKp: ['profileId'],
   kundaliKpRulingPlanets: [],
+  kundaliJaimini: ['profileId'],
+  kundaliUpagrahas: ['profileId'],
   kundaliRemedies: ['profileId'],
   kundaliBasicDetails: ['profileId'],
   kundaliAvakhada: ['profileId'],
