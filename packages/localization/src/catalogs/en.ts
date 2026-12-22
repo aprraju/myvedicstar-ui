@@ -842,7 +842,6 @@ export const en = {
       end: 'End',
       planets: 'Planets',
       none: 'None',
-      longitude: '{sign} {degree}°',
       chartTitle: 'Chalit chart',
       chartCaption: 'Planets placed by bhava. The bhava number is shown in each house.',
       aspectsTitle: 'Aspects on bhava madhya',

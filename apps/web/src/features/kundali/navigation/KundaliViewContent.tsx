@@ -1,6 +1,7 @@
 import type { DashaSystem } from '@myvedicstar/contracts';
 import type { ReactNode } from 'react';
 
+import { BhavasPage } from '../bhavas/BhavasPage';
 import { DashasSection } from '../dashas/DashasSection';
 import { type DetailsSectionKey, KundaliDetailsSections } from '../details/KundaliDetailsSections';
 import { KundaliInterpretations } from '../interpretations/KundaliInterpretations';
@@ -64,6 +65,7 @@ export const KUNDALI_VIEW_CONTENT: Partial<Record<KundaliViewId, (ctx: KundaliVi
     <>
       <LagnaChandraCharts profileId={ctx.profileId} />
       {sections('charts')(ctx)}
+      <BhavasPage profileId={ctx.profileId} />
     </>
   ),
   divisional: (ctx) => <DivisionalPage profileId={ctx.profileId} />,
@@ -88,6 +90,7 @@ export const KUNDALI_VIEW_CONTENT: Partial<Record<KundaliViewId, (ctx: KundaliVi
       <KundaliSections profileId={ctx.profileId} timeZoneId={ctx.timeZoneId} />
       <DivisionalPage profileId={ctx.profileId} />
       {details('friendship', 'avasthas', 'karakas')(ctx)}
+      <BhavasPage profileId={ctx.profileId} />
       {dashas(ctx)}
       {reports(ctx)}
     </>
