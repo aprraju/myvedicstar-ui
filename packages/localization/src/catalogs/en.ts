@@ -322,7 +322,7 @@ export const en = {
   },
   kundali: {
     title: 'Kundali',
-    subtitle: 'Your birth chart, read from the profiles you have saved.',
+    subtitle: 'Your birth chart, read from the Astro Profiles you have saved.',
     /**
      * Why a computed block is missing, shared by every Kundali section. One block rather than one per section: the
      * reason codes are a closed set in @myvedicstar/contracts and must read identically wherever they appear, and
