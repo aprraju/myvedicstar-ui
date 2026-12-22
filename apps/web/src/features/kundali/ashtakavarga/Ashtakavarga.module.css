@@ -194,19 +194,19 @@
   fill: var(--color-text-secondary);
 }
 
-.badge-strong {
+.badgeStrong {
   fill: var(--color-favorable-surface);
   stroke: var(--color-favorable);
   stroke-width: 0.6;
 }
 
-.badge-weak {
+.badgeWeak {
   fill: var(--color-caution-surface);
   stroke: var(--color-caution);
   stroke-width: 0.6;
 }
 
-.badge-neutral {
+.badgeNeutral {
   fill: var(--color-surface-subtle);
   stroke: var(--color-border-strong);
   stroke-width: 0.6;
@@ -225,19 +225,19 @@
   text-align: center;
 }
 
-.legend-strong,
-.legend-weak {
+.legendStrong,
+.legendWeak {
   display: inline-block;
   padding: 0 var(--space-xs);
   border-radius: var(--radius-md);
 }
 
-.legend-strong {
+.legendStrong {
   border: 1px solid var(--color-favorable);
   background: var(--color-favorable-surface);
 }
 
-.legend-weak {
+.legendWeak {
   border: 1px solid var(--color-caution);
   background: var(--color-caution-surface);
 }

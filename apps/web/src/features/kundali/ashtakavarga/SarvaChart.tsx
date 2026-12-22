@@ -10,6 +10,12 @@ import type { AshtakavargaValues } from './values';
  * is marked weak only when the SERVER lists the sign in `weakSigns` - the threshold is rule-set knowledge, never a
  * client constant - and the state is said in words (title and the table), not by colour alone.
  */
+const BADGE_CLASS = {
+  strong: styles.badgeStrong,
+  weak: styles.badgeWeak,
+  neutral: styles.badgeNeutral,
+} as const;
+
 export function SarvaChart({ values }: { values: AshtakavargaValues }) {
   const { t } = useTranslation();
   const weak = new Set<Sign>(values.weakSigns);
@@ -31,7 +37,7 @@ export function SarvaChart({ values }: { values: AshtakavargaValues }) {
               <text x={cell.x} y={cell.y - 5} textAnchor="middle" className={styles.sarvaSign}>
                 {t(`kundali.ashtakavarga.signAbbr.${sign}`)}
               </text>
-              <circle cx={cell.x} cy={cell.y + 2} r="5" className={styles[`badge-${state}`]} />
+              <circle cx={cell.x} cy={cell.y + 2} r="5" className={BADGE_CLASS[state]} />
               <text x={cell.x} y={cell.y + 3.6} textAnchor="middle" className={styles.badgeText}>
                 {total}
               </text>
@@ -41,8 +47,8 @@ export function SarvaChart({ values }: { values: AshtakavargaValues }) {
       </svg>
       {hasThreshold && (
         <p className={styles.sarvaLegend}>
-          <span className={styles['legend-strong']}>{t('kundali.ashtakavarga.strongBadge')}</span>{' '}
-          <span className={styles['legend-weak']}>{t('kundali.ashtakavarga.weakBadge')}</span>
+          <span className={styles.legendStrong}>{t('kundali.ashtakavarga.strongBadge')}</span>{' '}
+          <span className={styles.legendWeak}>{t('kundali.ashtakavarga.weakBadge')}</span>
         </p>
       )}
     </figure>
