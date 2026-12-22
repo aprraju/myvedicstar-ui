@@ -59,6 +59,15 @@ export function CalendarPage() {
   const festivals = useFestivalsByDate();
 
   const requestedDay = searchParams.get('day');
+  // Today's Good Time (shown on the selected day's card when that day is today) needs only the date and location, so
+  // it is requested with the month rather than after it: the selected day is today when the URL names it, or names no
+  // day of this month and the month shown is the current one.
+  const selectsToday =
+    location !== null &&
+    (requestedDay === today ||
+      (!requestedDay?.startsWith(formatYearMonth(shown)) && today.startsWith(formatYearMonth(shown))));
+  // No date means "today at this location" to the backend, the same request (and cache entry) as Find a Good Time's.
+  const { query: goodTimes } = useGoodTimes(selectsToday ? { activity: 'general' } : null);
   const selected =
     calendar.days.find((day) => day.date === requestedDay) ??
     calendar.days.find((day) => day.date === today) ??
@@ -142,6 +151,7 @@ export function CalendarPage() {
           ) : (
             <SelectedDay
               day={selected}
+              goodTimes={goodTimes}
               festivals={festivals.festivalsOn(selected.date)}
               dashboard={selectedDashboard}
               glossary={glossary}
@@ -238,12 +248,15 @@ export function CalendarPage() {
 /** The selected day's status, auspicious times, times to avoid and Panchang (limbs at sunrise), in that order. */
 function SelectedDay({
   day,
+  goodTimes,
   festivals,
   dashboard,
   glossary,
   timeZone,
 }: Readonly<{
   day: CalendarDay;
+  /** Today's Good Time, requested by the page alongside the month; read only when this day is today. */
+  goodTimes: ReturnType<typeof useGoodTimes>['query'];
   festivals: readonly Festival[];
   dashboard: DayDashboard | undefined;
   glossary: Glossary | undefined;
@@ -253,11 +266,11 @@ function SelectedDay({
   const format = useFormatters();
   const { location } = useLocationState();
   const now = useNow();
-  const { query: goodTimes } = useGoodTimes(
-    dashboard?.summary.isToday ? { activity: 'general', date: day.date } : null,
-  );
+  const isToday = Boolean(dashboard?.summary.isToday);
+  // The page requests it only for today, keyed by today's date, so it is read only while this day is today.
+  const goodTime = isToday ? goodTimes.data : undefined;
   const summary = day.panchang
-    ? buildDaySummaryForDay(day.panchang, timeZone, now, goodTimes.data)
+    ? buildDaySummaryForDay(day.panchang, timeZone, now, goodTime)
     : dashboard?.summary;
   const mobile = useSyncExternalStore(
     subscribeWidth,
@@ -277,7 +290,7 @@ function SelectedDay({
             location={location}
             glossary={glossary}
             mobile={mobile}
-            goodTimeLoading={summary.isToday && goodTimes.isPending}
+            goodTimeLoading={summary.isToday && !goodTime && goodTimes.isFetching}
           />
         )}
         {festivals.length > 0 && (

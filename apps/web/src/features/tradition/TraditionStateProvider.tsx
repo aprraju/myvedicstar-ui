@@ -13,6 +13,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { z } from 'zod';
 
 import { useAuth } from '../../shared/auth';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
@@ -20,6 +21,9 @@ import { useServices } from '../../shared/services/ServicesContext';
 import { preferenceStorage } from '../../shared/storage/preference-storage';
 
 const STORAGE_KEY = 'tradition';
+/** The account default tradition last applied on this device (`{ userId, tradition }`). */
+const ACCOUNT_KEY = 'tradition.accountDefault';
+const accountDefaultSchema = z.object({ userId: z.string(), tradition: traditionKeySchema });
 
 interface TraditionContextValue {
   /** Tradition key sent to the backend, e.g. `telugu`. Independent of location — never inferred from GPS. */
@@ -36,6 +40,7 @@ export function TraditionStateProvider({ children }: { children: ReactNode }) {
   const userId = user?.id;
   const { query: defaults } = useAccountSettings(api, userId);
   const applied = useRef<string | undefined>(undefined);
+  const provisionalFor = useRef<string | undefined>(undefined);
   const anonymous = useRef(
     preferenceStorage.read(STORAGE_KEY, traditionKeySchema) ?? config.defaultTradition,
   );
@@ -57,13 +62,31 @@ export function TraditionStateProvider({ children }: { children: ReactNode }) {
   );
   useEffect(() => {
     if (!userId) {
-      if (applied.current) setState(anonymous.current);
+      if (applied.current || provisionalFor.current) setState(anonymous.current);
       applied.current = undefined;
+      provisionalFor.current = undefined;
       return;
     }
-    if (applied.current === userId || !defaults.isSuccess) return;
+    if (applied.current === userId) return;
+    if (!defaults.isSuccess) {
+      // While settings load, use the default this account had last time on this device, so pages request data with
+      // the right tradition now rather than once with the wrong one and again when settings arrive.
+      if (provisionalFor.current !== userId) {
+        provisionalFor.current = userId;
+        const cached = preferenceStorage.read(ACCOUNT_KEY, accountDefaultSchema);
+        if (cached?.userId === userId) setState(cached.tradition);
+      }
+      return;
+    }
     applied.current = userId;
-    if (defaults.data.defaultTradition) setState(defaults.data.defaultTradition);
+    const accountDefault = defaults.data.defaultTradition;
+    if (accountDefault) {
+      setState(accountDefault);
+      preferenceStorage.write(ACCOUNT_KEY, { userId, tradition: accountDefault });
+    } else if (provisionalFor.current === userId) {
+      preferenceStorage.remove(ACCOUNT_KEY);
+      setState(anonymous.current);
+    }
   }, [userId, defaults.isSuccess, defaults.data]);
   const applyDefault = useCallback(
     (key: string) => {

@@ -5,6 +5,7 @@ import { useTranslation } from '../../shared/i18n/I18nProvider';
 import { DashasSection } from './dashas/DashasSection';
 import { EmptyProfiles } from './EmptyProfiles';
 import styles from './Kundali.module.css';
+import { KundaliPrefetch } from './KundaliPrefetch';
 import { KundaliSections } from './KundaliSections';
 import { ProfileSelector } from './ProfileSelector';
 import { useKundaliProfile } from './useKundaliProfile';
@@ -84,6 +85,13 @@ export function KundaliPage() {
       <div role="status" aria-live="polite" className={styles.liveRegion}>
         {status === 'loading' ? t('kundali.loading') : ''}
       </div>
+
+      {/* A reload of a profile link: the sections' data is requested alongside the list, not after it. It stays mounted
+          while the sections take over (unmounting it would abort requests still in flight), and goes once the list
+          says the id is not the caller's. */}
+      {requestedId && (status === 'loading' || selected?.id === requestedId) && (
+        <KundaliPrefetch profileId={requestedId} system={system} />
+      )}
 
       {status === 'error' && (
         <section className={styles.alert} aria-labelledby="kundali-error-title">

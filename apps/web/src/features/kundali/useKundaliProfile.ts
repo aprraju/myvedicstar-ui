@@ -1,6 +1,7 @@
 import { isApiError } from '@myvedicstar/api-client';
 import type { VedicProfileSummary } from '@myvedicstar/contracts';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
 import { useAuth } from '../../shared/auth/useAuth';
 import { useServices } from '../../shared/services/ServicesContext';
@@ -32,52 +33,33 @@ function errorKind(error: unknown): string {
 export function useKundaliProfile({ enabled = true }: { enabled?: boolean } = {}): KundaliProfileState {
   const { api } = useServices();
   const { user } = useAuth();
-  const [summaries, setSummaries] = useState<readonly VedicProfileSummary[]>([]);
-  const [status, setStatus] = useState<KundaliListStatus>(enabled ? 'loading' : 'ready');
-  const [errorKindValue, setErrorKind] = useState<string | null>(null);
-
-  /** Re-armed in the effect that reloads; a discarded instance must not write into a later mount's state. */
-  const alive = useRef(true);
-  useEffect(() => {
-    alive.current = true;
-    return () => {
-      alive.current = false;
-    };
-  }, []);
-
-  const reload = useCallback(async () => {
-    setStatus('loading');
-    setErrorKind(null);
-    try {
-      const list = await api.vedicProfiles.list();
-      if (!alive.current) return;
-      setSummaries(list);
-      // An empty array is a real answer; a failure never reaches this branch.
-      setStatus(list.length === 0 ? 'empty' : 'ready');
-    } catch (error) {
-      if (!alive.current) return;
-      setStatus('error');
-      setErrorKind(errorKind(error));
-    }
-  }, [api]);
-
-  /**
-   * Keep the newest closure without writing a ref during render. `reload` is not an effect dependency: it changes
-   * identity whenever `api` does, and depending on it would refetch on every such change.
-   */
-  const reloadRef = useRef(reload);
-  useEffect(() => {
-    reloadRef.current = reload;
-  }, [reload]);
-
   const userId = user?.id ?? null;
-  const loadedFor = useRef<string | null | undefined>(undefined);
-  useEffect(() => {
-    if (!enabled) return;
-    if (loadedFor.current === userId) return;
-    loadedFor.current = userId;
-    void reloadRef.current();
-  }, [enabled, userId]);
 
-  return { status, summaries, errorKind: errorKindValue, reload };
+  const query = useQuery({
+    // Keyed by the signed-in account, so one account's list is never shown to another.
+    queryKey: ['kundali', 'profiles', userId ?? 'anonymous'] as const,
+    queryFn: () => api.vedicProfiles.list(),
+    enabled,
+    // A revisit shows the list it already has at once and confirms it in the background: profiles are added and
+    // removed on another page, so a cached list is never trusted without asking again.
+    staleTime: 0,
+  });
+  const { refetch } = query;
+  const reload = useCallback(async () => {
+    await refetch();
+  }, [refetch]);
+
+  if (!enabled) return { status: 'ready', summaries: [], errorKind: null, reload };
+  if (query.data !== undefined) {
+    // An empty array is a real answer; a failure never reaches this branch.
+    return {
+      status: query.data.length === 0 ? 'empty' : 'ready',
+      summaries: query.data,
+      errorKind: null,
+      reload,
+    };
+  }
+  if (query.isError && !query.isFetching)
+    return { status: 'error', summaries: [], errorKind: errorKind(query.error), reload };
+  return { status: 'loading', summaries: [], errorKind: null, reload };
 }

@@ -2,12 +2,13 @@ import { todayIn } from '@myvedicstar/date-time';
 import { fixtures } from '@myvedicstar/testing';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { createInMemoryAuthClient } from '../../shared/auth';
 import { axeViolations } from '../../test/axe';
 import { atInstant, storeSelectedLocation } from '../../test/location-fixtures';
-import { apiRequests, scenarios } from '../../test/msw/handlers';
+import { apiRequests, scenarios, TEST_API_BASE_URL } from '../../test/msw/handlers';
 import { server } from '../../test/msw/server';
 import { renderRoute } from '../../test/render';
 
@@ -451,6 +452,80 @@ describe('Find a Good Time', () => {
           within(screen.getByRole('group', { name: 'Days of November 2026' })).getAllByRole('button'),
         ).toHaveLength(30),
       );
+    });
+  });
+
+  describe('progressive loading (500 ms page budget)', () => {
+    /** Resolves when `predicate` first holds for a received request; a safety timeout keeps a regression from hanging. */
+    const requestSeen = (predicate: (url: URL) => boolean) =>
+      new Promise<void>((resolve) => {
+        const started = Date.now();
+        const poll = () => {
+          if (apiRequests.some(predicate) || Date.now() - started > 3000) resolve();
+          else setTimeout(poll, 5);
+        };
+        poll();
+      });
+    const isPath = (suffix: string) => (url: URL) => url.pathname.endsWith(suffix);
+
+    it('requests "In brief" alongside the evaluation, not after it', async () => {
+      const events: string[] = [];
+      server.use(
+        http.get(`${TEST_API_BASE_URL}/api/v1/muhurta/good-times`, async ({ request }) => {
+          apiRequests.push(new URL(request.url));
+          events.push('good-times:start');
+          // The evaluation answers only once the explanation request has gone out: parallel, not serial.
+          await requestSeen(isPath('/muhurta/good-times/explanation'));
+          events.push('good-times:end');
+          return HttpResponse.json(fixtures.muhurta.goodTimes.austinGeneral);
+        }),
+        http.get(`${TEST_API_BASE_URL}/api/v1/muhurta/good-times/explanation`, ({ request }) => {
+          apiRequests.push(new URL(request.url));
+          events.push('explanation:start');
+          return HttpResponse.json(fixtures.muhurta.explanation);
+        }),
+      );
+      storeSelectedLocation();
+      renderRoute('/good-time?date=2026-10-20', { auth: signedIn() });
+
+      const brief = await screen.findByRole('region', { name: 'In brief' });
+      expect(brief).toHaveTextContent(fixtures.muhurta.explanation.summary);
+      expect(events.indexOf('explanation:start')).toBeGreaterThanOrEqual(0);
+      expect(events.indexOf('explanation:start')).toBeLessThan(events.indexOf('good-times:end'));
+    });
+
+    it('shows each section as its own data arrives: the evaluation does not wait for the month or the best days', async () => {
+      // The month (day banner) and the best-days search never answer; the day's evaluation must still render.
+      server.use(
+        http.get(
+          `${TEST_API_BASE_URL}/api/v1/panchang/month/:year/:month`,
+          () => new Promise(() => undefined),
+        ),
+        http.get(`${TEST_API_BASE_URL}/api/v1/muhurta/day-summaries`, () => new Promise(() => undefined)),
+      );
+      storeSelectedLocation();
+      renderRoute('/good-time?date=2026-10-20', { auth: signedIn() });
+
+      expect(await screen.findByRole('region', { name: 'Best recommended times' })).toBeInTheDocument();
+      // The best-days tile keeps its own placeholder meanwhile.
+      expect(
+        within(screen.getByRole('complementary', { name: 'Next best days' })).getByRole('status'),
+      ).toBeInTheDocument();
+    });
+
+    it('loads a best day before it is chosen when the pointer rests on it', async () => {
+      storeSelectedLocation();
+      renderRoute('/good-time?activity=business', { auth: signedIn() });
+      const tile = await screen.findByRole('complementary', { name: 'Next best days' });
+      const view = (await within(tile).findAllByRole('button', { name: /^View / }))[1]!;
+      apiRequests.length = 0;
+      await userEvent.hover(view);
+      await waitFor(() =>
+        expect(
+          apiRequests.filter(isPath('/muhurta/good-times')).map((url) => url.searchParams.get('activity')),
+        ).toEqual(['business']),
+      );
+      await waitFor(() => expect(apiRequests.some(isPath('/muhurta/good-times/explanation'))).toBe(true));
     });
   });
 });

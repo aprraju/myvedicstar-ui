@@ -140,7 +140,9 @@ describe('DashasSection — KUN-09 timeline', () => {
 
     const { router } = renderDashas();
     await screen.findByTestId('dasha-timeline');
-    expect(requested).toEqual(['vimshottari']);
+    // Distinct systems: the page requests the URL profile's dashas alongside the profile list, and the test client has
+    // no stale time (production keeps it 5 minutes), so the section may read it again when it mounts.
+    expect([...new Set(requested)]).toEqual(['vimshottari']);
 
     await userEvent.click(screen.getByRole('radio', { name: 'Yogini' }));
     await waitFor(() => expect(requested).toContain('yogini'));
@@ -174,7 +176,7 @@ describe('DashasSection — KUN-09 timeline', () => {
 
     // The system choice is a live control, so the section's own radios are the readiness signal.
     expect(await screen.findByRole('radio', { name: 'Chara' })).toBeChecked();
-    await waitFor(() => expect(requested).toEqual(['chara']));
+    await waitFor(() => expect([...new Set(requested)]).toEqual(['chara']));
     // The withheld block only exists once the section has settled on the chara response, so wait on the section's own
     // chrome first (the same readiness signal the passing cases rely on) and then on the absence statement.
     const section = await screen.findByRole('region', { name: 'Dashas' });
