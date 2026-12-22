@@ -1,5 +1,5 @@
 import type { ReportResponse } from '@myvedicstar/contracts';
-import { reportSectionValues } from '@myvedicstar/contracts';
+import { reportSectionsForVariant, reportSectionValues } from '@myvedicstar/contracts';
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -40,7 +40,8 @@ const readyReport = (overrides: Partial<ReportResponse> = {}): ReportResponse =>
   revision: 7,
   requestedAtUtc: '2026-11-22T10:00:00Z',
   completedAtUtc: '2026-11-22T10:00:09Z',
-  downloadUrl: 'https://reports.example/abc.pdf',
+  downloadUrl:
+    '/api/v1/kundali/11111111-1111-4111-8111-111111111111/reports/8f14e45f-ceea-467e-9d1d-111111111111/download?expires=1795343709',
   downloadExpiresAtUtc: '2026-11-22T10:15:09Z',
   failures: [],
   ...overrides,
@@ -51,27 +52,33 @@ const noDelay = () => Promise.resolve();
 
 const renderPanel = (props: {
   profileRevision?: number | null;
-  createReport: () => Promise<ReportResponse>;
+  createReport: (input?: { variant: string; sections: readonly string[] }) => Promise<ReportResponse>;
   readReport?: () => Promise<ReportResponse>;
+  downloadReport?: (report: ReportResponse) => Promise<void>;
 }) =>
   renderWithProviders(
     <ReportsPanel
       profileName="Asha"
       profileRevision={props.profileRevision === undefined ? 7 : props.profileRevision}
-      createReport={async () => props.createReport()}
+      createReport={async (input) => props.createReport(input)}
       readReport={async () => (props.readReport ?? props.createReport)()}
+      downloadReport={props.downloadReport ?? (async () => undefined)}
       delay={noDelay}
     />,
   );
 
 describe('KUN-17 reports — the section choice comes from the contract tuple', () => {
-  it('renders exactly the section ids the contract publishes, and no others', () => {
+  it('offers only the sections the short variant renders, and every section for detailed', () => {
     renderPanel({ createReport: async () => readyReport() });
 
     const group = screen.getByRole('group', { name: /sections to include/i });
-    const boxes = within(group).getAllByRole('checkbox');
+    // Short first: the server answers 400 for a section the variant does not render, so none is offered.
+    expect(within(group).getAllByRole('checkbox')).toHaveLength(reportSectionsForVariant('short').length);
+    expect(screen.queryByRole('checkbox', { name: 'Interpretations' })).not.toBeInTheDocument();
+
+    screen.getByRole('radio', { name: 'Detailed' }).click();
     // Same list, same order: this is the assertion that makes a hand-written id list impossible to slip in.
-    expect(boxes).toHaveLength(reportSectionValues.length);
+    expect(within(group).getAllByRole('checkbox')).toHaveLength(reportSectionValues.length);
     expect(screen.getByRole('checkbox', { name: 'Interpretations' })).toBeInTheDocument();
     // Ids that were removed from the server set must not appear - they were real defects in an earlier revision.
     expect(screen.queryByRole('checkbox', { name: /assessment/i })).not.toBeInTheDocument();
@@ -80,7 +87,7 @@ describe('KUN-17 reports — the section choice comes from the contract tuple', 
 
   it('blocks generation when no section is selected, rather than sending an empty request', () => {
     renderPanel({ createReport: async () => readyReport() });
-    for (const section of reportSectionValues) {
+    for (const section of reportSectionsForVariant('short')) {
       const box = screen.getByRole('checkbox', { name: new RegExp(sectionName(section), 'i') });
       if ((box as HTMLInputElement).checked) box.click();
     }
@@ -103,7 +110,7 @@ describe('KUN-17 reports — no success state before the mutation succeeds', () 
     // The panel is a form until the user asks for something. A pre-rendered "ready" would be a success state with no
     // mutation behind it, which is the failure this block exists to prevent.
     expect(screen.queryByText(/the report is ready/i)).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /download/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /download this report/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/requesting the report/i)).not.toBeInTheDocument();
   });
 
@@ -114,34 +121,64 @@ describe('KUN-17 reports — no success state before the mutation succeeds', () 
 
     screen.getByRole('button', { name: /generate report/i }).click();
     await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
-    expect(screen.queryByRole('link', { name: /download/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /download this report/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/the report is ready/i)).not.toBeInTheDocument();
   });
 
-  it('renders the download link only once the server reports ready', async () => {
-    renderPanel({ createReport: async () => readyReport() });
+  it('renders the download control only once the server reports ready, and downloads through it', async () => {
+    const downloaded: string[] = [];
+    renderPanel({
+      createReport: async () => readyReport(),
+      downloadReport: async (report) => {
+        downloaded.push(report.reportId);
+      },
+    });
     screen.getByRole('button', { name: /generate report/i }).click();
 
-    await waitFor(() => expect(screen.getByRole('link', { name: /download/i })).toBeInTheDocument());
     // Drawn by ReportSurface (merged #158), which owns download availability and expiry. Scoped to that surface so this
-    // test proves the handoff rather than a second link rendered here.
-    const surface = screen.getByTestId('report-surface');
-    expect(within(surface).getByRole('link', { name: /download/i })).toHaveAttribute(
-      'href',
-      'https://reports.example/abc.pdf',
-    );
+    // test proves the handoff rather than a second control rendered here.
+    const surface = await screen.findByTestId('report-surface');
+    within(surface)
+      .getByRole('button', { name: /download this report/i })
+      .click();
+    await waitFor(() => expect(downloaded).toEqual([REPORT_ID]));
+  });
+
+  it('says the download failed, and keeps the control, when the PDF cannot be fetched', async () => {
+    renderPanel({
+      createReport: async () => readyReport(),
+      downloadReport: () => Promise.reject(new Error('410')),
+    });
+    screen.getByRole('button', { name: /generate report/i }).click();
+    (await screen.findByRole('button', { name: /download this report/i })).click();
+
+    await waitFor(() => expect(screen.getByText(/could not be downloaded/i)).toBeInTheDocument());
+    expect(screen.getByRole('button', { name: /download this report/i })).toBeEnabled();
+  });
+
+  it('sends the variant and only sections that variant renders', async () => {
+    const sent: { variant: string; sections: readonly string[] }[] = [];
+    renderPanel({
+      createReport: async (input) => {
+        if (input) sent.push(input);
+        return readyReport();
+      },
+    });
+    screen.getByRole('button', { name: /generate report/i }).click();
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toEqual({ variant: 'short', sections: ['overview', 'planets', 'dashas'] });
   });
 });
 
 describe('KUN-17 reports — failures render by code, never as server text', () => {
-  it('renders a recognised failure as its catalog sentence with the path', async () => {
+  it('renders a recognised failure as its catalog sentence with the section', async () => {
     renderPanel({
       createReport: async () =>
         readyReport({
           status: 'failed',
           downloadUrl: null,
           downloadExpiresAtUtc: null,
-          failures: [{ path: 'sections.charts', reason: 'engine_error' }],
+          failures: [{ section: 'charts', code: 'section-unsupported', detail: null }],
         }),
     });
     screen.getByRole('button', { name: /generate report/i }).click();
@@ -150,9 +187,7 @@ describe('KUN-17 reports — failures render by code, never as server text', () 
     // sentence plus a mapped catalog string), so a single-node getByText would be the wrong assertion even if it passed.
     await waitFor(() => {
       const items = screen.getAllByRole('listitem').map((item) => item.textContent ?? '');
-      expect(items.join(' | ')).toMatch(
-        /sections\.charts: the calculation failed while producing the report/i,
-      );
+      expect(items.join(' | ')).toMatch(/Charts: this report length does not include this section/i);
     });
   });
 
@@ -163,7 +198,7 @@ describe('KUN-17 reports — failures render by code, never as server text', () 
           status: 'failed',
           downloadUrl: null,
           downloadExpiresAtUtc: null,
-          failures: [{ path: 'sections.bala', reason: 'renderer_timed_out' }],
+          failures: [{ section: 'bala', code: 'renderer_timed_out', detail: null }],
         }),
     });
     screen.getByRole('button', { name: /generate report/i }).click();

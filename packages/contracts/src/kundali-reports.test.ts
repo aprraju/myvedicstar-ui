@@ -4,10 +4,12 @@ import {
   isRecognisedReportFailureReason,
   isReportInProgress,
   isReportSettled,
+  reportDownloadLease,
   reportFailureReasonKey,
   reportFailureReasonValues,
   reportRequestSchema,
   reportResponseSchema,
+  reportSectionsForVariant,
   reportSectionsNotPublishedByServer,
   reportSectionsUnknownToClient,
   reportSectionValues,
@@ -37,7 +39,8 @@ const readyReport = () => ({
   revision: 42,
   requestedAtUtc: '2026-11-22T10:00:00Z',
   completedAtUtc: '2026-11-22T10:00:09Z',
-  downloadUrl: 'https://reports.example/abc.pdf',
+  downloadUrl:
+    '/api/v1/kundali/11111111-1111-4111-8111-111111111111/reports/8f14e45f-ceea-467e-9d1d-111111111111/download?expires=1795343709',
   downloadExpiresAtUtc: '2026-11-22T10:15:09Z',
   failures: [],
 });
@@ -96,21 +99,37 @@ describe('reports — failure reasons are closed for the client and open on the 
       status: 'failed',
       downloadUrl: null,
       downloadExpiresAtUtc: null,
-      failures: [{ path: 'sections.charts', reason: 'renderer_timed_out' }],
+      failures: [{ section: 'charts', code: 'renderer-timed-out', detail: null }],
     };
     const parsed = reportResponseSchema.safeParse(payload);
     expect(parsed.success).toBe(true);
     if (!parsed.success) throw new Error('unreachable');
-    expect(parsed.data.failures.map(({ path, reason }) => ({ path, reason }))).toEqual([
-      { path: 'sections.charts', reason: 'renderer_timed_out' },
+    expect(parsed.data.failures.map(({ section, code }) => ({ section, code }))).toEqual([
+      { section: 'charts', code: 'renderer-timed-out' },
     ]);
+  });
+
+  it('accepts a whole-report failure, whose section is the empty string', () => {
+    const payload = {
+      ...readyReport(),
+      status: 'failed',
+      downloadUrl: null,
+      downloadExpiresAtUtc: null,
+      failures: [{ section: '', code: 'renderer-unavailable', detail: null }],
+    };
+    expect(reportResponseSchema.safeParse(payload).success).toBe(true);
+  });
+
+  it('rejects the old { path, reason } failure shape, which the API never sent', () => {
+    const payload = { ...readyReport(), failures: [{ path: 'charts', reason: 'section-empty' }] };
+    expect(reportResponseSchema.safeParse(payload).success).toBe(false);
   });
 
   it('rejects a failure with an empty reason, which would render as silence', () => {
     const payload = {
       ...readyReport(),
       status: 'failed',
-      failures: [{ path: 'sections.charts', reason: '' }],
+      failures: [{ section: 'charts', code: '', detail: null }],
     };
     expect(reportResponseSchema.safeParse(payload).success).toBe(false);
   });
@@ -137,15 +156,15 @@ describe('reports — the section tuple is bound to the published server set', (
     expect(reportSectionsNotPublishedByServer(publishedByServer)).toEqual([]);
   });
 
-  it('binds the reason codes to KundaliFailureReasons and asserts nothing more', () => {
-    // Literal copy of KundaliFailureReasons (KundaliContracts.cs:11-21). Six codes; the server emits no others.
+  it('binds the failure codes to KundaliReportFailureCodes and asserts nothing more', () => {
+    // Literal copy of KundaliReportFailureCodes.All (MyVedicStar.Kundali.Shared). Six codes; the server emits no others.
     const publishedByServer = [
-      'engine_error',
-      'ephemeris_unavailable',
-      'timezone_unresolvable',
-      'unsupported_capability',
-      'birth_date_out_of_range',
-      'superseded_by_profile_edit',
+      'generation-failed',
+      'source-stale',
+      'profile-deleted',
+      'renderer-unavailable',
+      'section-empty',
+      'section-unsupported',
     ];
     expect([...reportFailureReasonValues].sort()).toEqual([...publishedByServer].sort());
   });
@@ -221,5 +240,24 @@ describe('reports — the response is strict about the shape it renders', () => 
     // NOTE: the current API shape permits this combination; see reportResponseSchema. Asserted here as a KNOWN
     // limitation rather than a desired state - the test documents that the client cannot yet compute expiry locally.
     expect(reportResponseSchema.safeParse(payload).success).toBe(true);
+  });
+});
+
+describe('reports — variants select their own sections', () => {
+  it('binds each variant to the server set (KundaliReportSections.Short / .Detailed)', () => {
+    expect(reportSectionsForVariant('short')).toEqual(['overview', 'planets', 'dashas']);
+    expect(reportSectionsForVariant('detailed')).toEqual(reportSectionValues);
+  });
+});
+
+describe('reports — the download lease is read from the issued URL', () => {
+  it('reads the expires query of an API-relative download URL', () => {
+    expect(reportDownloadLease(readyReport().downloadUrl)).toBe(1795343709);
+  });
+
+  it('answers null for a URL with no usable lease rather than inventing one', () => {
+    expect(reportDownloadLease('/api/v1/kundali/x/reports/y/download')).toBeNull();
+    expect(reportDownloadLease('/download?expires=soon')).toBeNull();
+    expect(reportDownloadLease('/download?expires=-5')).toBeNull();
   });
 });

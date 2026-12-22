@@ -106,6 +106,9 @@ export const queryKeys = {
     remedies: (userId: string, profileId: string) => ['kundali', 'remedies', userId, profileId] as const,
     varshaphal: (userId: string, profileId: string) => ['kundali', 'varshaphal', userId, profileId] as const,
     alerts: (userId: string, profileId: string) => ['kundali', 'alerts', userId, profileId] as const,
+    /** One domain's narration attempt (KUN-14): the API narrates only the requested domain, so each is its own entry. */
+    interpretations: (userId: string, profileId: string, domain: string) =>
+      ['kundali', 'interpretations', userId, profileId, domain] as const,
   },
 } as const;
 

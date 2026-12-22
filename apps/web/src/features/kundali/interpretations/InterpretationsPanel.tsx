@@ -1,48 +1,39 @@
+import type { InterpretationReason } from '@myvedicstar/contracts';
+
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
-import { reasonKey } from '../reasonText';
-import {
-  interpretationAvailability,
-  type InterpretationDomain,
-  interpretationDomainValues,
-} from './interpretationAvailability';
+import kundaliStyles from '../Kundali.module.css';
 import styles from './Interpretations.module.css';
-import { type DomainView, toDomainViews } from './sections';
+import { type DomainRequest, type DomainView, narratorIsOff, toDomainView } from './sections';
 
 /**
  * KUN-14 evidence-based interpretations.
  *
- * Three rules shape this component, all of them carried from earlier Kundali work:
+ * Rules carried from earlier Kundali work:
  *
- *  1. **The label comes first.** Everything below an interpretation is traditional and informational. The contract
- *     requires a visible label and forbids guaranteed outcomes, so the label is rendered as a heading-level element
- *     rather than a footnote: a reader must not be able to read the text without having met the label.
- *
- *  2. **Every domain stands alone.** One failed domain must not error the page, and one pending domain must not make
- *     the others look unfinished. This is the per-section independence rule from #50, applied at the section level.
- *
- *  3. **Pending is not failed.** They are different facts - not yet computed versus computed and did not succeed - and
- *     they read differently, carry different words, and are asserted separately in the tests.
- *
- * The domains rendered come from `interpretationDomainValues` (the contract's closed set), reduced to one view each by
- * `toDomainViews`, so the layout does not change shape based on which sections the server returned.
- *
- * There is no fetching here. `interpretationAvailability()` has no path returning `true`, and this component takes its
- * response as a prop precisely so it can be rendered against fixtures without pretending an endpoint exists.
+ *  1. **The label comes first.** Everything below an interpretation is traditional and informational, so the label is
+ *     rendered before any reading: a reader cannot reach the text without having met it.
+ *  2. **Every domain stands alone.** Each domain is its own request and renders as soon as it is answered; one failed
+ *     or slow domain never blanks the others.
+ *  3. **Pending, refused and failed are different facts** and read differently: "still being prepared", "not enabled
+ *     on this service yet" / "withheld because ...", and "could not be loaded".
+ *  4. **Switched off is said once, honestly.** When the server reports every domain as `ai-disabled` (production
+ *     today: no narrator is configured), the section states that interpretations are not enabled yet instead of
+ *     pretending something is loading or broken.
  */
 export function InterpretationsPanel({
   profileName,
-  response = null,
-  domains = interpretationDomainValues,
+  requests,
+  onRetry,
 }: {
   profileName: string;
-  /** The API response, or null while the endpoint does not exist. */
-  response?: Parameters<typeof toDomainViews>[0];
-  /** Overridable so tests can drive two disagreeing payloads through the same component. */
-  domains?: readonly InterpretationDomain[];
+  /** One entry per domain, in contract order. */
+  requests: readonly DomainRequest[];
+  /** Re-asks for the domains whose request failed. */
+  onRetry?: (() => void) | undefined;
 }) {
   const { t } = useTranslation();
-  const availability = interpretationAvailability();
-  const views = toDomainViews(response, domains);
+  const views = requests.map(toDomainView);
+  const anyFailed = views.some((view) => view.status === 'failed');
 
   return (
     <section className={styles.section} aria-labelledby="kundali-interpretations-heading">
@@ -54,6 +45,15 @@ export function InterpretationsPanel({
       {/* The label is part of the section, not per-interpretation: it applies to every reading below it. */}
       <p className={styles.label}>{t('kundali.interpretations.traditionalLabel')}</p>
 
+      {narratorIsOff(views) && (
+        <section className={styles.unavailable} aria-labelledby="kundali-interpretations-unavailable">
+          <h3 className={styles.unavailableTitle} id="kundali-interpretations-unavailable">
+            {t('kundali.interpretations.notAvailableTitle')}
+          </h3>
+          <p className={styles.unavailableBody}>{t('kundali.interpretations.notAvailableBody')}</p>
+        </section>
+      )}
+
       <ul className={styles.domains}>
         {views.map((view) => (
           <li key={view.domain} className={styles.domain}>
@@ -62,31 +62,18 @@ export function InterpretationsPanel({
         ))}
       </ul>
 
-      {!availability.available && (
-        <section className={styles.unavailable} aria-labelledby="kundali-interpretations-unavailable">
-          <h3 className={styles.unavailableTitle} id="kundali-interpretations-unavailable">
-            {t('kundali.interpretations.notAvailableTitle')}
-          </h3>
-          <p className={styles.unavailableBody}>{t('kundali.interpretations.notAvailableBody')}</p>
-          {availability.reason && <p className={styles.reason}>{t(reasonKey(availability.reason))}</p>}
-          <ul className={styles.gapList}>
-            {availability.gaps.map((gap) => (
-              <li key={gap} className={styles.gap}>
-                {t(`kundali.interpretations.gap.${gap}`)}
-              </li>
-            ))}
-          </ul>
-        </section>
+      {anyFailed && onRetry && (
+        <button type="button" className={kundaliStyles.button} onClick={onRetry}>
+          {t('kundali.retry')}
+        </button>
       )}
     </section>
   );
 }
 
 /**
- * One domain.
- *
- * `aria-labelledby` points at the domain's own heading so "Career: this interpretation is not ready yet" is announced
- * as a unit, rather than leaving a reader to guess which domain a bare status sentence belongs to.
+ * One domain. `aria-labelledby` points at the domain's own heading so "Career: not enabled yet" is announced as a
+ * unit, rather than leaving a reader to guess which domain a bare status sentence belongs to.
  */
 function DomainSection({ view }: { view: DomainView }) {
   const { t } = useTranslation();
@@ -97,6 +84,7 @@ function DomainSection({ view }: { view: DomainView }) {
     <section
       className={styles.domainSection}
       aria-labelledby={headingId}
+      aria-busy={view.status === 'pending' ? true : undefined}
       data-status={view.status}
       data-domain={view.domain}
     >
@@ -111,8 +99,8 @@ function DomainSection({ view }: { view: DomainView }) {
               <p className={styles.factorsTitle}>{t('kundali.interpretations.factorsTitle')}</p>
               <ul className={styles.factorList}>
                 {view.factors.map((factor) => (
-                  <li key={factor} className={styles.factor}>
-                    {factor}
+                  <li key={factor.id} className={styles.factor}>
+                    {factor.description || factor.id}
                   </li>
                 ))}
               </ul>
@@ -120,15 +108,25 @@ function DomainSection({ view }: { view: DomainView }) {
           )}
         </>
       )}
-      {/* Pending and failed are separate branches with separate sentences - never one shared "unavailable" path. */}
       {view.status === 'pending' && (
         <p className={styles.pending}>{t('kundali.interpretations.pending', { domain: domainName })}</p>
+      )}
+      {view.status === 'not-enabled' && (
+        <p className={styles.absent}>{t('kundali.interpretations.notEnabled', { domain: domainName })}</p>
+      )}
+      {(view.status === 'withheld' || view.status === 'unavailable') && (
+        <p className={styles.absent}>
+          {t(`kundali.interpretations.${view.status}`, { reason: t(reasonKey(view.reason)) })}
+        </p>
       )}
       {view.status === 'failed' && (
         <p className={styles.failed}>{t('kundali.interpretations.failedNeutral', { domain: domainName })}</p>
       )}
-      {/* Absent is not a failure: the server did not speak to this domain. */}
       {view.status === 'absent' && <p className={styles.absent}>{t('kundali.interpretations.absent')}</p>}
     </section>
   );
+}
+
+function reasonKey(reason: InterpretationReason | 'unrecognised') {
+  return `kundali.interpretations.reason.${reason}` as const;
 }

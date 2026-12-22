@@ -12,6 +12,7 @@ import {
   glossaryResponseSchema,
   goodTimeExplanationResponseSchema,
   goodTimesResponseSchema,
+  type InterpretationDomain,
   type KundaliAlerts,
   kundaliAlertsSchema,
   type KundaliAlertSubscriptionRequest,
@@ -25,6 +26,8 @@ import {
   kundaliCapabilitiesSchema,
   type KundaliDashaTimeline,
   kundaliDashaTimelineSchema,
+  type KundaliInterpretations,
+  kundaliInterpretationsSchema,
   type KundaliOverview,
   kundaliOverviewSchema,
   type KundaliPlanets,
@@ -45,6 +48,10 @@ import {
   panchangTraditionsResponseSchema,
   type ProfileUpdate,
   type ReplaceVedicProfileRequest,
+  reportDownloadLease,
+  type ReportRequest,
+  type ReportResponse,
+  reportResponseSchema,
   savedLocationSchema,
   type SaveSettings,
   traditionsResponseSchema,
@@ -68,6 +75,7 @@ import {
   expandEndpoint,
   validateEndpointTemplate,
 } from './endpoints';
+import { ApiError } from './errors';
 import {
   createHttpTransport,
   type HttpTransport,
@@ -728,6 +736,64 @@ export function createApiClient(options: ApiClientOptions) {
           signal: call?.signal,
           auth: 'required',
         }),
+      /**
+       * KUN-14: interpretations with ONE domain narrated. Every other domain comes back `not-evaluated`/`not-requested`,
+       * so a page reads each domain with its own call (and renders each as it arrives).
+       */
+      interpretations: (profileId: string, domain: InterpretationDomain, call?: CallOptions) =>
+        transport.request<KundaliInterpretations>({
+          operation: 'kundali.interpretations',
+          path: path('kundaliInterpretations', { profileId }),
+          query: { domain },
+          schema: kundaliInterpretationsSchema,
+          signal: call?.signal,
+          auth: 'required',
+        }),
+      /** KUN-17: request a report. Answered 202 with the report state (generation runs inline, so usually settled). */
+      createReport: (profileId: string, request: ReportRequest, call?: CallOptions) =>
+        transport.request<ReportResponse>({
+          operation: 'kundali.createReport',
+          method: 'POST',
+          path: path('kundaliReports', { profileId }),
+          body: request,
+          schema: reportResponseSchema,
+          signal: call?.signal,
+          auth: 'required',
+          // Rendering a detailed report reads every section; allow it longer than a section read.
+          timeoutMs: 60_000,
+        }),
+      /** KUN-17: read a report. Each read of a ready report issues a fresh download lease. */
+      report: (profileId: string, reportId: string, call?: CallOptions) =>
+        transport.request<ReportResponse>({
+          operation: 'kundali.report',
+          path: path('kundaliReport', { profileId, reportId }),
+          schema: reportResponseSchema,
+          signal: call?.signal,
+          auth: 'required',
+        }),
+      /**
+       * KUN-17: download a ready report's PDF, authenticated. The lease is taken from the report's own `downloadUrl`
+       * (the server checks exactly what it issued); a report without one is refused here rather than sent to a 400.
+       * An expired lease surfaces as an ApiError with status 410 - read the report again for a fresh one.
+       */
+      downloadReport: (
+        report: Pick<ReportResponse, 'profileId' | 'reportId' | 'downloadUrl'>,
+        call?: CallOptions,
+      ) => {
+        const expires = report.downloadUrl === null ? null : reportDownloadLease(report.downloadUrl);
+        if (expires === null || !transport.download) {
+          return Promise.reject(new ApiError({ kind: 'notFound' }));
+        }
+        return transport.download({
+          operation: 'kundali.downloadReport',
+          path: path('kundaliReportDownload', { profileId: report.profileId, reportId: report.reportId }),
+          query: { expires },
+          accept: 'application/pdf',
+          signal: call?.signal,
+          auth: 'required',
+          timeoutMs: 60_000,
+        });
+      },
       /** KUN-13: replace this profile's subscriptions. The response is the new state, not an acknowledgement. */
       replaceAlerts: (profileId: string, request: KundaliAlertSubscriptionRequest, call?: CallOptions) =>
         transport.request<KundaliAlerts>({

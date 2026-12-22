@@ -92,6 +92,14 @@ export const defaultApiEndpoints = {
   kundaliVarshaphal: '/kundali/{profileId}/sections/varshaphal',
   /** KUN-13: alert subscriptions for one owned Astro Profile. GET reads, PUT replaces. */
   kundaliAlerts: '/kundali/{profileId}/alerts',
+  /** KUN-14: evidence-based interpretations; `domain` is a query parameter (one domain narrated per call). */
+  kundaliInterpretations: '/kundali/{profileId}/sections/interpretations',
+  /** KUN-17: POST requests a report (202 with the report state). */
+  kundaliReports: '/kundali/{profileId}/reports',
+  /** KUN-17: GET reads a report's state and issues a fresh download lease. */
+  kundaliReport: '/kundali/{profileId}/reports/{reportId}',
+  /** KUN-17: GET streams the PDF; `expires` (the lease from `downloadUrl`) is a query parameter. */
+  kundaliReportDownload: '/kundali/{profileId}/reports/{reportId}/download',
 } as const;
 
 export type ApiEndpointName = keyof typeof defaultApiEndpoints;
@@ -163,6 +171,10 @@ export const endpointPlaceholders: Record<ApiEndpointName, readonly string[]> = 
   kundaliRemedies: ['profileId'],
   kundaliVarshaphal: ['profileId'],
   kundaliAlerts: ['profileId'],
+  kundaliInterpretations: ['profileId'],
+  kundaliReports: ['profileId'],
+  kundaliReport: ['profileId', 'reportId'],
+  kundaliReportDownload: ['profileId', 'reportId'],
 };
 
 const TEMPLATE_PATTERN = /^\/[A-Za-z0-9_\-./{}]*$/;

@@ -50,7 +50,14 @@
   background: var(--color-surface-elevated);
   color: var(--color-text-primary);
   font-size: var(--font-size-sm);
+  font-family: inherit;
   text-decoration: none;
+  cursor: pointer;
+}
+
+.downloadLink:disabled {
+  cursor: progress;
+  opacity: 0.7;
 }
 
 .downloadLink:focus-visible {
@@ -119,19 +126,9 @@
     page-break-inside: avoid;
   }
 
-  /* A link is not clickable on paper: state the URL rather than print an underlined dead word. */
-  .downloadLink::after {
-    content: ' (' attr(href) ')';
-    overflow-wrap: anywhere;
-    font-size: var(--font-size-xs);
-  }
-
+  /* The download is an authenticated button, which does nothing on paper: leave it out of the printout. */
   .downloadLink {
-    min-block-size: 0;
-    border: 0;
-    padding: 0;
-    background: transparent;
-    text-decoration: underline;
+    display: none;
   }
 }
 

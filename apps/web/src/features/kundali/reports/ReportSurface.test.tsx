@@ -16,9 +16,10 @@ const basePayload = {
   revision: 7,
   requestedAtUtc: '2026-11-20T10:00:00+00:00',
   completedAtUtc: '2026-11-20T10:00:42+00:00',
-  downloadUrl: 'https://example.test/reports/abc.pdf',
+  downloadUrl:
+    '/api/v1/kundali/22222222-2222-4222-8222-222222222222/reports/11111111-1111-4111-8111-111111111111/download?expires=1795600800',
   downloadExpiresAtUtc: '2026-11-27T10:00:00+00:00',
-  failures: [] as { path: string; reason: string }[],
+  failures: [] as { section: string; code: string; detail: string | null }[],
 };
 
 const NOW = new Date('2026-11-22T12:00:00+00:00');
@@ -37,12 +38,67 @@ describe('KUN-17 report surface — renders only a validated ReportResponse', ()
     expect(within(sections).getAllByRole('listitem')).toHaveLength(3);
   });
 
-  it('renders the download link when the URL is live', () => {
-    renderWithProviders(<ReportSurface report={report()} profileName="Asha" now={NOW} />);
+  it('renders the download control when the URL is live, and hands the report to it', () => {
+    const downloads: string[] = [];
+    renderWithProviders(
+      <ReportSurface
+        report={report()}
+        profileName="Asha"
+        now={NOW}
+        onDownload={(ready) => downloads.push(ready.downloadUrl)}
+      />,
+    );
 
-    const link = screen.getByTestId('report-download-link');
-    expect(link).toHaveAttribute('href', 'https://example.test/reports/abc.pdf');
+    // A button, not a link: the route needs the bearer token, which a navigation cannot carry.
+    screen.getByRole('button', { name: /download this report/i }).click();
+    expect(downloads).toEqual([basePayload.downloadUrl]);
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(screen.queryByTestId('report-download-unavailable')).not.toBeInTheDocument();
+  });
+
+  it('shows progress and then a retryable failure for the download itself', () => {
+    const { unmount } = renderWithProviders(
+      <ReportSurface
+        report={report()}
+        profileName="Asha"
+        now={NOW}
+        onDownload={() => undefined}
+        downloadState="downloading"
+      />,
+    );
+    expect(screen.getByRole('button', { name: /download this report/i })).toBeDisabled();
+    expect(screen.getByText(/preparing the download/i)).toBeInTheDocument();
+    unmount();
+
+    renderWithProviders(
+      <ReportSurface
+        report={report()}
+        profileName="Asha"
+        now={NOW}
+        onDownload={() => undefined}
+        downloadState="failed"
+      />,
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent(/could not be downloaded/i);
+    expect(screen.getByRole('button', { name: /download this report/i })).toBeEnabled();
+  });
+
+  it('names a whole-report failure as the report, not as a blank section', () => {
+    renderWithProviders(
+      <ReportSurface
+        report={report({
+          status: 'failed',
+          downloadUrl: null,
+          downloadExpiresAtUtc: null,
+          failures: [{ section: '', code: 'renderer-unavailable', detail: null }],
+        })}
+        profileName="Asha"
+        now={NOW}
+      />,
+    );
+    expect(screen.getByTestId('report-failures')).toHaveTextContent(
+      'The report: report generation is not available on this service yet.',
+    );
   });
 
   // The @ts-expect-error directive inside each test is the evidence: if the component ever widened its prop to accept an
@@ -73,7 +129,7 @@ describe('KUN-17 report surface — an unavailable download is a sentence, not a
           status: 'failed',
           downloadUrl: null,
           downloadExpiresAtUtc: null,
-          failures: [{ path: 'planets', reason: 'ephemeris_unavailable' }],
+          failures: [{ section: 'planets', code: 'section-empty', detail: null }],
         })}
         profileName="Asha"
         now={NOW}
@@ -82,7 +138,7 @@ describe('KUN-17 report surface — an unavailable download is a sentence, not a
 
     const unavailable = screen.getByTestId('report-download-unavailable');
     expect(unavailable).toHaveAttribute('data-reason', 'failed');
-    expect(unavailable).toHaveTextContent(/planetary data needed for this report was unavailable/);
+    expect(unavailable).toHaveTextContent(/no content was available for this section/);
     // The failure shape this forbids: a control that looks clickable but is not.
     expect(screen.queryByTestId('report-download-link')).not.toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
@@ -110,7 +166,7 @@ describe('KUN-17 report surface — an unavailable download is a sentence, not a
           status: 'failed',
           downloadUrl: null,
           downloadExpiresAtUtc: null,
-          failures: [{ path: 'planets', reason: 'a_reason_from_the_future' }],
+          failures: [{ section: 'planets', code: 'a_reason_from_the_future', detail: null }],
         })}
         profileName="Asha"
         now={NOW}
@@ -166,7 +222,7 @@ describe('KUN-17 report surface — downloadExpiresAtUtc drives the display', ()
       report({
         status: 'failed',
         downloadExpiresAtUtc: '2026-11-21T10:00:00+00:00',
-        failures: [{ path: 'overview', reason: 'engine_error' }],
+        failures: [{ section: 'overview', code: 'generation-failed', detail: null }],
       }),
       NOW,
     );
@@ -176,9 +232,9 @@ describe('KUN-17 report surface — downloadExpiresAtUtc drives the display', ()
 });
 
 describe('KUN-17 report surface — accessibility', () => {
-  it('has no axe violations with a link present', async () => {
+  it('has no axe violations with the download control present', async () => {
     const { container } = renderWithProviders(
-      <ReportSurface report={report()} profileName="Asha" now={NOW} />,
+      <ReportSurface report={report()} profileName="Asha" now={NOW} onDownload={() => undefined} />,
     );
     expect(await axeViolations(container)).toEqual([]);
   });

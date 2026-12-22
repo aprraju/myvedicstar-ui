@@ -6,8 +6,8 @@ import { z } from 'zod';
  * Bound field-by-field to the report contract that has actually landed in aprraju/myvedicstar
  * (`src/MyVedicStar.Kundali.Shared/KundaliContracts.cs`, `src/MyVedicStar.Kundali.Api/Contracts/KundaliContracts.cs`,
  * commit 340a6c0 and later). Every name and every closed set below exists in the C# records — the section ids are
- * `KundaliSections.All` (KundaliContracts.cs:126-127, server order), the reason codes are `KundaliFailureReasons`
- * (KundaliContracts.cs:11-21, six codes, no additions). Nothing here is invented from the #27 refinement, and where the
+ * `KundaliSections.All` (server order), the failure codes are `KundaliReportFailureCodes.All` (six codes, no
+ * additions) and a failure is `{ section, code, detail }` as `KundaliReportFailureResponse` serialises it. Nothing here is invented from the #27 refinement, and where the
  * C# shape differs from what the refinement asked for, the difference is recorded in the PR rather than smoothed over.
  *
  * The four UI gaps this module closes are the four that would otherwise let the client drift silently:
@@ -25,8 +25,8 @@ import { z } from 'zod';
  */
 
 /**
- * Report variants. `short` and `detailed` differ in how much of a section is rendered, never in which sections are
- * available (see `KundaliReportVariants`), so the client never pairs a variant with a section list of its own choosing.
+ * Report variants. They differ in WHICH sections they render (`KundaliReportSections` on the server): see
+ * `reportSectionsForVariant`. The server refuses (400) a section the chosen variant does not render.
  */
 export const reportVariantValues = ['short', 'detailed'] as const;
 export const reportVariantSchema = z.enum(reportVariantValues);
@@ -77,42 +77,36 @@ export const reportSectionSchema = z.enum(reportSectionValues);
 export type ReportSection = z.infer<typeof reportSectionSchema>;
 
 /**
- * Failure reason codes the report surface can render: exactly the six in `KundaliFailureReasons`
- * (KundaliContracts.cs:11-21). No proposed or aspirational codes are listed — a code the server cannot emit would be a
- * client asserting a vocabulary the wire does not have, and every one of those would have to be removed again the moment
- * it turned out never to ship.
- *
- * `superseded_by_profile_edit` is present because it is the one that matters most here: it is why a report the user
- * asked for is refused rather than shown against inputs that no longer exist.
+ * Failure codes the report surface can render: exactly `KundaliReportFailureCodes.All` in the Star API
+ * (`src/MyVedicStar.Kundali.Shared/KundaliContracts.cs`). These — not the calculation `KundaliFailureReasons` this file
+ * bound before — are what a report's `failures[].code` carries; the earlier binding named a vocabulary the report route
+ * never emits, so every real failure rendered as "unrecognised".
  */
 export const reportFailureReasonValues = [
-  'engine_error',
-  'ephemeris_unavailable',
-  'timezone_unresolvable',
-  'unsupported_capability',
-  'birth_date_out_of_range',
-  'superseded_by_profile_edit',
+  'generation-failed',
+  'source-stale',
+  'profile-deleted',
+  'renderer-unavailable',
+  'section-empty',
+  'section-unsupported',
 ] as const;
 export const reportFailureReasonSchema = z.enum(reportFailureReasonValues);
 export type ReportFailureReason = z.infer<typeof reportFailureReasonSchema>;
 
 /**
- * The failure entry as the API sends it: `{ path, reason }`.
+ * The failure entry as the API sends it: `{ section, code, detail }` (`KundaliReportFailureResponse`).
  *
- * `reason` is a plain string on the wire and stays one here. That is not a weakening: api#132 made the same ruling on
- * the server — the set of reason strings is open, and a row written before a code existed can hold anything — so the
- * client's job is to render an unknown reason EXPLICITLY (see `reportFailureReasonKey`) rather than to reject the whole
- * report because one detail code is new. Rejecting would turn "a reason we cannot name" into "no report at all", which
- * is the silent-absence failure this surface exists to avoid.
- *
- * That is a real difference from an invented-and-closed field, so it is recorded rather than hidden: the closed set
- * guards what the CLIENT asserts about reasons, the open wire string guards what the SERVER can tell us about a failure
- * it did produce. Both can be true at once, and this split is why.
+ * - `section` names WHAT was being produced — a section id, or the empty string for a whole-report failure.
+ * - `code` is a plain string on the wire and stays one here: an unknown code renders EXPLICITLY (see
+ *   `reportFailureReasonKey`) rather than rejecting the whole report.
+ * - `detail` is diagnostic text the server documents as never rendered. It is parsed so the strict schema accepts the
+ *   payload, and no component reads it.
  */
 export const reportFailureSchema = z
   .object({
-    path: z.string().min(1),
-    reason: z.string().min(1),
+    section: z.string(),
+    code: z.string().min(1),
+    detail: z.string().nullable(),
   })
   .strict();
 export type ReportFailure = z.infer<typeof reportFailureSchema>;
@@ -155,6 +149,38 @@ export const reportRequestSchema = z
   .strict();
 export type ReportRequest = z.infer<typeof reportRequestSchema>;
 
+/**
+ * The sections each variant renders, in server order (`KundaliReportSections.Short` / `.Detailed`). The request form
+ * offers only these for the chosen variant, because the server answers 400 for any other.
+ */
+const REPORT_SECTIONS_BY_VARIANT: Record<ReportVariant, readonly ReportSection[]> = {
+  short: ['overview', 'planets', 'dashas'],
+  detailed: reportSectionValues,
+};
+
+export function reportSectionsForVariant(variant: ReportVariant): readonly ReportSection[] {
+  return REPORT_SECTIONS_BY_VARIANT[variant];
+}
+
+/**
+ * The lease expiry carried by a report's `downloadUrl` (`?expires=<unix seconds>`), or null when the URL carries none.
+ *
+ * The URL itself is the Star API's own route, rooted at the API (`/api/v1/kundali/...`). A browser cannot follow it
+ * directly — the download needs the bearer token and goes through the gateway prefix — so the client calls its own
+ * download endpoint with the lease taken from here. Taking the lease from the URL, not from `downloadExpiresAtUtc`,
+ * keeps the value the server will check exactly the one it issued.
+ */
+export function reportDownloadLease(downloadUrl: string): number | null {
+  let expires: string | null;
+  try {
+    expires = new URL(downloadUrl, 'https://lease.invalid').searchParams.get('expires');
+  } catch {
+    return null;
+  }
+  if (expires === null || !/^\d{1,12}$/.test(expires)) return null;
+  return Number(expires);
+}
+
 /** Section ids the server publishes that this client does not know about — a real disagreement, not a formatting one. */
 export function reportSectionsUnknownToClient(published: readonly string[]): readonly string[] {
   return published.filter((id) => !(reportSectionValues as readonly string[]).includes(id));
@@ -178,22 +204,22 @@ export function reportSectionsNotPublishedByServer(published: readonly string[])
  * cannot show, and folding them together would repeat the defect the server just fixed.
  */
 const REPORT_FAILURE_KEYS: Record<ReportFailureReason, ReportFailureMessageKey> = {
-  engine_error: 'kundali.reports.failureReason.engine_error',
-  ephemeris_unavailable: 'kundali.reports.failureReason.ephemeris_unavailable',
-  timezone_unresolvable: 'kundali.reports.failureReason.timezone_unresolvable',
-  unsupported_capability: 'kundali.reports.failureReason.unsupported_capability',
-  birth_date_out_of_range: 'kundali.reports.failureReason.birth_date_out_of_range',
-  superseded_by_profile_edit: 'kundali.reports.failureReason.superseded_by_profile_edit',
+  'generation-failed': 'kundali.reports.failureReason.generation-failed',
+  'source-stale': 'kundali.reports.failureReason.source-stale',
+  'profile-deleted': 'kundali.reports.failureReason.profile-deleted',
+  'renderer-unavailable': 'kundali.reports.failureReason.renderer-unavailable',
+  'section-empty': 'kundali.reports.failureReason.section-empty',
+  'section-unsupported': 'kundali.reports.failureReason.section-unsupported',
 };
 
 /** Message keys this module can return. Declared here so the module has no dependency on the catalog package. */
 export type ReportFailureMessageKey =
-  | 'kundali.reports.failureReason.engine_error'
-  | 'kundali.reports.failureReason.ephemeris_unavailable'
-  | 'kundali.reports.failureReason.timezone_unresolvable'
-  | 'kundali.reports.failureReason.unsupported_capability'
-  | 'kundali.reports.failureReason.birth_date_out_of_range'
-  | 'kundali.reports.failureReason.superseded_by_profile_edit'
+  | 'kundali.reports.failureReason.generation-failed'
+  | 'kundali.reports.failureReason.source-stale'
+  | 'kundali.reports.failureReason.profile-deleted'
+  | 'kundali.reports.failureReason.renderer-unavailable'
+  | 'kundali.reports.failureReason.section-empty'
+  | 'kundali.reports.failureReason.section-unsupported'
   | 'kundali.reports.failureReason.unrecognised';
 
 /** Whether a wire reason is one the client has a sentence for. */
