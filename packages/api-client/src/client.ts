@@ -22,6 +22,8 @@ import {
   kundaliAshtakootaComparisonSchema,
   type KundaliBala,
   kundaliBalaSchema,
+  type KundaliBhavas,
+  kundaliBhavasSchema,
   type KundaliCapabilities,
   kundaliCapabilitiesSchema,
   type KundaliDashaTimeline,
@@ -36,6 +38,8 @@ import {
   kundaliRemediesSectionSchema,
   type KundaliTransitsSection,
   kundaliTransitsSectionSchema,
+  type KundaliVargas,
+  kundaliVargasSchema,
   type KundaliYogas,
   kundaliYogasSchema,
   locationReverseResponseSchema,
@@ -614,6 +618,27 @@ export function createApiClient(options: ApiClientOptions) {
           path: path('kundaliCharts', { profileId }),
           query: { divisional: String(divisions) },
           schema: divisionalChartResponseSchema,
+          signal: call?.signal,
+          auth: 'required',
+        }),
+      /**
+       * Shodashvarga: every varga in one response, each in the single-chart shape with its own precision, so a
+       * provisional division (D60) is flagged on its own chart rather than on the whole set.
+       */
+      vargas: (profileId: string, call?: CallOptions) =>
+        transport.request<KundaliVargas>({
+          operation: 'kundali.vargas',
+          path: path('kundaliVargas', { profileId }),
+          schema: kundaliVargasSchema,
+          signal: call?.signal,
+          auth: 'required',
+        }),
+      /** Bhava (Chalit): twelve bhavas with sandhi and madhya in the server's named house frame, and drishti on each madhya. */
+      bhavas: (profileId: string, call?: CallOptions) =>
+        transport.request<KundaliBhavas>({
+          operation: 'kundali.bhavas',
+          path: path('kundaliBhavas', { profileId }),
+          schema: kundaliBhavasSchema,
           signal: call?.signal,
           auth: 'required',
         }),
