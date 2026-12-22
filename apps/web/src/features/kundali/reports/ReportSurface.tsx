@@ -1,4 +1,9 @@
-import { reportFailureReasonKey, type ReportResponse, type ReportSection } from '@myvedicstar/contracts';
+import {
+  reportFailureReasonKey,
+  type ReportResponse,
+  type ReportSection,
+  reportSectionValues,
+} from '@myvedicstar/contracts';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import styles from './ReportSurface.module.css';
@@ -80,6 +85,19 @@ export function isDownloadAvailable(
   return downloadUnavailableReason(report, now) === null;
 }
 
+/**
+ * A failure's section as a sentence fragment. An empty section is a whole-report failure; a section id this client does
+ * not know is shown as the id itself rather than dropped.
+ */
+function sectionName(section: string, t: ReturnType<typeof useTranslation>['t']): string {
+  if (section === '') return t('kundali.reports.surface.wholeReport');
+  return isReportSection(section) ? t(`kundali.reports.section.${section}`) : section;
+}
+
+function isReportSection(section: string): section is ReportSection {
+  return (reportSectionValues as readonly string[]).includes(section);
+}
+
 function formatInstant(iso: string): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime()) ? iso : date.toLocaleString();
@@ -95,10 +113,18 @@ export function ReportSurface({
   report,
   profileName,
   now,
+  onDownload,
+  downloadState = 'idle',
 }: {
   report: ReportResponse;
   profileName: string;
   now: Date;
+  /**
+   * Fetches the PDF. A button rather than a plain link because the download route needs the bearer token, which a
+   * browser navigation cannot carry. Absent means no download control is offered.
+   */
+  onDownload?: ((report: ReportResponse & { downloadUrl: string }) => void) | undefined;
+  downloadState?: 'idle' | 'downloading' | 'failed';
 }) {
   const { t } = useTranslation();
   const unavailable = downloadUnavailableReason(report, now);
@@ -124,23 +150,41 @@ export function ReportSurface({
         <h2 className={styles.heading} id="report-download-heading">
           {t('kundali.reports.surface.downloadHeading')}
         </h2>
-        {isDownloadAvailable(report, now) ? (
-          <a className={styles.downloadLink} href={report.downloadUrl} data-testid="report-download-link">
-            {t('kundali.reports.surface.downloadLink')}
-          </a>
-        ) : (
-          // Narrowed on `unavailable` directly rather than re-deriving it: the predicate above answers "may we show a
-          // link", and this branch is its complement, so the compiler needs the reason value itself.
-          unavailable !== null && (
-            <p
-              className={styles.unavailable}
-              data-testid="report-download-unavailable"
-              data-reason={unavailable.kind}
-            >
-              {unavailableSentence(unavailable, t)}
-            </p>
-          )
-        )}
+        {isDownloadAvailable(report, now)
+          ? onDownload && (
+              <>
+                <button
+                  type="button"
+                  className={styles.downloadLink}
+                  data-testid="report-download-link"
+                  disabled={downloadState === 'downloading'}
+                  onClick={() => onDownload(report)}
+                >
+                  {t('kundali.reports.surface.downloadLink')}
+                </button>
+                {downloadState === 'downloading' && (
+                  <p className={styles.meta} aria-live="polite">
+                    {t('kundali.reports.downloading')}
+                  </p>
+                )}
+                {downloadState === 'failed' && (
+                  <p className={styles.unavailable} role="alert">
+                    {t('kundali.reports.downloadFailed')}
+                  </p>
+                )}
+              </>
+            )
+          : // Narrowed on `unavailable` directly rather than re-deriving it: the predicate above answers "may we show a
+            // link", and this branch is its complement, so the compiler needs the reason value itself.
+            unavailable !== null && (
+              <p
+                className={styles.unavailable}
+                data-testid="report-download-unavailable"
+                data-reason={unavailable.kind}
+              >
+                {unavailableSentence(unavailable, t)}
+              </p>
+            )}
         {unavailable?.kind === 'expired' && (
           <p className={styles.meta} data-testid="report-download-expired-at">
             {t('kundali.reports.surface.expiredAt', { when: formatInstant(unavailable.expiresAtUtc) })}
@@ -168,10 +212,10 @@ export function ReportSurface({
           </h2>
           <ul className={styles.failureList} data-testid="report-failures">
             {report.failures.map((failure) => (
-              <li key={`${failure.path}-${failure.reason}`}>
+              <li key={`${failure.section}-${failure.code}`}>
                 {t('kundali.reports.surface.failureItem', {
-                  section: t(`kundali.reports.section.${failure.path as ReportSection}` as never),
-                  reason: t(reportFailureReasonKey(failure.reason)),
+                  section: sectionName(failure.section, t),
+                  reason: t(reportFailureReasonKey(failure.code)),
                 })}
               </li>
             ))}
@@ -196,9 +240,7 @@ function failuresSentence(
   noReason: 'kundali.reports.surface.failedNoReason' | 'kundali.reports.surface.notIssuedNoReason',
 ): string {
   const first = failures[0];
-  return first === undefined
-    ? t(noReason)
-    : t(withReason, { reason: t(reportFailureReasonKey(first.reason)) });
+  return first === undefined ? t(noReason) : t(withReason, { reason: t(reportFailureReasonKey(first.code)) });
 }
 
 /** The sentence for an unavailable download. One arm per case; there is no fallback that invents a cause. */

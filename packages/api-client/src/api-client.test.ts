@@ -604,3 +604,64 @@ describe('queryKeys', () => {
     expect(queryKeys.muhurta.goodTimes({ ...base, activity: 'business', otherText: 'x' })).toEqual(business);
   });
 });
+
+describe('kundali reports and interpretations', () => {
+  const profileId = '11111111-1111-4111-8111-111111111111';
+  const reportId = '8f14e45f-ceea-467e-9d1d-111111111111';
+  const downloadUrl = `/api/v1/kundali/${profileId}/reports/${reportId}/download?expires=1900000000`;
+
+  it('asks for one interpretation domain per call', async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(
+      jsonResponse({
+        sourceRevision: 1,
+        promptVersion: 'p',
+        modelProvenance: 'none',
+        locale: 'en',
+        interpretationLabel: 'l',
+        sections: [],
+        unsupported: [],
+      }),
+    );
+    await setup(fetchImpl).client.kundali.interpretations(profileId, 'career');
+    expect(String(fetchImpl.mock.calls[0]![0])).toBe(
+      `${BASE_URL}/kundali/${profileId}/sections/interpretations?domain=career`,
+    );
+  });
+
+  it('downloads the PDF from its own route with the lease from downloadUrl, authenticated, as a Blob', async () => {
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        new Response(new Blob(['%PDF-1.4']), { status: 200, headers: { 'Content-Type': 'application/pdf' } }),
+      );
+    const { client, metrics } = setup(fetchImpl);
+
+    const blob = await client.kundali.downloadReport({ profileId, reportId, downloadUrl });
+
+    expect(await blob.text()).toBe('%PDF-1.4');
+    expect(String(fetchImpl.mock.calls[0]![0])).toBe(
+      `${BASE_URL}/kundali/${profileId}/reports/${reportId}/download?expires=1900000000`,
+    );
+    const headers = new Headers(fetchImpl.mock.calls[0]![1]?.headers);
+    expect(headers.get('Authorization')).toBe('Bearer test-access-token');
+    expect(headers.get('Accept')).toBe('application/pdf');
+    expect(metrics.at(-1)).toMatchObject({ operation: 'kundali.downloadReport', outcome: 'success' });
+  });
+
+  it('maps an expired lease (410) to an ApiError and never returns a body', async () => {
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(jsonResponse({ title: 'Gone', status: 410 }, { status: 410 }));
+    await expect(
+      setup(fetchImpl).client.kundali.downloadReport({ profileId, reportId, downloadUrl }),
+    ).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('refuses a report with no lease rather than sending a request the server must reject', async () => {
+    const fetchImpl = vi.fn<typeof fetch>();
+    await expect(
+      setup(fetchImpl).client.kundali.downloadReport({ profileId, reportId, downloadUrl: null }),
+    ).rejects.toMatchObject({ kind: 'notFound' });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});

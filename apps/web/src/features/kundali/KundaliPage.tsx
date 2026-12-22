@@ -4,10 +4,12 @@ import { useSearchParams } from 'react-router';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
 import { DashasSection } from './dashas/DashasSection';
 import { EmptyProfiles } from './EmptyProfiles';
+import { KundaliInterpretations } from './interpretations/KundaliInterpretations';
 import styles from './Kundali.module.css';
 import { KundaliPrefetch } from './KundaliPrefetch';
 import { KundaliSections } from './KundaliSections';
 import { ProfileSelector } from './ProfileSelector';
+import { KundaliReports } from './reports/KundaliReports';
 import { useKundaliProfile } from './useKundaliProfile';
 
 /** Query parameter carrying the selected profile. Selection is client state held in the URL, never persisted server-side. */
@@ -149,6 +151,24 @@ export function KundaliPage() {
           system={system}
           onSystemChange={(next) => chooseSystem(next)}
         />
+      )}
+
+      {/* KUN-14 and KUN-17, below the calculated sections: readings per domain (each renders as it arrives), then the
+          PDF report of the sections above. Keyed by profile so switching profiles never shows the previous one's report. */}
+      {status === 'ready' && selected && (
+        <>
+          <KundaliInterpretations
+            key={`i-${selected.id}`}
+            profileId={selected.id}
+            profileName={selected.name}
+          />
+          <KundaliReports
+            key={`r-${selected.id}`}
+            profileId={selected.id}
+            profileName={selected.name}
+            profileRevision={selected.revision}
+          />
+        </>
       )}
 
       {status === 'ready' && !selected && !isForeignId && summaries.length > 0 && (

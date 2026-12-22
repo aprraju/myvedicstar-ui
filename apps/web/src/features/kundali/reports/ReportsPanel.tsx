@@ -1,9 +1,8 @@
 import {
   isReportSettled,
-  reportFailureReasonKey,
   type ReportResponse,
   type ReportSection,
-  reportSectionValues,
+  reportSectionsForVariant,
   reportVariantValues,
 } from '@myvedicstar/contracts';
 import { useId, useState } from 'react';
@@ -19,14 +18,13 @@ import { type ReportPollOptions, useReportPolling } from './useReportPolling';
  *
  * The consumer of `packages/contracts/src/kundali-reports.ts`. Five rules, each traceable to a contract property:
  *
- *  1. **The section checkboxes are rendered FROM `reportSectionValues`**, never from a hand-written list. That tuple is
- *     asserted against the server's `KundaliSections.All` by the contract test, so the UI cannot offer a section the
- *     renderer will reject, and a server-side addition fails the suite rather than producing a tab that never fills.
+ *  1. **The section checkboxes are rendered FROM `reportSectionsForVariant`**, never from a hand-written list. That
+ *     binding is asserted against the server's `KundaliReportSections` by the contract test, so the UI cannot offer a
+ *     section the chosen variant does not render (the server answers 400 for one).
  *  2. **Settling is `isReportSettled` only** — the poller owns that decision, and this component reads the state it
  *     reports. A second "is it done?" expression here is exactly the drift the predicate exists to prevent.
- *  3. **Failure text comes from `reportFailureReasonKey`**, so an unrecognised code renders the explicit "unrecognised"
- *     sentence. No server string is ever rendered: only `reason` codes pass through the mapping, and the raw code is
- *     shown alongside as a support reference, in the same spirit as the rest of Kundali.
+ *  3. **Failure text comes from `reportFailureReasonKey`** inside ReportSurface, so an unrecognised code renders the
+ *     explicit "unrecognised" sentence. No server string is ever rendered.
  *  4. **Regeneration is offered only for a STALE report**, decided by `reportFreshness` against the profile's current
  *     revision. A current report does not get a button that would produce the file the user already has.
  *  5. **Nothing is cached and no success state precedes the mutation.** The panel shows the server's own report object
@@ -37,11 +35,17 @@ export function ReportsPanel({
   profileRevision,
   createReport,
   readReport,
+  downloadReport,
   delay,
 }: {
   profileName: string;
   /** The profile's current revision, or null while unknown. Drives the stale/current decision, nothing else. */
   profileRevision: number | null;
+  /**
+   * Fetches and saves the PDF for a ready report. The panel re-reads the report first (a fresh lease) so a link that
+   * lapsed while the page sat open still downloads.
+   */
+  downloadReport?: ((report: ReportResponse & { downloadUrl: string }) => Promise<void>) | undefined;
   /** Passed through to the poller; present so tests can settle a poll without waiting on a timer. */
   delay?: ((ms: number, signal: AbortSignal) => Promise<void>) | undefined;
 } & Pick<ReportPollOptions, 'createReport' | 'readReport'>) {
@@ -50,9 +54,25 @@ export function ReportsPanel({
   const variantName = useId();
 
   const [variant, setVariant] = useState<ReportResponse['variant']>('short');
-  // Every section selected by default: a "short" report is a per-section length, not a subset. The user deselects what
-  // they do not want, which is the only direction that cannot silently omit a section they expected.
-  const [sections, setSections] = useState<readonly ReportSection[]>([...reportSectionValues]);
+  // Every section the variant renders is selected by default. The user deselects what they do not want, which is the
+  // only direction that cannot silently omit a section they expected.
+  const [sections, setSections] = useState<readonly ReportSection[]>([...reportSectionsForVariant('short')]);
+  const [downloadState, setDownloadState] = useState<'idle' | 'downloading' | 'failed'>('idle');
+
+  const chooseVariant = (next: ReportResponse['variant']) => {
+    setVariant(next);
+    setSections([...reportSectionsForVariant(next)]);
+  };
+
+  const download = downloadReport
+    ? (ready: ReportResponse & { downloadUrl: string }) => {
+        setDownloadState('downloading');
+        downloadReport(ready).then(
+          () => setDownloadState('idle'),
+          () => setDownloadState('failed'),
+        );
+      }
+    : undefined;
 
   // Injected rather than read inside the surface, following #158's rule that expiry is an input. It is captured when the
   // report arrives, not on every render: a ticking clock would re-decide "expired" mid-interaction.
@@ -89,7 +109,7 @@ export function ReportsPanel({
               name={variantName}
               value={value}
               checked={variant === value}
-              onChange={() => setVariant(value)}
+              onChange={() => chooseVariant(value)}
             />
             <span>{t(`kundali.reports.variant.${value}`)}</span>
           </label>
@@ -99,9 +119,8 @@ export function ReportsPanel({
 
       <fieldset className={styles.fieldset}>
         <legend className={styles.legend}>{t('kundali.reports.sections.legend')}</legend>
-        {/* Rendered from the contract tuple. A section id that is not in `reportSectionValues` cannot appear here, and
-            one removed from the server's published set fails the binding test before it can be offered. */}
-        {reportSectionValues.map((section) => (
+        {/* Rendered from the contract's per-variant binding, so a section the variant cannot render is never offered. */}
+        {reportSectionsForVariant(variant).map((section) => (
           <label key={section} className={styles.modeOption}>
             <input
               type="checkbox"
@@ -167,22 +186,13 @@ export function ReportsPanel({
               (merged #158), not here. One renderer per fact: this component owns request, progress and the revision
               decision, and hands the settled payload over. Duplicating the download logic here would be the second
               opinion that #158's expiry rule exists to prevent. */}
-          <ReportSurface report={report} profileName={profileName} now={reportNow} />
-
-          {report.failures.length > 0 ? (
-            <ul className={styles.placementList}>
-              {report.failures.map((failure) => (
-                <li key={`${failure.path}:${failure.reason}`} className={styles.placement}>
-                  {/* The sentence comes from the catalog via reportFailureReasonKey. The raw code is shown as a
-                      reference, never as the message itself. */}
-                  {t('kundali.reports.failure.item', {
-                    path: failure.path,
-                    reason: t(reportFailureReasonKey(failure.reason)),
-                  })}
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <ReportSurface
+            report={report}
+            profileName={profileName}
+            now={reportNow}
+            onDownload={download}
+            downloadState={downloadState}
+          />
         </section>
       ) : null}
     </section>

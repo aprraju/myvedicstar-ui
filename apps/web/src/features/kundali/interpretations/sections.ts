@@ -1,74 +1,73 @@
-import type { InterpretationDomain, InterpretationStatus } from './interpretationAvailability';
+import {
+  type InterpretationDomain,
+  type InterpretationEntry,
+  type InterpretationReason,
+  isRecognisedInterpretationReason,
+} from '@myvedicstar/contracts';
 
 /**
- * A single domain interpretation as the UI renders it.
+ * One domain's request, as the page holds it: still loading, failed to load, or answered by the server.
  *
- * `text` is present only for a ready section: a pending or failed one has nothing to show, and modelling an empty
- * string instead would make "no interpretation" indistinguishable from "an interpretation that says nothing".
- *
- * `factors` are the ids of the verified calculation results the interpretation is built from. The contract requires
- * every returned sentence to reference factors that exist in the input; showing them is the evidence half of
- * "evidence-based interpretations". They are rendered as identifiers, not translated, because they name calculation
- * outputs rather than describing them.
+ * The API narrates ONLY the requested domain (the others come back `not-requested`), so each domain is its own request
+ * and its own state. One slow or failed domain never holds back the others.
  */
-interface DomainInterpretation {
-  domain: InterpretationDomain;
-  status: InterpretationStatus;
-  text: string | null;
-  factors: readonly string[];
-}
+export type DomainRequest =
+  | { domain: InterpretationDomain; state: 'loading' }
+  | { domain: InterpretationDomain; state: 'error' }
+  | { domain: InterpretationDomain; state: 'answered'; entry: InterpretationEntry | null };
 
 /**
- * The set of domain interpretations for one profile revision.
+ * What one domain renders. A discriminated union, so a `ready` view cannot exist without text and a refusal cannot
+ * carry any.
  *
- * `sections` is keyed by domain in the component, so a missing domain is a section that was never returned rather
- * than one that returned nothing - the distinction the overview contract makes between absent and null.
- */
-export interface InterpretationsResponse {
-  sourceRevision: string;
-  sections: readonly DomainInterpretation[];
-}
-
-/**
- * State for one domain after the response is reduced.
- *
- * A discriminated union rather than a bag of optionals, so a `ready` section cannot be constructed without text and a
- * `pending` one cannot carry it. The same technique the overview uses to make placeholder times unrepresentable.
+ * - `pending`     the request is in flight - not yet answered, never "failed";
+ * - `ready`       the server returned text and the factors it rests on;
+ * - `not-enabled` the narrator is switched off on this service (`ai-disabled`): an honest "not available yet";
+ * - `withheld`    the product declined to publish a reading (guardrail, generation failure), with its reason;
+ * - `unavailable` no attempt could be made (inputs missing, capability gap), with its reason;
+ * - `failed`      the request itself failed (network, server) - retryable, and said neutrally;
+ * - `absent`      the response did not speak to this domain at all.
  */
 export type DomainView =
-  | { domain: InterpretationDomain; status: 'ready'; text: string; factors: readonly string[] }
-  | { domain: InterpretationDomain; status: 'pending' }
-  | { domain: InterpretationDomain; status: 'failed' }
-  | { domain: InterpretationDomain; status: 'absent' };
+  | {
+      domain: InterpretationDomain;
+      status: 'ready';
+      text: string;
+      factors: readonly { id: string; description: string }[];
+    }
+  | { domain: InterpretationDomain; status: 'pending' | 'not-enabled' | 'failed' | 'absent' }
+  | {
+      domain: InterpretationDomain;
+      status: 'withheld' | 'unavailable';
+      reason: InterpretationReason | 'unrecognised';
+    };
 
-/**
- * Reduces a response into one view per domain the contract defines.
- *
- * Every domain in `interpretationDomainValues` gets an entry, in that order, so the page layout does not shift
- * depending on which sections the server happened to return. A domain the response omits is `absent`, which is a
- * fourth state and deliberately not folded into `failed`: nothing failed, the server simply did not speak to it.
- *
- * A `ready` section with no text is treated as `failed` rather than rendered as an empty paragraph - "ready" with
- * nothing to show is a contradiction, and the honest reading of it is that the interpretation did not arrive.
- */
-export function toDomainViews(
-  response: InterpretationsResponse | null,
-  domains: readonly InterpretationDomain[],
-): DomainView[] {
-  return domains.map<DomainView>((domain) => {
-    const section = response?.sections.find((candidate) => candidate.domain === domain);
-    if (!section) {
-      return { domain, status: 'absent' };
-    }
-    if (section.status === 'pending') {
-      return { domain, status: 'pending' };
-    }
-    if (section.status === 'failed') {
-      return { domain, status: 'failed' };
-    }
-    if (section.text === null || section.text.trim() === '') {
-      return { domain, status: 'failed' };
-    }
-    return { domain, status: 'ready', text: section.text, factors: section.factors };
-  });
+function reasonOf(reason: string | null): InterpretationReason | 'unrecognised' {
+  return reason !== null && isRecognisedInterpretationReason(reason) ? reason : 'unrecognised';
+}
+
+/** Reduces one domain's request into what it renders. Pure, so every branch is testable without rendering. */
+export function toDomainView(request: DomainRequest): DomainView {
+  const { domain } = request;
+  if (request.state === 'loading') return { domain, status: 'pending' };
+  if (request.state === 'error') return { domain, status: 'failed' };
+
+  const entry = request.entry;
+  if (entry === null) return { domain, status: 'absent' };
+  if (entry.status === 'ready') {
+    // "Ready" with nothing to show is a contradiction; the honest reading is that no interpretation arrived.
+    if (entry.text === null || entry.text.trim() === '') return { domain, status: 'failed' };
+    return { domain, status: 'ready', text: entry.text, factors: entry.factors };
+  }
+  if (entry.reason === 'ai-disabled') return { domain, status: 'not-enabled' };
+  return {
+    domain,
+    status: entry.status === 'withheld' ? 'withheld' : 'unavailable',
+    reason: reasonOf(entry.reason),
+  };
+}
+
+/** True when every domain was answered as switched off - the section then says so once, above the domains. */
+export function narratorIsOff(views: readonly DomainView[]): boolean {
+  return views.length > 0 && views.every((view) => view.status === 'not-enabled');
 }

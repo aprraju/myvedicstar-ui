@@ -380,7 +380,7 @@ export const en = {
         short: 'Short',
         detailed: 'Detailed',
       },
-      variantHint: 'Short covers the overview; detailed adds every computed section.',
+      variantHint: 'Short covers the overview, planets and dashas; detailed adds every computed section.',
       generate: 'Generate report',
       requesting: 'Requesting the report…',
       requestFailed: 'The report request could not be completed. Try again.',
@@ -395,9 +395,8 @@ export const en = {
         legend: 'Sections to include',
         noneSelected: 'Choose at least one section.',
       },
-      failure: {
-        item: '{path}: {reason}.',
-      },
+      downloading: 'Preparing the download…',
+      downloadFailed: 'The PDF could not be downloaded. Try again.',
       stale: {
         body: 'This report was generated from revision {reportRevision}, and the profile is now at revision {profileRevision}. Generate it again to bring it up to date.',
         regenerate: 'Generate again',
@@ -432,6 +431,7 @@ export const en = {
         completed: 'Produced {when}.',
         downloadHeading: 'Download',
         downloadLink: 'Download this report (PDF)',
+        wholeReport: 'The report',
         sectionsHeading: 'Sections in this report',
         failuresHeading: 'What could not be included',
         failureItem: '{section}: {reason}.',
@@ -446,13 +446,13 @@ export const en = {
           'No download link was issued for this report, and no reason was recorded. Generating the report again will produce a new one.',
       },
       failureReason: {
-        engine_error: 'the calculation failed while producing the report',
-        ephemeris_unavailable: 'the planetary data needed for this report was unavailable',
-        timezone_unresolvable: 'the time zone on this profile could not be resolved',
-        unsupported_capability: 'this report needs a calculation that is not available',
-        birth_date_out_of_range: 'the birth date is outside the range the calculation supports',
-        superseded_by_profile_edit:
+        'generation-failed': 'the report could not be generated',
+        'source-stale':
           'the profile was edited while the report was being produced, so this report was discarded',
+        'profile-deleted': 'the profile was deleted',
+        'renderer-unavailable': 'report generation is not available on this service yet',
+        'section-empty': 'no content was available for this section, and the report says so',
+        'section-unsupported': 'this report length does not include this section',
         unrecognised: 'the report failed for a reason this app does not recognise yet',
       },
     },
@@ -477,14 +477,23 @@ export const en = {
       pending: 'The {domain} interpretation is still being prepared.',
       failedNeutral: 'The {domain} interpretation could not be calculated.',
       absent: 'No interpretation was returned for this area.',
+      notEnabled:
+        'A {domain} interpretation is not available yet: written interpretations are not enabled on this service.',
+      withheld: 'No interpretation is shown for this area, because {reason}.',
+      unavailable: 'No interpretation could be prepared for this area, because {reason}.',
+      reason: {
+        'generation-failed': 'the interpretation could not be generated',
+        'ai-disabled': 'written interpretations are not enabled on this service',
+        'content-rejected': 'the generated text did not pass the content checks',
+        'no-attributable-factors': 'it could not be tied to calculated factors in this chart',
+        'input-missing': 'the chart values it needs have not been calculated',
+        'capability-gap': 'a calculation it needs is not available yet',
+        'not-requested': 'it was not requested',
+        unrecognised: 'of a reason this app does not recognise yet',
+      },
       notAvailableTitle: 'Interpretations are not available yet',
       notAvailableBody:
-        'The interpretations service is not connected yet, so no readings are shown. The areas above are the ones this section will cover.',
-      gap: {
-        'endpoint-get-interpretations': 'The interpretations request is not built.',
-        'status-exhaustiveness': 'Section status values are not documented as an exhaustive set.',
-        'failure-reason-code': 'A failed interpretation cannot report why it failed.',
-      },
+        'Written interpretations are not enabled on this service yet, so no readings are shown. The calculated sections above are unaffected; the areas below are the ones this section will cover.',
     },
     charts: {
       title: 'Charts',

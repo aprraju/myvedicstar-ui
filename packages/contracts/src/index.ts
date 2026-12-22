@@ -7,6 +7,7 @@ export * from './kundali-capabilities';
 export * from './kundali-charts';
 export * from './kundali-comparison';
 export * from './kundali-dashas';
+export * from './kundali-interpretations';
 export * from './kundali-overview';
 export * from './kundali-planets';
 export * from './kundali-remedies';

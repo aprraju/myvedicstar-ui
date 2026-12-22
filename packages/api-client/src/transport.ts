@@ -56,6 +56,11 @@ export interface RequestOptions<T> {
 
 export interface HttpTransport {
   request<T>(options: RequestOptions<T>): Promise<T>;
+  /**
+   * A binary download: same authentication, correlation, timeout and error mapping as `request`, but the body is
+   * returned as a Blob instead of parsed JSON. Optional so test doubles that only speak JSON still type-check.
+   */
+  download?(options: Omit<RequestOptions<unknown>, 'schema' | 'body'> & { accept: string }): Promise<Blob>;
 }
 
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -67,6 +72,51 @@ export function createHttpTransport(options: HttpTransportOptions): HttpTranspor
   const now = options.now ?? (() => Date.now());
 
   async function request<T>(req: RequestOptions<T>): Promise<T> {
+    return send(req, async (response, status, responseCorrelationId) => {
+      let payload: unknown;
+      try {
+        // No content (204, or e.g. 202 Accepted with an empty body) → undefined; otherwise JSON.
+        const text = response.status === 204 ? '' : await response.text();
+        payload = text.trim() ? (JSON.parse(text) as unknown) : undefined;
+      } catch (cause) {
+        throw new ApiError({ kind: 'unknown', status, correlationId: responseCorrelationId, cause });
+      }
+
+      const parsed = req.schema.safeParse(payload);
+      if (!parsed.success) {
+        // The backend returned something the UI cannot safely display (contract drift). Do not render it.
+        throw new ApiError({
+          kind: 'unknown',
+          status,
+          correlationId: responseCorrelationId,
+          cause: parsed.error,
+        });
+      }
+      return parsed.data;
+    });
+  }
+
+  async function download(
+    req: Omit<RequestOptions<unknown>, 'schema' | 'body'> & { accept: string },
+  ): Promise<Blob> {
+    return send(
+      { ...req, schema: undefined as never },
+      async (response, status, responseCorrelationId) => {
+        try {
+          return await response.blob();
+        } catch (cause) {
+          throw new ApiError({ kind: 'unknown', status, correlationId: responseCorrelationId, cause });
+        }
+      },
+      req.accept,
+    );
+  }
+
+  async function send<T>(
+    req: RequestOptions<unknown>,
+    read: (response: Response, status: number, correlationId: string) => Promise<T>,
+    accept = 'application/json',
+  ): Promise<T> {
     const method = req.method ?? 'GET';
     const correlationId = createCorrelationId();
     const started = now();
@@ -84,7 +134,7 @@ export function createHttpTransport(options: HttpTransportOptions): HttpTranspor
       });
 
     const headers: Record<string, string> = {
-      Accept: 'application/json',
+      Accept: accept,
       [CORRELATION_ID_HEADER]: correlationId,
     };
     if (req.body !== undefined) headers['Content-Type'] = 'application/json';
@@ -145,28 +195,9 @@ export function createHttpTransport(options: HttpTransportOptions): HttpTranspor
         throw error;
       }
 
-      let payload: unknown;
-      try {
-        // No content (204, or e.g. 202 Accepted with an empty body) → undefined; otherwise JSON.
-        const text = response.status === 204 ? '' : await response.text();
-        payload = text.trim() ? (JSON.parse(text) as unknown) : undefined;
-      } catch (cause) {
-        throw new ApiError({ kind: 'unknown', status, correlationId: responseCorrelationId, cause });
-      }
-
-      const parsed = req.schema.safeParse(payload);
-      if (!parsed.success) {
-        // The backend returned something the UI cannot safely display (contract drift). Do not render it.
-        throw new ApiError({
-          kind: 'unknown',
-          status,
-          correlationId: responseCorrelationId,
-          cause: parsed.error,
-        });
-      }
-
+      const result = await read(response, status, responseCorrelationId);
       complete('success');
-      return parsed.data;
+      return result;
     } catch (error) {
       const apiError =
         error instanceof ApiError
@@ -179,7 +210,7 @@ export function createHttpTransport(options: HttpTransportOptions): HttpTranspor
     }
   }
 
-  return { request };
+  return { request, download };
 }
 
 function buildUrl(baseUrl: string, path: string, query?: Record<string, QueryValue>): string {
