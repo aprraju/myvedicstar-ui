@@ -1070,6 +1070,26 @@ export const en = {
       title: 'Kundali for {name}',
       change: 'Change profile',
     },
+    /** The Kundali sub-navigation. Every view id in kundaliViews has a label here, built or not. */
+    nav: {
+      label: 'Kundali pages',
+      view: {
+        overview: 'Overview',
+        basic: 'Basic details',
+        charts: 'Charts',
+        divisional: 'Divisional charts',
+        planets: 'Planets & tables',
+        strength: 'Strength',
+        ashtakavarga: 'Ashtakavarga',
+        dashas: 'Dashas',
+        transits: 'Transits & annual chart',
+        kp: 'KP',
+        jaimini: 'Jaimini & special points',
+        yogas: 'Yogas, doshas & remedies',
+        reports: 'Readings & reports',
+        all: 'Everything on one page',
+      },
+    },
   },
   profile: {
     menu: 'Account',

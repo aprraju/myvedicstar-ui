@@ -333,3 +333,24 @@
   flex-direction: column;
   gap: var(--space-lg);
 }
+
+/* The sub-navigation and the page it selects: stacked on narrow screens, side by side on wide ones. */
+.layout {
+  display: block;
+}
+
+.viewContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-inline-size: 0;
+}
+
+@media (min-width: 60rem) {
+  .layout {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: start;
+  }
+}

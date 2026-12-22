@@ -77,7 +77,7 @@ const timeline = {
 
 const profileHandler = () => http.get(api('/vedic-profiles'), () => HttpResponse.json([profile]));
 
-const renderDashas = (url = `/kundali?profile=${PROFILE_ID}`) => {
+const renderDashas = (url = `/kundali?profile=${PROFILE_ID}&view=dashas`) => {
   storeSelectedLocation();
   return renderRoute(url, { auth: signedIn() });
 };
@@ -172,7 +172,7 @@ describe('DashasSection — KUN-09 timeline', () => {
       }),
     );
 
-    renderDashas(`/kundali?profile=${PROFILE_ID}&system=chara`);
+    renderDashas(`/kundali?profile=${PROFILE_ID}&view=dashas&system=chara`);
 
     // The system choice is a live control, so the section's own radios are the readiness signal.
     expect(await screen.findByRole('radio', { name: 'Chara' })).toBeChecked();

@@ -70,7 +70,7 @@ describe('Kundali page — interpretations and reports are mounted for the selec
       }),
     );
 
-    renderRoute(`/kundali?profile=${PROFILE_ID}`, { auth: auth() });
+    renderRoute(`/kundali?profile=${PROFILE_ID}&view=reports`, { auth: auth() });
 
     expect(
       await screen.findByRole('heading', { name: /interpretations are not available yet/i }),
