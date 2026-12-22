@@ -100,20 +100,9 @@ describe('Avakhada', () => {
     expect(screen.getAllByText('Paya').length).toBeGreaterThan(1);
   });
 
-  it('still renders a response from before the tables were added', () => {
-    const {
-      paya: _paya,
-      payaByNakshatra: _payaByNakshatra,
-      yunja: _yunja,
-      namakshar: _namakshar,
-      favourablePoints: _favourablePoints,
-      ghatak: _ghatak,
-      ...legacy
-    } = avakhada.avakhada!;
-    const section = { ...avakhada, avakhada: legacy };
-    expect(kundaliAvakhadaSchema.safeParse(section).success).toBe(true);
-    renderWithProviders(<AvakhadaSection section={section} />);
-    expect(screen.getAllByRole('table')).toHaveLength(1);
+  it('rejects a table without the Paya, Yunja, syllable, favourable points and Ghatak fields', () => {
+    const { ghatak: _ghatak, ...withoutGhatak } = avakhada.avakhada!;
+    expect(kundaliAvakhadaSchema.safeParse({ ...avakhada, avakhada: withoutGhatak }).success).toBe(false);
   });
 
   it('has no axe violations', async () => {

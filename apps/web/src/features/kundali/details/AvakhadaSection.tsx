@@ -47,44 +47,25 @@ export function AvakhadaSection({ section }: { section: KundaliAvakhada }) {
         [t('kundali.details.avakhada.lagnaLord'), table.lagnaLord],
         [t('kundali.details.avakhada.sunSidereal'), table.sunSignSidereal],
         [t('kundali.details.avakhada.sunTropical'), table.sunSignTropical],
-        ...(table.paya === undefined
-          ? []
-          : ([
-              [
-                t('kundali.details.avakhada.paya'),
-                table.paya === null ? null : withConvention(table.paya.value, table.paya.convention),
-              ],
-            ] as Row[])),
-        ...(table.payaByNakshatra
-          ? ([
-              [
-                t('kundali.details.avakhada.payaByNakshatra'),
-                withConvention(table.payaByNakshatra.value, table.payaByNakshatra.convention),
-              ],
-            ] as Row[])
-          : []),
-        ...(table.yunja
-          ? ([
-              [
-                t('kundali.details.avakhada.yunja'),
-                withConvention(table.yunja.value, table.yunja.convention),
-              ],
-            ] as Row[])
-          : []),
-        ...(table.namakshar
-          ? ([
-              [
-                t('kundali.details.avakhada.namakshar'),
-                withConvention(
-                  t('kundali.details.avakhada.syllable', {
-                    syllable: table.namakshar.syllable,
-                    devanagari: table.namakshar.devanagari,
-                  }),
-                  table.namakshar.convention,
-                ),
-              ],
-            ] as Row[])
-          : []),
+        [
+          t('kundali.details.avakhada.paya'),
+          table.paya === null ? null : withConvention(table.paya.value, table.paya.convention),
+        ],
+        [
+          t('kundali.details.avakhada.payaByNakshatra'),
+          withConvention(table.payaByNakshatra.value, table.payaByNakshatra.convention),
+        ],
+        [t('kundali.details.avakhada.yunja'), withConvention(table.yunja.value, table.yunja.convention)],
+        [
+          t('kundali.details.avakhada.namakshar'),
+          withConvention(
+            t('kundali.details.avakhada.syllable', {
+              syllable: table.namakshar.syllable,
+              devanagari: table.namakshar.devanagari,
+            }),
+            table.namakshar.convention,
+          ),
+        ],
       ]
     : [];
 

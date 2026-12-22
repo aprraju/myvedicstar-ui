@@ -148,15 +148,14 @@ export const kundaliAvakhadaTableSchema = z.object({
   lagnaLord: z.string().nullable(),
   sunSignSidereal: z.string().min(1),
   sunSignTropical: z.string().min(1),
-  // Optional while the Star API rolls out rule set avakhada-bphs-3; required once it is live everywhere.
   /** Paya by the Moon's house from the Lagna; null (and named `Paya` in unsupported) when the Lagna is withheld. */
-  paya: kundaliAvakhadaClassSchema.nullable().optional(),
+  paya: kundaliAvakhadaClassSchema.nullable(),
   /** Paya by the Moon's nakshatra. */
-  payaByNakshatra: kundaliAvakhadaClassSchema.optional(),
-  yunja: kundaliAvakhadaClassSchema.optional(),
-  namakshar: kundaliNamaksharSchema.optional(),
-  favourablePoints: kundaliFavourablePointsSchema.optional(),
-  ghatak: kundaliGhatakSchema.optional(),
+  payaByNakshatra: kundaliAvakhadaClassSchema,
+  yunja: kundaliAvakhadaClassSchema,
+  namakshar: kundaliNamaksharSchema,
+  favourablePoints: kundaliFavourablePointsSchema,
+  ghatak: kundaliGhatakSchema,
 });
 
 export const kundaliAvakhadaSchema = z
