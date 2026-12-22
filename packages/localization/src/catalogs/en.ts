@@ -604,8 +604,7 @@ export const en = {
     },
     planets: {
       title: 'Planetary detail',
-      subtitle:
-        'Sign, degree, Nakshatra and pada, house, dignity and aspects for each graha.',
+      subtitle: 'Sign, degree, Nakshatra and pada, house, dignity and aspects for each graha.',
       tableLabel: 'Planetary detail table, scrollable horizontally',
       tableCaption: 'Positions, dignity and aspects by graha',
       methods: 'Houses use the {houseSystem} system; aspects use {aspectMethod}.',
@@ -626,8 +625,7 @@ export const en = {
       noneEmpty: 'No planets were returned for this chart.',
       unknownPlanet: 'Unnamed planet',
       unknownValue: 'Not recognized',
-      unavailableNote:
-        'A cell marked “Not available” has its reason stated beside it.',
+      unavailableNote: 'A cell marked “Not available” has its reason stated beside it.',
       column: {
         planet: 'Graha',
         sign: 'Sign',
@@ -678,8 +676,7 @@ export const en = {
     },
     dashas: {
       title: 'Dashas',
-      subtitle:
-        'Your planetary periods. The highlighted period contains the selected moment.',
+      subtitle: 'Your planetary periods. The highlighted period contains the selected moment.',
       systemLabel: 'Dasha system',
       system: {
         vimshottari: 'Vimshottari',
@@ -1174,8 +1171,7 @@ export const en = {
        * The day-one statement. It names the engine as the missing piece rather than saying "no data", because the
        * absence is a capability gap in the calculation, not a gap in this profile's own records.
        */
-      capabilityGap:
-        'The annual chart is not available yet. {reason}',
+      capabilityGap: 'The annual chart is not available yet. {reason}',
       unavailable: 'The annual chart has not been received yet.',
       annualYear: "Varsha year {year}: the chart cast for the Sun's return to its birth position.",
       ascendant: 'Annual ascendant: {value}.',
