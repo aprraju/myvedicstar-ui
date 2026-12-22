@@ -67,7 +67,7 @@ const renderPage = () => {
       HttpResponse.json(computedAshtakavarga),
     ),
   );
-  return renderRoute(`/kundali?profile=${PROFILE_ID}`, { auth: signedIn() });
+  return renderRoute(`/kundali?profile=${PROFILE_ID}&view=all`, { auth: signedIn() });
 };
 
 describe('Kundali page — KUN-19 assembled accessibility', () => {
@@ -125,7 +125,7 @@ describe('Kundali page — KUN-19 assembled accessibility', () => {
         return HttpResponse.json(withheld);
       }),
     );
-    renderRoute(`/kundali?profile=${PROFILE_ID}`, { auth: signedIn() });
+    renderRoute(`/kundali?profile=${PROFILE_ID}&view=all`, { auth: signedIn() });
 
     // Capture the region BEFORE the sections resolve. This is the property a snapshot cannot prove: two different
     // nodes with role="status" would each be individually valid and still announce nothing, because a screen reader
