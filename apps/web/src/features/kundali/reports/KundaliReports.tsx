@@ -5,7 +5,7 @@ import { useServices } from '../../../shared/services/ServicesContext';
 import { ReportsPanel } from './ReportsPanel';
 
 /** Hands a downloaded file to the browser as a save, then releases the object URL. */
-export function saveBlob(blob: Blob, fileName: string): void {
+function saveBlob(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
   try {
     const anchor = document.createElement('a');
