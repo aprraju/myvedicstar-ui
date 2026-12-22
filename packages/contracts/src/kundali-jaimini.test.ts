@@ -53,6 +53,14 @@ describe('kundaliJaiminiSchema', () => {
   it('accepts a complete section', () => {
     expect(kundaliJaiminiSchema.safeParse(jaimini).success).toBe(true);
   });
+  it('accepts the Atmakaraka alone, under either karaka scheme', () => {
+    const { karakas: _karakas, ...rest } = jaimini;
+    for (const karakaScheme of ['bphs-7', 'bphs-8']) {
+      const value = { ...rest, karakaScheme, atmakaraka: { planet: 'rahu', degreesInSign: 30 } };
+      expect(kundaliJaiminiSchema.safeParse(value).success).toBe(true);
+    }
+    expect(kundaliJaiminiSchema.safeParse(rest).success).toBe(false);
+  });
   it('rejects a section missing a pada or a chart', () => {
     expect(kundaliJaiminiSchema.safeParse({ ...jaimini, arudhaPadas: padas.slice(1) }).success).toBe(false);
     expect(kundaliJaiminiSchema.safeParse({ ...jaimini, swamsaChart: undefined }).success).toBe(false);

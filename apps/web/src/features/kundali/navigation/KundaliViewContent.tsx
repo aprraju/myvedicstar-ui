@@ -82,12 +82,7 @@ export const KUNDALI_VIEW_CONTENT: Partial<Record<KundaliViewId, (ctx: KundaliVi
   dashas,
   transits: sections('transits', 'varshaphal'),
   kp: (ctx) => <KpPage key={`kp-${ctx.profileId}`} profileId={ctx.profileId} />,
-  jaimini: (ctx) => (
-    <>
-      {details('karakas')(ctx)}
-      <JaiminiPage key={`jaimini-${ctx.profileId}`} profileId={ctx.profileId} />
-    </>
-  ),
+  jaimini: (ctx) => <JaiminiPage key={`jaimini-${ctx.profileId}`} profileId={ctx.profileId} />,
   yogas: sections('yogas', 'remedies'),
   reports,
   // One long page with every section, for reading straight through or printing.

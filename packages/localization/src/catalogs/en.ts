@@ -1553,7 +1553,7 @@ export const en = {
       title: 'Jaimini',
       intro:
         'The Karakamsa and its two charts, and the Arudha padas. The Karakamsa is the navamsa sign of the Atmakaraka.',
-      conventions: 'Seven-karaka scheme (Sun to Saturn) · Atmakaraka {atmakaraka} · Karakamsa {karakamsa}',
+      conventions: 'Atmakaraka {atmakaraka} (from the Karakas section above) · Karakamsa {karakamsa}',
       karakamsaChart: 'Karakamsa chart (Rashi placements, Karakamsa as first house)',
       swamsaChart: 'Swamsa chart (Navamsa placements, Karakamsa as first house)',
       padasTitle: 'Arudha padas',

@@ -1,5 +1,5 @@
 import { isApiError, queryKeys } from '@myvedicstar/api-client';
-import type { KundaliJaimini, KundaliUpagrahas } from '@myvedicstar/contracts';
+import type { KarakaScheme, KundaliJaimini, KundaliUpagrahas } from '@myvedicstar/contracts';
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '../../../shared/auth/useAuth';
@@ -35,14 +35,17 @@ function toState<T>(
   return { status: 'ready', section: query.data ?? null, errorKind: null, reload };
 }
 
-/** Jaimini points for one owned Astro Profile, shown as returned. */
-export function useJaimini(profileId: string | null): SectionQueryState<KundaliJaimini> {
+/** Jaimini points for one owned Astro Profile under the reader's karaka scheme, shown as returned. */
+export function useJaimini(
+  profileId: string | null,
+  scheme: KarakaScheme,
+): SectionQueryState<KundaliJaimini> {
   const { api, config } = useServices();
   const userId = useAuth().user?.id ?? null;
   const ready = profileId !== null && userId !== null && config !== undefined;
   const query = useQuery({
-    queryKey: queryKeys.kundali.jaimini(userId ?? 'anonymous', profileId ?? 'none'),
-    queryFn: ({ signal }) => api.kundali.jaimini(profileId as string, { signal }),
+    queryKey: queryKeys.kundali.jaimini(userId ?? 'anonymous', profileId ?? 'none', scheme),
+    queryFn: ({ signal }) => api.kundali.jaimini(profileId as string, scheme, { signal }),
     enabled: ready,
   });
   return toState(query, ready);

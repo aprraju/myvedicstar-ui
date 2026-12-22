@@ -756,10 +756,11 @@ export function createApiClient(options: ApiClientOptions) {
           auth: 'required',
         }),
       /** Jaimini points. The schema rejects a computed section missing a karaka, a pada or a chart. */
-      jaimini: (profileId: string, call?: CallOptions) =>
+      jaimini: (profileId: string, scheme: KarakaScheme, call?: CallOptions) =>
         transport.request<KundaliJaimini>({
           operation: 'kundali.jaimini',
           path: path('kundaliJaimini', { profileId }),
+          query: { scheme },
           schema: kundaliJaiminiSchema,
           signal: call?.signal,
           auth: 'required',

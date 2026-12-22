@@ -49,9 +49,17 @@ function FriendshipHost({ profileId }: { profileId: string }) {
   );
 }
 
-function KarakasHost({ profileId }: { profileId: string }) {
+interface SchemeProps {
+  /** When given, the karaka scheme is owned by the caller (so another section can follow it). */
+  karakaScheme?: KarakaScheme | undefined;
+  onKarakaSchemeChange?: ((scheme: KarakaScheme) => void) | undefined;
+}
+
+function KarakasHost({ profileId, karakaScheme, onKarakaSchemeChange }: { profileId: string } & SchemeProps) {
   const { t } = useTranslation();
-  const [scheme, setScheme] = useState<KarakaScheme>('bphs-7');
+  const [ownScheme, setOwnScheme] = useState<KarakaScheme>('bphs-7');
+  const scheme = karakaScheme ?? ownScheme;
+  const setScheme = onKarakaSchemeChange ?? setOwnScheme;
   const state = useDetailsSection(
     'karakas',
     profileId,
@@ -77,7 +85,7 @@ function AvasthasHost({ profileId }: { profileId: string }) {
   );
 }
 
-const HOSTS: Record<DetailsSectionKey, (props: { profileId: string }) => React.ReactNode> = {
+const HOSTS: Record<DetailsSectionKey, (props: { profileId: string } & SchemeProps) => React.ReactNode> = {
   basic: BasicHost,
   avakhada: AvakhadaHost,
   friendship: FriendshipHost,
@@ -92,15 +100,24 @@ const HOSTS: Record<DetailsSectionKey, (props: { profileId: string }) => React.R
 export function KundaliDetailsSections({
   profileId,
   only,
+  karakaScheme,
+  onKarakaSchemeChange,
 }: {
   profileId: string;
   only: DetailsSectionKey[];
-}) {
+} & SchemeProps) {
   return (
     <div className={styles.sections}>
       {only.map((key) => {
         const Host = HOSTS[key];
-        return <Host key={`${key}-${profileId}`} profileId={profileId} />;
+        return (
+          <Host
+            key={`${key}-${profileId}`}
+            profileId={profileId}
+            karakaScheme={karakaScheme}
+            onKarakaSchemeChange={onKarakaSchemeChange}
+          />
+        );
       })}
     </div>
   );

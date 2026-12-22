@@ -36,7 +36,8 @@ export function JaiminiSection({ section }: { section: KundaliJaimini }) {
   const titleId = useId();
   const padasId = useId();
   const [style, setStyle] = useState<ChartStyle>('north-indian');
-  const atmakaraka = section.karakas?.find((row) => row.karaka === 'atmakaraka');
+  // Older payloads listed every karaka; current ones name the Atmakaraka of the reader's scheme.
+  const atmakaraka = section.atmakaraka ?? section.karakas?.find((row) => row.karaka === 'atmakaraka');
 
   return (
     <AssessmentSection
