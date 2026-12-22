@@ -10,6 +10,7 @@ import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider
 import { useFormatters } from '../../../shared/i18n/useFormatters';
 import { AssessmentSection } from '../assessment/AssessmentSection';
 import styles from './Bala.module.css';
+import { hasBreakdown, ShadbalaBreakdown } from './ShadbalaBreakdown';
 import { bhavaComponentLabel, componentLabel, componentView, StrengthBar } from './StrengthBar';
 
 /** Bhava Bala's components in their classical order (BPHS 27.26-29); anything else follows in arrival order. */
@@ -36,6 +37,7 @@ export function BalaSection({ section }: { section: KundaliBala }) {
 
   const shadbalaMax = Math.max(...section.shadbala.map((entry) => entry.total), 0);
   const bhavaMax = Math.max(...section.bhavaBala.map((entry) => entry.total), 0);
+  const bhavaRanked = section.bhavaBala.some((entry) => entry.rank !== undefined);
 
   // Component columns are the union across planets, so a planet missing a component leaves a gap in its own column
   // rather than shifting every later component leftwards under the wrong header.
@@ -187,6 +189,8 @@ export function BalaSection({ section }: { section: KundaliBala }) {
             )}
           </section>
 
+          {hasBreakdown(section) && <ShadbalaBreakdown section={section} />}
+
           {/* Separate subsection and separate table. Bhava Bala is a different measure and has no shared total with
               Shadbala, which is the story's explicit requirement. */}
           <section className={styles.subsection} aria-labelledby="kundali-bhava-heading">
@@ -214,6 +218,8 @@ export function BalaSection({ section }: { section: KundaliBala }) {
                           </th>
                         ))}
                         <th scope="col">{t('kundali.bala.column.total')}</th>
+                        <th scope="col">{t('kundali.bala.column.totalVirupas')}</th>
+                        {bhavaRanked && <th scope="col">{t('kundali.bala.column.rank')}</th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -232,6 +238,10 @@ export function BalaSection({ section }: { section: KundaliBala }) {
                           <td>
                             {t('kundali.bala.valueWithUnit', { value: entry.total, unit: section.unit })}
                           </td>
+                          <td>{decimal(entry.total * 60, 2)}</td>
+                          {bhavaRanked && (
+                            <td data-testid={`bhava-rank-${entry.house}`}>{entry.rank ?? '—'}</td>
+                          )}
                         </tr>
                       ))}
                     </tbody>
