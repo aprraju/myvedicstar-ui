@@ -9,6 +9,7 @@ import {
   planetsPadaMissing,
   planetsUnexplainedGap,
   planetsUnknownTime,
+  planetsWithDrishti,
 } from './fixtures';
 import { PlanetsSection } from './PlanetsSection';
 
@@ -217,5 +218,43 @@ describe('KUN-08 planetary detail — structure and accessibility', () => {
 
     const scrollRegion = screen.getByRole('region', { name: /scrollable horizontally/i });
     expect(scrollRegion).toHaveAttribute('tabindex', '0');
+  });
+});
+
+describe('planet table: drishti, combustion basis and relationships', () => {
+  it('shows the sign every graha aspects, even with nobody in it, plus who it aspects and who aspects it', () => {
+    renderWithProviders(<PlanetsSection section={planetsWithDrishti} />);
+
+    const sun = screen.getByTestId('planet-row-sun');
+    expect(sun).toHaveTextContent('Aspects Capricorn (house 10)');
+    expect(sun).toHaveTextContent('Grahas aspected: Saturn');
+    expect(sun).toHaveTextContent('Aspected by: Saturn');
+    expect(sun).not.toHaveTextContent('No aspects');
+
+    const rahu = screen.getByTestId('planet-row-rahu');
+    expect(rahu).toHaveTextContent('Aspects Scorpio (house 8)');
+    expect(rahu).toHaveTextContent('Grahas aspected: None');
+    expect(screen.getByText(/Rahu and Ketu are given the 7th only/)).toBeInTheDocument();
+  });
+
+  it('explains combustion with the distance from the Sun and the limit used', () => {
+    renderWithProviders(<PlanetsSection section={planetsWithDrishti} />);
+
+    expect(screen.getByTestId('planet-row-mercury')).toHaveTextContent(
+      'Combust — 10.0° from the Sun; limit 14°',
+    );
+    expect(screen.getByTestId('planet-row-sun')).toHaveTextContent('never combust');
+    expect(screen.getByTestId('planet-row-rahu')).toHaveTextContent('no combustion limit');
+  });
+
+  it('states the relationship to the sign lord and the conjunctions instead of "Not available"', () => {
+    renderWithProviders(<PlanetsSection section={planetsWithDrishti} />);
+
+    const sun = screen.getByTestId('planet-row-sun');
+    expect(sun).toHaveTextContent('Sign lord Moon: Neutral (natural Friend, temporal Enemy)');
+    expect(sun).toHaveTextContent('With Mercury');
+    expect(sun).not.toHaveTextContent('Not available');
+    expect(screen.getByTestId('planet-row-saturn')).toHaveTextContent('In its own sign');
+    expect(screen.getByTestId('planet-row-rahu')).toHaveTextContent('do not cover Rahu and Ketu');
   });
 });

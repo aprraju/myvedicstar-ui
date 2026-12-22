@@ -40,12 +40,26 @@ const computed: KundaliBhavas = {
     planets: index === 0 ? ['Venus'] : index === 1 ? ['Sun'] : [],
   })),
   aspects: {
-    rulesVersion: 'drishti-bphs-26-sphuta-1',
+    rulesVersion: 'drishti-bphs-26-sphuta-2',
     rows: [{ planet: 'Saturn', nature: 'malefic', virupas: [60, 0, 15, 30, 45, 52.4, 0, 0, 0, 0, 0, 0] }],
     unsupported: [
       { planet: 'Rahu', reason: 'rule-not-implemented' },
       { planet: 'Ketu', reason: 'rule-not-implemented' },
     ],
+    rejected: [],
+  },
+};
+
+/** The production failure: one aspect row above the 60-virupa ceiling (drishti-bphs-26-sphuta-1). */
+const withBadRow = {
+  ...computed,
+  aspects: {
+    rulesVersion: 'drishti-bphs-26-sphuta-1',
+    rows: [
+      { planet: 'Sun', nature: 'malefic', virupas: [0, 0, 0, 0, 0, 0, 60, 0, 0, 0, 0, 0] },
+      { planet: 'Saturn', nature: 'malefic', virupas: [0, 0, 69.23, 0, 0, 0, 60, 0, 0, 0, 0, 0] },
+    ],
+    unsupported: [],
   },
 };
 
@@ -85,6 +99,37 @@ describe('Bhava Chalit', () => {
     expect(within(saturn).getAllByRole('cell')[0]).toHaveTextContent('60');
     expect(within(saturn).getAllByRole('cell')[5]).toHaveTextContent('52');
     expect(screen.getByText(/Not calculated for Rahu, Ketu/)).toBeInTheDocument();
+  });
+
+  it('keeps the bhavas when one aspect row fails validation, and drops only that row', () => {
+    const parsed = kundaliBhavasSchema.safeParse(withBadRow);
+    expect(parsed.success).toBe(true);
+    const section = parsed.data as KundaliBhavas;
+    expect(section.bhavas).toHaveLength(12);
+    expect(section.aspects?.rows.map((row) => row.planet)).toEqual(['Sun']);
+    expect(section.aspects?.rejected).toEqual(['Saturn']);
+
+    renderWithProviders(<BhavasSection section={section} />);
+    expect(screen.getByTestId('bhava-table')).toBeInTheDocument();
+    const aspects = screen.getByTestId('bhava-aspects');
+    expect(within(aspects).queryByRole('rowheader', { name: 'Saturn (malefic)' })).not.toBeInTheDocument();
+    expect(screen.getByTestId('bhava-aspects-rejected')).toHaveTextContent(/Not shown for Saturn/);
+  });
+
+  it('keeps the bhavas when the whole aspect block is malformed', () => {
+    const parsed = kundaliBhavasSchema.safeParse({ ...computed, aspects: { rows: 'nope' } });
+    expect(parsed.success).toBe(true);
+    const section = parsed.data as KundaliBhavas;
+    expect(section.aspects).toBeUndefined();
+    expect(section.aspectsRejected).toBe(true);
+
+    renderWithProviders(<BhavasSection section={section} />);
+    expect(screen.getByTestId('bhava-table')).toBeInTheDocument();
+    expect(screen.getByTestId('bhava-aspects-rejected')).toBeInTheDocument();
+  });
+
+  it('still fails the section when the bhavas themselves are invalid', () => {
+    expect(kundaliBhavasSchema.safeParse({ ...withBadRow, bhavas: [] }).success).toBe(false);
   });
 
   it('renders no table when the section is unsupported', () => {

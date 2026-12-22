@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { kundaliAshtakavargaSchema } from './kundali-ashtakavarga';
-import { kundaliBhavasSchema } from './kundali-bhavas';
+import { bhavaAspectsSchema, kundaliBhavasSchema } from './kundali-bhavas';
 import { type DivisionalChartResponse, divisionalChartResponseSchema } from './kundali-charts';
 import { kundaliVargasSchema, shodashvargaValues } from './kundali-vargas';
 
@@ -72,6 +72,26 @@ describe('bhavas contract', () => {
       },
     });
     expect(parsed.success).toBe(true);
+  });
+
+  it('holds aspect rows to 0..60 virupas strictly, but scopes a failure to the row', () => {
+    const rows = [
+      { planet: 'Jupiter', nature: 'benefic', virupas: Array.from({ length: 12 }, () => 30) },
+      { planet: 'Saturn', nature: 'malefic', virupas: [69.23, ...Array.from({ length: 11 }, () => 0)] },
+    ];
+    const aspects = { rulesVersion: 'drishti-bphs-26-sphuta-1', rows, unsupported: [] };
+    expect(bhavaAspectsSchema.safeParse(aspects).success).toBe(false);
+    const parsed = kundaliBhavasSchema.safeParse({
+      availability: 'computed',
+      houseSystem: 'equal-from-lagna',
+      rulesVersion: 'bhava-equal-1',
+      bhavas,
+      aspects,
+    });
+    expect(parsed.success).toBe(true);
+    expect(parsed.data?.bhavas).toHaveLength(12);
+    expect(parsed.data?.aspects?.rows.map((row) => row.planet)).toEqual(['Jupiter']);
+    expect(parsed.data?.aspects?.rejected).toEqual(['Saturn']);
   });
 
   it('requires a reason when not computed, and refuses misnumbered or double placements', () => {

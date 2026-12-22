@@ -137,6 +137,11 @@ export function BhavasSection({ section }: { section: KundaliBhavas }) {
                     </tbody>
                   </table>
                 </div>
+                {aspects.rejected.length > 0 && (
+                  <p className={styles.note} data-testid="bhava-aspects-rejected">
+                    {t('kundali.bhavas.aspectsRejectedRows', { planets: aspects.rejected.join(', ') })}
+                  </p>
+                )}
                 {aspects.unsupported.length > 0 && (
                   <p className={styles.note}>
                     {t('kundali.bhavas.aspectsUnavailable', {
@@ -148,6 +153,10 @@ export function BhavasSection({ section }: { section: KundaliBhavas }) {
                   {t('kundali.bhavas.rulesVersion', { version: aspects.rulesVersion })}
                 </p>
               </>
+            ) : section.aspectsRejected ? (
+              <p className={styles.note} data-testid="bhava-aspects-rejected">
+                {t('kundali.bhavas.aspectsRejected')}
+              </p>
             ) : (
               <p className={styles.note}>{t('kundali.bhavas.aspectsWithheld')}</p>
             )}

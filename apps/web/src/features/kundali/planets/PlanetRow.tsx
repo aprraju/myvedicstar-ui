@@ -110,6 +110,30 @@ function DignityCell({ planet }: { planet: PlanetDetail }) {
 }
 
 /**
+ * Why the combustion verdict is what it is: the distance from the Sun and the limit it was judged against. The Sun is
+ * the reference and the nodes have no limit, which is said rather than left as an unexplained "Not combust".
+ */
+function CombustionBasis({ planet }: { planet: PlanetDetail }) {
+  const { t } = useTranslation();
+  if (planet.planet === 'sun') {
+    return <span className={styles.reason}> — {t('kundali.planets.combustSun')}</span>;
+  }
+  if (planet.sunDistance === undefined) return null;
+  const distance = planet.sunDistance.toFixed(1);
+  return (
+    <span className={styles.reason}>
+      {' — '}
+      {planet.combustionOrb === undefined
+        ? t('kundali.planets.combustNoOrb', { distance })
+        : t('kundali.planets.combustBasis', {
+            distance,
+            orb: planet.combustionOrb,
+          })}
+    </span>
+  );
+}
+
+/**
  * Flags: retrograde and combust.
  *
  * These are two-state facts, and "not retrograde" is a real, computed answer — so false is shown as "Direct" rather
@@ -137,21 +161,66 @@ function FlagCells({ planet }: { planet: PlanetDetail }) {
         view={resolveCell(planet, 'combust', planet.combust)}
         column={t('kundali.planets.column.combust')}
       >
-        {(combust) =>
-          combust ? (
-            <span className={styles.flag}>{t('kundali.planets.combust')}</span>
-          ) : (
-            <span className={styles.flagNeutral}>{t('kundali.planets.notCombust')}</span>
-          )
-        }
+        {(combust) => (
+          <>
+            {combust ? (
+              <span className={styles.flag}>{t('kundali.planets.combust')}</span>
+            ) : (
+              <span className={styles.flagNeutral}>{t('kundali.planets.notCombust')}</span>
+            )}
+            <CombustionBasis planet={planet} />
+          </>
+        )}
       </Cell>
     </>
   );
 }
 
+const isNode = (planet: PlanetDetail['planet']) => planet === 'rahu' || planet === 'ketu';
+
+/**
+ * The graha's relationship to the lord of the sign it occupies (natural, temporal and five-fold compound, BPHS 3.55-58)
+ * and the grahas it is conjunct with. Older payloads without those facts fall back to the `relationships` codes.
+ */
 function RelationshipsCell({ planet }: { planet: PlanetDetail }) {
   const { t } = useTranslation();
   const translator = useTranslator();
+  const hasNewFacts = planet.signLord !== undefined || planet.conjunctions !== undefined;
+
+  if (hasNewFacts) {
+    const lord = planet.signLord === undefined ? undefined : planetLabel(translator, planet.signLord);
+    const relation = planet.signLordRelation;
+    let lordLine: string | undefined;
+    if (lord !== undefined) {
+      if (planet.signLord === planet.planet) lordLine = t('kundali.planets.relation.ownSign');
+      else if (relation)
+        lordLine = t('kundali.planets.relation.toLord', {
+          lord,
+          compound: relationshipLabel(translator, relation.compound),
+          natural: relationshipLabel(translator, relation.natural),
+          temporal: relationshipLabel(translator, relation.temporal),
+        });
+      else if (isNode(planet.planet)) lordLine = t('kundali.planets.relation.node', { lord });
+      else lordLine = t('kundali.planets.relation.lordOnly', { lord });
+    }
+    const conjunctions = planet.conjunctions;
+    return (
+      <td data-state="value">
+        <ul className={styles.aspectList}>
+          {lordLine !== undefined && <li className={styles.aspect}>{lordLine}</li>}
+          {conjunctions !== undefined && (
+            <li className={styles.aspect}>
+              {conjunctions.length === 0
+                ? t('kundali.planets.relation.alone')
+                : t('kundali.planets.relation.conjunct', {
+                    planets: conjunctions.map((other) => planetLabel(translator, other)).join(', '),
+                  })}
+            </li>
+          )}
+        </ul>
+      </td>
+    );
+  }
 
   if (planet.relationships === undefined || planet.relationships.length === 0) {
     // An empty array and an absent array are different: [] means the engine computed the set and it is empty, which is
@@ -177,6 +246,44 @@ function RelationshipsCell({ planet }: { planet: PlanetDetail }) {
             {relationshipLabel(translator, code)}
           </li>
         ))}
+      </ul>
+    </td>
+  );
+}
+
+/**
+ * Whole-sign drishti: the signs (and houses) this graha aspects, the grahas sitting there, and the grahas aspecting it.
+ * Every graha aspects its 7th sign, so a graha with nobody in that sign still shows the sign it aspects.
+ */
+function DrishtiCell({ planet }: { planet: PlanetDetail }) {
+  const { t } = useTranslation();
+  const translator = useTranslator();
+  const names = (planets: readonly PlanetDetail['planet'][]) =>
+    planets.length === 0
+      ? t('kundali.planets.none')
+      : planets.map((other) => planetLabel(translator, other)).join(', ');
+  const signs = planet.aspectedSigns ?? [];
+  const grahas = (planet.aspects ?? []).map((aspect) => aspect.to);
+
+  return (
+    <td data-state="value">
+      <ul className={styles.aspectList}>
+        <li className={styles.aspect}>
+          {planet.aspectedHouses === undefined
+            ? t('kundali.planets.drishti.signs', { signs: signs.join(', ') })
+            : t('kundali.planets.drishti.signsHouses', {
+                signs: signs.join(', '),
+                houses: planet.aspectedHouses.join(', '),
+              })}
+        </li>
+        {planet.aspects !== undefined && (
+          <li className={styles.aspect}>{t('kundali.planets.drishti.grahas', { planets: names(grahas) })}</li>
+        )}
+        {planet.aspectedBy !== undefined && (
+          <li className={styles.aspect}>
+            {t('kundali.planets.drishti.aspectedBy', { planets: names(planet.aspectedBy) })}
+          </li>
+        )}
       </ul>
     </td>
   );
@@ -243,7 +350,7 @@ export function PlanetRow({ planet }: { planet: PlanetDetail }) {
       <DignityCell planet={planet} />
       <FlagCells planet={planet} />
       <RelationshipsCell planet={planet} />
-      <AspectsCell planet={planet} />
+      {planet.aspectedSigns === undefined ? <AspectsCell planet={planet} /> : <DrishtiCell planet={planet} />}
     </tr>
   );
 }

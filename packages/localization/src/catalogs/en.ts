@@ -620,6 +620,27 @@ export const en = {
       notCombust: 'Not combust',
       none: 'None',
       noAspects: 'No aspects',
+      combustSun: 'the Sun is the reference body and is never combust',
+      combustBasis: '{distance}° from the Sun; limit {orb}°',
+      combustNoOrb: '{distance}° from the Sun; the nodes have no combustion limit',
+      relation: {
+        toLord: 'Sign lord {lord}: {compound} (natural {natural}, temporal {temporal})',
+        ownSign: 'In its own sign',
+        node: 'Sign lord {lord}; the classical friendship tables do not cover Rahu and Ketu',
+        lordOnly: 'Sign lord {lord}',
+        conjunct: 'With {planets}',
+        alone: 'No graha in the same sign',
+      },
+      drishti: {
+        signs: 'Aspects {signs}',
+        signsHouses: 'Aspects {signs} (house {houses})',
+        grahas: 'Grahas aspected: {planets}',
+        aspectedBy: 'Aspected by: {planets}',
+        method:
+          'Aspects are whole-sign Parashari drishti: every graha aspects the 7th sign from itself; Mars also the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th. Rahu and Ketu are given the 7th only.',
+        combustion:
+          'Combustion: a graha within its limit of the Sun is combust (Surya Siddhanta kalamsha orbs: Moon 12°, Mars 17°, Mercury 14° or 12° retrograde, Jupiter 11°, Venus 10° or 8° retrograde, Saturn 15°).',
+      },
       aspect: '{type} aspect to {to} (orb {orb}°)',
       aspectNoOrb: '{type} aspect to {to}',
       noneEmpty: 'No planets were returned for this chart.',
@@ -664,6 +685,8 @@ export const en = {
         neutral: 'Neutral',
         enemy: 'Enemy',
         bitter: 'Bitter enemy',
+        'great-friend': 'Great friend',
+        'great-enemy': 'Great enemy',
       },
       aspectType: {
         full: 'Full',
@@ -864,6 +887,10 @@ export const en = {
       planetNature: '{planet} ({nature})',
       aspectsUnavailable: 'Not calculated for {planets}: the cited rule has no aspect strength for them.',
       aspectsWithheld: 'Aspect strengths are not shown because a planet’s position was not calculated.',
+      aspectsRejected:
+        'Aspect strengths are not shown for this chart because the values received were not valid. The bhavas above are unaffected.',
+      aspectsRejectedRows:
+        'Not shown for {planets}: the aspect strengths received were outside the 0–60 virupa range.',
       rulesVersion: 'Rules: {version}',
     },
     ashtakavarga: {
@@ -1293,6 +1320,11 @@ export const en = {
         occupies: 'Occupies house',
         aspectsHouses: 'Fully aspects houses',
         aspectedBy: 'Aspected by',
+        aspectsSigns: 'Aspects signs',
+        aspectsGrahas: 'Aspects grahas',
+        conjunct: 'In the same sign as',
+        lordRelation: 'Relation to sign lord',
+        combustion: 'Distance from the Sun',
         none: 'None',
         legend:
           'Longitude is the position within the sign. Houses are counted from the Lagna ({houseSystem}). Open a planet for its lordships and aspects.',

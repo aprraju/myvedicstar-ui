@@ -104,6 +104,33 @@ export const planetDetailSchema = z.object({
   lordOfHouses: z.array(z.number().int().min(1).max(12)).optional(),
   /** Whole-sign houses this planet fully aspects (Parashari), counted from the Lagna. Absent without a Lagna. */
   aspectedHouses: z.array(z.number().int().min(1).max(12)).optional(),
+  /**
+   * Signs this planet fully aspects (Parashari, whole sign), in house order counted from the planet: the 7th for every
+   * graha, plus Mars 4th/8th, Jupiter 5th/9th, Saturn 3rd/10th; Rahu and Ketu the 7th only. Needs no Lagna.
+   */
+  aspectedSigns: z.array(z.string().min(1)).optional(),
+  /** Placed grahas whose whole-sign aspect falls on this planet's sign. */
+  aspectedBy: z.array(planetSchema).optional(),
+  /** Other placed grahas in the same sign. */
+  conjunctions: z.array(planetSchema).optional(),
+  /** Shortest angular distance from the Sun, degrees [0, 180]. Absent for the Sun itself. */
+  sunDistance: z.number().min(0).max(180).optional(),
+  /**
+   * The combustion orb the `combust` verdict used, degrees (Surya Siddhanta ch. 9 kalamsha table; Mercury and Venus
+   * narrower when retrograde). Absent for the Sun, the nodes, and when the motion is unknown.
+   */
+  combustionOrb: z.number().min(0).max(30).optional(),
+  /**
+   * This planet's relationship towards the lord of the sign it occupies (BPHS 3.55-58): natural, temporal and the
+   * five-fold compound. Absent in its own sign, for Rahu and Ketu, or when the lord has no position.
+   */
+  signLordRelation: z
+    .object({
+      natural: z.enum(['friend', 'neutral', 'enemy']),
+      temporal: z.enum(['friend', 'enemy']),
+      compound: z.enum(['great-friend', 'friend', 'neutral', 'enemy', 'great-enemy']),
+    })
+    .optional(),
   /** Why a fact in THIS row is missing. Paths are planet-relative; see the section note above. */
   unsupported: z.array(unsupportedEntrySchema),
 });

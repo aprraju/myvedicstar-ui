@@ -17,6 +17,12 @@ import { assessmentAvailabilitySchema, assessmentReasonSchema } from './kundali-
  *    can differ from the sign (Rasi) placement near a sandhi.
  *  - Aspects on bhava madhya are degree-based drishti values (virupas, 0..60) of the seven classical grahas. Rahu and
  *    Ketu have no drishti rule in the cited rule set, so they are listed in `unsupported` rather than given a zero.
+ *  - Aspect validation is SCOPED. The bhavas are the section; the aspect table is a part of it. A bad aspect row (the
+ *    production 69.23-virupa Saturn row, api drishti-bphs-26-sphuta-1) used to fail the whole section and blank the
+ *    Chalit table. Now each row is still validated strictly against `bhavaAspectRowSchema`; a row that fails is left
+ *    out and its graha named in `rejected`, and an aspects block whose envelope fails is replaced by
+ *    `aspectsRejected: true`. Nothing is clamped or repaired. The server's conformance test holds it to the strict
+ *    `bhavaAspectsSchema`, so the server cannot rely on this leniency.
  */
 
 export const bhavaHouseSystemValues = ['equal-from-lagna'] as const;
@@ -55,7 +61,33 @@ export const bhavaAspectsSchema = z.object({
   /** Grahas the rule set gives no drishti value for, or that the engine withheld, each with its reason. */
   unsupported: z.array(z.object({ planet: z.string().min(1), reason: assessmentReasonSchema })),
 });
-export type BhavaAspects = z.infer<typeof bhavaAspectsSchema>;
+
+/** The parsed aspect block: valid rows only, and the grahas whose rows failed validation. */
+export type BhavaAspects = z.infer<typeof bhavaAspectsSchema> & {
+  /** Grahas whose aspect row failed validation and is not shown. */
+  rejected: string[];
+};
+
+const bhavaAspectsEnvelopeSchema = bhavaAspectsSchema.extend({ rows: z.array(z.unknown()) });
+
+/** Validates the aspect block row by row; see the scoping note above. */
+function scopeAspects(raw: unknown): { aspects?: BhavaAspects; aspectsRejected?: true } {
+  if (raw === undefined) return {};
+  const envelope = bhavaAspectsEnvelopeSchema.safeParse(raw);
+  if (!envelope.success) return { aspectsRejected: true };
+  const rows: BhavaAspectRow[] = [];
+  const rejected: string[] = [];
+  for (const candidate of envelope.data.rows) {
+    const row = bhavaAspectRowSchema.safeParse(candidate);
+    if (row.success) {
+      rows.push(row.data);
+    } else {
+      const planet = (candidate as { planet?: unknown } | null)?.planet;
+      rejected.push(typeof planet === 'string' && planet.length > 0 ? planet : '?');
+    }
+  }
+  return { aspects: { ...envelope.data, rows, rejected } };
+}
 
 export const kundaliBhavasSchema = z
   .object({
@@ -64,7 +96,8 @@ export const kundaliBhavasSchema = z
     houseSystem: bhavaHouseSystemSchema,
     rulesVersion: z.string().min(1).optional(),
     bhavas: z.array(bhavaRowSchema).length(12).optional(),
-    aspects: bhavaAspectsSchema.optional(),
+    /** Validated by `scopeAspects` after the section itself, so a bad row cannot fail the bhavas. */
+    aspects: z.unknown().optional(),
   })
   .superRefine((value, ctx) => {
     if (value.availability !== 'computed') {
@@ -95,5 +128,6 @@ export const kundaliBhavasSchema = z
     if (new Set(placed).size !== placed.length) {
       ctx.addIssue({ code: 'custom', message: 'a graha is placed in more than one bhava' });
     }
-  });
-export type KundaliBhavas = z.infer<typeof kundaliBhavasSchema>;
+  })
+  .transform(({ aspects, ...section }) => ({ ...section, ...scopeAspects(aspects) }));
+export type KundaliBhavas = z.output<typeof kundaliBhavasSchema>;
