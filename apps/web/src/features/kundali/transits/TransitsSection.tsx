@@ -1,6 +1,7 @@
 import type { KundaliTransitsSection } from '@myvedicstar/contracts';
+import type { Translator } from '@myvedicstar/localization';
 
-import { useTranslation } from '../../../shared/i18n/I18nProvider';
+import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
 import styles from './Transits.module.css';
 
 /**
@@ -20,18 +21,32 @@ import styles from './Transits.module.css';
  *    an undated transit number is a number with no meaning.
  */
 
-function formatInstant(iso: string, timeZoneId: string): string {
-  return new Intl.DateTimeFormat(undefined, {
+// Dates follow the UI language (the translator's locale), not the device's, like every other Kundali section.
+function formatInstant(iso: string, timeZoneId: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
     timeZone: timeZoneId,
   }).format(new Date(iso));
 }
 
-function formatDate(iso: string, timeZoneId: string): string {
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: timeZoneId }).format(
-    new Date(iso),
-  );
+function formatDate(iso: string, timeZoneId: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: timeZoneId }).format(new Date(iso));
+}
+
+/**
+ * A dated event code as text. The engine sends `saturn-ingress` / `jupiter-ingress`; the graha is already in its own
+ * column, so the label comes from the event's last segment and names the sign ("Enters Mesha"). An unknown event is
+ * shown verbatim rather than hidden.
+ */
+function eventLabel(translator: Translator, eventType: string, sign: string): string {
+  const event = eventType.toLowerCase().split('-').pop() ?? '';
+  return translator.tDynamic(`kundali.transits.event.${event}`, { sign }, eventType);
+}
+
+/** A Sade Sati phase code (`rising` / `peak` / `setting`) as text; unknown phases are shown verbatim. */
+function phaseLabel(translator: Translator, phase: string): string {
+  return translator.tDynamic(`kundali.transits.sadeSatiPhase.${phase.toLowerCase()}`, undefined, phase);
 }
 
 /** One graha block, or an explicit absence. */
@@ -44,7 +59,7 @@ function GrahaBlock({
   graha: KundaliTransitsSection['saturn'];
   timeZoneId: string;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
 
   if (graha === null) {
     return (
@@ -109,8 +124,8 @@ function GrahaBlock({
               {graha.windows.map((window) => (
                 <tr key={`${window.sign}-${window.startUtc}`}>
                   <td>{window.sign}</td>
-                  <td>{formatDate(window.startUtc, timeZoneId)}</td>
-                  <td>{formatDate(window.endUtc, timeZoneId)}</td>
+                  <td>{formatDate(window.startUtc, timeZoneId, locale)}</td>
+                  <td>{formatDate(window.endUtc, timeZoneId, locale)}</td>
                 </tr>
               ))}
             </tbody>
@@ -128,7 +143,8 @@ export function TransitsSection({
   section: KundaliTransitsSection;
   timeZoneId: string;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const translator = useTranslator();
   const sadeSati = section.sadeSati;
 
   // The nullable alone cannot distinguish "no interval in span" from "the calculation had a gap": both can arrive with
@@ -146,9 +162,9 @@ export function TransitsSection({
     <div className={styles.body} data-testid="transits-body">
       <p className={styles.freshness}>
         {t('kundali.transits.freshness', {
-          reference: formatInstant(section.referenceInstant, timeZoneId),
-          computed: formatInstant(section.computedAt, timeZoneId),
-          expires: formatInstant(section.expiresAt, timeZoneId),
+          reference: formatInstant(section.referenceInstant, timeZoneId, locale),
+          computed: formatInstant(section.computedAt, timeZoneId, locale),
+          expires: formatInstant(section.expiresAt, timeZoneId, locale),
         })}
       </p>
 
@@ -185,7 +201,7 @@ export function TransitsSection({
           // so any condition built from those alone renders a normal block that never says it has not begun.
           <p className={styles.notYetActive} data-testid="sadesati" data-state="not-yet-active">
             {t('kundali.transits.sadeSatiBeginsOn', {
-              date: formatDate(sadeSati.startUtc, timeZoneId),
+              date: formatDate(sadeSati.startUtc, timeZoneId, locale),
             })}
           </p>
         ) : !sadeSati.active ? (
@@ -200,7 +216,7 @@ export function TransitsSection({
             <dl className={styles.facts}>
               <div className={styles.fact}>
                 <dt>{t('kundali.transits.phase')}</dt>
-                <dd>{sadeSati.phase}</dd>
+                <dd>{phaseLabel(translator, sadeSati.phase)}</dd>
               </div>
               <div className={styles.fact}>
                 <dt>{t('kundali.transits.moonSign')}</dt>
@@ -214,8 +230,8 @@ export function TransitsSection({
                 <dt>{t('kundali.transits.observed')}</dt>
                 <dd>
                   {t('kundali.transits.range', {
-                    from: formatDate(sadeSati.startUtc, timeZoneId),
-                    to: formatDate(sadeSati.endUtc, timeZoneId),
+                    from: formatDate(sadeSati.startUtc, timeZoneId, locale),
+                    to: formatDate(sadeSati.endUtc, timeZoneId, locale),
                   })}
                 </dd>
               </div>
@@ -249,10 +265,10 @@ export function TransitsSection({
                   <tbody>
                     {sadeSati.phases.map((phase) => (
                       <tr key={`${phase.phase}-${phase.startUtc}`}>
-                        <td>{phase.phase}</td>
+                        <td>{phaseLabel(translator, phase.phase)}</td>
                         <td>{phase.sign}</td>
-                        <td>{formatDate(phase.startUtc, timeZoneId)}</td>
-                        <td>{formatDate(phase.endUtc, timeZoneId)}</td>
+                        <td>{formatDate(phase.startUtc, timeZoneId, locale)}</td>
+                        <td>{formatDate(phase.endUtc, timeZoneId, locale)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -292,9 +308,9 @@ export function TransitsSection({
                 {section.datedTransits.map((event) => (
                   <tr key={`${event.graha}-${event.eventType}-${event.atUtc}`}>
                     <td>{event.graha}</td>
-                    <td>{event.eventType}</td>
+                    <td>{eventLabel(translator, event.eventType, event.sign)}</td>
                     <td>{event.sign}</td>
-                    <td>{formatInstant(event.atUtc, timeZoneId)}</td>
+                    <td>{formatInstant(event.atUtc, timeZoneId, locale)}</td>
                   </tr>
                 ))}
               </tbody>

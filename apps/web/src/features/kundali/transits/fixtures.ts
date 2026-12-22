@@ -36,7 +36,7 @@ export const transitsComplete: KundaliTransitsSection = {
     windows: [{ sign: 'Cancer', startUtc: '2026-06-02T00:00:00+00:00', endUtc: '2027-06-26T00:00:00+00:00' }],
   },
   sadeSati: {
-    phase: 'Peak',
+    phase: 'peak',
     active: true,
     moonSign: 'Aquarius',
     startUtc: '2025-03-29T00:00:00+00:00',
@@ -44,13 +44,13 @@ export const transitsComplete: KundaliTransitsSection = {
     isPartial: false,
     phases: [
       {
-        phase: 'Rising',
+        phase: 'rising',
         sign: 'Capricorn',
         startUtc: '2023-01-17T00:00:00+00:00',
         endUtc: '2025-03-29T00:00:00+00:00',
       },
       {
-        phase: 'Peak',
+        phase: 'peak',
         sign: 'Aquarius',
         startUtc: '2025-03-29T00:00:00+00:00',
         endUtc: '2027-06-03T00:00:00+00:00',
@@ -58,8 +58,8 @@ export const transitsComplete: KundaliTransitsSection = {
     ],
   },
   datedTransits: [
-    { graha: 'Saturn', eventType: 'Ingress', sign: 'Pisces', atUtc: '2025-03-29T00:00:00+00:00' },
-    { graha: 'Jupiter', eventType: 'Ingress', sign: 'Cancer', atUtc: '2026-06-02T00:00:00+00:00' },
+    { graha: 'Saturn', eventType: 'saturn-ingress', sign: 'Pisces', atUtc: '2025-03-29T00:00:00+00:00' },
+    { graha: 'Jupiter', eventType: 'jupiter-ingress', sign: 'Cancer', atUtc: '2026-06-02T00:00:00+00:00' },
   ],
   unsupported: [],
 };
@@ -83,7 +83,7 @@ export const transitsWithAbsences: KundaliTransitsSection = {
   },
   jupiter: null,
   sadeSati: {
-    phase: 'Rising',
+    phase: 'rising',
     active: false,
     moonSign: 'Aquarius',
     startUtc: '2023-01-17T00:00:00+00:00',
@@ -91,7 +91,7 @@ export const transitsWithAbsences: KundaliTransitsSection = {
     isPartial: true,
     phases: [
       {
-        phase: 'Rising',
+        phase: 'rising',
         sign: 'Capricorn',
         startUtc: '2023-01-17T00:00:00+00:00',
         endUtc: '2025-03-29T00:00:00+00:00',
@@ -129,7 +129,7 @@ export const transitsSadeSatiGap: KundaliTransitsSection = {
 export const transitsSadeSatiNotYetActive: KundaliTransitsSection = {
   ...transitsComplete,
   sadeSati: {
-    phase: 'Rising',
+    phase: 'rising',
     active: false,
     moonSign: 'Aquarius',
     startUtc: '2028-04-11T00:00:00+00:00',
@@ -137,7 +137,7 @@ export const transitsSadeSatiNotYetActive: KundaliTransitsSection = {
     isPartial: false,
     phases: [
       {
-        phase: 'Rising',
+        phase: 'rising',
         sign: 'Capricorn',
         startUtc: '2028-04-11T00:00:00+00:00',
         endUtc: '2030-07-02T00:00:00+00:00',

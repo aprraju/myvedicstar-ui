@@ -21,11 +21,18 @@ function fakeBuild(): string {
   mkdirSync(join(dir, 'assets'), { recursive: true });
   writeFileSync(join(dir, 'assets', 'index-abc123.js'), 'export const app = () => 1;\n');
   writeFileSync(join(dir, 'assets', 'index-def456.css'), '.x{display:grid}\n');
+  writeFileSync(join(dir, 'assets', 'Button-aaa111.css'), '.b{display:flex}\n');
+  writeFileSync(join(dir, 'assets', 'zod-bbb222.js'), 'export const z = 1;\n');
+  writeFileSync(join(dir, 'assets', 'I18nProvider-ccc333.js'), 'export const i = 1;\n');
   writeFileSync(
     join(dir, 'index.html'),
-    '<!doctype html><html><head><link rel="stylesheet" crossorigin href="/assets/index-def456.css">' +
-      '</head><body><div id="root"></div><script type="module" crossorigin src="/assets/index-abc123.js"></script>' +
-      '</body></html>',
+    '<!doctype html><html><head>' +
+      '<script type="module" crossorigin src="/assets/index-abc123.js"></script>' +
+      '<link rel="modulepreload" crossorigin href="/assets/I18nProvider-ccc333.js">' +
+      '<link rel="modulepreload" crossorigin href="/assets/zod-bbb222.js">' +
+      '<link rel="stylesheet" crossorigin href="/assets/Button-aaa111.css">' +
+      '<link rel="stylesheet" crossorigin href="/assets/index-def456.css">' +
+      '</head><body><div id="root"></div></body></html>',
   );
   return dir;
 }
@@ -60,7 +67,7 @@ describe('prerender', () => {
         description: meta.description,
         siteUrl: site,
         script: '/assets/index-abc123.js',
-        stylesheet: '/assets/index-def456.css',
+        stylesheets: ['/assets/index-def456.css'],
       });
       const canonical = new URL(meta.path, site).href;
       expect(html).toContain(`<link rel="canonical" href="${canonical}" />`);
@@ -88,6 +95,23 @@ describe('prerender', () => {
     expect(html).toContain('href="/assets/index-def456.css"');
   });
 
+  it('keeps every stylesheet and module preload of the build shell, in order', () => {
+    const out = fakeBuild();
+    prerenderPublicPages(out, site);
+    const html = readFileSync(join(out, 'about', 'index.html'), 'utf8');
+    // Dropping the entry stylesheet left pages unstyled until a lazy chunk loaded it; dropping the preloads cost a
+    // round trip before the entry's static imports were even requested.
+    expect(html.indexOf('/assets/Button-aaa111.css')).toBeLessThan(html.indexOf('/assets/index-def456.css'));
+    expect(html).toContain('<link rel="modulepreload" crossorigin href="/assets/I18nProvider-ccc333.js" />');
+    expect(html).toContain('<link rel="modulepreload" crossorigin href="/assets/zod-bbb222.js" />');
+  });
+
+  it('fails when the shell references an asset missing from the build', () => {
+    const out = fakeBuild();
+    rmSync(join(out, 'assets', 'zod-bbb222.js'));
+    expect(() => prerenderPublicPages(out, site)).toThrow(/zod-bbb222\.js/);
+  });
+
   it('fails when the build has no entry script', () => {
     const dir = mkdtempSync(join(tmpdir(), 'mvs-prerender-'));
     dirs.push(dir);
@@ -103,7 +127,7 @@ describe('prerender', () => {
         description: 'x'.repeat(80),
         siteUrl: site,
         script: '/assets/index-abc123.js',
-        stylesheet: '/assets/index-def456.css',
+        stylesheets: ['/assets/index-def456.css'],
       }),
     ).not.toThrow();
   });

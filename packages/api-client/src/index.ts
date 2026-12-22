@@ -24,7 +24,7 @@ export {
 export { ApiError, type ApiErrorKind, isApiError } from './errors';
 export { KEY_COORDINATE_DECIMALS, queryKeys } from './query-keys';
 export { isIdempotent, isRetryableError, MAX_RETRIES, retryDelayMs, shouldRetryQuery } from './retry';
-export { createSessionAudit } from './session-audit';
+export { type AuditedSessions, createSessionAudit } from './session-audit';
 export {
   CORRELATION_ID_HEADER,
   createHttpTransport,

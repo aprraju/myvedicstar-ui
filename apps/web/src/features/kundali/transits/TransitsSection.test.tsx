@@ -177,3 +177,44 @@ describe('KUN-13 transits — freshness and unsupported elements are stated', ()
     expect(await axeViolations(container)).toEqual([]);
   });
 });
+
+describe('KUN-13 transits — engine codes are rendered as text', () => {
+  it('describes a dated ingress in words, naming the sign, instead of the raw event code', () => {
+    renderWithProviders(<TransitsSection section={transitsComplete} timeZoneId={TZ} />);
+
+    const table = screen.getByTestId('dated-transits');
+    expect(within(table).getByText('Enters Pisces')).toBeInTheDocument();
+    expect(within(table).getByText('Enters Cancer')).toBeInTheDocument();
+    expect(within(table).queryByText(/saturn-ingress|jupiter-ingress/)).not.toBeInTheDocument();
+  });
+
+  it('shows an event code it does not know verbatim rather than hiding it', () => {
+    renderWithProviders(
+      <TransitsSection
+        section={{
+          ...transitsComplete,
+          datedTransits: [
+            {
+              graha: 'Saturn',
+              eventType: 'saturn-station',
+              sign: 'Pisces',
+              atUtc: '2025-07-13T00:00:00+00:00',
+            },
+          ],
+        }}
+        timeZoneId={TZ}
+      />,
+    );
+
+    expect(within(screen.getByTestId('dated-transits')).getByText('saturn-station')).toBeInTheDocument();
+  });
+
+  it('names Sade Sati phases instead of printing their codes', () => {
+    renderWithProviders(<TransitsSection section={transitsComplete} timeZoneId={TZ} />);
+
+    const sadeSati = screen.getByTestId('sadesati');
+    expect(within(sadeSati).getAllByText('Peak (second phase)').length).toBeGreaterThanOrEqual(1);
+    expect(within(sadeSati).getByText('Rising (first phase)')).toBeInTheDocument();
+    expect(within(sadeSati).queryByText(/^peak$|^rising$/)).not.toBeInTheDocument();
+  });
+});

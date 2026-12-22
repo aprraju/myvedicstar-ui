@@ -1,3 +1,5 @@
+// Starts the /config.json request before the rest of the app is evaluated; everything at start-up waits for it.
+import './app/config/early-config-request';
 // Configures Zod before any schema is created (CSP, no `unsafe-eval`); bundled into the Zod chunk by vite.config.ts.
 import './zod-config';
 import './styles/global.css';

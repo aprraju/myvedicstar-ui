@@ -103,7 +103,77 @@ describe('KUN-05 overview — birth details parity', () => {
 
   it('states the conventions the result was produced with', () => {
     renderWithProviders(<OverviewPage overview={overviewComplete} />);
-    expect(screen.getByText(/swisseph 2\.10\.03, Lahiri ayanamsa, Placidus houses/)).toBeInTheDocument();
+    expect(screen.getByTestId('overview-conventions')).toHaveTextContent(
+      'Calculated with Swiss Ephemeris 2.10.03, Lahiri ayanamsa, Placidus houses.',
+    );
+  });
+
+  it('shows the date of birth with its year', () => {
+    renderWithProviders(<OverviewPage overview={overviewEngineUnavailable} />);
+    expect(screen.getByText(/April 12, 1990/)).toBeInTheDocument();
+  });
+});
+
+describe('KUN-05 overview — display text', () => {
+  it('shows the year the current dasha ends, since a Mahadasha spans years', () => {
+    renderWithProviders(<OverviewPage overview={overviewComplete} />);
+    // endUtc 2039-03-14T09:22:11Z, rendered in Asia/Kolkata.
+    expect(screen.getByText(/Shani Mahadasha, until Mar 14, 2039, 0?2:52/)).toBeInTheDocument();
+  });
+
+  it('names an unavailable field once: the term labels the value, the value does not repeat the term', () => {
+    renderWithProviders(<OverviewPage overview={overviewEngineUnavailable} />);
+
+    expect(screen.getAllByText('Ascendant (Lagna)')).toHaveLength(1);
+    const term = screen.getByText('Ascendant (Lagna)');
+    expect(term.tagName).toBe('DT');
+    const value = term.nextElementSibling;
+    expect(value?.tagName).toBe('DD');
+    expect(value).toHaveTextContent(/^Not available — The calculation service did not return this/i);
+    expect(value).not.toHaveTextContent('Ascendant');
+  });
+
+  it('renders the API convention codes as readable labels, naming the ephemeris once', () => {
+    renderWithProviders(
+      <OverviewPage
+        overview={{
+          ...overviewComplete,
+          conventions: {
+            ephemerisProvider: 'analytical',
+            ephemerisVersion: 'analytical',
+            ayanamsa: 'lahiri',
+            houseSystem: 'WholeSign',
+            nodeType: 'Mean',
+            zodiac: 'Sidereal',
+          },
+        }}
+      />,
+    );
+
+    expect(screen.getByTestId('overview-conventions')).toHaveTextContent(
+      'Calculated with the analytical ephemeris, Lahiri ayanamsa, whole-sign houses.',
+    );
+  });
+
+  it('falls back to the raw code for a convention it has no label for', () => {
+    renderWithProviders(
+      <OverviewPage
+        overview={{
+          ...overviewComplete,
+          conventions: {
+            ...overviewComplete.conventions,
+            ephemerisProvider: 'jpl',
+            ephemerisVersion: 'DE440',
+            ayanamsa: 'Fagan-Bradley',
+            houseSystem: 'Porphyry',
+          },
+        }}
+      />,
+    );
+
+    expect(screen.getByTestId('overview-conventions')).toHaveTextContent(
+      'Calculated with jpl DE440, Fagan-Bradley ayanamsa, Porphyry houses.',
+    );
   });
 });
 
