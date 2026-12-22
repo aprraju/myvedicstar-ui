@@ -1,4 +1,11 @@
 import {
+  bestGoodTimesResponseSchema,
+  daySummariesResponseSchema,
+  festivalsResponseSchema,
+  goodTimesResponseSchema,
+  muhurtaActivitiesResponseSchema,
+  muhurtaNakshatrasResponseSchema,
+  panchangResponseSchema,
   savedLocationSchema,
   traditionsResponseSchema,
   userInfoSchema,
@@ -21,36 +28,114 @@ const STORAGE_KEY = 'mvs.query.session';
 const VERSION = 1;
 /** A snapshot older than this is ignored: a reload long after the tab was last used fetches everything afresh. */
 const MAX_AGE_MS = 12 * 60 * 60_000;
-/** Reference data is a few KB; anything far larger is not what this snapshot is for, so it is not written. */
-const MAX_BYTES = 256 * 1024;
+/**
+ * Storage budget (UTF-16 bytes, as browsers count them). Reference data is a few KB and always fits; page data (a
+ * Panchang month is the largest, ~0.5 MB) is dropped, largest first, when the total would exceed the budget, and no single
+ * page entry may exceed the per-entry limit. sessionStorage holds 5 MB per origin.
+ */
+const MAX_BYTES = 3 * 1024 * 1024;
+const MAX_PAGE_ENTRY_BYTES = 1.5 * 1024 * 1024;
 const WRITE_DELAY_MS = 500;
 
+type SnapshotKind = 'reference' | 'page';
+
 /**
- * The small per-account reference data every page needs before it can draw: the tradition list, the account's settings,
- * its saved locations and the login user info. Each entry is validated with the API's own schema when it is restored.
- * Birth details (Vedic profiles), Kundali results and other calculations are never written.
+ * What a reload may draw at once, before the API answers (stale-while-revalidate):
+ * - reference: the per-account data every page needs before it can draw — the tradition list, the account's settings,
+ *   its saved locations and the login user info;
+ * - page: the Panchang (month, day, Today), upcoming festivals and Good Time results the account last looked at, so a
+ *   refresh paints them immediately and refetches them in the background. Good Time searches with free "Other" text are
+ *   not written.
+ * Each entry must be scoped to the signed-in account and is validated with the API's own schema when it is restored.
+ * Birth details (Vedic profiles), Kundali results and anything derived from them are never written.
  */
-const SNAPSHOT_QUERIES: readonly { matches: (key: QueryKey, userId: string) => boolean; schema: ZodType }[] =
-  [
-    {
-      matches: (key, userId) =>
-        key[0] === 'traditions' && key[1] === 'list' && keyScope(key)?.userId === userId,
-      schema: traditionsResponseSchema,
-    },
-    { matches: (key, userId) => isAccountKey(key, 'settings', userId), schema: userSettingsSchema },
-    {
-      matches: (key, userId) => isAccountKey(key, 'saved-locations', userId),
-      schema: z.array(savedLocationSchema),
-    },
-    { matches: (key, userId) => isAccountKey(key, 'userinfo', userId), schema: userInfoSchema },
-  ];
+const SNAPSHOT_QUERIES: readonly {
+  kind: SnapshotKind;
+  matches: (key: QueryKey, userId: string) => boolean;
+  schema: ZodType;
+}[] = [
+  {
+    kind: 'reference',
+    matches: (key, userId) => key[0] === 'traditions' && key[1] === 'list' && ownedBy(key, userId),
+    schema: traditionsResponseSchema,
+  },
+  {
+    kind: 'reference',
+    matches: (key, userId) => isAccountKey(key, 'settings', userId),
+    schema: userSettingsSchema,
+  },
+  {
+    kind: 'reference',
+    matches: (key, userId) => isAccountKey(key, 'saved-locations', userId),
+    schema: z.array(savedLocationSchema),
+  },
+  {
+    kind: 'reference',
+    matches: (key, userId) => isAccountKey(key, 'userinfo', userId),
+    schema: userInfoSchema,
+  },
+  {
+    kind: 'page',
+    matches: (key, userId) =>
+      key[0] === 'panchang' &&
+      (key[1] === 'month' || key[1] === 'date' || key[1] === 'today') &&
+      ownedBy(key, userId),
+    schema: panchangResponseSchema,
+  },
+  {
+    kind: 'page',
+    matches: (key, userId) => key[0] === 'festivals' && key[1] === 'upcoming' && ownedBy(key, userId),
+    schema: festivalsResponseSchema,
+  },
+  {
+    kind: 'page',
+    matches: (key, userId) =>
+      key[0] === 'muhurta' && key[1] === 'good-times' && withoutOtherText(key[2]) && ownedBy(key, userId),
+    schema: goodTimesResponseSchema,
+  },
+  {
+    kind: 'page',
+    matches: (key, userId) =>
+      key[0] === 'muhurta' && key[1] === 'best' && withoutOtherText(key[2]) && ownedBy(key, userId),
+    schema: bestGoodTimesResponseSchema,
+  },
+  {
+    kind: 'page',
+    matches: (key, userId) =>
+      key[0] === 'muhurta' && key[1] === 'day-summaries' && key[5] === null && ownedBy(key, userId),
+    schema: daySummariesResponseSchema,
+  },
+  {
+    kind: 'page',
+    matches: (key, userId) => key[0] === 'muhurta' && key[1] === 'activities' && ownedBy(key, userId),
+    schema: muhurtaActivitiesResponseSchema,
+  },
+  {
+    kind: 'page',
+    matches: (key, userId) => key[0] === 'muhurta' && key[1] === 'nakshatras' && ownedBy(key, userId),
+    schema: muhurtaNakshatrasResponseSchema,
+  },
+];
+
+function ownedBy(key: QueryKey, userId: string): boolean {
+  return keyScope(key)?.userId === userId;
+}
+
+/** Good Time keys hold an object with `otherText`: only searches without free text are written. */
+function withoutOtherText(part: unknown): boolean {
+  return typeof part === 'object' && part !== null && 'otherText' in part && part.otherText === null;
+}
 
 function isAccountKey(key: QueryKey, name: string, userId: string): boolean {
   return key.length === 3 && key[0] === 'auth' && key[1] === name && key[2] === userId;
 }
 
+function snapshotEntry(key: QueryKey, userId: string) {
+  return SNAPSHOT_QUERIES.find((entry) => entry.matches(key, userId));
+}
+
 function snapshotSchema(key: QueryKey, userId: string): ZodType | undefined {
-  return SNAPSHOT_QUERIES.find((entry) => entry.matches(key, userId))?.schema;
+  return snapshotEntry(key, userId)?.schema;
 }
 
 interface Snapshot {
@@ -97,20 +182,16 @@ export function installSessionQuerySnapshot(
         query.state.status === 'success' && snapshotSchema(query.queryKey, userId) !== undefined,
       shouldDehydrateMutation: () => false,
     });
-    if (dehydrated.queries.length === 0) {
-      remove(storage);
-      return;
-    }
-    const snapshot: Snapshot = { v: VERSION, owner: userId, savedAt: now(), state: dehydrated };
-    const value = JSON.stringify(snapshot);
-    if (value.length * 2 > MAX_BYTES) {
+    const value = serializeWithinBudget(dehydrated, userId, now());
+    if (value === null) {
       remove(storage);
       return;
     }
     try {
       storage.setItem(STORAGE_KEY, value);
     } catch {
-      // Quota or storage disabled: the next reload simply fetches.
+      // Quota or storage disabled: drop what is stored (it is out of date now); the next reload simply fetches.
+      remove(storage);
     }
   };
   const schedule = () => {
@@ -148,6 +229,34 @@ export function installSessionQuerySnapshot(
     window.removeEventListener('pagehide', flush);
     if (timer !== undefined) clearTimeout(timer);
   };
+}
+
+/**
+ * The snapshot as stored, within the storage budget: page entries are dropped, largest first, until it fits; oversized
+ * page entries are never written. Null when nothing is left to write.
+ */
+function serializeWithinBudget(state: DehydratedState, owner: string, savedAt: number): string | null {
+  const sized = state.queries.map((query) => ({
+    query,
+    page: snapshotEntry(query.queryKey, owner)?.kind === 'page',
+    bytes: JSON.stringify(query).length * 2,
+  }));
+  let queries = sized.filter((entry) => !entry.page || entry.bytes <= MAX_PAGE_ENTRY_BYTES);
+  const byPageSize = [...queries].filter((entry) => entry.page).sort((a, b) => b.bytes - a.bytes);
+  for (;;) {
+    if (queries.length === 0) return null;
+    const snapshot: Snapshot = {
+      v: VERSION,
+      owner,
+      savedAt,
+      state: { ...state, queries: queries.map((entry) => entry.query) },
+    };
+    const value = JSON.stringify(snapshot);
+    if (value.length * 2 <= MAX_BYTES) return value;
+    const largest = byPageSize.shift();
+    if (!largest) return null;
+    queries = queries.filter((entry) => entry !== largest);
+  }
 }
 
 /** Puts valid entries back into the cache, marked stale. Returns their owner, or null when nothing was restored. */
