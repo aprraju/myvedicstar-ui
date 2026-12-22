@@ -5,6 +5,8 @@ import {
   contactResponseSchema,
   type DashaSystem,
   daySummariesResponseSchema,
+  type DivisionalChartResponse,
+  divisionalChartResponseSchema,
   festivalsResponseSchema,
   geographyOptionsSchema,
   glossaryResponseSchema,
@@ -590,6 +592,20 @@ export function createApiClient(options: ApiClientOptions) {
           operation: 'kundali.planets',
           path: path('kundaliPlanets', { profileId }),
           schema: kundaliPlanetsSchema,
+          signal: call?.signal,
+          auth: 'required',
+        }),
+      /**
+       * KUN-07: one divisional chart. `divisions` is the number of the varga (1 for the Rashi chart, 9 for Navamsa).
+       * A division the API has no rule for is a 400, never a nearest approximation. When the response's precision is
+       * not `computed` the UI draws no chart at all (see `isChartDrawable`).
+       */
+      chart: (profileId: string, divisions: number, call?: CallOptions) =>
+        transport.request<DivisionalChartResponse>({
+          operation: 'kundali.chart',
+          path: path('kundaliCharts', { profileId }),
+          query: { divisional: String(divisions) },
+          schema: divisionalChartResponseSchema,
           signal: call?.signal,
           auth: 'required',
         }),

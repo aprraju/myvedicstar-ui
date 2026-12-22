@@ -76,6 +76,9 @@ export const queryKeys = {
     /** Keyed by profile AND user, so a result is never served for somebody else's profile. */
     overview: (userId: string, profileId: string) => ['kundali', 'overview', userId, profileId] as const,
     planets: (userId: string, profileId: string) => ['kundali', 'planets', userId, profileId] as const,
+    /** KUN-07. The division is part of the key: a D9 must never be served for a D1. */
+    chart: (userId: string, profileId: string, divisions: number) =>
+      ['kundali', 'chart', userId, profileId, divisions] as const,
     /**
      * System and instant are part of the key: a timeline for one system or moment is never served for another. `at` is
      * the resolved instant the caller asked for, `null` meaning "server now", so the response's own `at` echo is what
