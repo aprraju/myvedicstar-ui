@@ -504,11 +504,17 @@ export const en = {
       },
       notDrawn: 'This chart cannot be drawn yet, because its planetary positions have not been calculated.',
       unvalidated: 'These positions come from an unverified reference and have not been validated yet.',
+      provisional:
+        'Provisional: this division cuts each sign into half-degree parts, finer than the accuracy of the positions, so a planet near a part edge may belong to the neighbouring sign. No Lagna is marked.',
+      lagna: 'Lagna',
+      lagnaMarker: 'Asc',
+      lagnaCaption: 'Lagna (ascendant) in {sign}; houses are counted from it.',
       reason: {
         'engine-unavailable': 'The calculation service did not return this chart.',
         'birth-time-unknown': 'A birth time is needed to calculate this chart.',
         'birth-time-approximate': 'The birth time is only approximate, so this chart would be imprecise.',
         'not-implemented': 'This divisional chart is not implemented yet.',
+        'provisional-divisional': 'This divisional chart is provisional.',
       },
       tableCaption: '{chart} — placements by house',
       house: 'House',

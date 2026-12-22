@@ -6,7 +6,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../../test/render';
 import { ChartStyleSwitch } from './ChartStyleSwitch';
 import { ChartView } from './ChartView';
-import { chartComputed, chartNotComputed, chartUnvalidated } from './fixtures';
+import {
+  chartComputed,
+  chartNotComputed,
+  chartProvisional,
+  chartUnvalidated,
+  chartWithLagna,
+} from './fixtures';
 
 describe('KUN-07 charts — never a placeholder', () => {
   it('renders NO svg at all when the chart was not computed', () => {
@@ -60,6 +66,52 @@ describe('KUN-07 charts — never a placeholder', () => {
     const section = screen.getByRole('region', { name: 'D9' });
     expect(section.querySelector('svg')).toBeNull();
     expect(screen.getByText(/unverified reference and have not been validated/i)).toBeInTheDocument();
+  });
+});
+
+describe('KUN-07 charts — Lagna and provisional divisions', () => {
+  it('marks the Lagna house and numbers the table from it', () => {
+    renderWithProviders(<ChartView response={chartWithLagna} style="north-indian" title="D1" />);
+    const svg = screen.getByTestId('chart-svg-north-indian');
+    const lagna = svg.querySelectorAll('[data-lagna="true"]');
+    expect(lagna).toHaveLength(1);
+    expect(lagna[0]!.getAttribute('data-sign')).toBe('Leo');
+    expect(screen.getByTestId('chart-lagna')).toHaveTextContent('Lagna (ascendant) in Leo');
+    const rows = screen.getAllByRole('row');
+    // Header, then bhava 1 = Leo (marked as the Lagna), then Virgo.
+    expect(rows[1]).toHaveTextContent('1Leo (Lagna)');
+    expect(rows[2]).toHaveTextContent('2Virgo');
+  });
+
+  it('marks the Lagna in the sign-fixed styles too', () => {
+    for (const style of ['south-indian', 'east-indian'] as const) {
+      const { unmount } = renderWithProviders(
+        <ChartView response={chartWithLagna} style={style} title="D1" />,
+      );
+      const lagna = screen.getByTestId(`chart-svg-${style}`).querySelectorAll('[data-lagna="true"]');
+      expect(lagna).toHaveLength(1);
+      expect(lagna[0]!.getAttribute('data-sign')).toBe('Leo');
+      unmount();
+    }
+  });
+
+  it('draws a provisional D60 with its caveat and no Lagna', () => {
+    renderWithProviders(<ChartView response={chartProvisional} style="north-indian" title="D60" />);
+    const svg = screen.getByTestId('chart-svg-north-indian');
+    expect(svg.querySelectorAll('[data-lagna="true"]')).toHaveLength(0);
+    expect(screen.getByTestId('chart-provisional')).toHaveTextContent(/Provisional/);
+    expect(screen.queryByTestId('chart-lagna')).not.toBeInTheDocument();
+  });
+
+  it('still refuses an approximate chart that is not a provisional division', () => {
+    renderWithProviders(
+      <ChartView
+        response={{ ...chartProvisional, precision: { status: 'approximate', reason: 'engine-unavailable' } }}
+        style="north-indian"
+        title="D60"
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'D60' }).querySelector('svg')).toBeNull();
   });
 });
 

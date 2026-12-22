@@ -7,13 +7,20 @@ import type { ChartHouse, ChartStyle } from '@myvedicstar/contracts';
  * fact: there is no per-style data, only per-style coordinates. That is also why switching style needs no engine call
  * and no refetch - it is a re-render of the same numbers.
  *
- * Each style returns one cell per house with its polygon points and the label anchor point, so the renderer stays
- * dumb and the geometry stays testable without a DOM.
+ * The payload's houses are signs in zodiac order from Aries. The styles differ in what is fixed on the paper:
+ * - North Indian fixes the BHAVAS: house 1 (the Lagna) is always the top centre diamond, houses run anticlockwise, and
+ *   the signs rotate through them. Without a Lagna the chart starts from Aries and numbers no bhavas.
+ * - South Indian fixes the SIGNS: Pisces top-left, then Aries..Aquarius clockwise; the Lagna is marked where it falls.
+ * - East Indian fixes the SIGNS too: Aries top centre, then anticlockwise with each corner split diagonally into two
+ *   signs; the Lagna is marked where it falls.
  */
 
-/** The fixed house order differs between styles, which is the whole reason they need separate layouts. */
+/** One drawable region of a chart style. */
 export interface ChartCell {
-  /** 1-based house number this cell represents. */
+  /**
+   * The fixed slot this cell represents, 1..12. North Indian: the bhava (1 = top centre). South and East Indian: the
+   * sign (1 = Aries), because those styles fix signs to the paper.
+   */
   house: number;
   /** SVG polygon points, already in the 0..100 viewBox space. */
   points: string;
@@ -23,37 +30,100 @@ export interface ChartCell {
 }
 
 const SIZE = 100;
+const M = SIZE / 2;
+const Q = SIZE / 4;
 
-/** North Indian: a square with both diagonals and a rotated inner diamond. Houses are fixed, the LAGNA rotates. */
+function centroid(points: [number, number][]): { x: number; y: number } {
+  const x = points.reduce((sum, [px]) => sum + px, 0) / points.length;
+  const y = points.reduce((sum, [, py]) => sum + py, 0) / points.length;
+  return { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 };
+}
+
+function polygon(house: number, points: [number, number][], anchor?: { x: number; y: number }): ChartCell {
+  const { x, y } = anchor ?? centroid(points);
+  return { house, points: points.map(([px, py]) => `${px},${py}`).join(' '), x, y };
+}
+
+/**
+ * North Indian: a square, both diagonals, and the diamond joining the side midpoints. The four inner diamonds are the
+ * kendras (1, 4, 7, 10); the eight triangles are the rest. House 1 is the top diamond and houses run anticlockwise.
+ */
 function northIndianCells(): ChartCell[] {
-  const m = SIZE / 2;
-  const q = SIZE / 4;
+  const S = SIZE;
+  const diamond = (house: number, pts: [number, number][]) => polygon(house, pts, centroid(pts));
   return [
-    { house: 1, points: `0,${q} ${q},0 ${m},${q} ${q},${m}`, x: q, y: q },
-    { house: 2, points: `${q},0 ${m},0 ${m},${q} ${q},${m}`, x: q + q / 2, y: q / 2 },
-    { house: 3, points: `${m},0 ${SIZE},${q} ${SIZE},${m} ${m},${q}`, x: SIZE - q / 2, y: q / 2 },
-    { house: 4, points: `${SIZE},${q} ${SIZE},${SIZE - q} ${SIZE - q},${SIZE} ${m},${m}`, x: SIZE - q, y: m },
-    {
-      house: 5,
-      points: `${SIZE - q},${SIZE} ${m},${SIZE} ${m},${SIZE - q} ${SIZE - q},${m}`,
-      x: SIZE - q,
-      y: SIZE - q / 2,
-    },
-    { house: 6, points: `${q},${SIZE} 0,${SIZE - q} 0,${m} ${q},${SIZE - q}`, x: q - q / 2, y: SIZE - q / 2 },
-    { house: 7, points: `0,${q} 0,${SIZE - q} ${q},${SIZE - q} ${q},${q}`, x: q / 2, y: m },
-    { house: 8, points: `0,${q} ${q},${q} ${q},${SIZE - q} 0,${SIZE - q}`, x: q / 2, y: SIZE - q },
-    { house: 9, points: `0,${q} ${m},${m} ${SIZE},${q} ${q},${q}`, x: q / 2, y: q },
-    { house: 10, points: `${m},0 ${SIZE},${q} ${SIZE - q},${q} ${m},${m}`, x: m, y: q / 2 },
-    { house: 11, points: `${m},${m} ${SIZE},${q} ${SIZE},${SIZE - q} ${m},${SIZE}`, x: SIZE - q, y: m },
-    { house: 12, points: `${m},${m} ${m},${SIZE} ${q},${SIZE} ${SIZE - q},${q}`, x: q, y: m },
+    diamond(1, [
+      [M, 0],
+      [S - Q, Q],
+      [M, M],
+      [Q, Q],
+    ]),
+    polygon(2, [
+      [0, 0],
+      [M, 0],
+      [Q, Q],
+    ]),
+    polygon(3, [
+      [0, 0],
+      [Q, Q],
+      [0, M],
+    ]),
+    diamond(4, [
+      [0, M],
+      [Q, Q],
+      [M, M],
+      [Q, S - Q],
+    ]),
+    polygon(5, [
+      [0, M],
+      [Q, S - Q],
+      [0, S],
+    ]),
+    polygon(6, [
+      [0, S],
+      [Q, S - Q],
+      [M, S],
+    ]),
+    diamond(7, [
+      [M, S],
+      [Q, S - Q],
+      [M, M],
+      [S - Q, S - Q],
+    ]),
+    polygon(8, [
+      [M, S],
+      [S - Q, S - Q],
+      [S, S],
+    ]),
+    polygon(9, [
+      [S, S],
+      [S - Q, S - Q],
+      [S, M],
+    ]),
+    diamond(10, [
+      [S, M],
+      [S - Q, S - Q],
+      [M, M],
+      [S - Q, Q],
+    ]),
+    polygon(11, [
+      [S, M],
+      [S - Q, Q],
+      [S, 0],
+    ]),
+    polygon(12, [
+      [S, 0],
+      [S - Q, Q],
+      [M, 0],
+    ]),
   ];
 }
 
-/** South Indian: a fixed 4x4 ring, houses fixed to signs, so only the sign labels move. */
+/** South Indian: a fixed 4x4 ring of twelve squares. Pisces top-left, then the signs run clockwise from Aries. */
 function southIndianCells(): ChartCell[] {
   const s = SIZE / 4;
-  // Clockwise from the top-left inner cell.
-  const order: [number, number][] = [
+  // Clockwise from the top-left cell, which holds Pisces.
+  const ring: [number, number][] = [
     [0, 0],
     [1, 0],
     [2, 0],
@@ -67,67 +137,137 @@ function southIndianCells(): ChartCell[] {
     [0, 2],
     [0, 1],
   ];
-  return order.map(([col, row], index) => ({
-    house: index + 1,
-    points: `${col * s},${row * s} ${(col + 1) * s},${row * s} ${(col + 1) * s},${(row + 1) * s} ${col * s},${(row + 1) * s}`,
-    x: col * s + s / 2,
-    y: row * s + s / 2,
-  }));
-}
-
-/** East Indian: a square of nine cells plus four corner triangles; houses run anticlockwise. */
-function eastIndianCells(): ChartCell[] {
-  const t = SIZE / 3;
-  const cells: ChartCell[] = [];
-  const ring: [number, number][] = [
-    [1, 0],
-    [2, 0],
-    [2, 1],
-    [2, 2],
-    [1, 2],
-    [0, 2],
-    [0, 1],
-    [0, 0],
-  ];
-  ring.forEach(([col, row], index) => {
-    cells.push({
-      house: index + 1,
-      points: `${col * t},${row * t} ${(col + 1) * t},${row * t} ${(col + 1) * t},${(row + 1) * t} ${col * t},${(row + 1) * t}`,
-      x: col * t + t / 2,
-      y: row * t + t / 2,
-    });
-  });
-  // Four corner triangles carry the remaining houses.
-  const corners: [string, number, number, number][] = [
-    [`0,0 ${t},${t} 0,${t}`, 9, t / 3, t / 2],
-    [`${SIZE},0 ${SIZE},${t} ${SIZE - t},${t}`, 10, SIZE - t / 3, t / 2],
-    [`${SIZE},${SIZE} ${SIZE - t},${SIZE - t} ${SIZE - t},${SIZE}`, 11, SIZE - t / 3, SIZE - t / 2],
-    [`0,${SIZE} 0,${SIZE - t} ${t},${SIZE - t}`, 12, t / 3, SIZE - t / 2],
-  ];
-  for (const [points, house, x, y] of corners) cells.push({ house, points, x, y });
-  return cells;
+  return ring.map(([col, row], position) =>
+    polygon(((position + 11) % 12) + 1, [
+      [col * s, row * s],
+      [(col + 1) * s, row * s],
+      [(col + 1) * s, (row + 1) * s],
+      [col * s, (row + 1) * s],
+    ]),
+  );
 }
 
 /**
- * Returns the cells for a style, paired with the caller's houses in house order.
- *
- * Both the north and east layouts are drawn with house 1 fixed at the top-left and the LAGNA sign rotating through
- * the labels; south Indian fixes signs to cells instead. In every case the data is the same array.
+ * East Indian: a 3x3 grid with an empty centre. Aries is the top centre square; the signs run anticlockwise, the four
+ * side squares hold the cardinal signs and each corner square is cut by its diagonal (outer corner to inner corner)
+ * into the two signs on either side.
  */
+function eastIndianCells(): ChartCell[] {
+  const t = Math.round((SIZE / 3) * 100) / 100;
+  const u = SIZE - t;
+  const S = SIZE;
+  const square = (sign: number, col: number, row: number): ChartCell =>
+    polygon(sign, [
+      [col === 0 ? 0 : col === 1 ? t : u, row === 0 ? 0 : row === 1 ? t : u],
+      [col === 0 ? t : col === 1 ? u : S, row === 0 ? 0 : row === 1 ? t : u],
+      [col === 0 ? t : col === 1 ? u : S, row === 0 ? t : row === 1 ? u : S],
+      [col === 0 ? 0 : col === 1 ? t : u, row === 0 ? t : row === 1 ? u : S],
+    ]);
+  return [
+    square(1, 1, 0), // Aries
+    polygon(2, [
+      [0, 0],
+      [t, 0],
+      [t, t],
+    ]), // Taurus: top-left, upper triangle
+    polygon(3, [
+      [0, 0],
+      [t, t],
+      [0, t],
+    ]), // Gemini: top-left, lower triangle
+    square(4, 0, 1), // Cancer
+    polygon(5, [
+      [0, u],
+      [t, u],
+      [0, S],
+    ]), // Leo: bottom-left, upper triangle
+    polygon(6, [
+      [t, u],
+      [t, S],
+      [0, S],
+    ]), // Virgo: bottom-left, lower triangle
+    square(7, 1, 2), // Libra
+    polygon(8, [
+      [u, u],
+      [u, S],
+      [S, S],
+    ]), // Scorpio: bottom-right, lower triangle
+    polygon(9, [
+      [u, u],
+      [S, u],
+      [S, S],
+    ]), // Sagittarius: bottom-right, upper triangle
+    square(10, 2, 1), // Capricorn
+    polygon(11, [
+      [u, t],
+      [S, t],
+      [S, 0],
+    ]), // Aquarius: top-right, lower triangle
+    polygon(12, [
+      [u, 0],
+      [S, 0],
+      [u, t],
+    ]), // Pisces: top-right, upper triangle
+  ];
+}
+
+/** The cells for a style. */
 export function layoutFor(style: ChartStyle): ChartCell[] {
   if (style === 'south-indian') return southIndianCells();
   if (style === 'east-indian') return eastIndianCells();
   return northIndianCells();
 }
 
-/** Pairs each cell with its house data, so a cell never renders a house the payload did not supply. */
+/** The index (0 = Aries) of the Lagna's sign in `houses`, or null when the payload carries no usable Lagna. */
+function lagnaIndex(houses: readonly ChartHouse[], ascendantSign: string | undefined): number | null {
+  if (!ascendantSign) return null;
+  const index = houses.findIndex((house) => house.sign === ascendantSign);
+  return index >= 0 ? index : null;
+}
+
+/** The bhava (1..12) of the sign at `signIndex`, counted from the Lagna; null when there is no Lagna. */
+function bhavaOf(signIndex: number, lagna: number | null): number | null {
+  return lagna === null ? null : ((signIndex - lagna + 12) % 12) + 1;
+}
+
+export interface PlacedCell {
+  cell: ChartCell;
+  house: ChartHouse;
+  /** The bhava this sign is, counted from the Lagna; null when the payload has no Lagna. */
+  bhava: number | null;
+  isLagna: boolean;
+}
+
+/**
+ * Pairs each cell with its sign's data, so a cell never renders a house the payload did not supply. North Indian
+ * rotates the signs so the Lagna sits in house 1; South and East Indian keep signs in place and mark the Lagna.
+ */
 export function cellsWithHouses(
   style: ChartStyle,
   houses: readonly ChartHouse[],
-): { cell: ChartCell; house: ChartHouse }[] {
-  const cells = layoutFor(style);
-  return cells.flatMap((cell) => {
-    const house = houses[cell.house - 1];
-    return house ? [{ cell, house }] : [];
+  ascendantSign?: string,
+): PlacedCell[] {
+  const lagna = lagnaIndex(houses, ascendantSign);
+  return layoutFor(style).flatMap((cell) => {
+    const signIndex = style === 'north-indian' ? ((lagna ?? 0) + cell.house - 1) % 12 : cell.house - 1;
+    const house = houses[signIndex];
+    if (!house) return [];
+    return [
+      { cell, house, bhava: bhavaOf(signIndex, lagna), isLagna: lagna !== null && signIndex === lagna },
+    ];
+  });
+}
+
+/** The houses in reading order: from the Lagna when there is one (bhava 1 first), else in zodiac order. */
+export function housesFromLagna(
+  houses: readonly ChartHouse[],
+  ascendantSign?: string,
+): { house: ChartHouse; bhava: number | null; number: number }[] {
+  const lagna = lagnaIndex(houses, ascendantSign);
+  const start = lagna ?? 0;
+  return houses.flatMap((_, offset) => {
+    const signIndex = (start + offset) % houses.length;
+    const house = houses[signIndex];
+    return house ? [{ house, bhava: bhavaOf(signIndex, lagna), number: offset + 1 }] : [];
   });
 }
