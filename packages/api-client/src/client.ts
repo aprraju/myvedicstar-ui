@@ -13,6 +13,7 @@ import {
   goodTimeExplanationResponseSchema,
   goodTimesResponseSchema,
   type InterpretationDomain,
+  type KarakaScheme,
   type KundaliAlerts,
   kundaliAlertsSchema,
   type KundaliAlertSubscriptionRequest,
@@ -20,16 +21,26 @@ import {
   kundaliAshtakavargaSchema,
   type KundaliAshtakootaComparison,
   kundaliAshtakootaComparisonSchema,
+  type KundaliAvakhada,
+  kundaliAvakhadaSchema,
+  type KundaliAvasthas,
+  kundaliAvasthasSchema,
   type KundaliBala,
   kundaliBalaSchema,
+  type KundaliBasicDetails,
+  kundaliBasicDetailsSchema,
   type KundaliBhavas,
   kundaliBhavasSchema,
   type KundaliCapabilities,
   kundaliCapabilitiesSchema,
   type KundaliDashaTimeline,
   kundaliDashaTimelineSchema,
+  type KundaliFriendship,
+  kundaliFriendshipSchema,
   type KundaliInterpretations,
   kundaliInterpretationsSchema,
+  type KundaliKarakas,
+  kundaliKarakasSchema,
   type KundaliKp,
   type KundaliKpRulingPlanets,
   kundaliKpRulingPlanetsSchema,
@@ -780,6 +791,52 @@ export function createApiClient(options: ApiClientOptions) {
           operation: 'kundali.remedies',
           path: path('kundaliRemedies', { profileId }),
           schema: kundaliRemediesSectionSchema,
+          signal: call?.signal,
+          auth: 'required',
+        }),
+      /** Birth data, the Panchang at birth and the astronomical constants. */
+      basicDetails: (profileId: string, call?: CallOptions) =>
+        transport.request<KundaliBasicDetails>({
+          operation: 'kundali.basicDetails',
+          path: path('kundaliBasicDetails', { profileId }),
+          schema: kundaliBasicDetailsSchema,
+          signal: call?.signal,
+          auth: 'required',
+        }),
+      /** The Avakhada chakra. Attributes with no cited source arrive in `unsupported`, never as blank cells. */
+      avakhada: (profileId: string, call?: CallOptions) =>
+        transport.request<KundaliAvakhada>({
+          operation: 'kundali.avakhada',
+          path: path('kundaliAvakhada', { profileId }),
+          schema: kundaliAvakhadaSchema,
+          signal: call?.signal,
+          auth: 'required',
+        }),
+      /** Natural, temporal and five-fold friendship among the seven grahas. */
+      friendship: (profileId: string, call?: CallOptions) =>
+        transport.request<KundaliFriendship>({
+          operation: 'kundali.friendship',
+          path: path('kundaliFriendship', { profileId }),
+          schema: kundaliFriendshipSchema,
+          signal: call?.signal,
+          auth: 'required',
+        }),
+      /** Jaimini Chara karakas under a scheme, and the Sthira karakas. */
+      karakas: (profileId: string, scheme: KarakaScheme, call?: CallOptions) =>
+        transport.request<KundaliKarakas>({
+          operation: 'kundali.karakas',
+          path: path('kundaliKarakas', { profileId }),
+          query: { scheme },
+          schema: kundaliKarakasSchema,
+          signal: call?.signal,
+          auth: 'required',
+        }),
+      /** Baladi, Jagradadi and Deeptadi avasthas of the seven grahas. */
+      avasthas: (profileId: string, call?: CallOptions) =>
+        transport.request<KundaliAvasthas>({
+          operation: 'kundali.avasthas',
+          path: path('kundaliAvasthas', { profileId }),
+          schema: kundaliAvasthasSchema,
           signal: call?.signal,
           auth: 'required',
         }),
