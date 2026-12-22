@@ -4,11 +4,10 @@ import { unsupportedReasonSchema } from './kundali-overview';
 import { assessmentAvailabilitySchema } from './kundali-yogas';
 
 /**
- * KUN-14 Varshaphal (annual chart) surface contract — the capability-gap half, ui#123.
+ * KUN-14 Varshaphal (annual chart) surface contract (ui#123, api#210).
  *
- * The engine has no Varshaphal: api#30 / KUN-20 is closed and never covered it, and the endpoint that exists returns
- * "annual chart facts" as a shape with no specified contents. Rendering that would mean inventing the values behind it,
- * which the client is forbidden to do. So this module defines exactly two things and nothing else:
+ * The engine computes the solar-return instant and the annual graha positions; the client never derives any of them.
+ * This module defines exactly two things and nothing else:
  *
  *  1. a response shape that carries EITHER an annual chart with real, engine-produced values, OR an explicit
  *     capability gap with a reason code — never both, never neither;
@@ -47,24 +46,40 @@ export const varshaphalWithheldValueSchema = z
   .strict();
 export type VarshaphalWithheldValue = z.infer<typeof varshaphalWithheldValueSchema>;
 
+/** The engine path under which a withheld annual ascendant is reported. */
+export const VARSHAPHAL_ASCENDANT_PATH = 'varshaphal/annual/ascendant';
+
 /**
- * The annual chart as the engine would produce it.
+ * The annual chart as the engine produces it.
  *
- * Every field is required and non-empty: a chart with no ascendant is not a chart, and `annualYear` is the only thing
- * that makes an annual chart annual. `revision` is required so this section is `freshnessOf`-comparable with every other
- * Kundali section instead of being the one payload that cannot be told stale.
+ * `annualYear` is the only thing that makes an annual chart annual, and `revision` is required so this section is
+ * `freshnessOf`-comparable with every other Kundali section instead of being the one payload that cannot be told stale.
+ *
+ * The annual ascendant is present only when the engine publishes one. The natal ascendant is withheld as
+ * `unvalidated-reference` until it has an independent reference, and the annual ascendant inherits that rule, so a chart
+ * may omit it - but only by naming it in `withheld` with a reason. A chart that simply lacks an ascendant, with nothing
+ * saying why, still fails to parse: a silent absence would read as an omission rather than as a fact about the engine.
  */
 export const varshaphalChartSchema = z
   .object({
-    /** The Hindu solar year this chart belongs to, as the engine computes it. */
+    /** The Varsha (solar-return) year this chart belongs to, as the engine computes it. */
     annualYear: z.number().int(),
-    /** Annual ascendant, engine notation. */
-    annualAscendant: z.string().min(1),
+    /** Annual ascendant, engine notation. Absent only when withheld under `VARSHAPHAL_ASCENDANT_PATH`. */
+    annualAscendant: z.string().min(1).optional(),
     values: z.array(varshaphalValueSchema).min(1),
     withheld: z.array(varshaphalWithheldValueSchema),
     revision: z.string().min(1),
   })
-  .strict();
+  .strict()
+  .refine(
+    (chart) =>
+      chart.annualAscendant !== undefined ||
+      chart.withheld.some((entry) => entry.path === VARSHAPHAL_ASCENDANT_PATH),
+    {
+      message: `annualAscendant is required unless it is withheld under ${VARSHAPHAL_ASCENDANT_PATH}`,
+      path: ['annualAscendant'],
+    },
+  );
 export type VarshaphalChart = z.infer<typeof varshaphalChartSchema>;
 
 /**

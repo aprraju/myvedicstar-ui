@@ -132,5 +132,36 @@ describe('Varshaphal — the gap is rendered as a gap, never as an empty or inve
     expect(within(varshaphalRegion()).getByText("Simha 4°02'")).toBeInTheDocument();
     // A withheld annual value is stated, not omitted: the row exists with its reason code.
     expect(within(varshaphalRegion()).getByText(/varshaphal\/annual\/lagna-minute/)).toBeInTheDocument();
+    // Known engine paths read as labels; the value next to them is still the engine's own notation.
+    expect(
+      within(varshaphalRegion()).getByRole('rowheader', { name: 'Sun at the return' }),
+    ).toBeInTheDocument();
+    expect(within(varshaphalRegion()).getByText(/Annual ascendant: Mesha 11°24'/)).toBeInTheDocument();
+  });
+
+  it('draws the chart with the annual ascendant withheld by name, and says why', async () => {
+    stubOtherSections();
+    server.use(
+      http.get(api('/kundali/:profileId/sections/varshaphal'), () =>
+        HttpResponse.json({
+          availability: 'computed',
+          chart: {
+            annualYear: 2026,
+            values: [{ path: 'varshaphal/annual/sun', value: "Simha 4°02'" }],
+            withheld: [{ path: 'varshaphal/annual/ascendant', reason: 'unvalidated-reference' }],
+            revision: '3',
+          },
+        }),
+      ),
+    );
+    renderWithProviders(<KundaliSections profileId={PROFILE_ID} timeZoneId="Asia/Kolkata" />, {
+      auth: signedIn(),
+    });
+
+    await waitFor(() => expect(within(varshaphalRegion()).getByRole('table')).toBeInTheDocument());
+    expect(within(varshaphalRegion()).queryByText(/Annual ascendant:/)).not.toBeInTheDocument();
+    expect(
+      within(varshaphalRegion()).getByRole('list', { name: 'Values the calculation did not provide' }),
+    ).toHaveTextContent(/Annual ascendant was not provided/);
   });
 });

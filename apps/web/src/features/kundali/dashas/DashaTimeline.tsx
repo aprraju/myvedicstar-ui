@@ -94,8 +94,8 @@ function PeriodRow({
             <span className={styles.level}>{labelText}</span>
             <span className={styles.range}>
               {t('kundali.dashas.periodRange', {
-                start: format.dateTime(period.startUtc, timeZone),
-                end: format.dateTime(period.endUtc, timeZone),
+                start: format.dateTimeWithYear(period.startUtc, timeZone),
+                end: format.dateTimeWithYear(period.endUtc, timeZone),
               })}
             </span>
             <span className="visually-hidden">
@@ -108,8 +108,8 @@ function PeriodRow({
             <span className={styles.level}>{labelText}</span>
             <span className={styles.range}>
               {t('kundali.dashas.periodRange', {
-                start: format.dateTime(period.startUtc, timeZone),
-                end: format.dateTime(period.endUtc, timeZone),
+                start: format.dateTimeWithYear(period.startUtc, timeZone),
+                end: format.dateTimeWithYear(period.endUtc, timeZone),
               })}
             </span>
           </div>
@@ -164,7 +164,7 @@ export function DashaTimeline({
         {timeline.at !== undefined && (
           <>
             {' · '}
-            {t('kundali.dashas.nowLabel', { at: format.dateTime(timeline.at, timeZone) })}
+            {t('kundali.dashas.nowLabel', { at: format.dateTimeWithYear(timeline.at, timeZone) })}
           </>
         )}
       </p>
@@ -183,8 +183,8 @@ export function DashaTimeline({
                 </span>{' '}
                 <span className={styles.range}>
                   {t('kundali.dashas.periodRange', {
-                    start: format.dateTime(period.startUtc, timeZone),
-                    end: format.dateTime(period.endUtc, timeZone),
+                    start: format.dateTimeWithYear(period.startUtc, timeZone),
+                    end: format.dateTimeWithYear(period.endUtc, timeZone),
                   })}
                 </span>
               </li>

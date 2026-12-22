@@ -33,6 +33,16 @@ export function useFormatters() {
         }).format(new Date(instant)) +
         ', ' +
         formatTime(instant, { timeZone, locale }),
+      /** `Oct 5, 2041, 3:37 PM` in the given zone — for periods that span years (dashas), where the year is the point. */
+      dateTimeWithYear: (instant: string, timeZone: string) =>
+        new Intl.DateTimeFormat(locale, {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          timeZone,
+        }).format(new Date(instant)) +
+        ', ' +
+        formatTime(instant, { timeZone, locale }),
     }),
     [locale, t],
   );

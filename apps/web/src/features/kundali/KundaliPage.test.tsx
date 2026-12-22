@@ -8,7 +8,6 @@ import { createInMemoryAuthClient } from '../../shared/auth';
 import { TEST_API_BASE_URL } from '../../test/msw/handlers';
 import { server } from '../../test/msw/server';
 import { renderRoute } from '../../test/render';
-import { COMPARE_FIRST_PARAM, COMPARE_SECOND_PARAM } from './KundaliPage';
 
 const api = (path: string) => `${TEST_API_BASE_URL}/api/v1${path}`;
 
@@ -34,62 +33,21 @@ const FOREIGN_ID = '99999999-9999-4999-8999-999999999999';
 const renderKundali = (url = '/kundali') => renderRoute(url, { auth: signedIn() });
 
 /**
- * KUN-15 compare surface. Kept in this file because the picker's visibility is a property of the PAGE — it renders only
- * once the owned list resolved — not of the picker component, which is tested on its own in compare/CompareProfiles.test.tsx.
+ * The Ashtakoota comparison is withdrawn from the page for now (owner decision 2026-12-22). An old link that still
+ * carries the pair must not bring the picker back.
  */
-describe('KundaliPage — Ashtakoota compare surface (KUN-15)', () => {
-  it('offers the picker only once the owned list has resolved', async () => {
-    server.use(http.get(api('/vedic-profiles'), () => new Promise(() => undefined)));
-    renderKundali();
-
-    // While loading there is no owned list to pick from, so the picker must not be reachable — offering ids before the
-    // response lands would mean offering ids that may not be owned.
-    expect(await screen.findByText('Loading profiles…')).toBeInTheDocument();
-    expect(screen.queryByTestId('compare-picker')).not.toBeInTheDocument();
-  });
-
-  it('offers the picker for an owned list, and states that the comparison is unavailable rather than inventing one', async () => {
+describe('KundaliPage — profile comparison withdrawn', () => {
+  it('renders no comparison picker, even for a link that names two owned profiles', async () => {
     server.use(
       http.get(api('/vedic-profiles'), () =>
         HttpResponse.json([summary(), summary({ id: SECOND_ID, name: 'Ravi', relationship: 'Son' })]),
       ),
     );
-    // The capability boundary is stubbed explicitly: this test is about what the page does with a RESOLVED boundary that
-    // does not claim the comparison, so the content is stated here rather than inherited from a default handler.
-    server.use(
-      http.get(api('/kundali/capabilities'), () =>
-        HttpResponse.json({
-          supportedDivisionalCharts: [1, 9],
-          provisionalDivisionalCharts: [],
-          supportedShadbalaComponents: ['Sthana'],
-          unsupportedShadbalaComponents: [],
-          lunarNodeConvention: 'MeanNode',
-          ascendantConvention: 'GeocentricTrueSidereal',
-          minimumSupportedBirthDate: '1800-01-01',
-          maximumSupportedBirthDate: '2200-12-31',
-          supportsAshtakootaComparison: false,
-          ashtakootaComparisonIndeterminateReasons: [],
-          unsupportedCapabilities: [],
-        }),
-      ),
-    );
-    renderKundali(`/kundali?${COMPARE_FIRST_PARAM}=${summary().id}&${COMPARE_SECOND_PARAM}=${SECOND_ID}`);
+    renderKundali(`/kundali?compare=${summary().id}&against=${SECOND_ID}`);
 
-    expect(await screen.findByTestId('compare-picker')).toBeInTheDocument();
-    // A ready pair, so the body renders — and because KUN-20 does not declare the capability, it renders the GAP state
-    // with no score and no table. This is the page-level view of the same falsifier the body test asserts.
-    expect(await screen.findByTestId('compare-not-supported')).toBeInTheDocument();
-    expect(screen.queryByTestId('comparison-table')).not.toBeInTheDocument();
-  });
-
-  it('never shows a comparison for an id the caller does not own', async () => {
-    server.use(
-      http.get(api('/vedic-profiles'), () => HttpResponse.json([summary(), summary({ id: SECOND_ID })])),
-    );
-    renderKundali(`/kundali?${COMPARE_FIRST_PARAM}=${FOREIGN_ID}&${COMPARE_SECOND_PARAM}=${SECOND_ID}`);
-
-    expect(await screen.findByTestId('compare-picker-status')).toHaveTextContent(/no comparison is shown/i);
-    expect(screen.queryByTestId('compare-contract-unavailable')).not.toBeInTheDocument();
+    expect(await screen.findByRole('combobox', { name: /astro profile/i })).toBeInTheDocument();
+    expect(screen.queryByTestId('compare-picker')).not.toBeInTheDocument();
+    expect(screen.queryByText(/compare two astro profiles/i)).not.toBeInTheDocument();
   });
 });
 

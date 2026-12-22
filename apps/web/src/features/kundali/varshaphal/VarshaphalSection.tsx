@@ -3,13 +3,14 @@ import { useId } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { reasonKey } from '../reasonText';
+import { varshaphalPathLabel } from './pathLabels';
 import styles from './VarshaphalSection.module.css';
 
 /**
- * KUN-14 Varshaphal — the honest shell (ui#123).
+ * KUN-14 Varshaphal (ui#123, api#210).
  *
- * The engine has no Varshaphal, so the day-one render is a capability-gap statement with the server's reason code. The
- * design constraint is negative and absolute: **this component must never draw an annual chart it was not given.** So it
+ * Renders the annual chart the engine computed, or the server's capability gap with its reason code. The design
+ * constraint is negative and absolute: **this component must never draw an annual chart it was not given.** So it
  * takes the resolved `VarshaphalState`, not a raw payload, and the chart branch is the only place a chart is read — a
  * component that cannot reach a value cannot print one.
  *
@@ -38,6 +39,11 @@ export function VarshaphalSection({
           {title}
         </h2>
         <p className={styles.summary}>{t('kundali.varshaphal.annualYear', { year: chart.annualYear })}</p>
+        {chart.annualAscendant !== undefined && (
+          <p className={styles.summary}>
+            {t('kundali.varshaphal.ascendant', { value: chart.annualAscendant })}
+          </p>
+        )}
         <table className={styles.table}>
           <caption className={styles.caption}>{t('kundali.varshaphal.caption')}</caption>
           <thead>
@@ -49,7 +55,7 @@ export function VarshaphalSection({
           <tbody>
             {chart.values.map((entry) => (
               <tr key={entry.path}>
-                <th scope="row">{entry.path}</th>
+                <th scope="row">{varshaphalPathLabel(entry.path, t)}</th>
                 <td>{entry.value}</td>
               </tr>
             ))}
@@ -60,7 +66,7 @@ export function VarshaphalSection({
             {chart.withheld.map((entry) => (
               <li key={entry.path}>
                 {t('kundali.varshaphal.withheld.item', {
-                  path: entry.path,
+                  path: varshaphalPathLabel(entry.path, t),
                   reason: t(reasonKey(entry.reason)),
                 })}
               </li>
