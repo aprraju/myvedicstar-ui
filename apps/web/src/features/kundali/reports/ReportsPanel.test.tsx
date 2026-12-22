@@ -4,6 +4,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { renderWithProviders } from '../../../test/render';
+import styles from '../Kundali.module.css';
 import { ReportsPanel } from './ReportsPanel';
 
 /**
@@ -142,6 +143,32 @@ describe('KUN-17 reports — no success state before the mutation succeeds', () 
       .getByRole('button', { name: /download this report/i })
       .click();
     await waitFor(() => expect(downloaded).toEqual([REPORT_ID]));
+  });
+
+  it('draws a ready report as a result, not in the caution style used for failures', async () => {
+    // Production regression: "The report is ready." was framed like a warning.
+    renderPanel({ createReport: async () => readyReport() });
+    screen.getByRole('button', { name: /generate report/i }).click();
+
+    const result = await screen.findByTestId('report-result');
+    expect(result.className.split(' ')).toContain(styles.reportResult);
+    expect(result.className.split(' ')).not.toContain(styles.unavailable);
+  });
+
+  it('keeps the caution style for a failed report', async () => {
+    renderPanel({
+      createReport: async () =>
+        readyReport({
+          status: 'failed',
+          downloadUrl: null,
+          downloadExpiresAtUtc: null,
+          failures: [{ section: '', code: 'generation-failed', detail: null }],
+        }),
+    });
+    screen.getByRole('button', { name: /generate report/i }).click();
+
+    const result = await screen.findByTestId('report-result');
+    expect(result.className.split(' ')).toContain(styles.unavailable);
   });
 
   it('says the download failed, and keeps the control, when the PDF cannot be fetched', async () => {

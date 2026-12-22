@@ -161,7 +161,16 @@ export function ReportsPanel({
       ) : null}
 
       {report && isReportSettled(report.status) ? (
-        <section className={styles.unavailable} aria-labelledby={`${headingId}-result`}>
+        <section
+          // A ready report is a result, not a caution: only a failed or stale one is drawn in the caution style.
+          className={
+            report.status === 'ready' && freshness?.kind !== 'stale'
+              ? styles.reportResult
+              : styles.unavailable
+          }
+          data-testid="report-result"
+          aria-labelledby={`${headingId}-result`}
+        >
           <h3 className={styles.unavailableTitle} id={`${headingId}-result`}>
             {t(`kundali.reports.status.${report.status}`)}
           </h3>
