@@ -90,6 +90,10 @@ export const defaultApiEndpoints = {
   kundaliCapabilities: '/kundali/capabilities',
   /** KUN-13: dated transits, Sade Sati and nullable graha positions for one owned Astro Profile. Read-only. */
   kundaliTransits: '/kundali/{profileId}/sections/transits',
+  /** KP natal chart: planets and Placidus cusps with sign/star/sub/sub-sub lords, and significators. Read-only. */
+  kundaliKp: '/kundali/{profileId}/sections/kp',
+  /** KP ruling planets for a moment and place the caller chooses. Account-independent astronomy, signed-in only. */
+  kundaliKpRulingPlanets: '/kundali/kp/ruling-planets',
   /** KUN-16: optional traditional remedies, each bound to the finding it addresses. Read-only. */
   kundaliRemedies: '/kundali/{profileId}/sections/remedies',
   /** KUN-14 Varshaphal: annual chart, or the server's capability gap. Never client-derived. */
@@ -174,6 +178,8 @@ export const endpointPlaceholders: Record<ApiEndpointName, readonly string[]> = 
   kundaliBala: ['profileId'],
   kundaliCapabilities: [],
   kundaliTransits: ['profileId'],
+  kundaliKp: ['profileId'],
+  kundaliKpRulingPlanets: [],
   kundaliRemedies: ['profileId'],
   kundaliVarshaphal: ['profileId'],
   kundaliAlerts: ['profileId'],

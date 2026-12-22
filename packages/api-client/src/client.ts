@@ -30,6 +30,10 @@ import {
   kundaliDashaTimelineSchema,
   type KundaliInterpretations,
   kundaliInterpretationsSchema,
+  type KundaliKp,
+  type KundaliKpRulingPlanets,
+  kundaliKpRulingPlanetsSchema,
+  kundaliKpSchema,
   type KundaliOverview,
   kundaliOverviewSchema,
   type KundaliPlanets,
@@ -693,6 +697,33 @@ export function createApiClient(options: ApiClientOptions) {
        * KUN-11: Ashtakavarga. Reconciliation is enforced by the schema: bindus that do not add up are rejected rather
        * than charted, since a chart of inconsistent numbers is a wrong answer, not a rendering problem.
        */
+      /** KP natal chart. The schema rejects a computed chart missing a cusp, a planet or a significator row. */
+      kp: (profileId: string, call?: CallOptions) =>
+        transport.request<KundaliKp>({
+          operation: 'kundali.kp',
+          path: path('kundaliKp', { profileId }),
+          schema: kundaliKpSchema,
+          signal: call?.signal,
+          auth: 'required',
+        }),
+      /** KP ruling planets at `at` (server now when omitted) for the given place. */
+      kpRulingPlanets: (
+        options: { latitude: number; longitude: number; timezoneId: string; at?: string | undefined },
+        call?: CallOptions,
+      ) =>
+        transport.request<KundaliKpRulingPlanets>({
+          operation: 'kundali.kpRulingPlanets',
+          path: path('kundaliKpRulingPlanets'),
+          query: {
+            latitude: options.latitude,
+            longitude: options.longitude,
+            tz: options.timezoneId,
+            at: options.at,
+          },
+          schema: kundaliKpRulingPlanetsSchema,
+          signal: call?.signal,
+          auth: 'required',
+        }),
       ashtakavarga: (profileId: string, call?: CallOptions) =>
         transport.request<KundaliAshtakavarga>({
           operation: 'kundali.ashtakavarga',
