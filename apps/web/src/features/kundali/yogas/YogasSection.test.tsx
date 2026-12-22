@@ -33,9 +33,7 @@ describe('KUN-10 yogas — unsupported states are rendered, not omitted', () => 
 
   it('distinguishes an engine outage from a missing rule set', () => {
     renderWithProviders(<YogasSection yogas={yogasEngineUnavailable} timeZoneId={zone} />);
-    expect(
-      screen.getAllByText(/the calculation service is not available right now/).length,
-    ).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/temporarily unavailable/).length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText(/not implemented yet/)).not.toBeInTheDocument();
   });
 

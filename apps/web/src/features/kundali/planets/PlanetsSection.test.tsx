@@ -47,7 +47,7 @@ describe('KUN-08 planetary detail — the unsupported path is first class', () =
       // A dash or an en dash as a whole cell is exactly the placeholder this section forbids.
       expect(text).not.toMatch(/^[-–—]$/);
       expect(text).toMatch(/Not available/);
-      expect(text).toMatch(/did not return this/);
+      expect(text).toMatch(/not calculated for this chart/);
     }
   });
 
@@ -159,7 +159,7 @@ describe('KUN-08 planetary detail — birth-time precision', () => {
     expect(venus.textContent).toContain('Swati');
     // The pada is stated as unavailable with its own reason, so the nakshatra is not read as a complete answer.
     expect(venus.textContent).toMatch(/pada not available/);
-    expect(venus.textContent).toMatch(/did not return this/);
+    expect(venus.textContent).toMatch(/not calculated for this chart/);
   });
 });
 
@@ -179,7 +179,7 @@ describe('KUN-08 planetary detail — honest defaults and boundaries', () => {
     renderWithProviders(<PlanetsSection section={planetsEmpty} />);
 
     expect(screen.getByTestId('planets-empty')).toHaveTextContent(/No planets were returned for this chart/);
-    expect(screen.getByTestId('planets-empty')).toHaveTextContent(/did not return this/);
+    expect(screen.getByTestId('planets-empty')).toHaveTextContent(/not calculated for this chart/);
     expect(screen.queryByTestId('planets-table')).not.toBeInTheDocument();
   });
 

@@ -23,7 +23,7 @@ describe('KUN-11 ashtakavarga — unsupported states', () => {
 
   it('distinguishes an engine outage', () => {
     renderWithProviders(<AshtakavargaSection ashtakavarga={ashtakavargaEngineUnavailable} />);
-    expect(screen.getByText(/the calculation service is not available right now/)).toBeInTheDocument();
+    expect(screen.getByText(/temporarily unavailable/)).toBeInTheDocument();
   });
 });
 

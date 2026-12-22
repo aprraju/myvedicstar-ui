@@ -50,12 +50,6 @@
   font-size: var(--font-size-xs);
 }
 
-.provenance {
-  margin: var(--space-md) 0 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-}
-
 @media (max-width: 30rem) {
   .section {
     padding: var(--space-md) var(--space-sm);

@@ -61,9 +61,7 @@ describe('Varshaphal — the gap is rendered as a gap, never as an empty or inve
     await waitFor(() => expect(within(varshaphalRegion()).getByText(/not available/i)).toBeInTheDocument());
     // The reason is rendered as its catalog sentence (the code is never shown to a user); the code itself is carried on
     // the element so the state is inspectable without exposing vocabulary the user was never meant to read.
-    expect(
-      within(varshaphalRegion()).getByText(/calculation service did not return this/i),
-    ).toBeInTheDocument();
+    expect(within(varshaphalRegion()).getByText(/not calculated for this chart/i)).toBeInTheDocument();
     expect(varshaphalRegion().querySelector('[data-varshaphal-state="capability-gap"]')).not.toBeNull();
 
     // The heart of the test: nothing chart-shaped, and nothing number-shaped, exists in the section.
