@@ -1,0 +1,107 @@
+import type { KundaliBhavas } from '@myvedicstar/contracts';
+import { kundaliBhavasSchema } from '@myvedicstar/contracts';
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import { axeViolations } from '../../../test/axe';
+import { renderWithProviders } from '../../../test/render';
+import { BhavasSection } from './BhavasSection';
+import { chalitChart } from './chalitChart';
+
+const signs = [
+  'Aries',
+  'Taurus',
+  'Gemini',
+  'Cancer',
+  'Leo',
+  'Virgo',
+  'Libra',
+  'Scorpio',
+  'Sagittarius',
+  'Capricorn',
+  'Aquarius',
+  'Pisces',
+];
+const sign = (index: number) => signs[((index % 12) + 12) % 12] ?? 'Aries';
+
+/** Synthetic chart: Lagna Taurus 10°, Sun at Taurus 27° (Chalit bhava 2), Venus at Taurus 2° (bhava 1). */
+const computed: KundaliBhavas = {
+  availability: 'computed',
+  houseSystem: 'equal-from-lagna',
+  rulesVersion: 'bhava-chalit-equal-lagna-1',
+  bhavas: Array.from({ length: 12 }, (_, index) => ({
+    number: index + 1,
+    startLongitude: (40 + index * 30 - 15 + 360) % 360,
+    startSign: sign(Math.floor(((40 + index * 30 - 15 + 360) % 360) / 30)),
+    midLongitude: (40 + index * 30) % 360,
+    midSign: sign(1 + index),
+    endLongitude: (55 + index * 30) % 360,
+    endSign: sign(Math.floor(((55 + index * 30) % 360) / 30)),
+    planets: index === 0 ? ['Venus'] : index === 1 ? ['Sun'] : [],
+  })),
+  aspects: {
+    rulesVersion: 'drishti-bphs-26-sphuta-1',
+    rows: [{ planet: 'Saturn', nature: 'malefic', virupas: [60, 0, 15, 30, 45, 52.4, 0, 0, 0, 0, 0, 0] }],
+    unsupported: [
+      { planet: 'Rahu', reason: 'rule-not-implemented' },
+      { planet: 'Ketu', reason: 'rule-not-implemented' },
+    ],
+  },
+};
+
+describe('Bhava Chalit', () => {
+  it('is a valid payload', () => {
+    expect(kundaliBhavasSchema.safeParse(computed).success).toBe(true);
+  });
+
+  it('lists each bhava with sandhi, madhya, end and its planets, and states the house frame', () => {
+    renderWithProviders(<BhavasSection section={computed} />);
+    expect(screen.getByText(/Equal bhavas from the Lagna degree/)).toBeInTheDocument();
+    const table = screen.getByTestId('bhava-table');
+    const first = within(table).getByRole('rowheader', { name: '1' }).closest('tr') as HTMLElement;
+    const cells = within(first).getAllByRole('cell');
+    expect(cells[0]).toHaveTextContent('Aries 25°00′');
+    expect(cells[1]).toHaveTextContent('Taurus 10°00′');
+    expect(cells[3]).toHaveTextContent('Venus');
+  });
+
+  it('draws the Chalit chart from the server placement, Lagna in the 1st bhava', () => {
+    const chart = chalitChart(computed);
+    expect(chart?.ascendantSign).toBe('Taurus');
+    expect(chart?.houses[0]?.sign).toBe('Aries');
+    expect(chart?.houses.find((house) => house.sign === 'Gemini')?.placements.map((p) => p.planet)).toEqual([
+      'Sun',
+    ]);
+    renderWithProviders(<BhavasSection section={computed} />);
+    expect(screen.getByRole('heading', { name: 'Chalit chart' })).toBeInTheDocument();
+  });
+
+  it('shows aspect strength on each madhya and names the planets without a rule', () => {
+    renderWithProviders(<BhavasSection section={computed} />);
+    const aspects = screen.getByTestId('bhava-aspects');
+    const saturn = within(aspects)
+      .getByRole('rowheader', { name: 'Saturn (malefic)' })
+      .closest('tr') as HTMLElement;
+    expect(within(saturn).getAllByRole('cell')[0]).toHaveTextContent('60');
+    expect(within(saturn).getAllByRole('cell')[5]).toHaveTextContent('52');
+    expect(screen.getByText(/Not calculated for Rahu, Ketu/)).toBeInTheDocument();
+  });
+
+  it('renders no table when the section is unsupported', () => {
+    renderWithProviders(
+      <BhavasSection
+        section={{
+          availability: 'unsupported',
+          reason: 'birth-time-unknown',
+          houseSystem: 'equal-from-lagna',
+        }}
+      />,
+    );
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('has no axe violations', async () => {
+    const { container } = renderWithProviders(<BhavasSection section={computed} />);
+    expect(await axeViolations(container)).toEqual([]);
+  });
+});

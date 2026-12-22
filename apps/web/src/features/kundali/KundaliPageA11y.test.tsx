@@ -100,7 +100,12 @@ describe('Kundali page — KUN-19 assembled accessibility', () => {
 
     // The yogas section is unavailable. Its heading must still be in the document and its reason must be readable,
     // so a screen-reader user learns the section exists and why it is empty.
-    const yogas = screen.getByRole('heading', { level: 2, name: /Yoga/i }).closest('section');
+    // Waited for, not read once: sections load independently, and the yogas response is not ordered behind dashas.
+    const yogas = await waitFor(() => {
+      const section = screen.getByRole('heading', { level: 2, name: /Yoga/i }).closest('section');
+      expect(section).toHaveAttribute('data-availability', 'unsupported');
+      return section;
+    });
     expect(yogas).not.toBeNull();
     // getAllBy: the unavailable panel states the title and explains it, so the phrase appears more than once.
     expect(within(yogas as HTMLElement).getAllByText(/not available/i).length).toBeGreaterThan(0);
