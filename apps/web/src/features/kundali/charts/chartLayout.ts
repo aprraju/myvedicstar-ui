@@ -219,14 +219,14 @@ export function layoutFor(style: ChartStyle): ChartCell[] {
 }
 
 /** The index (0 = Aries) of the Lagna's sign in `houses`, or null when the payload carries no usable Lagna. */
-export function lagnaIndex(houses: readonly ChartHouse[], ascendantSign: string | undefined): number | null {
+function lagnaIndex(houses: readonly ChartHouse[], ascendantSign: string | undefined): number | null {
   if (!ascendantSign) return null;
   const index = houses.findIndex((house) => house.sign === ascendantSign);
   return index >= 0 ? index : null;
 }
 
 /** The bhava (1..12) of the sign at `signIndex`, counted from the Lagna; null when there is no Lagna. */
-export function bhavaOf(signIndex: number, lagna: number | null): number | null {
+function bhavaOf(signIndex: number, lagna: number | null): number | null {
   return lagna === null ? null : ((signIndex - lagna + 12) % 12) + 1;
 }
 
