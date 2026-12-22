@@ -5,6 +5,8 @@ import { DashasSection } from '../dashas/DashasSection';
 import { KundaliInterpretations } from '../interpretations/KundaliInterpretations';
 import { type KundaliSectionKey, KundaliSections } from '../KundaliSections';
 import { KundaliReports } from '../reports/KundaliReports';
+import { DivisionalPage } from '../vargas/DivisionalPage';
+import { LagnaChandraCharts } from '../vargas/LagnaChandraCharts';
 import { DEFAULT_VIEW, type KundaliViewId, kundaliViewIds } from './kundaliViews';
 
 /** What a Kundali page is given to render: the selected profile and the page-level choices held in the URL. */
@@ -51,7 +53,13 @@ const sections =
  */
 export const KUNDALI_VIEW_CONTENT: Partial<Record<KundaliViewId, (ctx: KundaliViewContext) => ReactNode>> = {
   overview: sections('overview'),
-  charts: sections('charts'),
+  charts: (ctx) => (
+    <>
+      <LagnaChandraCharts profileId={ctx.profileId} />
+      {sections('charts')(ctx)}
+    </>
+  ),
+  divisional: (ctx) => <DivisionalPage profileId={ctx.profileId} />,
   planets: sections('planets'),
   strength: sections('bala'),
   ashtakavarga: sections('ashtakavarga'),
@@ -63,6 +71,7 @@ export const KUNDALI_VIEW_CONTENT: Partial<Record<KundaliViewId, (ctx: KundaliVi
   all: (ctx) => (
     <>
       <KundaliSections profileId={ctx.profileId} timeZoneId={ctx.timeZoneId} />
+      <DivisionalPage profileId={ctx.profileId} />
       {dashas(ctx)}
       {reports(ctx)}
     </>

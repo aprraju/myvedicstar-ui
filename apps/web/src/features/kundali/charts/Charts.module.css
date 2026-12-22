@@ -213,3 +213,9 @@
   font-family: var(--font-serif);
   font-size: var(--font-size-md);
 }
+
+.chartSubtitle {
+  margin: 0 0 var(--space-xs);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}

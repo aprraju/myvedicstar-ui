@@ -43,10 +43,23 @@ export function ChartView({
   response,
   style,
   title,
+  subtitle,
+  compact = false,
+  reference,
 }: {
   response: DivisionalChartResponse | undefined;
   style: ChartStyle;
   title: string;
+  /** A line under the title, e.g. the life area a varga is read for. */
+  subtitle?: string;
+  /** Omit the per-chart placements table, when the page carries the same facts in a table of its own. */
+  compact?: boolean;
+  /**
+   * Draws the chart from a reference sign other than the Lagna (e.g. the Moon for a Chandra chart): the caller passes
+   * the response with that sign as `ascendantSign`, and this replaces the Lagna marker and caption so the reader is
+   * never told the Moon's sign is the ascendant.
+   */
+  reference?: { marker: string; caption: string };
 }) {
   const { t } = useTranslation();
 
@@ -78,6 +91,7 @@ export function ChartView({
       <h3 className={styles.chartTitle} id={`chart-${title}`}>
         {title}
       </h3>
+      {subtitle && <p className={styles.chartSubtitle}>{subtitle}</p>}
       {response.precision.status === 'unvalidated-reference' && (
         <p className={styles.caveat}>{t('kundali.charts.unvalidated')}</p>
       )}
@@ -88,7 +102,7 @@ export function ChartView({
       )}
       {lagna && (
         <p className={styles.lagnaCaption} data-testid="chart-lagna">
-          {t('kundali.charts.lagnaCaption', { sign: lagna })}
+          {reference ? reference.caption : t('kundali.charts.lagnaCaption', { sign: lagna })}
         </p>
       )}
       {/* Decorative: the table below carries the same information for assistive tech. */}
@@ -109,7 +123,7 @@ export function ChartView({
             />
             {isLagna && (
               <text x={cell.x} y={cell.y - 4} className={styles.lagnaMarker} textAnchor="middle">
-                {t('kundali.charts.lagnaMarker')}
+                {reference ? reference.marker : t('kundali.charts.lagnaMarker')}
               </text>
             )}
             <text x={cell.x} y={cell.y} className={styles.cellText} textAnchor="middle">
@@ -121,7 +135,9 @@ export function ChartView({
           </g>
         ))}
       </svg>
-      <PlacementsTable houses={response.houses} ascendantSign={response.ascendantSign} title={title} />
+      {!compact && (
+        <PlacementsTable houses={response.houses} ascendantSign={response.ascendantSign} title={title} />
+      )}
     </section>
   );
 }
