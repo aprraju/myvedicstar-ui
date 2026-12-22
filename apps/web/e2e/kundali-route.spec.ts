@@ -69,13 +69,19 @@ test('desktop: the header link opens Kundali and the page renders with a selecte
     .getByRole('combobox', { name: 'Astro Profile', exact: true })
     .selectOption({ label: PROFILE.name });
   await expect(page).toHaveURL(new RegExp('profile=' + PROFILE.id));
+  // Each Kundali page is reached through the sub-navigation and carried in the URL.
+  await page
+    .getByRole('navigation', { name: 'Kundali pages' })
+    .getByRole('link', { name: 'Yogas, doshas & remedies' })
+    .click();
+  await expect(page).toHaveURL(/view=yogas/);
   await expect(page.getByRole('region', { name: 'Yogas and doshas' })).toBeVisible();
 });
 
 test('desktop: a direct visit to /kundali deep-links straight to a chosen profile', async ({ page }) => {
   await withKundaliBackend(page);
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/kundali?profile=' + PROFILE.id);
+  await page.goto('/kundali?profile=' + PROFILE.id + '&view=transits');
 
   await expect(page.getByRole('heading', { level: 1, name: 'Kundali' })).toBeVisible();
   // Selection is carried in the URL, so a shared link reopens the same chart rather than an empty picker.
