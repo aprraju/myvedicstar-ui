@@ -70,7 +70,7 @@ export const basicDetailsWithoutTime: KundaliBasicDetails = {
 };
 
 export const avakhada: KundaliAvakhada = {
-  rulesVersion: 'avakhada-bphs-1',
+  rulesVersion: 'avakhada-bphs-3',
   avakhada: {
     varna: 'Brahmin',
     vashya: 'Keeta',
@@ -87,14 +87,37 @@ export const avakhada: KundaliAvakhada = {
     lagnaLord: 'Venus',
     sunSignSidereal: 'Pisces',
     sunSignTropical: 'Aries',
+    paya: { value: 'Copper', convention: 'moon-house-from-lagna' },
+    payaByNakshatra: { value: 'Silver', convention: 'nakshatra-3-3-12-9' },
+    yunja: { value: 'Madhya', convention: 'nakshatra-6-12-9' },
+    namakshar: { syllable: 'Hi', devanagari: 'ही', convention: 'avakahada-syllables' },
+    favourablePoints: {
+      lord: 'Moon',
+      weekday: 'Monday',
+      number: 2,
+      colour: 'White',
+      gem: 'Pearl',
+      direction: 'North-west',
+      deity: 'Varuna',
+      convention: 'moon-sign-lord',
+    },
+    ghatak: {
+      month: 'Pausha',
+      tithiGroup: 'Bhadra',
+      tithis: [2, 7, 12],
+      weekday: 'Wednesday',
+      nakshatra: 'Anuradha',
+      yoga: 'Vyaghata',
+      karana: 'Naga',
+      prahar: 1,
+      moonSignMale: 'Leo',
+      moonSignFemale: 'Pisces',
+      lagnaSameSex: 'Libra',
+      lagnaOppositeSex: 'Aries',
+      convention: 'ghata-chakra',
+    },
   },
-  unsupported: [
-    { path: 'paya', reason: 'no-cited-source' },
-    { path: 'yunja', reason: 'no-cited-source' },
-    { path: 'namakshar', reason: 'no-cited-source' },
-    { path: 'favourablePoints', reason: 'no-cited-source' },
-    { path: 'ghatak', reason: 'no-cited-source' },
-  ],
+  unsupported: [],
 };
 
 const grahas = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
