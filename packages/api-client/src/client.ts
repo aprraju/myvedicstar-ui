@@ -612,12 +612,15 @@ export function createApiClient(options: ApiClientOptions) {
        * Ownership is enforced by the API with a 404 for a profile the caller does not own - deliberately identical to a
        * missing one, so this call cannot be used to probe for another account's profiles. The UI must render that 404 as
        * "not found" and never as a distinguishable "forbidden". A 400 means the same profile was named twice; a 409
-       * means a stored comparison is behind a current revision and must not be shown as current.
+       * means a stored comparison is behind a current revision and must not be shown as current. `bride` names which of
+       * the two profiles is the bride (the other is the groom); a value that is neither profile is a 400.
        */
-      comparison: (profileA: string, profileB: string, call?: CallOptions) =>
+      comparison: (profileA: string, profileB: string, bride: string | null, call?: CallOptions) =>
         transport.request<KundaliAshtakootaComparison>({
           operation: 'kundali.comparison',
           path: path('kundaliComparison', { profileA, profileB }),
+          // Varna and Vashya are scored bride-to-groom; without `bride` the API reports them as not evaluated.
+          ...(bride === null ? {} : { query: { bride } }),
           schema: kundaliAshtakootaComparisonSchema,
           signal: call?.signal,
           auth: 'required',
