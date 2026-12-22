@@ -1,4 +1,4 @@
-import { type ApiClient, createSessionAudit } from '@myvedicstar/api-client';
+import { type ApiClient, type AuditedSessions, createSessionAudit } from '@myvedicstar/api-client';
 import type { UserInfo } from '@myvedicstar/contracts';
 
 import type { AuthClient } from './auth-client';
@@ -9,8 +9,9 @@ export function withAuthAudit(
   api: ApiClient,
   reportFailure: (operation: 'login' | 'logout') => void,
   onLogin?: (userId: string, userInfo: UserInfo) => void,
+  auditedSessions?: AuditedSessions,
 ): AuthClient {
-  const audit = createSessionAudit(client, api, reportFailure, onLogin);
+  const audit = createSessionAudit(client, api, reportFailure, onLogin, auditedSessions);
   let signingOut: Promise<void> | null = null;
 
   return {

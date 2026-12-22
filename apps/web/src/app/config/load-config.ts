@@ -1,6 +1,10 @@
 import { type AppConfig, parseAppConfig } from '@myvedicstar/config';
 
-const RUNTIME_CONFIG_PATH = '/config.json';
+import {
+  requestRuntimeConfig,
+  RUNTIME_CONFIG_PATH,
+  takeRuntimeConfigRequest,
+} from './runtime-config-request';
 
 export class ConfigLoadError extends Error {
   constructor(readonly issues: readonly string[]) {
@@ -12,17 +16,12 @@ export class ConfigLoadError extends Error {
 /**
  * Loads `/config.json` from the SPA's own origin. The file is written per environment at deploy time, so one build
  * artifact is promoted unchanged from development to production. It is public: never put secrets in it.
+ * Uses the request main.tsx started early when there is one; `fetchImpl` (tests) always makes its own.
  */
-export async function loadRuntimeConfig(
-  // Same-origin static file, not a backend API call, so the api-client is not involved.
-  // eslint-disable-next-line no-restricted-syntax
-  fetchImpl: typeof fetch = (input, init) => fetch(input, init),
-): Promise<AppConfig> {
-  const response = await fetchImpl(RUNTIME_CONFIG_PATH, {
-    cache: 'no-store',
-    credentials: 'same-origin',
-    headers: { Accept: 'application/json' },
-  });
+export async function loadRuntimeConfig(fetchImpl?: typeof fetch): Promise<AppConfig> {
+  const response = await (fetchImpl
+    ? requestRuntimeConfig(fetchImpl)
+    : (takeRuntimeConfigRequest() ?? requestRuntimeConfig()));
   if (!response.ok) throw new ConfigLoadError([`HTTP ${response.status} loading ${RUNTIME_CONFIG_PATH}`]);
 
   const result = parseAppConfig(await response.json());
