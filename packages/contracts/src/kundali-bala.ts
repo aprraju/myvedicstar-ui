@@ -57,6 +57,13 @@ export const balaUnsupportedSchema = z.object({
 });
 export type BalaUnsupported = z.infer<typeof balaUnsupportedSchema>;
 
+/** One named sub-part of a Shadbala component, in virupas. */
+export const shadbalaSubPartSchema = z.object({
+  name: z.string().min(1),
+  virupas: z.number(),
+});
+export type ShadbalaSubPart = z.infer<typeof shadbalaSubPartSchema>;
+
 export const shadbalaEntrySchema = z
   .object({
     planet: z.string().min(1),
@@ -80,6 +87,18 @@ export const shadbalaEntrySchema = z
     componentsInTotal: z.array(componentName),
     /** Components present in the breakdown that contribute no strength (placeholder / withheld). */
     componentsExcludedFromTotal: z.array(componentName),
+    /**
+     * Sub-parts per component, in VIRUPAS (60 to a rupa): Sthana's uchcha, saptavargaja, ojayugma, kendradi,
+     * drekkana; Kala's natonnata ... yuddha; Drik per aspecting planet (signed). Disclosure only, never summed here.
+     * Optional: older payloads do not carry it.
+     */
+    componentParts: z.record(componentName, z.array(shadbalaSubPartSchema)).optional(),
+    /** Ishta Phala in virupas (0-60). Absent when Chesta Bala is withheld. */
+    ishtaPhala: z.number().min(0).max(60).optional(),
+    /** Kashta Phala in virupas (0-60). Absent when Chesta Bala is withheld. */
+    kashtaPhala: z.number().min(0).max(60).optional(),
+    /** Relative rank by ratio to required rupas, 1 = strongest. Absent unless every total is complete. */
+    rank: z.number().int().min(1).max(7).optional(),
   })
   .superRefine((entry, ctx) => {
     const present = new Set(Object.keys(entry.components));
@@ -196,6 +215,8 @@ export const bhavaBalaEntrySchema = z.object({
   house: z.number().int().min(1).max(12),
   components: z.record(componentName, z.number()),
   total: z.number(),
+  /** 1 = strongest house. Absent unless all twelve houses are computed. */
+  rank: z.number().int().min(1).max(12).optional(),
 });
 export type BhavaBalaEntry = z.infer<typeof bhavaBalaEntrySchema>;
 

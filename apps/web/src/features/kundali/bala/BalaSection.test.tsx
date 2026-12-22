@@ -9,6 +9,7 @@ import {
   balaComplete,
   balaEmptyPlanets,
   balaFromStarEngine,
+  balaWithBreakdown,
   balaWithChestaWithheld,
   balaWithoutThreshold,
 } from './fixtures';
@@ -194,7 +195,14 @@ describe('KUN-12 — the real Star engine payload (all six components, a planeta
       within(bhava)
         .getAllByRole('columnheader')
         .map((header) => header.textContent),
-    ).toEqual(['House', 'Lord (Adhipati)', 'Directional (Dig)', 'Aspects (Drishti)', 'Total']);
+    ).toEqual([
+      'House',
+      'Lord (Adhipati)',
+      'Directional (Dig)',
+      'Aspects (Drishti)',
+      'Total',
+      'Total (virupas)',
+    ]);
     expect(screen.getByTestId('bhava-cell-2-adhipati')).toHaveTextContent(/^5\.832$/);
     expect(screen.getByTestId('bhava-cell-2-dig')).toHaveTextContent(/^0\.167$/);
     // Malefic aspects subtract: a negative Drishti is printed as such, not clamped.
@@ -224,6 +232,32 @@ describe('KUN-12 — the real Star engine payload (all six components, a planeta
 
   it('has no axe violations', async () => {
     const { container } = renderWithProviders(<BalaSection section={balaFromStarEngine} />);
+    expect(await axeViolations(container)).toEqual([]);
+  });
+});
+
+describe('Shadbala in detail — planets as columns, sub-parts in virupas', () => {
+  it('shows each sub-part, the component total in virupas, rank and Ishta / Kashta Phala', () => {
+    renderWithProviders(<BalaSection section={balaWithBreakdown} />);
+
+    expect(screen.getByTestId('breakdown-sthana-uchcha-Moon')).toHaveTextContent('30');
+    // Component totals are converted from rupas to virupas, so they read in the same unit as their parts.
+    expect(screen.getByTestId('breakdown-sthana-Moon')).toHaveTextContent('90');
+    expect(screen.getByTestId('breakdown-total-virupas-Moon')).toHaveTextContent('312');
+    expect(screen.getByTestId('breakdown-rank-Moon')).toHaveTextContent('1');
+    expect(screen.getByTestId('breakdown-ishta-Moon')).toHaveTextContent('31.62');
+    // A luminary has no planetary war: the cell is empty, not zero.
+    expect(screen.getByTestId('breakdown-kala-yuddha-Moon')).toHaveTextContent('—');
+    expect(screen.getByTestId('bhava-rank-2')).toHaveTextContent('2');
+  });
+
+  it('is not drawn for payloads without the breakdown', () => {
+    renderWithProviders(<BalaSection section={balaComplete} />);
+    expect(screen.queryByTestId('shadbala-breakdown')).not.toBeInTheDocument();
+  });
+
+  it('has no axe violations', async () => {
+    const { container } = renderWithProviders(<BalaSection section={balaWithBreakdown} />);
     expect(await axeViolations(container)).toEqual([]);
   });
 });
