@@ -151,8 +151,8 @@ describe('KUN-17 reports — no success state before the mutation succeeds', () 
     screen.getByRole('button', { name: /generate report/i }).click();
 
     const result = await screen.findByTestId('report-result');
-    expect(result).toHaveClass(styles.reportResult);
-    expect(result).not.toHaveClass(styles.unavailable);
+    expect(result.className.split(' ')).toContain(styles.reportResult);
+    expect(result.className.split(' ')).not.toContain(styles.unavailable);
   });
 
   it('keeps the caution style for a failed report', async () => {
@@ -167,7 +167,8 @@ describe('KUN-17 reports — no success state before the mutation succeeds', () 
     });
     screen.getByRole('button', { name: /generate report/i }).click();
 
-    expect(await screen.findByTestId('report-result')).toHaveClass(styles.unavailable);
+    const result = await screen.findByTestId('report-result');
+    expect(result.className.split(' ')).toContain(styles.unavailable);
   });
 
   it('says the download failed, and keeps the control, when the PDF cannot be fetched', async () => {
