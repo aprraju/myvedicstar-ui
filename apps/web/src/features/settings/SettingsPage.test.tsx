@@ -105,8 +105,6 @@ describe('Settings', () => {
         defaultTradition: 'tamil',
         defaultLocationId: location.locationId,
         revision: 2,
-        chartStyle: 'south-indian',
-        ayanamsa: 'lahiri',
       },
     ]);
   });
@@ -151,7 +149,7 @@ describe('Settings', () => {
       await screen.findByText(/Austin, Texas, United States/, { selector: 'button span' }),
     ).toBeInTheDocument();
   });
-  it('shows the persisted Chart Style and Ayanamsa after Default Location and before Save', async () => {
+  it('shows Chart Style and Ayanamsa in their own Kundali Settings section after the site defaults', async () => {
     backend();
     renderRoute('/settings', { auth: auth() });
     const chartStyle = await screen.findByRole('combobox', { name: 'Chart Style' });
@@ -167,14 +165,41 @@ describe('Settings', () => {
       within(ayanamsa)
         .getAllByRole('option')
         .map((option) => option.textContent),
-    ).toEqual(['N.C. Lahiri', 'Raman', 'Krishnamurti (KP)', 'True Chitra']);
-    const fields = screen.getByRole('group', { name: 'Settings defaults' });
-    const order = within(fields)
-      .getAllByRole('combobox')
-      .map((select) => select.id);
-    expect(order).toEqual(['default-tradition', 'default-location', 'chart-style', 'ayanamsa']);
-    const save = screen.getByRole('button', { name: 'Save' });
-    expect(fields.compareDocumentPosition(save) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    ).toEqual(['N.C. Lahiri', 'Raman', 'Krishnamurti (KP)', 'True Chitra (calculated as Lahiri for now)']);
+    const defaults = screen.getByRole('group', { name: 'Settings defaults' });
+    expect(
+      within(defaults)
+        .getAllByRole('combobox')
+        .map((select) => select.id),
+    ).toEqual(['default-tradition', 'default-location']);
+    const heading = screen.getByRole('heading', { name: 'Kundali Settings', level: 2 });
+    const kundali = screen.getByRole('group', { name: 'Kundali Settings' });
+    expect(
+      within(kundali)
+        .getAllByRole('combobox')
+        .map((select) => select.id),
+    ).toEqual(['chart-style', 'ayanamsa']);
+    const siteSave = screen.getByRole('button', { name: 'Save' });
+    const kundaliSave = screen.getByRole('button', { name: 'Save Kundali settings' });
+    expect(siteSave.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(kundali.compareDocumentPosition(kundaliSave) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+  it('shows South Indian for an account that has never chosen a chart style', async () => {
+    backend();
+    server.use(
+      http.get(`${TEST_API_BASE_URL}/api/v1/settings`, () =>
+        HttpResponse.json({
+          defaultTradition: null,
+          defaultLocationId: null,
+          defaultLocation: null,
+          revision: 0,
+          chartStyle: 'south-indian',
+          ayanamsa: 'lahiri',
+        }),
+      ),
+    );
+    renderRoute('/settings', { auth: auth() });
+    expect(await screen.findByRole('combobox', { name: 'Chart Style' })).toHaveValue('south-indian');
   });
   it.each([
     ['north-indian', 'lahiri'],
@@ -198,8 +223,8 @@ describe('Settings', () => {
     await userEvent.selectOptions(chartSelect, chartStyle);
     await userEvent.selectOptions(ayanamsaSelect, ayanamsa);
     expect(saves).toHaveLength(0);
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(await screen.findByText('Your settings have been saved.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Save Kundali settings' }));
+    expect(await screen.findByText('Your Kundali settings have been saved.')).toBeInTheDocument();
     expect(saves).toEqual([
       {
         defaultTradition: 'telugu',
@@ -229,8 +254,6 @@ describe('Settings', () => {
         defaultTradition: 'tamil',
         defaultLocationId: secondLocation.locationId,
         revision: 2,
-        chartStyle: 'south-indian',
-        ayanamsa: 'lahiri',
       },
     ]);
     expect(screen.getByRole('combobox', { name: 'Chart Style' })).toHaveValue('south-indian');
@@ -255,13 +278,13 @@ describe('Settings', () => {
     const ayanamsa = await screen.findByRole('combobox', { name: 'Ayanamsa' });
     await waitFor(() => expect(ayanamsa).toHaveValue('lahiri'));
     await userEvent.selectOptions(ayanamsa, 'raman');
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save Kundali settings' }));
     expect(
       await screen.findByText(
-        'Settings could not be saved. Reload settings if another session changed them.',
+        'Kundali settings could not be saved. Reload settings if another session changed them.',
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByText('Your settings have been saved.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Your Kundali settings have been saved.')).not.toBeInTheDocument();
     expect(attempts).toBe(1);
   });
   it('rejects an unsupported server value instead of silently showing a default', async () => {

@@ -3,6 +3,7 @@ import { Fragment } from 'react';
 
 import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
 import { AssessmentSection } from '../assessment/AssessmentSection';
+import { conventionLabel } from '../conventionLabels';
 import styles from './Details.module.css';
 import { detailsReason, dms, hms, signedMinutes, utcOffset } from './detailsText';
 
@@ -160,7 +161,7 @@ export function BasicDetailsSection({ section }: { section: KundaliBasicDetails 
                 rows={[
                   [
                     t('kundali.details.basic.ayanamsa'),
-                    `${astronomy.ayanamsa} ${dms(astronomy.ayanamsaDegrees)}`,
+                    `${conventionLabel(translator, 'ayanamsa', astronomy.ayanamsa)} ${dms(astronomy.ayanamsaDegrees)}`,
                   ],
                   [t('kundali.details.basic.julianDay'), astronomy.julianDayUt.toFixed(5)],
                   [t('kundali.details.basic.obliquity'), dms(astronomy.trueObliquityDegrees)],
