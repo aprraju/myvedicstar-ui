@@ -22,8 +22,8 @@ export const kundaliViewIds = [
   'kp',
   'jaimini',
   'yogas',
+  'readings',
   'reports',
-  'all',
 ] as const;
 
 export type KundaliViewId = (typeof kundaliViewIds)[number];
@@ -34,7 +34,14 @@ export const VIEW_PARAM = 'view';
 /** The page a link without a (known) view opens on. */
 export const DEFAULT_VIEW: KundaliViewId = 'overview';
 
+/** Views that were retired, and the page an old link to one now opens. */
+const RETIRED_VIEWS: Readonly<Record<string, KundaliViewId>> = {
+  // The single long page was replaced by the PDF reports, which hold every section in one document.
+  all: 'reports',
+};
+
 /** Narrows a URL value to a view that exists and has content; anything else is the default view. */
 export function resolveView(raw: string | null, available: readonly KundaliViewId[]): KundaliViewId {
-  return available.find((id) => id === raw) ?? DEFAULT_VIEW;
+  const wanted = (raw !== null && Object.hasOwn(RETIRED_VIEWS, raw) ? RETIRED_VIEWS[raw] : raw) ?? null;
+  return available.find((id) => id === wanted) ?? DEFAULT_VIEW;
 }

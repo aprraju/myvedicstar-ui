@@ -17,7 +17,10 @@ interface CspOptions {
   styleSrc?: readonly string[];
   /** Extra image origins (none today; map tiles would add one here). */
   imgSrc?: readonly string[];
-  /** Identity provider origins that may be framed for silent token renewal (none: renewal uses refresh tokens). */
+  /**
+   * Extra frame sources. None today: token renewal uses refresh tokens, so no identity provider is framed. `blob:` is
+   * always allowed, for the Kundali report PDF the page fetches with the user's token and shows from memory.
+   */
   frameSrc?: readonly string[];
   /** Where browsers send CSP violation reports (Reporting API endpoint name defined in Reporting-Endpoints). */
   reportTo?: string;
@@ -35,7 +38,7 @@ export function buildContentSecurityPolicy(options: CspOptions): string {
     'connect-src': ["'self'", ...options.connectSrc],
     'manifest-src': ["'self'"],
     'worker-src': ["'self'"],
-    'frame-src': options.frameSrc?.length ? options.frameSrc : ["'none'"],
+    'frame-src': ['blob:', ...(options.frameSrc ?? [])],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],

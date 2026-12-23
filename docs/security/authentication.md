@@ -67,7 +67,7 @@ Next Login after Logout  ──►  Entra with prompt=login (credentials asked a
 - **Refresh tokens:** `offline_access` is always requested. `getAccessToken()` returns the stored access token
   while it has more than 60 seconds left; otherwise it redeems the refresh token at the token endpoint
   (`refresh_token` grant) and uses the new pair. Concurrent API calls share one refresh, and a timer also renews
-  shortly before expiry. No hidden iframe is used, so CSP keeps `frame-src 'none'`. (Entra issues SPA refresh tokens
+  shortly before expiry. No hidden iframe is used, so CSP frames nothing but the page's own `blob:` URLs. (Entra issues SPA refresh tokens
   valid for 24 hours.)
 - Refresh token rejected (expired or revoked): the session ends and the next protected page sends the user to Entra.
   Offline: the session is kept and the request fails normally.

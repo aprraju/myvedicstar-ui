@@ -34,6 +34,17 @@ describe('Kundali sub-navigation', () => {
     expect(resolveView('dashas', availableKundaliViews)).toBe('dashas');
   });
 
+  it('no longer offers the one-page view, and an old link to it opens the reports', async () => {
+    expect(availableKundaliViews).not.toContain('all');
+    expect(resolveView('all', availableKundaliViews)).toBe('reports');
+
+    renderAt('&view=all');
+    const nav = await screen.findByRole('navigation', { name: 'Kundali pages' });
+    expect(within(nav).getByRole('link', { name: 'Reports' })).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).queryByRole('link', { name: /one page/i })).not.toBeInTheDocument();
+    expect(within(nav).getAllByRole('link').at(-1)).toHaveTextContent('Reports');
+  });
+
   it('opens on the overview and marks it as the current page', async () => {
     renderAt('');
     const nav = await screen.findByRole('navigation', { name: 'Kundali pages' });
@@ -55,12 +66,9 @@ describe('Kundali sub-navigation', () => {
     const user = userEvent.setup();
     const { router } = renderAt('');
     const nav = await screen.findByRole('navigation', { name: 'Kundali pages' });
-    await user.click(within(nav).getByRole('link', { name: 'Readings & reports' }));
+    await user.click(within(nav).getByRole('link', { name: 'Reports' }));
     await waitFor(() => expect(router.state.location.search).toContain('view=reports'));
-    expect(within(nav).getByRole('link', { name: 'Readings & reports' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
+    expect(within(nav).getByRole('link', { name: 'Reports' })).toHaveAttribute('aria-current', 'page');
 
     await user.click(within(nav).getByRole('link', { name: 'Overview' }));
     // The default page keeps the URL clean.
