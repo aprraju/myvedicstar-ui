@@ -37,6 +37,15 @@ on:
         type: choice
         options: [all, android, ios]
         default: all
+      submit:
+        description: 'Submit the built artifact to a store track (none = build only)'
+        type: choice
+        options: [none, internal, closed, open, production]
+        default: none
+      rollout:
+        description: 'Android production staged rollout percentage (0-100)'
+        type: string
+        default: '10'
 
 permissions:
   contents: read
@@ -66,13 +75,15 @@ jobs:
         run: |
           npm run test --workspace=packages
           npm run test -w @myvedicstar/mobile -- --ci
-      # Report only: the open advisories are in the Expo / React Native build toolchain (Metro, Expo CLI, config
-      # plugins) and are fixed only by an Expo SDK upgrade. Make this blocking once that upgrade lands.
-      - name: Dependency audit (mobile runtime dependencies, report only)
-        run: |
-          if ! npm audit --omit=dev --audit-level=high --workspace=@myvedicstar/mobile; then
-            echo "::warning title=Mobile dependency audit::High-severity advisories in the Expo / React Native toolchain; most need an Expo SDK upgrade. See this step's log."
-          fi
+      # Blocking security gate (#233): fails on high/critical mobile production advisories outside
+      # apps/mobile/security-allowlist.json. The allowlist is explicit and reviewed, never silent.
+      - name: Dependency audit (mobile production dependencies, blocking)
+        run: node apps/mobile/scripts/check-advisory-allowlist.mjs
+      # Secret-scan guard (#237): fails on keystores, .p8/.p12/.mobileprovision or token literals under apps/mobile.
+      - name: Secret scan
+        run: node apps/mobile/scripts/scan-secrets.mjs
+      - name: Lockfile integrity
+        run: npm ci --dry-run --workspace=@myvedicstar/mobile --ignore-scripts >/dev/null && git diff --exit-code -- package-lock.json
       - name: Bundle JavaScript for Android and iOS (Metro)
         run: npx expo export --platform android --platform ios --output-dir /tmp/expo-export
         working-directory: apps/mobile
@@ -80,11 +91,18 @@ jobs:
           CI: 1
 
   # Native builds and signing run on EAS; credentials live in EAS / the secret store, never in git.
-  eas-build:
+  # Independent platform jobs: one platform failing does not mask or cancel the other.
+  android-build:
     needs: verify
-    if: github.event_name == 'workflow_dispatch' && inputs.build != 'none'
+    if: github.event_name == 'workflow_dispatch' && inputs.build != 'none' && (inputs.platform == 'all' || inputs.platform == 'android')
     runs-on: ubuntu-latest
-    environment: mobile-${{ inputs.build }}
+    # Owner decision 2026-12-23: production EAS builds ARE gated by mobile-production (required reviewer).
+    environment: ${{ inputs.build == 'production' && 'mobile-production' || 'mobile-preview' }}
+    outputs:
+      build-id: ${{ steps.eas.outputs.buildId }}
+      version: ${{ steps.eas.outputs.version }}
+      build-number: ${{ steps.eas.outputs.buildNumber }}
+      artifact: ${{ steps.eas.outputs.artifact }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -92,9 +110,262 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Check EXPO_TOKEN
+        id: creds
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error title=Missing credential::EXPO_TOKEN is not configured. Add the Expo token as a repository/org secret; see docs/deployment/secrets-and-permissions.md."
+            exit 1
+          fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
       - uses: expo/expo-github-action@v8
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
-      - run: eas build --non-interactive --profile ${{ inputs.build }} --platform ${{ inputs.platform }}
+      - name: Build Android (EAS)
+        id: eas
+        shell: bash
         working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          eas build --non-interactive --profile "${{ inputs.build }}" --platform android --json > "$RUNNER_TEMP/eas-build.json"
+          node -e '
+            const fs = require("fs");
+            const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            const b = Array.isArray(data) ? data[0] : data;
+            const lines = ["buildId=" + b.id, "version=" + (b.appVersion ?? ""), "buildNumber=" + (b.appBuildVersion ?? ""), "artifact=" + (b.artifacts?.buildUrl ?? "")];
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, lines.join("\n") + "\n");
+            console.log("EAS build id:", b.id, "version:", b.appVersion, "buildNumber:", b.appBuildVersion, "artifact:", b.artifacts?.buildUrl);
+          ' "$RUNNER_TEMP/eas-build.json"
+      - name: Download Android artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARTIFACT="${{ steps.eas.outputs.artifact }}"
+          if [ -z "$ARTIFACT" ]; then
+            echo "::warning title=EAS artifact URL missing::eas --json returned no artifacts.buildUrl; the build may still be provisioning. Re-run or download from the EAS build page: ${{ steps.eas.outputs.build-id }}."
+            echo "download=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          curl -fsSL -o "$RUNNER_TEMP/app-release.aab" "$ARTIFACT"
+          ls -l "$RUNNER_TEMP/app-release.aab"
+          echo "download=true" >> "$GITHUB_OUTPUT"
+        id: download
+      - name: Publish Android artifact
+        if: steps.download.outputs.download == 'true'
+        uses: actions/upload-artifact@v5
+        with:
+          name: mobile-android-${{ inputs.build }}-${{ steps.eas.outputs.version }}-${{ steps.eas.outputs.build-number }}
+          path: ${{ runner.temp }}/app-release.aab
+          retention-days: ${{ inputs.build == 'production' && 90 || 30 }}
+          if-no-files-found: error
+
+  ios-build:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && inputs.build != 'none' && (inputs.platform == 'all' || inputs.platform == 'ios')
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.build == 'production' && 'mobile-production' || 'mobile-preview' }}
+    outputs:
+      build-id: ${{ steps.eas.outputs.buildId }}
+      version: ${{ steps.eas.outputs.version }}
+      build-number: ${{ steps.eas.outputs.buildNumber }}
+      artifact: ${{ steps.eas.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Check EXPO_TOKEN
+        id: creds
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error title=Missing credential::EXPO_TOKEN is not configured. Add the Expo token as a repository/org secret; see docs/deployment/secrets-and-permissions.md."
+            exit 1
+          fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Build iOS (EAS)
+        id: eas
+        shell: bash
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          eas build --non-interactive --profile "${{ inputs.build }}" --platform ios --json > "$RUNNER_TEMP/eas-build.json"
+          node -e '
+            const fs = require("fs");
+            const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            const b = Array.isArray(data) ? data[0] : data;
+            const lines = ["buildId=" + b.id, "version=" + (b.appVersion ?? ""), "buildNumber=" + (b.appBuildVersion ?? ""), "artifact=" + (b.artifacts?.buildUrl ?? "")];
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, lines.join("\n") + "\n");
+            console.log("EAS build id:", b.id, "version:", b.appVersion, "buildNumber:", b.appBuildVersion, "artifact:", b.artifacts?.buildUrl);
+          ' "$RUNNER_TEMP/eas-build.json"
+      - name: Download iOS artifact
+        id: download
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARTIFACT="${{ steps.eas.outputs.artifact }}"
+          if [ -z "$ARTIFACT" ]; then
+            echo "::warning title=EAS artifact URL missing::eas --json returned no artifacts.buildUrl; the build may still be provisioning. Re-run or download from the EAS build page: ${{ steps.eas.outputs.build-id }}."
+            echo "download=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          curl -fsSL -o "$RUNNER_TEMP/app-release.ipa" "$ARTIFACT"
+          ls -l "$RUNNER_TEMP/app-release.ipa"
+          echo "download=true" >> "$GITHUB_OUTPUT"
+      - name: Publish iOS artifact
+        if: steps.download.outputs.download == 'true'
+        uses: actions/upload-artifact@v5
+        with:
+          name: mobile-ios-${{ inputs.build }}-${{ steps.eas.outputs.version }}-${{ steps.eas.outputs.build-number }}
+          path: ${{ runner.temp }}/app-release.ipa
+          retention-days: ${{ inputs.build == 'production' && 90 || 30 }}
+          if-no-files-found: error
+
+  # Android store submission (#234). Independent of iOS; production track consumes the approval-gated environment.
+  android-submit:
+    needs: android-build
+    if: github.event_name == 'workflow_dispatch' && inputs.submit != 'none' && inputs.submit != '' && (inputs.platform == 'all' || inputs.platform == 'android') && inputs.build != 'none'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.submit == 'production' && 'mobile-production' || 'mobile-preview' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Check submission credentials
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          missing=""
+          [ -z "$EXPO_TOKEN" ] && missing="$missing EXPO_TOKEN"
+          [ -z "$GOOGLE_SERVICE_ACCOUNT_JSON" ] && missing="$missing GOOGLE_SERVICE_ACCOUNT_JSON"
+          if [ -n "$missing" ]; then
+            echo "::error title=Missing credential::Android submission needs:$missing. Add them as repository/org secrets; see docs/deployment/secrets-and-permissions.md."
+            exit 1
+          fi
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Submit to Play track
+        shell: bash
+        working-directory: apps/mobile
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GOOGLE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/play-service-account.json"
+          TRACK="${{ inputs.submit }}"
+          BUILD_ID="${{ needs.android-build.outputs.build-id }}"
+          echo "Submitting build $BUILD_ID to Play track: $TRACK (rollout ${{ inputs.rollout }}%)"
+          eas submit --non-interactive --platform android --profile production \
+            --latest --track "$TRACK" \
+            --rollout "${{ inputs.rollout }}" \
+            --service-account-path "$RUNNER_TEMP/play-service-account.json"
+      - name: Write approval record
+        shell: bash
+        run: |
+          {
+            echo "### Release approval record"
+            echo "- Actor: ${{ github.actor }}"
+            echo "- Environment: ${{ inputs.submit == 'production' && 'mobile-production' || 'mobile-preview' }}"
+            echo "- Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo "- EAS build: ${{ needs.android-build.outputs.build-id }} (version ${{ needs.android-build.outputs.version }}, build ${{ needs.android-build.outputs.build-number }})"
+            echo "- Play track: ${{ inputs.submit }} (rollout ${{ inputs.rollout }}%)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # iOS store submission (#235). Independent of Android.
+  ios-submit:
+    needs: ios-build
+    if: github.event_name == 'workflow_dispatch' && inputs.submit != 'none' && inputs.submit != '' && (inputs.platform == 'all' || inputs.platform == 'ios') && inputs.build != 'none'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.submit == 'production' && 'mobile-production' || 'mobile-preview' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Check submission credentials
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_API_KEY: ${{ secrets.ASC_API_KEY }}
+        run: |
+          missing=""
+          [ -z "$EXPO_TOKEN" ] && missing="$missing EXPO_TOKEN"
+          [ -z "$ASC_API_KEY_ID" ] && missing="$missing ASC_API_KEY_ID"
+          [ -z "$ASC_API_ISSUER_ID" ] && missing="$missing ASC_API_ISSUER_ID"
+          [ -z "$ASC_API_KEY" ] && missing="$missing ASC_API_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error title=Missing credential::iOS submission needs:$missing. Add them as repository/org secrets; see docs/deployment/secrets-and-permissions.md."
+            exit 1
+          fi
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Submit to App Store Connect
+        shell: bash
+        working-directory: apps/mobile
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_APP_ID: ${{ vars.ASC_APP_ID }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/asc"
+          printf %s "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey_$ASC_API_KEY_ID.p8"
+          echo "Submitting build ${{ needs.ios-build.outputs.build-id }} to App Store Connect (TestFlight / App Store)"
+          eas submit --non-interactive --platform ios --profile production \
+            --latest \
+            --asc-api-key-path "$RUNNER_TEMP/asc/AuthKey_$ASC_API_KEY_ID.p8" \
+            --asc-api-key-issuer-id "$ASC_API_ISSUER_ID" \
+            --asc-app-id "$ASC_APP_ID"
+      - name: Write approval record
+        shell: bash
+        run: |
+          {
+            echo "### Release approval record"
+            echo "- Actor: ${{ github.actor }}"
+            echo "- Environment: ${{ inputs.submit == 'production' && 'mobile-production' || 'mobile-preview' }}"
+            echo "- Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo "- EAS build: ${{ needs.ios-build.outputs.build-id }} (version ${{ needs.ios-build.outputs.version }}, build ${{ needs.ios-build.outputs.build-number }})"
+            echo "- App Store Connect submission: ${{ inputs.submit }} (TestFlight / App Store)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  notify:
+    needs: [verify, android-build, ios-build, android-submit, ios-submit]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send build status notification
+        if: env.MOBILE_NOTIFY_WEBHOOK != ''
+        env:
+          MOBILE_NOTIFY_WEBHOOK: ${{ secrets.MOBILE_NOTIFY_WEBHOOK }}
+        run: |
+          payload=$(printf '{"workflow":"Mobile","run":"%s","platform":"%s","profile":"%s","submit":"%s","result":"%s"}' \
+            "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            "${{ inputs.platform }}" "${{ inputs.build }}" "${{ inputs.submit }}" "${{ needs.verify.result }}")
+          curl -fsS -X POST -H 'Content-Type: application/json' -d "$payload" "$MOBILE_NOTIFY_WEBHOOK" || echo "::warning title=Notification::webhook post failed"
+      - name: Note missing notification webhook
+        if: env.MOBILE_NOTIFY_WEBHOOK == ''
+        env:
+          MOBILE_NOTIFY_WEBHOOK: ${{ secrets.MOBILE_NOTIFY_WEBHOOK }}
+        run: echo "::notice title=Notification::MOBILE_NOTIFY_WEBHOOK is not configured; no notification sent."

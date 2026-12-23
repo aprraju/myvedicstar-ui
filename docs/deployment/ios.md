@@ -40,3 +40,61 @@ the largest accessibility sizes and VoiceOver.
 ## Mobile E2E
 
 Maestro flows (see [android.md](android.md)) on iOS simulators — iPhone and iPad — where macOS CI runners are available.
+
+## CI/CD pipeline (GitHub Actions + EAS)
+
+`.github/workflows/mobile.yml` runs:
+
+1. **verify** (required check "Mobile / verify") on PRs and pushes — same steps as Android.
+2. **ios-build** (`workflow_dispatch` only, independent of `android-build`): `eas build --non-interactive --profile
+<preview|production> --platform ios --json`, publish `mobile-ios-<profile>-<version>-<buildNumber>` (30/90
+   days).
+3. **ios-submit** (`workflow_dispatch` with `submit` input, needs `ios-build`): `eas submit --non-interactive
+--platform ios --profile production` using the App Store Connect API key (`ASC_API_KEY`, `ASC_API_KEY_ID`,
+   `ASC_API_ISSUER_ID`, variable `ASC_APP_ID`). Preview/test builds go to TestFlight; the App Store release path uses
+   `mobile-production`.
+
+### TestFlight and App Store
+
+- **TestFlight**: `submit` with a preview or production build uploads to App Store Connect; internal tester groups are
+  assigned once in App Store Connect (documented below). TestFlight distribution does not require production approval.
+- **App Store production**: `submit=production` runs in `mobile-production` (required reviewer). App Review
+  submission and metadata/screenshots remain manual in App Store Connect.
+
+### Manual Apple steps
+
+1. Create the App Store Connect app record and Bundle ID (`com.myvedicstar.app`), and the staging id if QA builds are
+   distributed.
+2. App Store Connect API key: **Users and Access → Keys → App Manager**; download the `.p8` once (store as
+   `ASC_API_KEY`), record key id (`ASC_API_KEY_ID`) and issuer id (`ASC_API_ISSUER_ID`).
+3. Distribution certificate + provisioning profile: EAS-managed or uploaded to EAS credentials (never committed).
+4. Screenshots, description, keywords, privacy and export-compliance answers in App Store Connect.
+5. App Review submission (automated where the API supports it; otherwise manual).
+6. TestFlight tester groups and phased release toggle.
+
+### Failure recovery
+
+| Failure            | Action                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| Missing credential | Job fails with `::error title=Missing credential::<NAME>`; add the secret and re-run. |
+| EAS build fails    | No store effect; fix and re-dispatch.                                                 |
+| Submit fails       | Re-run submit for the same build id after fixing the API key/certificate.             |
+| Review rejected    | Fix metadata/app and submit a new build.                                              |
+
+### Rollback
+
+- Pause or remove the version from sale in App Store Connect (phased release can be paused).
+- Installed versions are not reverted; ship a fixed build with an incremented build number.
+- Production artifacts retained 90 days and downloadable from EAS.
+
+## Store account setup (App Store Connect)
+
+1. Enrol in the Apple Developer Program (owner).
+2. **Identifiers**: register Bundle ID `com.myvedicstar.app` (and `.staging` for QA).
+3. **App Store Connect app**: create the app, link the Bundle ID.
+4. **API key**: App Manager key restricted to this app; store `.p8` as `ASC_API_KEY`, key id as `ASC_API_KEY_ID`,
+   issuer id as `ASC_API_ISSUER_ID`; set repository variable `ASC_APP_ID` to the numeric app id.
+5. **Distribution certificate and provisioning profile**: EAS-managed or uploaded to EAS credentials.
+6. Record in [secrets-and-permissions.md](secrets-and-permissions.md); owner supplies values.
+
+See also [environments.md](environments.md) for the dev/QA/production matrix.

@@ -68,3 +68,75 @@ Phase 2; run on Android phone, tablet and foldable AVDs in CI where emulators ar
 `.github/workflows/mobile.yml`: install → lint → typecheck → Jest tests → `expo export` (Metro bundle for Android
 and iOS) → EAS build (manual trigger, requires `EXPO_TOKEN` secret) → store submission through the approved release
 process.
+
+## CI/CD pipeline (GitHub Actions + EAS)
+
+`.github/workflows/mobile.yml` is the single mobile pipeline (the web pipeline `web.yml` is untouched):
+
+1. **verify** (required check "Mobile / verify"; runs on PRs and pushes touching `apps/mobile/**` or shared
+   packages): `npm ci`, lint, typecheck, Jest, blocking dependency audit (`scripts/check-advisory-allowlist.mjs`),
+   secret scan (`scripts/scan-secrets.mjs`), lockfile integrity, `expo export`.
+2. **android-build** / **ios-build** (independent jobs, own status checks, `workflow_dispatch` only):
+   `eas build --non-interactive --profile <build> --platform <one> --json`, parse build id/version/build number,
+   download the artifact and publish `mobile-<platform>-<profile>-<version>-<buildNumber>` (30 days preview, 90 days
+   production). Each prints the version/build/EAS id into the step log and summary.
+3. **android-submit** / **ios-submit** (`workflow_dispatch` with `submit` input, needs the matching build job):
+   `eas submit --non-interactive`; the run summary records actor, environment, run URL, EAS build id/version and
+   track.
+4. **notify** (`if: always()`): posts the run result to `MOBILE_NOTIFY_WEBHOOK` if configured; otherwise logs a
+   notice — never fails the run for a missing webhook.
+
+### Play tracks and staged rollout
+
+| `submit` input                   | Play track       | GitHub environment                      |
+| -------------------------------- | ---------------- | --------------------------------------- |
+| `internal` (default for preview) | internal testing | `mobile-preview`                        |
+| `closed`                         | closed testing   | `mobile-preview`                        |
+| `open`                           | open testing     | `mobile-preview`                        |
+| `production`                     | production       | `mobile-production` (required reviewer) |
+
+`rollout` input (0-100) is passed to `eas submit --rollout` for the production track; 10% is the default.
+`build=production` builds also run in `mobile-production` (owner decision: the production build itself is gated).
+
+### Manual approval gate
+
+GitHub environments `mobile-preview` (no reviewers) and `mobile-production` (required reviewer = owner account).
+Any job with `environment: mobile-production` is held until a reviewer approves; a rejection stops the pipeline before
+the build or submit step runs (no side effect). The approved job writes the approval record to the run summary.
+
+### Failure recovery
+
+| Failure                                   | Action                                                                                                                                                    |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Missing credential                        | Job fails with `::error title=Missing credential::<NAME>`; add the secret (see [secrets-and-permissions.md](secrets-and-permissions.md)) and re-dispatch. |
+| EAS build fails                           | No store effect. Fix and re-dispatch the same profile; EAS keeps the failed build for inspection.                                                         |
+| Submit fails (expired/absent credentials) | Fix the credential and re-run the submit for the same build id — no rebuild needed.                                                                       |
+| Store rejects review                      | Fix app/metadata and submit a new build; no rollback needed.                                                                                              |
+| Version collision                         | Remote build number is authoritative; re-dispatch to increment rather than re-submitting the same number.                                                 |
+
+### Rollback
+
+- **Play staged rollout regression**: halt the release in Play Console (or set rollout 0% for the release); the
+  previous version remains served to new installs.
+- Installed versions cannot be reverted; ship a fixed build with an incremented versionCode.
+- Artifacts are retained 90 days in the run and remain downloadable from EAS.
+
+### Owner prerequisites (blockers)
+
+Play Console developer account + registered app (`com.myvedicstar.app`), Google Cloud service account with Play
+Developer API access, Play testing/production release permissions, upload keystore with Play App Signing, Expo
+project + `EXPO_TOKEN`, `GOOGLE_SERVICE_ACCOUNT_JSON`. Until these exist, `android-build`/`android-submit` fail
+cleanly with the missing-credential message.
+
+## Store account setup (Play Console)
+
+1. Create a Google Play Console developer account (owner, one-time fee).
+2. **Create app**: name "My Vedic Star", package `com.myvedicstar.app`, default language, app/free.
+3. **Play App Signing**: accept enrolment; upload the upload keystore (generated once, stored in EAS credentials or
+   the secret store — never committed).
+4. **Service account**: Google Cloud console → create a service account → grant Play Console "Release manager" (or
+   release-upload role) for this app only → create a JSON key → store as GitHub secret
+   `GOOGLE_SERVICE_ACCOUNT_JSON`.
+5. **Tracks**: create internal testing track and add testers; closed/open tracks as needed. Production releases are
+   gated by the `mobile-production` environment reviewer.
+6. Record the credentials in [secrets-and-permissions.md](secrets-and-permissions.md); owner supplies values.
