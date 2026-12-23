@@ -144,7 +144,7 @@ export function KundaliReports({
   const busy = phase.kind === 'working';
 
   return (
-    <section className={styles.page} aria-labelledby={headingId} data-phone={phone || undefined}>
+    <section className={styles.page} aria-labelledby={headingId}>
       <h2 className={styles.title} id={headingId}>
         {t('kundali.reports.title')}
       </h2>

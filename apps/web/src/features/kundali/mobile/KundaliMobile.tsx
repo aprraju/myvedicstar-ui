@@ -54,12 +54,7 @@ function phoneContent(view: MobileViewId, ctx: KundaliViewContext, available: re
       return (
         <>
           <DashaNowCard profileId={ctx.profileId} system={ctx.system} />
-          <DashasSection
-            profileId={ctx.profileId}
-            system={ctx.system}
-            onSystemChange={ctx.onSystemChange}
-            compact
-          />
+          <DashasSection profileId={ctx.profileId} system={ctx.system} onSystemChange={ctx.onSystemChange} />
         </>
       );
     case 'strength':
@@ -132,13 +127,11 @@ export function KundaliMobile({
   const tab = tabOfView(view);
   return (
     <div className={styles.mobile} data-kundali-mobile="" data-view={view}>
-      <div className={styles.hero}>
-        <div className={styles.profileLine}>
-          <p className={styles.profileName}>{ctx.profileName}</p>
-          <KundaliProfileChange />
-        </div>
-        <KeyFactsStrip profileId={ctx.profileId} />
+      <div className={styles.profileLine}>
+        <p className={styles.profileName}>{ctx.profileName}</p>
+        <KundaliProfileChange />
       </div>
+      <KeyFactsStrip profileId={ctx.profileId} />
       <div
         role="tabpanel"
         id={PANEL_ID}

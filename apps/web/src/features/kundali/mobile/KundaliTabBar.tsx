@@ -78,9 +78,7 @@ export function KundaliTabBar({ active }: { active: MobileTabId }) {
               className={styles.tab}
               onKeyDown={(event) => onKeyDown(event, index)}
             >
-              <span className={styles.tabIcon} aria-hidden="true">
-                <Icon name={ICONS[tab]} size={22} />
-              </span>
+              <Icon name={ICONS[tab]} size={22} />
               <span>{t(`kundali.mobile.tabs.${tab}`)}</span>
             </Link>
           );
