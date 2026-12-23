@@ -29,21 +29,22 @@ const dashas = (ctx: KundaliViewContext) => (
   <DashasSection profileId={ctx.profileId} system={ctx.system} onSystemChange={ctx.onSystemChange} />
 );
 
+// Keyed by profile so switching profiles never shows the previous one's readings or report.
+const readings = (ctx: KundaliViewContext) => (
+  <KundaliInterpretations
+    key={`i-${ctx.profileId}`}
+    profileId={ctx.profileId}
+    profileName={ctx.profileName}
+  />
+);
+
 const reports = (ctx: KundaliViewContext) => (
-  <>
-    {/* Keyed by profile so switching profiles never shows the previous one's readings or report. */}
-    <KundaliInterpretations
-      key={`i-${ctx.profileId}`}
-      profileId={ctx.profileId}
-      profileName={ctx.profileName}
-    />
-    <KundaliReports
-      key={`r-${ctx.profileId}`}
-      profileId={ctx.profileId}
-      profileName={ctx.profileName}
-      profileRevision={ctx.profileRevision}
-    />
-  </>
+  <KundaliReports
+    key={`r-${ctx.profileId}`}
+    profileId={ctx.profileId}
+    profileName={ctx.profileName}
+    profileRevision={ctx.profileRevision}
+  />
 );
 
 const sections =
@@ -84,20 +85,8 @@ export const KUNDALI_VIEW_CONTENT: Partial<Record<KundaliViewId, (ctx: KundaliVi
   kp: (ctx) => <KpPage key={`kp-${ctx.profileId}`} profileId={ctx.profileId} />,
   jaimini: (ctx) => <JaiminiPage key={`jaimini-${ctx.profileId}`} profileId={ctx.profileId} />,
   yogas: sections('yogas', 'remedies'),
+  readings,
   reports,
-  // One long page with every section, for reading straight through or printing.
-  all: (ctx) => (
-    <>
-      <KundaliDashboard profileId={ctx.profileId} />
-      {details('basic', 'avakhada')(ctx)}
-      <KundaliSections profileId={ctx.profileId} timeZoneId={ctx.timeZoneId} />
-      <DivisionalPage profileId={ctx.profileId} />
-      {details('friendship', 'avasthas', 'karakas')(ctx)}
-      <BhavasPage profileId={ctx.profileId} />
-      {dashas(ctx)}
-      {reports(ctx)}
-    </>
-  ),
 };
 
 /** The views that have content, in menu order. The default view always has content. */

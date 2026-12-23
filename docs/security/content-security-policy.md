@@ -14,7 +14,7 @@ font-src 'self';
 connect-src 'self' <API origin> [<identity authority origin>] [<telemetry origin>];
 manifest-src 'self';
 worker-src 'self';
-frame-src 'none';
+frame-src blob:;
 object-src 'none';
 base-uri 'self';
 form-action 'self';
@@ -38,6 +38,9 @@ npm run web:deploy -- --environment production --env-file infrastructure/web/sta
 | `connect-src` | Telemetry ingestion endpoint                            | Operational telemetry                                                                                                                                                                                                   | When `telemetry.endpoint` is set                  |
 | `connect-src` | Application Insights ingestion (`IngestionEndpoint`)    | Operational telemetry (`POST /v2/track`, no SDK script)                                                                                                                                                                 | When telemetry is enabled with `connectionString` |
 | `img-src`     | Map tile origin                                         | Optional location map                                                                                                                                                                                                   | Only if a map is added; document here             |
+
+`frame-src blob:` lets the Kundali Reports page show a report PDF in the page: the PDF is fetched with the user's
+token and framed from an in-memory `blob:` URL the page itself created. No other origin can be framed.
 
 No third-party scripts, fonts or stylesheets are loaded. `data:` in `img-src` covers small SVG data URIs from
 libraries; it can be removed if unused after Phase 6 review.

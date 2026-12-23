@@ -56,8 +56,11 @@ const dashas = {
   unsupported: [],
 };
 
-/** Mounts the whole Kundali page with several sections in different states - the state isolation hides in assembly. */
-const renderPage = () => {
+/**
+ * Mounts a Kundali page with several sections in different states - the state isolation hides in assembly. The Yogas
+ * page holds a withheld section next to a loaded one; the other pages are checked for axe violations below.
+ */
+const renderPage = (view = 'yogas') => {
   storeSelectedLocation();
   server.use(
     http.get(api('/vedic-profiles'), () => HttpResponse.json([profile])),
@@ -67,24 +70,33 @@ const renderPage = () => {
       HttpResponse.json(computedAshtakavarga),
     ),
   );
-  return renderRoute(`/kundali?profile=${PROFILE_ID}&view=all`, { auth: signedIn() });
+  return renderRoute(`/kundali?profile=${PROFILE_ID}&view=${view}`, { auth: signedIn() });
 };
 
+/** Waits until the Yogas section has settled into its withheld state. */
+const yogasSettled = () =>
+  waitFor(() =>
+    expect(screen.getAllByRole('heading', { level: 2, name: /Yoga/i }).length).toBeGreaterThan(0),
+  );
+
 describe('Kundali page — KUN-19 assembled accessibility', () => {
-  it('has no axe violations on the assembled page with mixed section states', async () => {
+  it('has no axe violations on a page with mixed section states', async () => {
     const { container } = renderPage();
-    await screen.findByTestId('dasha-timeline');
-    // Settle on the assessment headings: the dasha section renders its own status region while its content arrives, so
-    // a generic "nothing says loading" wait can never settle.
-    await waitFor(() =>
-      expect(screen.getAllByRole('heading', { level: 2, name: /Yoga/i }).length).toBeGreaterThan(0),
-    );
+    await yogasSettled();
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it.each(['dashas', 'ashtakavarga', 'reports'])('has no axe violations on the %s page', async (view) => {
+    const { container } = renderPage(view);
+    await screen.findByRole('heading', { level: 1 });
+    if (view === 'dashas') await screen.findByTestId('dasha-timeline');
+    if (view === 'reports') await screen.findByRole('heading', { level: 2, name: 'Reports' });
     expect(await axeViolations(container)).toEqual([]);
   });
 
   it('gives the page a single h1 and does not nest section h2s inside a same-level h2 region', async () => {
     renderPage();
-    await screen.findByTestId('dasha-timeline');
+    await yogasSettled();
 
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
 
@@ -96,7 +108,7 @@ describe('Kundali page — KUN-19 assembled accessibility', () => {
 
   it('announces a withheld section as withheld instead of omitting it', async () => {
     renderPage();
-    await screen.findByTestId('dasha-timeline');
+    await yogasSettled();
 
     // The yogas section is unavailable. Its heading must still be in the document and its reason must be readable,
     // so a screen-reader user learns the section exists and why it is empty.
@@ -130,7 +142,7 @@ describe('Kundali page — KUN-19 assembled accessibility', () => {
         return HttpResponse.json(withheld);
       }),
     );
-    renderRoute(`/kundali?profile=${PROFILE_ID}&view=all`, { auth: signedIn() });
+    renderRoute(`/kundali?profile=${PROFILE_ID}&view=yogas`, { auth: signedIn() });
 
     // Capture the region BEFORE the sections resolve. This is the property a snapshot cannot prove: two different
     // nodes with role="status" would each be individually valid and still announce nothing, because a screen reader
@@ -162,7 +174,7 @@ describe('Kundali page — KUN-19 assembled accessibility', () => {
 
   it('announces that a section finished loading instead of leaving the user on "loading"', async () => {
     renderPage();
-    await screen.findByTestId('dasha-timeline');
+    await yogasSettled();
 
     // A live region that is destroyed on success never announces the completion: the user hears "Loading yogas…"
     // and then silence. The completion text must be in a region that exists once the section has arrived.
@@ -178,7 +190,7 @@ describe('Kundali page — KUN-19 assembled accessibility', () => {
 
   it('keeps the selected-profile wrapper out of the section outline', async () => {
     renderPage();
-    await screen.findByTestId('dasha-timeline');
+    await yogasSettled();
 
     // "Kundali for Asha" groups the sections; it must not itself be a landmark, or it competes with the real sections
     // in a screen-reader landmark list.
@@ -189,7 +201,7 @@ describe('Kundali page — KUN-19 assembled accessibility', () => {
 
   it('exposes each section as a landmark named by its own heading', async () => {
     renderPage();
-    await screen.findByTestId('dasha-timeline');
+    await yogasSettled();
 
     const sections = Array.from(document.querySelectorAll('section[aria-labelledby]'));
     expect(sections.length).toBeGreaterThanOrEqual(3);

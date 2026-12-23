@@ -1,76 +1,244 @@
-import type { ReportResponse } from '@myvedicstar/contracts';
-import { useCallback } from 'react';
+import {
+  isReportSettled,
+  reportFailureReasonKey,
+  type ReportResponse,
+  reportSectionsForVariant,
+  type ReportVariant,
+} from '@myvedicstar/contracts';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
+import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { useServices } from '../../../shared/services/ServicesContext';
-import { ReportsPanel } from './ReportsPanel';
+import styles from './Reports.module.css';
 
-/** Hands a downloaded file to the browser as a save, then releases the object URL. */
-function saveBlob(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob);
-  try {
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = fileName;
-    anchor.rel = 'noopener';
-    document.body.append(anchor);
-    anchor.click();
-    anchor.remove();
-  } finally {
-    // Deferred so the navigation the click started can read the URL before it is revoked.
-    setTimeout(() => URL.revokeObjectURL(url), 0);
-  }
+/**
+ * The PDF reports offered for an Astro Profile, in menu order. Each is one report variant with every section that
+ * variant renders, so the reader picks a report rather than assembling one.
+ */
+const REPORT_KINDS: readonly ReportVariant[] = ['detailed', 'short'];
+
+/** How long to wait between reads while a report is still being produced. */
+const POLL_INTERVAL_MS = 2000;
+
+type Phase =
+  | { kind: 'idle' }
+  | { kind: 'working'; variant: ReportVariant }
+  | { kind: 'ready'; variant: ReportVariant; report: ReportResponse; url: string; fileName: string }
+  | { kind: 'failed'; variant: ReportVariant; report: ReportResponse }
+  | { kind: 'error'; variant: ReportVariant };
+
+function defaultDelay(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer);
+      resolve();
+    });
+  });
 }
 
 /**
- * KUN-17 reports for one owned Astro Profile, wired to the Star API. Nothing is cached: a report is the server's
- * object, read fresh, and the PDF is fetched only when the user asks for it.
+ * Whether this browser can show a PDF inside the page. iOS and iPadOS browsers draw only the first page of a framed
+ * PDF, and a browser that reports no built-in PDF viewer cannot draw one at all; both get a link instead.
+ */
+function canEmbedPdf(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  if (navigator.pdfViewerEnabled === false) return false;
+  const ios =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
+  return !ios;
+}
+
+/**
+ * The Reports page of the Kundali: the PDF reports for one owned Astro Profile. The reader generates a report, reads
+ * it in the page and can download it. The PDF is fetched with the reader's sign-in and shown from memory, so it never
+ * goes through a link that would work without it.
  */
 export function KundaliReports({
   profileId,
   profileName,
   profileRevision,
-  save = saveBlob,
+  delay = defaultDelay,
+  embedPdf = canEmbedPdf,
 }: {
   profileId: string;
   profileName: string;
   profileRevision: number | null;
-  /** Injectable so tests can observe the saved file without a browser download. */
-  save?: (blob: Blob, fileName: string) => void;
+  /** Injectable so tests can settle a running report without waiting on a timer. */
+  delay?: (ms: number, signal: AbortSignal) => Promise<void>;
+  /** Injectable so tests can exercise the browsers that cannot show a PDF in the page. */
+  embedPdf?: () => boolean;
 }) {
+  const { t } = useTranslation();
   const { api } = useServices();
+  const headingId = useId();
+  const viewerHeadingId = useId();
+  const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
+  const active = useRef<AbortController | null>(null);
+  const objectUrl = useRef<string | null>(null);
 
-  const createReport = useCallback(
-    (input: { variant: ReportResponse['variant']; sections: readonly string[] }, signal: AbortSignal) =>
-      api.kundali.createReport(
-        profileId,
-        { variant: input.variant, sections: [...input.sections] as ReportResponse['sections'] },
-        { signal },
-      ),
-    [api, profileId],
-  );
+  const releaseUrl = useCallback(() => {
+    if (objectUrl.current !== null) URL.revokeObjectURL(objectUrl.current);
+    objectUrl.current = null;
+  }, []);
 
-  const readReport = useCallback(
-    (reportId: string, signal: AbortSignal) => api.kundali.report(profileId, reportId, { signal }),
-    [api, profileId],
-  );
-
-  const downloadReport = useCallback(
-    async (report: ReportResponse & { downloadUrl: string }) => {
-      // A fresh read issues a fresh lease, so a link that lapsed while the page was open still downloads.
-      const fresh = await api.kundali.report(profileId, report.reportId);
-      const blob = await api.kundali.downloadReport(fresh);
-      save(blob, `kundali-report-${fresh.variant}-r${fresh.revision}.pdf`);
+  useEffect(
+    () => () => {
+      active.current?.abort();
+      releaseUrl();
     },
-    [api, profileId, save],
+    [releaseUrl],
   );
+
+  const generate = useCallback(
+    async (variant: ReportVariant) => {
+      active.current?.abort();
+      const controller = new AbortController();
+      active.current = controller;
+      const { signal } = controller;
+      releaseUrl();
+      setPhase({ kind: 'working', variant });
+
+      try {
+        let report = await api.kundali.createReport(
+          profileId,
+          { variant, sections: [...reportSectionsForVariant(variant)] },
+          { signal },
+        );
+        while (!isReportSettled(report.status)) {
+          await delay(POLL_INTERVAL_MS, signal);
+          if (signal.aborted) return;
+          report = await api.kundali.report(profileId, report.reportId, { signal });
+        }
+        if (signal.aborted) return;
+        if (report.status === 'failed') {
+          setPhase({ kind: 'failed', variant, report });
+          return;
+        }
+
+        // A fresh read issues a fresh download lease, so a lease that lapsed while the report was produced still works.
+        const fresh = await api.kundali.report(profileId, report.reportId, { signal });
+        const blob = await api.kundali.downloadReport(fresh, { signal });
+        if (signal.aborted) return;
+        const url = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+        objectUrl.current = url;
+        setPhase({
+          kind: 'ready',
+          variant,
+          report: fresh,
+          url,
+          fileName: `kundali-report-${variant === 'detailed' ? 'full' : 'summary'}-r${fresh.revision}.pdf`,
+        });
+      } catch {
+        if (signal.aborted) return;
+        setPhase({ kind: 'error', variant });
+      }
+    },
+    [api, delay, profileId, releaseUrl],
+  );
+
+  const busy = phase.kind === 'working';
 
   return (
-    <ReportsPanel
-      profileName={profileName}
-      profileRevision={profileRevision}
-      createReport={createReport}
-      readReport={readReport}
-      downloadReport={downloadReport}
-    />
+    <section className={styles.page} aria-labelledby={headingId}>
+      <h2 className={styles.title} id={headingId}>
+        {t('kundali.reports.title')}
+      </h2>
+      <p className={styles.subtitle}>{t('kundali.reports.subtitle', { name: profileName })}</p>
+
+      <ul className={styles.list} aria-label={t('kundali.reports.listLabel')}>
+        {REPORT_KINDS.map((variant) => {
+          const current = phase.kind !== 'idle' && phase.variant === variant;
+          return (
+            <li key={variant} className={styles.card} data-current={current || undefined}>
+              <h3 className={styles.cardTitle}>{t(`kundali.reports.kind.${variant}.title`)}</h3>
+              <p className={styles.cardBody}>{t(`kundali.reports.kind.${variant}.body`)}</p>
+              <button
+                type="button"
+                className={styles.button}
+                disabled={busy}
+                aria-describedby={current && busy ? `${headingId}-progress` : undefined}
+                onClick={() => void generate(variant)}
+              >
+                {current && phase.kind === 'ready'
+                  ? t('kundali.reports.regenerate')
+                  : t('kundali.reports.generate', { report: t(`kundali.reports.kind.${variant}.title`) })}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      {phase.kind === 'working' ? (
+        <div className={styles.progress} role="status" id={`${headingId}-progress`}>
+          <span className={styles.spinner} aria-hidden="true" />
+          <span>
+            {t('kundali.reports.generating', { report: t(`kundali.reports.kind.${phase.variant}.title`) })}
+          </span>
+        </div>
+      ) : null}
+
+      {phase.kind === 'error' ? (
+        <div className={styles.problem} role="alert">
+          <p className={styles.problemTitle}>{t('kundali.reports.error.title')}</p>
+          <p className={styles.problemBody}>{t('kundali.reports.error.body')}</p>
+          <button type="button" className={styles.button} onClick={() => void generate(phase.variant)}>
+            {t('kundali.retry')}
+          </button>
+        </div>
+      ) : null}
+
+      {phase.kind === 'failed' ? (
+        <div className={styles.problem} role="alert">
+          <p className={styles.problemTitle}>{t('kundali.reports.failed.title')}</p>
+          {phase.report.failures.map((failure) => (
+            <p key={`${failure.section}-${failure.code}`} className={styles.problemBody}>
+              {t('kundali.reports.failed.reason', { reason: t(reportFailureReasonKey(failure.code)) })}
+            </p>
+          ))}
+          <button type="button" className={styles.button} onClick={() => void generate(phase.variant)}>
+            {t('kundali.retry')}
+          </button>
+        </div>
+      ) : null}
+
+      {phase.kind === 'ready' ? (
+        <section className={styles.viewer} aria-labelledby={viewerHeadingId} data-testid="report-viewer">
+          <div className={styles.viewerHeader}>
+            <h3 className={styles.cardTitle} id={viewerHeadingId}>
+              {t(`kundali.reports.kind.${phase.variant}.title`)}
+            </h3>
+            <div className={styles.actions}>
+              <a
+                className={`${styles.button} ${styles.buttonPrimary}`}
+                href={phase.url}
+                download={phase.fileName}
+              >
+                {t('kundali.reports.download')}
+              </a>
+              <a className={styles.button} href={phase.url} target="_blank" rel="noopener">
+                {t('kundali.reports.openInTab')}
+              </a>
+            </div>
+          </div>
+          {profileRevision !== null && phase.report.revision !== profileRevision ? (
+            <p className={styles.note}>{t('kundali.reports.stale')}</p>
+          ) : null}
+          {embedPdf() ? (
+            <iframe
+              className={styles.frame}
+              src={phase.url}
+              title={t('kundali.reports.viewerTitle', {
+                report: t(`kundali.reports.kind.${phase.variant}.title`),
+                name: profileName,
+              })}
+            />
+          ) : (
+            <p className={styles.note}>{t('kundali.reports.noInlineViewer')}</p>
+          )}
+        </section>
+      ) : null}
+    </section>
   );
 }
