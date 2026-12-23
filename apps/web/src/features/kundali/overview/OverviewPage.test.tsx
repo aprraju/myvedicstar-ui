@@ -45,7 +45,7 @@ describe('KUN-05 overview — availability comes from the payload', () => {
 
     const unavailable = screen.getAllByText('Not available');
     expect(unavailable.length).toBeGreaterThanOrEqual(4);
-    expect(screen.getAllByText(/did not return this/).length).toBeGreaterThanOrEqual(4);
+    expect(screen.getAllByText(/not calculated for this chart/).length).toBeGreaterThanOrEqual(4);
   });
 
   it('renders computed values when the engine returned them', () => {
@@ -79,7 +79,7 @@ describe('KUN-05 overview — availability comes from the payload', () => {
     renderWithProviders(<OverviewPage overview={{ ...rest, unsupported: [] }} />);
 
     expect(screen.getAllByText('Not available').length).toBeGreaterThanOrEqual(4);
-    expect(screen.getAllByText(/did not return this/).length).toBeGreaterThanOrEqual(4);
+    expect(screen.getAllByText(/not calculated for this chart/).length).toBeGreaterThanOrEqual(4);
   });
 });
 
@@ -129,7 +129,7 @@ describe('KUN-05 overview — display text', () => {
     expect(term.tagName).toBe('DT');
     const value = term.nextElementSibling;
     expect(value?.tagName).toBe('DD');
-    expect(value).toHaveTextContent(/^Not available — The calculation service did not return this/i);
+    expect(value).toHaveTextContent(/^Not available — not calculated for this chart/i);
     expect(value).not.toHaveTextContent('Ascendant');
   });
 

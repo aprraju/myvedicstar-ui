@@ -71,8 +71,6 @@ export function AssessmentSection({
   footer?: React.ReactNode;
   children: () => React.ReactNode;
 }) {
-  const { t } = useTranslation();
-
   return (
     <section className={styles.section} aria-labelledby={titleId} data-availability={state.availability}>
       <h2 className={styles.sectionTitle} id={titleId}>
@@ -81,9 +79,6 @@ export function AssessmentSection({
       {intro && <p className={styles.intro}>{intro}</p>}
       {state.availability === 'computed' ? children() : <AssessmentUnavailable reason={state.reason} />}
       {footer}
-      {state.availability === 'computed' && (
-        <p className={styles.provenance}>{t('kundali.assessment.provenance')}</p>
-      )}
     </section>
   );
 }
