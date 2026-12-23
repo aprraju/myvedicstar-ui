@@ -1,0 +1,45 @@
+name: Verify the mobile app
+description: Lint, type check, tests, security gates and JavaScript bundles. Requires a checkout; needs no secrets.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v5
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+    - shell: bash
+      run: npm ci
+    - name: Lint
+      shell: bash
+      run: npm run lint
+    - name: Type check (shared packages + mobile)
+      shell: bash
+      run: |
+        npm run typecheck --workspace=packages
+        npm run typecheck -w @myvedicstar/mobile
+    - name: Unit and component tests
+      shell: bash
+      run: |
+        npm run test --workspace=packages
+        npm run test -w @myvedicstar/mobile -- --ci
+    - name: Release script tests
+      shell: bash
+      run: npm run test:release -w @myvedicstar/mobile
+    # Blocking security gate (#233): fails on high/critical mobile production advisories outside
+    # apps/mobile/security-allowlist.json. The allowlist is explicit and reviewed, never silent.
+    - name: Dependency audit (mobile production dependencies, blocking)
+      shell: bash
+      run: node apps/mobile/scripts/check-advisory-allowlist.mjs
+    # Secret-scan guard (#237): fails on keystores, .p8/.p12/.mobileprovision or token literals under apps/mobile.
+    - name: Secret scan
+      shell: bash
+      run: node apps/mobile/scripts/scan-secrets.mjs
+    - name: Lockfile integrity
+      shell: bash
+      run: npm ci --dry-run --workspace=@myvedicstar/mobile --ignore-scripts >/dev/null && git diff --exit-code -- package-lock.json
+    - name: Bundle JavaScript for Android and iOS (Metro)
+      shell: bash
+      working-directory: apps/mobile
+      run: npx expo export --platform android --platform ios --output-dir "$RUNNER_TEMP/expo-export"
+      env:
+        CI: 1

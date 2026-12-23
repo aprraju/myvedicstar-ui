@@ -4,20 +4,35 @@
     "appVersionSource": "remote"
   },
   "build": {
+    "base": {
+      "node": "24.14.0"
+    },
     "development": {
+      "extends": "base",
       "developmentClient": false,
       "distribution": "internal",
-      "env": { "EXPO_PUBLIC_ENVIRONMENT": "local" }
+      "env": { "EXPO_PUBLIC_ENVIRONMENT": "local" },
+      "android": { "buildType": "apk" },
+      "ios": { "simulator": true }
     },
     "preview": {
-      "distribution": "internal",
+      "extends": "base",
+      "distribution": "store",
+      "autoIncrement": true,
       "channel": "staging",
       "env": {
         "EXPO_PUBLIC_ENVIRONMENT": "staging",
         "EXPO_PUBLIC_API_BASE_URL": "https://api.staging.myvedicstar.example/api/v1"
       }
     },
+    "preview-device": {
+      "extends": "preview",
+      "distribution": "internal",
+      "android": { "buildType": "apk" }
+    },
     "production": {
+      "extends": "base",
+      "distribution": "store",
       "autoIncrement": true,
       "channel": "production",
       "env": {
@@ -27,6 +42,11 @@
     }
   },
   "submit": {
-    "production": {}
+    "preview": {
+      "android": { "track": "internal" }
+    },
+    "production": {
+      "android": { "track": "internal" }
+    }
   }
 }

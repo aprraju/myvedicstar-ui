@@ -33,20 +33,20 @@ Official setup: [Android virtual devices](https://developer.android.com/studio/r
 
 ## Builds (EAS)
 
-| Profile (`apps/mobile/eas.json`) | Use                                        | Environment    |
-| -------------------------------- | ------------------------------------------ | -------------- |
-| `development`                    | internal testing builds                    | local API      |
-| `preview`                        | internal distribution (QA)                 | staging API    |
-| `production`                     | Play Store AAB, auto-increment versionCode | production API |
+Profiles are in `apps/mobile/eas.json`; see [environments.md](environments.md) for what each one connects to.
 
-```bash
-npx eas build --platform android --profile preview
-npx eas build --platform android --profile production
-npx eas submit --platform android --profile production
-```
+| Profile          | Output               | Use                                          |
+| ---------------- | -------------------- | -------------------------------------------- |
+| `development`    | APK                  | Emulator, local API                          |
+| `preview`        | AAB, signed for Play | QA through Play internal testing             |
+| `preview-device` | APK                  | QA by direct install, without a Play account |
+| `production`     | AAB, signed for Play | Tester tracks and production                 |
 
-Signing: EAS-managed upload keystore (or one stored in the CI secret store). **Never commit keystores**
-(`*.jks`, `*.keystore` are git-ignored). Play App Signing is enabled on the store listing.
+Normally built by the pipeline below. From a terminal, set `EAS_PROJECT_ID` (and `EXPO_OWNER`) first, then for example
+`npx eas-cli build --platform android --profile preview-device`. A manual `eas submit` always targets internal testing.
+
+Signing: EAS keeps the upload keystore; Play App Signing holds the app signing key. **Never commit keystores**
+(`*.jks`, `*.keystore` are git-ignored).
 
 ## Device coverage
 
@@ -65,78 +65,83 @@ Phase 2; run on Android phone, tablet and foldable AVDs in CI where emulators ar
 
 ## Pipeline
 
-`.github/workflows/mobile.yml`: install → lint → typecheck → Jest tests → `expo export` (Metro bundle for Android
-and iOS) → EAS build (manual trigger, requires `EXPO_TOKEN` secret) → store submission through the approved release
-process.
+Actions → **Mobile Android** → Run workflow. It runs separately from iOS and from the web pipeline.
 
-## CI/CD pipeline (GitHub Actions + EAS)
+| Input     | Values                                                             |
+| --------- | ------------------------------------------------------------------ |
+| `profile` | `development`, `preview` (default), `preview-device`, `production` |
+| `submit`  | `none` (default), `internal`, `closed`, `open`, `production`       |
+| `rollout` | Percentage of users, production track only (default 10)            |
 
-`.github/workflows/mobile.yml` is the single mobile pipeline (the web pipeline `web.yml` is untouched):
+1. **check** validates the request before any EAS quota is used: allowed profile and track, configured project, and that
+   the production approval gate really exists.
+2. **verify** is the same as pull request CI: lint, types, tests, dependency and secret gates, Metro bundles.
+3. **build** runs on EAS and publishes `mobile-android-<profile>-<version>-<versionCode>` on the run (30 days; 90 for
+   production). The repository is public, so anyone signed in to GitHub can download run artifacts.
+4. **submit** sends exactly that build to the Play track through EAS Submit.
+5. **report** writes the release record (version, requester, approver, results) and posts to `MOBILE_NOTIFY_WEBHOOK`.
 
-1. **verify** (required check "Mobile / verify"; runs on PRs and pushes touching `apps/mobile/**` or shared
-   packages): `npm ci`, lint, typecheck, Jest, blocking dependency audit (`scripts/check-advisory-allowlist.mjs`),
-   secret scan (`scripts/scan-secrets.mjs`), lockfile integrity, `expo export`.
-2. **android-build** / **ios-build** (independent jobs, own status checks, `workflow_dispatch` only):
-   `eas build --non-interactive --profile <build> --platform <one> --json`, parse build id/version/build number,
-   download the artifact and publish `mobile-<platform>-<profile>-<version>-<buildNumber>` (30 days preview, 90 days
-   production). Each prints the version/build/EAS id into the step log and summary.
-3. **android-submit** / **ios-submit** (`workflow_dispatch` with `submit` input, needs the matching build job):
-   `eas submit --non-interactive`; the run summary records actor, environment, run URL, EAS build id/version and
-   track.
-4. **notify** (`if: always()`): posts the run result to `MOBILE_NOTIFY_WEBHOOK` if configured; otherwise logs a
-   notice — never fails the run for a missing webhook.
+| `submit`     | Play track (API name)    | Profiles                | Approval before submitting |
+| ------------ | ------------------------ | ----------------------- | -------------------------- |
+| `internal`   | Internal testing         | `preview`, `production` | no                         |
+| `closed`     | Closed testing (`alpha`) | `production`            | no                         |
+| `open`       | Open testing (`beta`)    | `production`            | no                         |
+| `production` | Production, staged       | `production`            | yes                        |
 
-### Play tracks and staged rollout
+Every `production` profile build also needs approval before it is built, and must run from `main`.
 
-| `submit` input                   | Play track       | GitHub environment                      |
-| -------------------------------- | ---------------- | --------------------------------------- |
-| `internal` (default for preview) | internal testing | `mobile-preview`                        |
-| `closed`                         | closed testing   | `mobile-preview`                        |
-| `open`                           | open testing     | `mobile-preview`                        |
-| `production`                     | production       | `mobile-production` (required reviewer) |
+**Automatic previews:** set the repository variable `MOBILE_AUTO_PREVIEW` to `true` to send a preview build to internal
+testing on every relevant push to `main`. It is off by default because each one uses EAS build quota.
 
-`rollout` input (0-100) is passed to `eas submit --rollout` for the production track; 10% is the default.
-`build=production` builds also run in `mobile-production` (owner decision: the production build itself is gated).
+## Versions
 
-### Manual approval gate
+- `versionName` is `major.minor` from `apps/mobile/package.json` plus the commit count, e.g. `0.1.312`. The same commit
+  gives the same version on both platforms. To start a new series, change `version` in that file.
+- `versionCode` is kept and incremented by EAS (`appVersionSource: remote`).
 
-GitHub environments `mobile-preview` (no reviewers) and `mobile-production` (required reviewer = owner account).
-Any job with `environment: mobile-production` is held until a reviewer approves; a rejection stops the pipeline before
-the build or submit step runs (no side effect). The approved job writes the approval record to the run summary.
+## Release
 
-### Failure recovery
+1. Run with `profile=production`, `submit=internal` (or `closed` / `open`) and approve the build. Testers verify it.
+2. In Play Console **promote that release** to production with a staged percentage. This ships the binary that was
+   tested. Play refuses to accept the same versionCode twice, so the workflow cannot promote it.
+   Alternatively run with `submit=production`: it builds again from `main` and submits with `rollout`.
+3. Watch crashes and ANRs in Android vitals, then raise the percentage in Play Console.
 
-| Failure                                   | Action                                                                                                                                                    |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Missing credential                        | Job fails with `::error title=Missing credential::<NAME>`; add the secret (see [secrets-and-permissions.md](secrets-and-permissions.md)) and re-dispatch. |
-| EAS build fails                           | No store effect. Fix and re-dispatch the same profile; EAS keeps the failed build for inspection.                                                         |
-| Submit fails (expired/absent credentials) | Fix the credential and re-run the submit for the same build id — no rebuild needed.                                                                       |
-| Store rejects review                      | Fix app/metadata and submit a new build; no rollback needed.                                                                                              |
-| Version collision                         | Remote build number is authoritative; re-dispatch to increment rather than re-submitting the same number.                                                 |
+The first production release cannot be staged: use `rollout=100`.
 
-### Rollback
+## Approval
 
-- **Play staged rollout regression**: halt the release in Play Console (or set rollout 0% for the release); the
-  previous version remains served to new installs.
-- Installed versions cannot be reverted; ship a fixed build with an incremented versionCode.
-- Artifacts are retained 90 days in the run and remain downloadable from EAS.
+GitHub environment `mobile-production` holds the job until a required reviewer approves. A rejection stops the run with
+nothing built or submitted. If the environment has no reviewer, **check** fails.
 
-### Owner prerequisites (blockers)
+## Failure recovery
 
-Play Console developer account + registered app (`com.myvedicstar.app`), Google Cloud service account with Play
-Developer API access, Play testing/production release permissions, upload keystore with Play App Signing, Expo
-project + `EXPO_TOKEN`, `GOOGLE_SERVICE_ACCOUNT_JSON`. Until these exist, `android-build`/`android-submit` fail
-cleanly with the missing-credential message.
+| Failure                       | Action                                                                                    |
+| ----------------------------- | ----------------------------------------------------------------------------------------- |
+| "Release request" error       | The message names the input or variable to fix. Nothing was built.                        |
+| Missing or expired credential | Fix it, then **Re-run failed jobs**: the finished build is reused.                        |
+| EAS build fails               | No store effect. Read the EAS log, fix, run again.                                        |
+| "versionCode already used"    | That build is already on Play. Promote it in Play Console, or run again for a new number. |
+| Google rejects the release    | Fix the app or listing and release a new build.                                           |
 
-## Store account setup (Play Console)
+## Rollback
 
-1. Create a Google Play Console developer account (owner, one-time fee).
-2. **Create app**: name "My Vedic Star", package `com.myvedicstar.app`, default language, app/free.
-3. **Play App Signing**: accept enrolment; upload the upload keystore (generated once, stored in EAS credentials or
-   the secret store — never committed).
-4. **Service account**: Google Cloud console → create a service account → grant Play Console "Release manager" (or
-   release-upload role) for this app only → create a JSON key → store as GitHub secret
-   `GOOGLE_SERVICE_ACCOUNT_JSON`.
-5. **Tracks**: create internal testing track and add testers; closed/open tracks as needed. Production releases are
-   gated by the `mobile-production` environment reviewer.
-6. Record the credentials in [secrets-and-permissions.md](secrets-and-permissions.md); owner supplies values.
+Installed apps cannot be downgraded.
+
+1. Play Console → Production → **Halt rollout**: no further users get the release.
+2. Revert the change on `main` and release again. The new build gets a higher versionCode, as Play requires.
+3. Set its rollout to 100% once it is confirmed.
+
+## Store account setup (owner, once)
+
+1. Create a Google Play Console developer account. Personal accounts created after November 2023 must run a closed test
+   with at least 12 testers for 14 days before Google allows production.
+2. Create the app **My Vedic Star** (`com.myvedicstar.app`), and a second one for QA (`com.myvedicstar.app.staging`) if
+   preview builds go through Play. Complete the store listing, content rating, data safety form (the app uses location)
+   and privacy policy.
+3. Create the upload keystore in EAS. Pipelines cannot do this: `cd apps/mobile && npx eas-cli credentials -p android`.
+4. **Upload the first AAB by hand** in Play Console → Internal testing and accept Play App Signing. Google's API rejects
+   uploads until an app has one. Download the AAB from the workflow run.
+5. In Google Cloud create a service account, enable the **Google Play Android Developer API** and create a JSON key. In
+   Play Console → Users and permissions invite the service account's address for these apps only, with the permissions in
+   [secrets-and-permissions.md](secrets-and-permissions.md).

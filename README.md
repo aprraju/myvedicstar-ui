@@ -119,7 +119,9 @@ npm run check            # all of the above + tests
   [infrastructure/web/static-web-apps/README.md](infrastructure/web/static-web-apps/README.md).
   `npm run web:deploy -- --environment production --env-file infrastructure/web/static-web-apps/environments/production.env`, `npm run web:validate-build`.
 - Android / iOS → EAS Build and Submit: [android](docs/deployment/android.md), [iOS](docs/deployment/ios.md).
-- CI: `.github/workflows/web.yml` and `.github/workflows/mobile.yml` (path-filtered, independent).
+- CI: `.github/workflows/web.yml` and `.github/workflows/mobile.yml` (path-filtered, independent). Mobile releases:
+  `mobile-android.yml` and `mobile-ios.yml`; required accounts and secrets:
+  [checklist](docs/deployment/secrets-and-permissions.md).
 
 ## Security
 
