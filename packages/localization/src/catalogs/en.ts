@@ -1192,11 +1192,9 @@ export const en = {
     },
     selected: {
       title: 'Kundali for {name}',
-      change: 'Change profile',
     },
-    /** The phone layout: compact header, key facts, bottom tabs, chart switcher, planet cards and the running dasha. */
+    /** The phone layout: profile chooser, key facts, in-page tabs, chart switcher, planet cards and the running dasha. */
     mobile: {
-      change: 'Change',
       facts: {
         label: 'Key facts',
         lagna: 'Lagna',

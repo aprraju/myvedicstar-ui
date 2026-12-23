@@ -1,11 +1,37 @@
 /* Kundali shell: route frame, profile selector, empty and alert states. Tokens only — no literal colours or sizes. */
 
 .page {
+  /* Cards on the Panchang page's surface (dashboard .panel), in both themes; pinned table cells use the same token. */
+  --color-surface-elevated: var(--color-surface);
+
   max-width: var(--content-max-width);
   margin: 0 auto;
   padding: var(--space-lg) var(--gutter) var(--space-xl);
   font-family: var(--font-sans);
   color: var(--color-text-primary);
+}
+
+/*
+ * Tables in the Panchang page's style (the calendar's weekday row and the Panchang rows): a header row on the subtle
+ * surface in small secondary text, and a hairline between rows.
+ */
+.page table thead th {
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.page table tbody :is(th, td) {
+  border-block-end: 1px solid var(--color-border);
+}
+
+.page table tbody tr:last-child > :is(th, td) {
+  border-block-end: 0;
+}
+
+.page table tbody th[scope='row'] {
+  font-weight: var(--font-weight-semibold);
 }
 
 .header {
@@ -241,6 +267,7 @@
   padding: var(--space-md);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
+  box-shadow: var(--shadow-low);
   background: var(--color-surface);
 }
 

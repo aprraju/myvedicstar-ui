@@ -1,18 +1,21 @@
 /*
  * The two heading levels every Kundali page uses: a section title (h2) and a sub-section title (h3). Section modules
- * compose these so the hierarchy reads the same on every page; they keep only their own margins.
+ * compose these so the hierarchy reads the same on every page; they keep only their own margins. Same type as the
+ * Panchang page's card titles (dashboard .panelTitle): the sans face, semibold, in the primary text colour.
  */
 
 .sectionTitle {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   line-height: 1.3;
+  color: var(--color-text-primary);
 }
 
 .subTitle {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
   line-height: 1.3;
+  color: var(--color-text-primary);
 }

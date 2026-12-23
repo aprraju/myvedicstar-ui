@@ -7,6 +7,7 @@ import { LocationSelector } from '../../features/location';
 import { TraditionSelector } from '../../features/tradition';
 import { useAuth, useStartSignIn } from '../../shared/auth';
 import { Icon, type IconName } from '../../shared/components/Icon';
+import { useWindowClass } from '../../shared/hooks/useWindowClass';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
 import { DEFAULT_AUTHENTICATED_PATH, routes } from '../../shared/routing/paths';
 import { MobileAccountMenu } from './MobileAccountMenu';
@@ -49,6 +50,10 @@ export function SiteHeader({ todayMobile = false }: { todayMobile?: boolean }) {
   // A Kundali is calculated from the profile's own birth place and does not read the tradition, so its header swaps
   // the location and tradition choosers for the Astro Profile chooser.
   const onKundali = pathname === routes.kundali;
+  // Phones: the Kundali page carries its own labelled Astro Profile chooser at the top (KundaliPhoneProfile), so the
+  // header leaves its context row out there rather than showing a second chooser.
+  const phone = useWindowClass() === 'compact';
+  const showContext = isAuthenticated && !(onKundali && phone);
   const showTradition = !onKundali && !NO_TRADITION_PATHS.has(pathname);
   const menuOpen = openAt === here;
   const setMenuOpen = (open: boolean) => setOpenAt(open ? here : null);
@@ -137,7 +142,7 @@ export function SiteHeader({ todayMobile = false }: { todayMobile?: boolean }) {
           </ul>
         </nav>
 
-        {isAuthenticated && (
+        {showContext && (
           <div className={styles.context}>
             {onKundali ? <KundaliHeaderProfile /> : <LocationSelector />}
             {showTradition && <TraditionSelector />}

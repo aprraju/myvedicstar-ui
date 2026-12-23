@@ -13,27 +13,6 @@
   color: var(--color-text-secondary);
 }
 
-/* Profile name · Change, in place of the page title, subtitle and "Kundali for …". */
-.profileLine {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  min-inline-size: 0;
-}
-
-.profileName {
-  margin: 0;
-  min-inline-size: 0;
-  overflow: hidden;
-  font-family: var(--font-serif);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-tight);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* Key facts: two by two. */
 .facts {
   display: grid;
@@ -64,13 +43,12 @@
   line-height: var(--line-height-snug);
 }
 
-/* The tab panel; room at the end so the last line clears the fixed tab bar. */
+/* The tab panel (the site's bottom bar is cleared by the page footer's own padding). */
 .panel {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
   min-inline-size: 0;
-  padding-block-end: calc(5rem + env(safe-area-inset-bottom));
 }
 
 .panel:focus-visible {
@@ -84,44 +62,58 @@
   margin: 0 0 var(--space-sm);
 }
 
-/* ---- Bottom tab bar ---- */
+/* ---- Kundali tabs: a strip in the page under the key facts, sticking under the fixed site header ---- */
 
 .tabBar {
-  position: fixed;
-  inset-inline: 0;
-  inset-block-end: 0;
-  z-index: 21;
-  padding: var(--space-xxs) max(var(--space-xxs), env(safe-area-inset-right))
-    max(var(--space-xxs), env(safe-area-inset-bottom)) max(var(--space-xxs), env(safe-area-inset-left));
-  border-block-start: 1px solid var(--color-border);
+  position: sticky;
+  inset-block-start: var(--today-header-height, 0);
+  z-index: 5;
+  /* Full bleed to the page gutters, so content scrolling under it never shows at the sides. */
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  border-block-end: 1px solid var(--color-border);
   background: var(--color-surface);
-  box-shadow: 0 -2px 12px rgb(0 0 0 / 0.06);
 }
 
 .tabList {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(3.75rem, 1fr));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
 
+/* Every tab is the same element (a link) with the same type: font, size, weight and case do not change with the tab. */
 .tab {
   display: grid;
   justify-items: center;
   align-content: center;
   gap: 2px;
   min-block-size: 3.25rem;
-  padding: var(--space-xxs);
-  border-radius: var(--radius-md);
+  padding: var(--space-xxs) var(--space-xxs) calc(var(--space-xxs) + 2px);
+  border-block-end: 2px solid transparent;
+  margin-block-end: -1px;
   color: var(--color-text-secondary);
+  font-family: var(--font-sans);
   font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: normal;
   line-height: var(--line-height-tight);
   text-align: center;
   text-decoration: none;
+  text-transform: none;
   white-space: nowrap;
 }
 
+.tab > svg {
+  flex: none;
+  inline-size: 22px;
+  block-size: 22px;
+}
+
 .tab[aria-selected='true'] {
+  border-block-end-color: var(--color-favorable);
   color: var(--color-favorable);
-  font-weight: var(--font-weight-semibold);
 }
 
 .tab:focus-visible {
@@ -194,50 +186,6 @@
   inset: 0;
   margin: 0;
   opacity: 0;
-  cursor: pointer;
-}
-
-.hint {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  text-align: center;
-}
-
-.houseDetail {
-  /* Scrolled into view on a tap: clear of the fixed tab bar. */
-  scroll-margin-block-end: calc(5rem + env(safe-area-inset-bottom));
-  padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-info-surface);
-}
-
-.houseDetailHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-}
-
-.houseDetailTitle {
-  margin: 0;
-  font-weight: var(--font-weight-semibold);
-}
-
-.housePlanets {
-  margin: var(--space-xxs) 0 0;
-  padding-inline-start: var(--space-lg);
-}
-
-.linkButton {
-  min-block-size: var(--touch-target-minimum);
-  padding-inline: var(--space-sm);
-  border: 0;
-  background: none;
-  color: var(--color-primary);
-  font: inherit;
-  font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
 
@@ -630,7 +578,7 @@
 /* Label/value lists (basic details, Avakhada…) stay two columns on a phone rather than stacking label over value. */
 .stacked dl:has(> dt + dd) {
   grid-template-columns: minmax(6.5rem, 42%) minmax(0, 1fr);
-  gap: var(--space-xxs) var(--space-sm);
+  gap: 0;
 }
 
 .stacked dl:has(> dt + dd) > dd {

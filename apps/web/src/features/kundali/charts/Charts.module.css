@@ -130,8 +130,9 @@
 
 .pickerLegend {
   padding: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
 }
 
 .pickerList {
@@ -188,6 +189,7 @@
   padding: var(--space-lg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
+  box-shadow: var(--shadow-low);
   background: var(--color-surface-elevated);
 }
 
@@ -225,4 +227,120 @@
   align-items: center;
   cursor: pointer;
   color: var(--color-text-secondary);
+}
+
+/* ---- Phones: a chart's house details, inside its card under the drawing (ChartHouseDetails) ---- */
+
+.houseDetailSlot {
+  min-inline-size: 0;
+}
+
+.houseHint {
+  margin: 0 0 var(--space-xs);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.houseDetail {
+  /* Scrolled into view on a tap: clear of the site's fixed bottom bar. */
+  scroll-margin-block-end: calc(5rem + env(safe-area-inset-bottom));
+  min-inline-size: 0;
+  margin-block-end: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-info-surface);
+  overflow-wrap: anywhere;
+}
+
+.houseDetailHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-inline-size: 0;
+}
+
+.houseDetailTitle {
+  margin: 0;
+  min-inline-size: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.houseDetailClose {
+  flex: none;
+  min-block-size: var(--touch-target-minimum);
+  padding-inline: var(--space-sm);
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.houseDetailClose:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.houseDetailEmpty {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.housePlanets {
+  margin: 0;
+  padding-inline-start: var(--space-lg);
+  font-size: var(--font-size-sm);
+}
+
+/* Fixed layout: the first two columns keep their width and the planets wrap in the third, so the table never grows
+   past the card. */
+.phoneTable {
+  inline-size: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.phoneTable th,
+.phoneTable td {
+  padding: var(--space-xxs) var(--space-xs);
+  border-block-end: 1px solid var(--color-border);
+  text-align: start;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.phoneTable thead th {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.phoneTable thead th:first-child {
+  inline-size: 3.75rem;
+}
+
+.phoneTable thead th:nth-child(2) {
+  inline-size: 34%;
+}
+
+.phoneTable tbody th {
+  font-weight: var(--font-weight-semibold);
+}
+
+.phoneTable tr[data-lagna] > * {
+  background: var(--color-surface-subtle);
+}
+
+.phoneTableEmpty {
+  color: var(--color-text-muted);
 }

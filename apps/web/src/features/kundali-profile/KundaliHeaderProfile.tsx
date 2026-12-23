@@ -1,7 +1,8 @@
 import { useId } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 
 import { useTranslation } from '../../shared/i18n/I18nProvider';
+import { routes } from '../../shared/routing/paths';
 import styles from './KundaliHeaderProfile.module.css';
 import { primaryProfile } from './primaryProfile';
 import { PROFILE_PARAM } from './profileParam';
@@ -68,20 +69,24 @@ export function KundaliHeaderProfile() {
 }
 
 /**
- * The same chooser as a small "Change" control, for the Kundali's compact phone header. The visible pill is the label;
- * the native select lies over it, so a tap opens the phone's own picker and assistive tech meets an ordinary select.
+ * The same chooser for the Kundali on a phone, at the top of the page: a labelled, full-width native select, always
+ * shown (with one profile too, so the reader sees whose chart this is), with a link to add another profile when there
+ * is only one.
  */
-export function KundaliProfileChange() {
+export function KundaliPhoneProfile() {
   const { t } = useTranslation();
+  const id = useId();
   const choice = useProfileChoice();
-  if (choice === null || choice.summaries.length < 2) return null;
+  if (choice === null) return null;
 
   return (
-    <span className={styles.change}>
-      <span aria-hidden="true">{t('kundali.mobile.change')}</span>
+    <div className={styles.phoneField} data-testid="kundali-phone-profile">
+      <label htmlFor={id} className={styles.phoneLabel}>
+        {t('kundali.profileLabel')}
+      </label>
       <select
-        className={styles.changeSelect}
-        aria-label={t('kundali.selected.change')}
+        id={id}
+        className={styles.phoneSelect}
         value={choice.value}
         onChange={(event) => choice.choose(event.target.value)}
       >
@@ -91,6 +96,11 @@ export function KundaliProfileChange() {
           </option>
         ))}
       </select>
-    </span>
+      {choice.summaries.length < 2 && (
+        <Link to={routes.astroProfiles} className={styles.phoneAdd}>
+          {t('vedicProfiles.add')}
+        </Link>
+      )}
+    </div>
   );
 }

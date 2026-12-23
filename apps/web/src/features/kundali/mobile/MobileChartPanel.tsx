@@ -1,91 +1,21 @@
 import type { DivisionalChartResponse, KundaliPlanets } from '@myvedicstar/contracts';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 
-import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
+import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { AssessmentHost } from '../assessment/AssessmentHost';
 import { chalitChart } from '../bhavas/chalitChart';
 import { useBhavas } from '../bhavas/useBhavas';
-import { housesFromLagna } from '../charts/chartLayout';
 import { type ChartMarkers, ChartView } from '../charts/ChartView';
 import { useChart } from '../charts/useChart';
 import { useChartStyle } from '../charts/useChartStyle';
 import { usePlanets } from '../planets/usePlanets';
-import { planetLabel } from '../planets/vocabulary';
 import { chandraChart } from '../vargas/LagnaChandraCharts';
 import styles from './KundaliMobile.module.css';
 
 const CHART_KINDS = ['d1', 'd9', 'moon', 'chalit'] as const;
 type ChartKind = (typeof CHART_KINDS)[number];
 
-/** The house a tap opened: its number from the chart's first house, its sign and the grahas in it. */
-function HouseDetail({
-  response,
-  sign,
-  showDegrees,
-  onClose,
-}: {
-  response: DivisionalChartResponse;
-  sign: string;
-  showDegrees: boolean;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation();
-  const translator = useTranslator();
-  const ref = useRef<HTMLDivElement>(null);
-  // The chart fills the screen, so the answer to a tap can be below the fold: bring it into view.
-  useEffect(() => {
-    ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-  }, [sign]);
-  const row = housesFromLagna(response.houses, response.ascendantSign).find(
-    ({ house }) => house.sign === sign,
-  );
-  if (!row) return null;
-  const name = (planet: string) => {
-    const id = planet.toLowerCase();
-    return (CHART_PLANETS as readonly string[]).includes(id)
-      ? planetLabel(translator, id as (typeof CHART_PLANETS)[number])
-      : planet;
-  };
-  return (
-    <div ref={ref} className={styles.houseDetail} data-testid="chart-house-detail">
-      <div className={styles.houseDetailHeader}>
-        <p className={styles.houseDetailTitle}>
-          {t('kundali.mobile.chart.house', { house: row.bhava ?? row.number, sign: row.house.sign })}
-        </p>
-        <button type="button" className={styles.linkButton} onClick={onClose}>
-          {t('kundali.mobile.chart.close')}
-        </button>
-      </div>
-      {row.house.placements.length === 0 ? (
-        <p className={styles.muted}>{t('kundali.mobile.chart.noPlanets')}</p>
-      ) : (
-        <ul className={styles.housePlanets}>
-          {row.house.placements.map((placement) => (
-            <li key={placement.planet}>
-              {showDegrees
-                ? t('kundali.charts.placement', { planet: name(placement.planet), degree: placement.degree })
-                : name(placement.planet)}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-const CHART_PLANETS = [
-  'sun',
-  'moon',
-  'mars',
-  'mercury',
-  'jupiter',
-  'venus',
-  'saturn',
-  'rahu',
-  'ketu',
-] as const;
-
-/** One chart drawn full width, its tappable houses, and the house a tap opened. */
+/** One chart drawn full width; its houses open their details under it on a tap (ChartView does this on phones). */
 function TappableChart({
   response,
   title,
@@ -99,35 +29,17 @@ function TappableChart({
   showDegrees: boolean;
   reference?: { marker: string; caption: string } | undefined;
 }) {
-  const { t } = useTranslation();
   const [style] = useChartStyle();
-  const [selected, setSelected] = useState<string | undefined>(undefined);
   return (
-    <>
-      <ChartView
-        response={response}
-        style={style}
-        title={title}
-        markers={markers}
-        showDegrees={showDegrees}
-        {...(reference ? { reference } : {})}
-        collapseTable
-        onHouseSelect={(sign) => setSelected(sign === selected ? undefined : sign)}
-        selectedSign={selected}
-      />
-      <div aria-live="polite">
-        {selected === undefined ? (
-          <p className={styles.hint}>{t('kundali.mobile.chart.hint')}</p>
-        ) : (
-          <HouseDetail
-            response={response}
-            sign={selected}
-            showDegrees={showDegrees}
-            onClose={() => setSelected(undefined)}
-          />
-        )}
-      </div>
-    </>
+    <ChartView
+      response={response}
+      style={style}
+      title={title}
+      markers={markers}
+      showDegrees={showDegrees}
+      {...(reference ? { reference } : {})}
+      collapseTable
+    />
   );
 }
 

@@ -1,8 +1,10 @@
 import type { ChartHouse, ChartPrecision, ChartStyle } from '@myvedicstar/contracts';
 import { type DivisionalChartResponse, isChartDrawable } from '@myvedicstar/contracts';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 
+import { useWindowClass } from '../../../shared/hooks/useWindowClass';
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
+import { ChartHouseDetail, ChartHousesTable } from './ChartHouseDetails';
 import { cellsWithHouses, housesFromLagna } from './chartLayout';
 import styles from './Charts.module.css';
 
@@ -55,8 +57,6 @@ export function ChartView({
   markers,
   showDegrees = false,
   collapseTable = false,
-  onHouseSelect,
-  selectedSign,
 }: {
   response: DivisionalChartResponse | undefined;
   style: ChartStyle;
@@ -77,17 +77,18 @@ export function ChartView({
   showDegrees?: boolean;
   /** Fold the text-equivalent table behind a disclosure, for compact layouts. It stays in the DOM either way. */
   collapseTable?: boolean;
-  /**
-   * When given, tapping a house reports its sign (phones show the house's sign and grahas beside the chart). Pointer
-   * only: the drawing is hidden from assistive tech, which reads the same facts from the placements table.
-   */
-  onHouseSelect?: ((sign: string) => void) | undefined;
-  /** The sign whose house is highlighted as selected. */
-  selectedSign?: string | undefined;
 }) {
   const { t } = useTranslation();
   // Generated, not built from the title: a title with spaces would split into several ids in aria-labelledby.
   const headingId = useId();
+  /*
+   * Phones (< 600px), every chart alike: a tap on a house opens its details in the card under the drawing, and the
+   * placements are a three-column table that wraps to the card's width. Pointer only: the drawing is hidden from
+   * assistive tech, which reads the same facts from the table. Wider screens are unchanged.
+   */
+  const phone = useWindowClass() === 'compact';
+  const [selected, setSelected] = useState<string | undefined>(undefined);
+  const selectedSign = phone ? selected : undefined;
 
   if (!isChartDrawable(response) || !response) {
     const precision: ChartPrecision | undefined = response?.precision;
@@ -111,6 +112,16 @@ export function ChartView({
 
   const cells = cellsWithHouses(style, response.houses, response.ascendantSign);
   const lagna = cells.find(({ isLagna }) => isLagna)?.house.sign;
+  const table = phone ? (
+    <ChartHousesTable
+      houses={response.houses}
+      ascendantSign={response.ascendantSign}
+      title={title}
+      showDegrees={showDegrees}
+    />
+  ) : (
+    <PlacementsTable houses={response.houses} ascendantSign={response.ascendantSign} title={title} />
+  );
 
   return (
     <section className={styles.chart} aria-labelledby={headingId}>
@@ -134,12 +145,12 @@ export function ChartView({
         aria-hidden="true"
         data-style={style}
         data-testid={`chart-svg-${style}`}
-        data-selectable={onHouseSelect ? 'true' : undefined}
+        data-selectable={phone ? 'true' : undefined}
         onClick={
-          onHouseSelect
+          phone
             ? (event) => {
                 const sign = (event.target as Element).closest('g[data-sign]')?.getAttribute('data-sign');
-                if (sign) onHouseSelect(sign);
+                if (sign) setSelected(sign === selected ? undefined : sign);
               }
             : undefined
         }
@@ -202,13 +213,30 @@ export function ChartView({
           </g>
         ))}
       </svg>
+      {phone && (
+        <div aria-live="polite" className={styles.houseDetailSlot}>
+          {selectedSign === undefined ? (
+            compact ? null : (
+              <p className={styles.houseHint}>{t('kundali.mobile.chart.hint')}</p>
+            )
+          ) : (
+            <ChartHouseDetail
+              houses={response.houses}
+              ascendantSign={response.ascendantSign}
+              sign={selectedSign}
+              showDegrees={showDegrees}
+              onClose={() => setSelected(undefined)}
+            />
+          )}
+        </div>
+      )}
       {compact ? null : collapseTable ? (
         <details className={styles.tableDisclosure}>
           <summary>{t('kundali.charts.tableToggle', { chart: title })}</summary>
-          <PlacementsTable houses={response.houses} ascendantSign={response.ascendantSign} title={title} />
+          {table}
         </details>
       ) : (
-        <PlacementsTable houses={response.houses} ascendantSign={response.ascendantSign} title={title} />
+        table
       )}
     </section>
   );
