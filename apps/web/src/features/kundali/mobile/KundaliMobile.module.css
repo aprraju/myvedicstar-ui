@@ -1,9 +1,15 @@
 /* The Kundali on a phone (< 600px). Rendered only at that width (KundaliPage), so no media query is needed here. */
 
 .mobile {
+  /* One card style for the phone pages: white (or the dark theme's raised surface) on the page background, a hairline
+     edge and a soft shadow, so cards stand apart in both themes. */
+  --kundali-card-bg: var(--color-surface-elevated);
+  --kundali-card-edge: 1px solid var(--color-border);
+  --kundali-card-shadow: var(--shadow-low);
+
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--space-sm);
   min-inline-size: 0;
   /* The page's own top padding is sized for a title; the profile line needs less. */
   margin-block-start: calc(-1 * var(--space-md));
@@ -11,6 +17,36 @@
 
 .muted {
   color: var(--color-text-secondary);
+}
+
+/* The one label style: small, muted capitals. */
+.label {
+  color: var(--color-text-secondary);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  line-height: var(--line-height-tight);
+  text-transform: uppercase;
+}
+
+/* The one card. */
+.card {
+  border: var(--kundali-card-edge);
+  border-radius: var(--radius-lg);
+  background: var(--kundali-card-bg);
+  box-shadow: var(--kundali-card-shadow);
+}
+
+/* The top card: profile name · Change, then the key facts, on the warm accent surface. */
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid color-mix(in srgb, var(--color-auspicious) 22%, transparent);
+  border-radius: var(--radius-lg);
+  background: var(--color-auspicious-surface);
+  box-shadow: var(--kundali-card-shadow);
 }
 
 /* Profile name · Change, in place of the page title, subtitle and "Kundali for …". */
@@ -34,32 +70,37 @@
   white-space: nowrap;
 }
 
-/* Key facts: two by two. */
+/* Key facts: two by two inside the top card, divided by hairlines rather than boxed. */
 .facts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-xs);
+  gap: 0;
   margin: 0;
+  border-block-start: 1px solid color-mix(in srgb, var(--color-auspicious) 22%, transparent);
 }
 
 .fact {
   min-inline-size: 0;
-  padding: var(--space-xs) var(--space-sm);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-elevated);
+  padding: var(--space-sm) 0 0;
+}
+
+.fact:nth-child(even) {
+  padding-inline-start: var(--space-md);
+  border-inline-start: 1px solid color-mix(in srgb, var(--color-auspicious) 22%, transparent);
+}
+
+.fact:nth-child(n + 3) {
+  margin-block-start: var(--space-sm);
 }
 
 .factTerm {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-tight);
+  composes: label;
 }
 
 .factValue {
-  margin: 0;
+  margin: 2px 0 0;
   overflow-wrap: anywhere;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-snug);
 }
@@ -68,7 +109,7 @@
 .panel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--space-sm);
   min-inline-size: 0;
   padding-block-end: calc(5rem + env(safe-area-inset-bottom));
 }
@@ -81,7 +122,8 @@
 /* Section headings on the phone pages that have their own (planet cards). */
 .sectionTitle {
   composes: sectionTitle from '../headings.module.css';
-  margin: 0 0 var(--space-sm);
+  margin: var(--space-xs) 0 var(--space-xs);
+  font-size: var(--font-size-md);
 }
 
 /* ---- Bottom tab bar ---- */
@@ -94,8 +136,8 @@
   padding: var(--space-xxs) max(var(--space-xxs), env(safe-area-inset-right))
     max(var(--space-xxs), env(safe-area-inset-bottom)) max(var(--space-xxs), env(safe-area-inset-left));
   border-block-start: 1px solid var(--color-border);
-  background: var(--color-surface);
-  box-shadow: 0 -2px 12px rgb(0 0 0 / 0.06);
+  background: var(--color-surface-elevated);
+  box-shadow: 0 -2px 12px rgb(0 0 0 / 0.08);
 }
 
 .tabList {
@@ -119,9 +161,23 @@
   white-space: nowrap;
 }
 
+.tabIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 3.5rem;
+  block-size: 1.875rem;
+  border-radius: var(--radius-pill);
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+/* Active: the icon sits in a tinted pill and the label is bold, in the brand colour. */
 .tab[aria-selected='true'] {
-  color: var(--color-favorable);
+  color: var(--color-primary);
   font-weight: var(--font-weight-semibold);
+}
+
+.tab[aria-selected='true'] .tabIcon {
+  background: var(--color-auspicious-surface);
 }
 
 .tab:focus-visible {
@@ -132,16 +188,21 @@
 /* ---- Chart tab ---- */
 
 .chartPanel {
+  composes: card;
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
   min-inline-size: 0;
+  padding: var(--space-sm);
 }
 
 /* The chart fills the phone's width (the shared style caps it for side-by-side pairs), in a card with less padding. */
+/* The chart's own frame is dropped: the panel is the card (no card in a card). */
 .chartPanel > section {
   margin: 0;
-  padding: var(--space-sm);
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 .chartPanel svg[data-testid^='chart-svg'] {
@@ -198,7 +259,7 @@
 }
 
 .hint {
-  margin: 0;
+  margin: 0 0 var(--space-xxs);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   text-align: center;
@@ -208,9 +269,8 @@
   /* Scrolled into view on a tap: clear of the fixed tab bar. */
   scroll-margin-block-end: calc(5rem + env(safe-area-inset-bottom));
   padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-info-surface);
+  background: var(--color-auspicious-surface);
 }
 
 .houseDetailHeader {
@@ -248,18 +308,15 @@
 }
 
 .planetList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
+  composes: card;
   margin: 0;
   padding: 0;
+  overflow: hidden;
   list-style: none;
 }
 
-.planetCard {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-elevated);
+.planetCard + .planetCard {
+  border-block-start: 1px solid var(--color-border);
 }
 
 .planetHeader {
@@ -267,7 +324,7 @@
   display: grid;
   gap: 2px;
   inline-size: 100%;
-  min-block-size: var(--touch-target-comfortable, 48px);
+  min-block-size: 3.5rem;
   padding: var(--space-sm) calc(var(--space-md) + 1.25rem) var(--space-sm) var(--space-md);
   border: 0;
   background: none;
@@ -291,6 +348,7 @@
 }
 
 .planetName {
+  min-inline-size: 4.75rem;
   font-weight: var(--font-weight-semibold);
 }
 
@@ -323,10 +381,11 @@
 .chip {
   display: inline-block;
   padding: 0 var(--space-xs);
+  border: 1px solid currentColor;
   border-radius: var(--radius-pill);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 .chip[data-tone='strong'] {
@@ -349,7 +408,8 @@
   gap: var(--space-xxs);
   margin: 0;
   padding: var(--space-sm) var(--space-md) var(--space-md);
-  border-block-start: 1px solid var(--color-border);
+  border-block-start: 1px dashed var(--color-border);
+  background: var(--color-surface-subtle);
   font-size: var(--font-size-sm);
 }
 
@@ -360,7 +420,12 @@
 }
 
 .detailRow dt {
+  align-self: center;
   color: var(--color-text-secondary);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .detailRow dd {
@@ -372,16 +437,16 @@
 
 .nowCard {
   padding: var(--space-md);
-  border: 1px solid var(--color-favorable);
-  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--color-favorable) 35%, transparent);
+  border-radius: var(--radius-lg);
   background: var(--color-favorable-surface);
+  box-shadow: var(--kundali-card-shadow);
 }
 
 .nowTitle {
+  composes: label;
   margin: 0 0 var(--space-xxs);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
+  color: var(--color-favorable);
 }
 
 .nowPath {
@@ -405,11 +470,10 @@
 /* ---- More ---- */
 
 .moreList {
+  composes: card;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-elevated);
+  overflow: hidden;
   list-style: none;
 }
 
@@ -422,7 +486,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
-  min-block-size: var(--touch-target-comfortable, 48px);
+  min-block-size: 3.25rem;
   padding: var(--space-sm) var(--space-md);
   color: var(--color-text-primary);
   font-weight: var(--font-weight-medium);
@@ -503,6 +567,7 @@
   content: attr(data-label);
   content: attr(data-label) / '';
   color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-regular);
 }
 
@@ -522,10 +587,17 @@
   font-weight: var(--font-weight-semibold);
 }
 
-/* The scroll wrappers stay, but nothing in a stacked table needs them. */
+/* The scroll wrappers stay, but nothing in a stacked table needs them, nor their frame (no box in a box). */
 .stacked [role='region']:has(> table),
 .stacked div:has(> table) {
   overflow-x: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.stacked table {
+  font-size: var(--font-size-sm);
 }
 
 /* ---- Strength grids: scroll sideways, first column pinned ---- */

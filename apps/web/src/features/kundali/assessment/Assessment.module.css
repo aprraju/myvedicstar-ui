@@ -94,3 +94,25 @@
 .section[data-collapsed] {
   padding-block: var(--space-xs);
 }
+
+/* Phones: a foldable section is a white card with a clear edge; its heading row is the tap target. */
+.section[data-collapsible] {
+  margin: 0;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-elevated);
+  box-shadow: var(--shadow-low);
+}
+
+.section[data-collapsible]:not([data-collapsed]) {
+  padding-block-end: var(--space-md);
+}
+
+.section[data-collapsible] .sectionTitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.section[data-collapsible] .toggle {
+  min-block-size: 3rem;
+}

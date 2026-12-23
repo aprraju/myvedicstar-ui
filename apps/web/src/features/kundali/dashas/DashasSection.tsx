@@ -24,10 +24,13 @@ export function DashasSection({
   profileId,
   system,
   onSystemChange,
+  compact = false,
 }: Readonly<{
   profileId: string;
   system: DashaSystem;
   onSystemChange: (system: DashaSystem) => void;
+  /** Phones: no explanatory paragraphs, and no "at the selected time" block (the running-now card says it). */
+  compact?: boolean;
 }>) {
   const { t } = useTranslation();
   const groupId = useId();
@@ -44,11 +47,15 @@ export function DashasSection({
   const withheld = status === 'ready' && timeline !== null && timeline.mahadashas.length === 0;
 
   return (
-    <section className={styles.timeline} aria-labelledby={`${groupId}-title`}>
+    <section
+      className={styles.timeline}
+      aria-labelledby={`${groupId}-title`}
+      data-compact={compact || undefined}
+    >
       <h2 id={`${groupId}-title`} className={styles.sectionTitle}>
         {t('kundali.dashas.title')}
       </h2>
-      <p className={styles.help}>{t('kundali.dashas.subtitle')}</p>
+      {compact ? null : <p className={styles.help}>{t('kundali.dashas.subtitle')}</p>}
 
       <fieldset className={styles.systemFieldset}>
         <legend className={styles.help}>{t('kundali.dashas.systemLabel')}</legend>
@@ -98,7 +105,7 @@ export function DashasSection({
       )}
 
       {status === 'ready' && timeline && (!withheld || mahadashaReason === undefined) && (
-        <DashaTimeline timeline={timeline} failedPath={pathReason} profileId={profileId} />
+        <DashaTimeline timeline={timeline} failedPath={pathReason} profileId={profileId} compact={compact} />
       )}
     </section>
   );

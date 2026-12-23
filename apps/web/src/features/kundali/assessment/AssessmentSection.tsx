@@ -77,7 +77,8 @@ export function AssessmentSection({
   const [open, setOpen] = useState(() => startsOpen(disclosure, titleId));
   const body = () => (
     <>
-      {intro && <p className={styles.intro}>{intro}</p>}
+      {/* Phones keep to the facts: the explanatory intro is left out of a foldable section. */}
+      {intro && !disclosure.collapsible && <p className={styles.intro}>{intro}</p>}
       {state.availability === 'computed' ? children() : <AssessmentUnavailable reason={state.reason} />}
       {footer}
     </>
@@ -102,6 +103,7 @@ export function AssessmentSection({
       aria-labelledby={titleId}
       data-availability={state.availability}
       data-collapsed={open ? undefined : 'true'}
+      data-collapsible="true"
     >
       <h2 className={styles.sectionTitle} id={titleId}>
         <button

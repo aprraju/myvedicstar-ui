@@ -6,7 +6,7 @@ import {
   type KundaliDashaTimeline,
 } from '@myvedicstar/contracts';
 import type { MessageKey } from '@myvedicstar/localization';
-import { useId, useState } from 'react';
+import { createContext, useContext, useId, useState } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { useFormatters } from '../../../shared/i18n/useFormatters';
@@ -74,6 +74,9 @@ function UnsupportedNote({ reason }: { reason: string | undefined }) {
   );
 }
 
+/** Phones show period boundaries as dates; the time of day stays on wider screens. */
+const CompactDates = createContext(false);
+
 function PeriodRow({
   period,
   timeZone,
@@ -87,8 +90,15 @@ function PeriodRow({
   depth: number;
   children?: React.ReactNode;
 }>) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const format = useFormatters();
+  const compactDates = useContext(CompactDates);
+  const stamp = (instant: string) =>
+    compactDates
+      ? new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', timeZone }).format(
+          new Date(instant),
+        )
+      : format.dateTimeWithYear(instant, timeZone);
   const labelText = useLevelText(levelLabel(period.level));
   // The period containing the instant opens by itself, so the current chain is visible down to its deepest level.
   const [open, setOpen] = useState(current);
@@ -110,8 +120,8 @@ function PeriodRow({
             <span className={styles.level}>{labelText}</span>
             <span className={styles.range}>
               {t('kundali.dashas.periodRange', {
-                start: format.dateTimeWithYear(period.startUtc, timeZone),
-                end: format.dateTimeWithYear(period.endUtc, timeZone),
+                start: stamp(period.startUtc),
+                end: stamp(period.endUtc),
               })}
             </span>
             <span className="visually-hidden">
@@ -124,8 +134,8 @@ function PeriodRow({
             <span className={styles.level}>{labelText}</span>
             <span className={styles.range}>
               {t('kundali.dashas.periodRange', {
-                start: format.dateTimeWithYear(period.startUtc, timeZone),
-                end: format.dateTimeWithYear(period.endUtc, timeZone),
+                start: stamp(period.startUtc),
+                end: stamp(period.endUtc),
               })}
             </span>
           </div>
@@ -229,7 +239,10 @@ export function DashaTimeline({
   timeline,
   failedPath,
   profileId,
+  compact = false,
 }: Readonly<{
+  /** Phones: only the periods, without the meta line, the "at the selected time" block and the help text. */
+  compact?: boolean;
   timeline: KundaliDashaTimeline;
   /** The profile the timeline belongs to; sub-periods are loaded for it when a period is opened. */
   profileId: string;
@@ -243,88 +256,94 @@ export function DashaTimeline({
   const system = asSystem(timeline.system);
 
   return (
-    <div className={styles.timeline} data-testid="dasha-timeline">
-      <p className={styles.meta}>
-        {t('kundali.dashas.timezone', { zone: timeZone })}
-        {timeline.moonLongitude !== undefined && (
+    <CompactDates.Provider value={compact}>
+      <div className={styles.timeline} data-testid="dasha-timeline">
+        {compact ? null : (
           <>
-            {' · '}
-            {t('kundali.dashas.moonsLongitude', {
-              degrees: timeline.moonLongitude.toFixed(2),
-            })}
-          </>
-        )}
-        {timeline.at !== undefined && (
-          <>
-            {' · '}
-            {t('kundali.dashas.nowLabel', { at: format.dateTimeWithYear(timeline.at, timeZone) })}
-          </>
-        )}
-      </p>
-
-      <section aria-labelledby={pathHeadingId} className={styles.path}>
-        <h3 id={pathHeadingId} className={styles.subheading}>
-          {t('kundali.dashas.pathHeading')}
-        </h3>
-        {periodPath.length > 0 ? (
-          <ol className={styles.pathList} data-testid="dasha-path">
-            {periodPath.map((period) => (
-              <li key={`${period.level}-${period.lord}-${period.startUtc}`} className={styles.pathItem}>
-                <span className={styles.lord}>{period.lord}</span>{' '}
-                <span className={styles.level}>
-                  <PathLevelText level={period.level} />
-                </span>{' '}
-                <span className={styles.range}>
-                  {t('kundali.dashas.periodRange', {
-                    start: format.dateTimeWithYear(period.startUtc, timeZone),
-                    end: format.dateTimeWithYear(period.endUtc, timeZone),
+            <p className={styles.meta}>
+              {t('kundali.dashas.timezone', { zone: timeZone })}
+              {timeline.moonLongitude !== undefined && (
+                <>
+                  {' · '}
+                  {t('kundali.dashas.moonsLongitude', {
+                    degrees: timeline.moonLongitude.toFixed(2),
                   })}
-                </span>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <div>
-            <p className={styles.pathEmpty}>{t('kundali.dashas.pathEmpty')}</p>
-            {failedPath !== undefined && <UnsupportedNote reason={failedPath} />}
-          </div>
-        )}
-      </section>
+                </>
+              )}
+              {timeline.at !== undefined && (
+                <>
+                  {' · '}
+                  {t('kundali.dashas.nowLabel', { at: format.dateTimeWithYear(timeline.at, timeZone) })}
+                </>
+              )}
+            </p>
 
-      <h3 className={styles.subheading}>{t('kundali.dashas.mahadashasHeading')}</h3>
-      {mahadashas.length === 0 ? (
-        <p className={styles.empty}>{t('kundali.dashas.emptyTimeline')}</p>
-      ) : (
-        <>
-          <p className={styles.help}>{t('kundali.dashas.expandedHelp')}</p>
-          <ol
-            className={styles.periods}
-            aria-label={t('kundali.dashas.timelineLabel', { system: timeline.system })}
-          >
-            {mahadashas.map((period, index) => (
-              <PeriodRow
-                key={`${period.level}-${period.lord}-${period.startUtc}`}
-                period={period}
-                timeZone={timeZone}
-                depth={0}
-                current={isOnPath(period, periodPath)}
-              >
-                {system !== null ? (
-                  <SubPeriods
-                    profileId={profileId}
-                    system={system}
-                    path={[index]}
-                    periodPath={periodPath}
-                    timeZone={timeZone}
-                  />
-                ) : (
-                  <p className={styles.noChildren}>{t('kundali.dashas.noSubPeriods')}</p>
-                )}
-              </PeriodRow>
-            ))}
-          </ol>
-        </>
-      )}
-    </div>
+            <section aria-labelledby={pathHeadingId} className={styles.path}>
+              <h3 id={pathHeadingId} className={styles.subheading}>
+                {t('kundali.dashas.pathHeading')}
+              </h3>
+              {periodPath.length > 0 ? (
+                <ol className={styles.pathList} data-testid="dasha-path">
+                  {periodPath.map((period) => (
+                    <li key={`${period.level}-${period.lord}-${period.startUtc}`} className={styles.pathItem}>
+                      <span className={styles.lord}>{period.lord}</span>{' '}
+                      <span className={styles.level}>
+                        <PathLevelText level={period.level} />
+                      </span>{' '}
+                      <span className={styles.range}>
+                        {t('kundali.dashas.periodRange', {
+                          start: format.dateTimeWithYear(period.startUtc, timeZone),
+                          end: format.dateTimeWithYear(period.endUtc, timeZone),
+                        })}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <div>
+                  <p className={styles.pathEmpty}>{t('kundali.dashas.pathEmpty')}</p>
+                  {failedPath !== undefined && <UnsupportedNote reason={failedPath} />}
+                </div>
+              )}
+            </section>
+          </>
+        )}
+
+        <h3 className={styles.subheading}>{t('kundali.dashas.mahadashasHeading')}</h3>
+        {mahadashas.length === 0 ? (
+          <p className={styles.empty}>{t('kundali.dashas.emptyTimeline')}</p>
+        ) : (
+          <>
+            {compact ? null : <p className={styles.help}>{t('kundali.dashas.expandedHelp')}</p>}
+            <ol
+              className={styles.periods}
+              aria-label={t('kundali.dashas.timelineLabel', { system: timeline.system })}
+            >
+              {mahadashas.map((period, index) => (
+                <PeriodRow
+                  key={`${period.level}-${period.lord}-${period.startUtc}`}
+                  period={period}
+                  timeZone={timeZone}
+                  depth={0}
+                  current={isOnPath(period, periodPath)}
+                >
+                  {system !== null ? (
+                    <SubPeriods
+                      profileId={profileId}
+                      system={system}
+                      path={[index]}
+                      periodPath={periodPath}
+                      timeZone={timeZone}
+                    />
+                  ) : (
+                    <p className={styles.noChildren}>{t('kundali.dashas.noSubPeriods')}</p>
+                  )}
+                </PeriodRow>
+              ))}
+            </ol>
+          </>
+        )}
+      </div>
+    </CompactDates.Provider>
   );
 }
