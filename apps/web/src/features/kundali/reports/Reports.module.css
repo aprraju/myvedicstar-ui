@@ -185,15 +185,3 @@
   border-radius: var(--radius-sm);
   background: var(--color-surface-subtle);
 }
-
-/* Phones: the page is not a card around cards; each report is the card. */
-.page[data-phone] {
-  padding: 0;
-  border: 0;
-  background: none;
-}
-
-.page[data-phone] .card {
-  background: var(--color-surface-elevated);
-  box-shadow: var(--shadow-low);
-}
