@@ -165,7 +165,7 @@ describe('Settings', () => {
       within(ayanamsa)
         .getAllByRole('option')
         .map((option) => option.textContent),
-    ).toEqual(['N.C. Lahiri', 'Raman', 'Krishnamurti (KP)', 'True Chitra (calculated as Lahiri for now)']);
+    ).toEqual(['N.C. Lahiri', 'Raman', 'Krishnamurti (KP)', 'True Chitra']);
     const defaults = screen.getByRole('group', { name: 'Settings defaults' });
     expect(
       within(defaults)
