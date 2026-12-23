@@ -1,10 +1,9 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { renderWithProviders } from '../../../test/render';
-import { ChartStyleSwitch } from './ChartStyleSwitch';
 import { ChartView } from './ChartView';
 import {
   chartComputed,
@@ -121,7 +120,25 @@ describe('KUN-07 charts — style is presentation only', () => {
     onRender();
     return (
       <>
-        <ChartStyleSwitch style={style} onChange={setStyle} />
+        <fieldset aria-label="Chart style">
+          {(['north-indian', 'south-indian', 'east-indian'] as const).map((option) => (
+            <label key={option}>
+              <input
+                type="radio"
+                name="probe-style"
+                checked={style === option}
+                onChange={() => setStyle(option)}
+              />
+              {
+                {
+                  'north-indian': 'North Indian',
+                  'south-indian': 'South Indian',
+                  'east-indian': 'East Indian',
+                }[option]
+              }
+            </label>
+          ))}
+        </fieldset>
         <ChartView response={chartComputed} style={style} title="D9" />
       </>
     );
@@ -140,13 +157,5 @@ describe('KUN-07 charts — style is presentation only', () => {
     expect(screen.queryByTestId('chart-svg-north-indian')).not.toBeInTheDocument();
     // The facts are unchanged.
     expect(screen.getByText(/Chandra at 12.4°/)).toBeInTheDocument();
-  });
-
-  it('gives the style switcher labelled radio options', () => {
-    renderWithProviders(<ChartStyleSwitch style="north-indian" onChange={vi.fn()} />);
-    expect(screen.getByRole('group', { name: 'Chart style' })).toBeInTheDocument();
-    for (const name of ['North Indian', 'South Indian', 'East Indian']) {
-      expect(screen.getByRole('radio', { name })).toBeInTheDocument();
-    }
   });
 });

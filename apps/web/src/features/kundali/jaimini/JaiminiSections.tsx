@@ -1,10 +1,10 @@
 import type { ChartStyle, KundaliJaimini, KundaliUpagrahas, SignChart } from '@myvedicstar/contracts';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { AssessmentSection, type SectionState } from '../assessment/AssessmentSection';
-import { ChartStyleSwitch } from '../charts/ChartStyleSwitch';
 import { ChartView } from '../charts/ChartView';
+import { useChartStyle } from '../charts/useChartStyle';
 import { dms } from '../kp/format';
 import styles from '../kp/Kp.module.css';
 
@@ -35,7 +35,7 @@ export function JaiminiSection({ section }: { section: KundaliJaimini }) {
   const { t } = useTranslation();
   const titleId = useId();
   const padasId = useId();
-  const [style, setStyle] = useState<ChartStyle>('north-indian');
+  const [style] = useChartStyle();
   // Older payloads listed every karaka; current ones name the Atmakaraka of the reader's scheme.
   const atmakaraka = section.atmakaraka ?? section.karakas?.find((row) => row.karaka === 'atmakaraka');
 
@@ -54,7 +54,6 @@ export function JaiminiSection({ section }: { section: KundaliJaimini }) {
               karakamsa: section.karakamsaSign ?? '',
             })}
           </p>
-          <ChartStyleSwitch style={style} onChange={setStyle} />
           {section.karakamsaChart && (
             <SignChartView
               chart={section.karakamsaChart}
@@ -120,7 +119,7 @@ export function UpagrahasSection({ section }: { section: KundaliUpagrahas }) {
   const { t } = useTranslation();
   const titleId = useId();
   const tableId = useId();
-  const [style, setStyle] = useState<ChartStyle>('north-indian');
+  const [style] = useChartStyle();
 
   return (
     <AssessmentSection
@@ -170,7 +169,6 @@ export function UpagrahasSection({ section }: { section: KundaliUpagrahas }) {
               </table>
             </div>
           </div>
-          <ChartStyleSwitch style={style} onChange={setStyle} />
           {section.chart && (
             <SignChartView chart={section.chart} title={t('kundali.upagrahas.chartTitle')} style={style} />
           )}

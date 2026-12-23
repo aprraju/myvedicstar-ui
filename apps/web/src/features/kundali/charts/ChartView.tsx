@@ -188,11 +188,6 @@ export function ChartView({
           </g>
         ))}
       </svg>
-      {(showDegrees || markers) && (
-        <p className={styles.legend} data-testid="chart-legend">
-          {t(showDegrees ? 'kundali.charts.legend' : 'kundali.charts.legendMarkers')}
-        </p>
-      )}
       {compact ? null : collapseTable ? (
         <details className={styles.tableDisclosure}>
           <summary>{t('kundali.charts.tableToggle', { chart: title })}</summary>

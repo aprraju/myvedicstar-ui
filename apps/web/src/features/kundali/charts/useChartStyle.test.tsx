@@ -7,7 +7,6 @@ import { createInMemoryAuthClient } from '../../../shared/auth';
 import { TEST_API_BASE_URL } from '../../../test/msw/handlers';
 import { server } from '../../../test/msw/server';
 import { renderWithProviders } from '../../../test/render';
-import { ChartStyleSwitch } from './ChartStyleSwitch';
 import {
   DEFAULT_CHART_STYLE,
   LEGACY_CHART_STYLE_KEY,
@@ -21,7 +20,25 @@ function Probe() {
   return (
     <>
       <output aria-label="Current style">{style}</output>
-      <ChartStyleSwitch style={style} onChange={setStyle} name="probe" />
+      <fieldset aria-label="Chart style">
+        {(['north-indian', 'south-indian', 'east-indian'] as const).map((option) => (
+          <label key={option}>
+            <input
+              type="radio"
+              name="probe-style"
+              checked={style === option}
+              onChange={() => setStyle(option)}
+            />
+            {
+              {
+                'north-indian': 'North Indian',
+                'south-indian': 'South Indian',
+                'east-indian': 'East Indian',
+              }[option]
+            }
+          </label>
+        ))}
+      </fieldset>
     </>
   );
 }

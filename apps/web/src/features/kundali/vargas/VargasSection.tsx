@@ -1,7 +1,6 @@
 import { type KundaliVargas, shodashvargaValues } from '@myvedicstar/contracts';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
-import { ChartStyleSwitch } from '../charts/ChartStyleSwitch';
 import { ChartView } from '../charts/ChartView';
 import { useChartStyle } from '../charts/useChartStyle';
 import { LazyMount } from './LazyMount';
@@ -18,7 +17,7 @@ const isVarga = (value: string): value is Varga => (shodashvargaValues as readon
  */
 export function VargasSection({ section }: { section: KundaliVargas }) {
   const { t } = useTranslation();
-  const [style, setStyle] = useChartStyle();
+  const [style] = useChartStyle();
 
   return (
     <section className={styles.section} aria-labelledby="kundali-vargas-heading">
@@ -31,7 +30,6 @@ export function VargasSection({ section }: { section: KundaliVargas }) {
       <ShodashvargaTable vargas={section.vargas} />
 
       <h3 className={styles.subtitle}>{t('kundali.vargas.gridTitle')}</h3>
-      <ChartStyleSwitch style={style} onChange={setStyle} name="varga-chart-style" />
       <ul className={styles.grid}>
         {section.vargas.map((varga) => (
           <li key={varga.divisional} className={styles.gridItem} data-testid={`varga-${varga.divisional}`}>

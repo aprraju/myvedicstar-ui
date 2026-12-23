@@ -2,7 +2,6 @@ import type { DivisionalChartResponse, KundaliVargas } from '@myvedicstar/contra
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { AssessmentHost } from '../assessment/AssessmentHost';
-import { ChartStyleSwitch } from '../charts/ChartStyleSwitch';
 import { ChartView } from '../charts/ChartView';
 import { useChartStyle } from '../charts/useChartStyle';
 import { useVargas } from './useVargas';
@@ -18,7 +17,7 @@ export function chandraChart(rasi: DivisionalChartResponse): DivisionalChartResp
 
 function LagnaChandraBody({ section }: { section: KundaliVargas }) {
   const { t } = useTranslation();
-  const [style, setStyle] = useChartStyle();
+  const [style] = useChartStyle();
   const rasi = section.vargas.find((varga) => varga.divisional === 'D1');
   const chandra = rasi ? chandraChart(rasi) : null;
 
@@ -28,7 +27,6 @@ function LagnaChandraBody({ section }: { section: KundaliVargas }) {
         {t('kundali.lagnaChandra.title')}
       </h2>
       <p className={styles.intro}>{t('kundali.lagnaChandra.intro')}</p>
-      <ChartStyleSwitch style={style} onChange={setStyle} name="lagna-chandra-style" />
       <div className={styles.pair}>
         <ChartView response={rasi} style={style} compact title={t('kundali.lagnaChandra.lagnaTitle')} />
         {chandra ? (

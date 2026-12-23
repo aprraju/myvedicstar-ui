@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { AssessmentHost } from '../assessment/AssessmentHost';
 import styles from './Charts.module.css';
-import { ChartStyleSwitch } from './ChartStyleSwitch';
 import { ChartView } from './ChartView';
 import { DivisionPicker } from './DivisionPicker';
 import { useChart } from './useChart';
@@ -29,7 +28,7 @@ export function ChartsSection({
 }) {
   const { t } = useTranslation();
   const [label, setLabel] = useState<string>(DEFAULT_LABEL);
-  const [style, setStyle] = useChartStyle();
+  const [style] = useChartStyle();
   const chart = useChart(profileId, divisionsOf(label));
 
   return (
@@ -43,7 +42,6 @@ export function ChartsSection({
         selected={label}
         onSelect={setLabel}
       />
-      <ChartStyleSwitch style={style} onChange={setStyle} />
       <AssessmentHost
         title={label}
         status={chart.status}

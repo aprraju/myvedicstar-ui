@@ -177,21 +177,14 @@ describe('Kundali overview page', () => {
     const rashi = within(charts).getByRole('region', { name: 'Lagna chart (D1)' });
     const sun = rashi.querySelector('[data-planet="Sun"]');
     expect(sun?.textContent).toBe('Su15');
-    expect(within(rashi).getByTestId('chart-legend')).toHaveTextContent(/degrees within the sign/);
   });
 
-  it('remembers the chart style', async () => {
-    const user = userEvent.setup();
-    const { unmount } = renderDashboard();
+  it('draws the charts in the saved chart style, with no style switch on the page', async () => {
+    renderDashboard();
     await waitFor(() => expect(document.querySelectorAll('[data-planet="Sun"]')).toHaveLength(2));
     const charts = screen.getByRole('region', { name: 'Birth charts' });
-    await user.click(within(charts).getByRole('radio', { name: /South/i }));
-    await waitFor(() => expect(within(charts).getAllByTestId('chart-svg-south-indian').length).toBe(2));
-    unmount();
-
-    renderDashboard();
-    const again = await screen.findByRole('region', { name: 'Birth charts' });
-    expect(within(again).getByRole('radio', { name: /South/i })).toBeChecked();
+    expect(within(charts).queryByRole('radio', { name: /South/i })).not.toBeInTheDocument();
+    expect(within(charts).getAllByTestId(/^chart-svg-/)).toHaveLength(2);
   });
 
   it('lists the Lagna first, then each planet with D-M-S longitude, lords and dignity', async () => {

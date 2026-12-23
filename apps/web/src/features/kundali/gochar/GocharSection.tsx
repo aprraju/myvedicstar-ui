@@ -1,11 +1,11 @@
-import type { ChartStyle, DivisionalChartResponse, KundaliGochar } from '@myvedicstar/contracts';
+import type { DivisionalChartResponse, KundaliGochar } from '@myvedicstar/contracts';
 import { useState } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { useFormatters } from '../../../shared/i18n/useFormatters';
-import { ChartStyleSwitch } from '../charts/ChartStyleSwitch';
 import { ChartView } from '../charts/ChartView';
 import { useChart } from '../charts/useChart';
+import { useChartStyle } from '../charts/useChartStyle';
 import styles from './Gochar.module.css';
 import { useGochar } from './useGochar';
 
@@ -68,7 +68,7 @@ export function GocharSection({ profileId }: Readonly<{ profileId: string }>) {
   const { t } = useTranslation();
   const format = useFormatters();
   const [input, setInput] = useState('');
-  const [style, setStyle] = useState<ChartStyle>('north-indian');
+  const [style] = useChartStyle();
   const at = input === '' ? null : new Date(input).toISOString();
   const { status, section, reload } = useGochar(profileId, at);
   const natal = useChart(profileId, 1);
@@ -91,7 +91,6 @@ export function GocharSection({ profileId }: Readonly<{ profileId: string }>) {
         <button type="button" className={styles.button} onClick={() => setInput('')}>
           {t('kundali.gochar.now')}
         </button>
-        <ChartStyleSwitch style={style} onChange={setStyle} />
       </div>
 
       {status === 'error' && (
