@@ -1,7 +1,7 @@
 import type { KundaliKp } from '@myvedicstar/contracts';
 import { kundaliKpSchema } from '@myvedicstar/contracts';
-import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { axeViolations } from '../../../test/axe';
 import { renderWithProviders } from '../../../test/render';
@@ -43,7 +43,17 @@ const computed: KundaliKp = kundaliKpSchema.parse({
   planetSignificators: planets.map((planet) => ({ planet, starLord: 'ketu', levels: [[7], [1], [], [5]] })),
 });
 
+const originalWidth = window.innerWidth;
+const setWidth = (width: number) => {
+  Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: width });
+  act(() => {
+    window.dispatchEvent(new Event('resize'));
+  });
+};
+
 describe('KP section', () => {
+  afterEach(() => setWidth(originalWidth));
+
   it('lists every planet and cusp with four lords, without a conventions line', () => {
     renderWithProviders(<KpSection section={computed} />);
 
@@ -82,6 +92,33 @@ describe('KP section', () => {
     );
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.queryByTestId('kp-cusp-chart')).not.toBeInTheDocument();
+  });
+
+  it('keeps the retrograde column on wider screens', () => {
+    renderWithProviders(<KpSection section={computed} />);
+    const planetsTable = screen.getByTestId('kp-planets');
+    expect(within(planetsTable).getByRole('columnheader', { name: 'R' })).toBeInTheDocument();
+    expect(within(planetsTable).getByRole('columnheader', { name: 'Sign lord' })).toBeInTheDocument();
+    expect(within(planetsTable).queryByTestId('kp-retrograde')).not.toBeInTheDocument();
+  });
+
+  it('on a phone marks only retrograde planets beside their name, with short lord headers', async () => {
+    setWidth(390);
+    const { container } = renderWithProviders(<KpSection section={computed} />);
+    const planetsTable = screen.getByTestId('kp-planets');
+    expect(within(planetsTable).queryByRole('columnheader', { name: 'R' })).not.toBeInTheDocument();
+    expect(
+      within(planetsTable)
+        .getAllByRole('columnheader')
+        .map((th) => th.textContent),
+    ).toEqual(['Planet', 'Degree', 'House', 'Sign', 'Star', 'Sub', 'SS']);
+    const marks = within(planetsTable).getAllByTestId('kp-retrograde');
+    expect(marks).toHaveLength(1);
+    expect(marks[0]?.closest('th')).toHaveTextContent('RahuR');
+    const sun = within(planetsTable).getByRole('rowheader', { name: 'Sun' }).closest('tr') as HTMLElement;
+    expect(sun).toHaveTextContent('Ari 1°30′00″');
+    for (const cell of within(planetsTable).getAllByRole('cell')) expect(cell.textContent).not.toBe('');
+    expect(await axeViolations(container)).toEqual([]);
   });
 
   it('has no axe violations', async () => {

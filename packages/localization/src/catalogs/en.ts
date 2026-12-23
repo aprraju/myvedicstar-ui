@@ -1527,6 +1527,11 @@ export const en = {
       starLord: 'Star lord',
       subLord: 'Sub lord',
       subSubLord: 'Sub-sub lord',
+      /** Phone column headers for the lords: the table scrolls sideways, so headers stay one short word. */
+      signLordShort: 'Sign',
+      starLordShort: 'Star',
+      subLordShort: 'Sub',
+      subSubLordShort: 'SS',
       retrograde: 'R',
       retrogradeLabel: 'Retrograde',
       nakshatraPada: '{nakshatra} ({pada})',
