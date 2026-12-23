@@ -47,3 +47,11 @@
     display: none;
   }
 }
+
+/* Phones, Kundali: the Kundali's own tab bar takes the bottom of the screen (KundaliMobile), so the site bar steps
+   aside rather than stacking a second fixed bar; the site menu stays in the header. */
+@media (max-width: 599px) {
+  .mobileShell:has([data-kundali-mobile]) .mobileNavigation {
+    display: none;
+  }
+}

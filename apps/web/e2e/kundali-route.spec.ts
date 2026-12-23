@@ -107,7 +107,24 @@ test('mobile: More -> Kundali is reachable and renders the page', async ({ page 
   await sheet.getByRole('link', { name: 'Kundali' }).click();
 
   await expect(page).toHaveURL(/\/kundali/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Kundali' })).toBeVisible();
-  // Kundali must stay out of the bottom bar even once it is reachable (owner decision #79).
+  await expect(page.getByRole('heading', { level: 1, name: 'Kundali' })).toBeAttached();
+  // On a phone the Kundali's own tabs take the bottom of the screen in place of the site bar (never two fixed bars).
+  const tabs = page.getByRole('tablist', { name: 'Kundali sections' });
+  await expect(tabs).toBeVisible();
+  await expect(tabs.getByRole('tab')).toHaveCount(5);
+  await expect(navigation).toBeHidden();
+
+  // A tab is a page in the URL; More lists the rest.
+  await tabs.getByRole('tab', { name: 'More' }).click();
+  await expect(page).toHaveURL(/view=more/);
+  await page
+    .getByRole('navigation', { name: 'More Kundali pages' })
+    .getByRole('link', { name: 'KP' })
+    .click();
+  await expect(page).toHaveURL(/view=kp/);
+  await expect(tabs.getByRole('tab', { name: 'More' })).toHaveAttribute('aria-selected', 'true');
+
+  // Leaving the Kundali brings the site bar back, still without Kundali in it (owner decision #79).
+  await page.goto('/calendar');
   await expect(navigation.getByRole('link')).toHaveCount(4);
 });

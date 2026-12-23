@@ -465,3 +465,10 @@
     white-space: normal;
   }
 }
+
+/* Phones, Kundali: the page's own "Change" control stands in for the header's profile chooser (KundaliMobile). */
+@media (max-width: 599px) {
+  .header:has(~ * [data-kundali-mobile]) .context {
+    display: none;
+  }
+}

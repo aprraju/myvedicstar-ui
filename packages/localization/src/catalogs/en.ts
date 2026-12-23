@@ -380,6 +380,7 @@ export const en = {
     reports: {
       title: 'Reports',
       subtitle: 'PDF reports of the Kundali for {name}. Generate one to read it here or download it.',
+      subtitlePhone: 'PDF reports of the Kundali for {name}. Generate one, then download it.',
       listLabel: 'Available reports',
       kind: {
         detailed: {
@@ -1192,6 +1193,68 @@ export const en = {
     selected: {
       title: 'Kundali for {name}',
       change: 'Change profile',
+    },
+    /** The phone layout: compact header, key facts, bottom tabs, chart switcher, planet cards and the running dasha. */
+    mobile: {
+      change: 'Change',
+      facts: {
+        label: 'Key facts',
+        lagna: 'Lagna',
+        rashi: 'Rashi',
+        nakshatra: 'Nakshatra',
+        dasha: 'Dasha',
+        nakshatraPada: '{nakshatra} {pada}',
+        dashaPair: '{maha} › {antar}',
+      },
+      tabs: {
+        label: 'Kundali sections',
+        chart: 'Chart',
+        planets: 'Planets',
+        dasha: 'Dasha',
+        strength: 'Strength',
+        more: 'More',
+      },
+      chart: {
+        title: 'Birth chart',
+        choose: 'Chart to show',
+        d1: 'D1',
+        d9: 'D9',
+        moon: 'Moon',
+        chalit: 'Chalit',
+        d1Title: 'Lagna chart (D1)',
+        d9Title: 'Navamsa (D9)',
+        moonTitle: 'Moon chart',
+        chalitTitle: 'Bhava Chalit',
+        hint: 'Tap a house to see its sign and planets.',
+        house: 'House {house} · {sign}',
+        noPlanets: 'No planets in this house.',
+        close: 'Close',
+      },
+      planets: {
+        title: 'Planets',
+        degree: '{sign} {degree}',
+        house: 'House {house}',
+        nakshatraPada: '{nakshatra} {pada}',
+        sunDistance: '{distance}°',
+        lordships: 'Lord of houses',
+        aspects: 'Aspects houses',
+        aspectsGrahas: 'Aspects planets',
+        aspectedBy: 'Aspected by',
+        nakshatraLord: 'Nakshatra lord',
+        signLord: 'Sign lord',
+        distance: 'Distance from Sun',
+        ascendant: 'Ascendant',
+      },
+      dasha: {
+        now: 'Running now',
+        until: 'Until {date}',
+        next: 'Next: {path} from {date}',
+        none: 'The running period is not available for this chart.',
+      },
+      more: {
+        label: 'More Kundali pages',
+        back: 'More',
+      },
     },
     /** The Kundali overview page: at a glance, Lagna and Navamsa charts, planet table, Vimshottari summary. */
     dashboard: {

@@ -31,3 +31,34 @@
 .select:hover {
   border-color: var(--color-border-strong);
 }
+
+/* The phone header's "Change" pill: the native select is laid over it, transparent, so it takes the tap. */
+.change {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-block-size: var(--touch-target-minimum);
+  padding-inline: var(--space-md);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.change:focus-within {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.changeSelect {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  cursor: pointer;
+  /* iOS zooms into a focused select under 16px. */
+  font-size: 1rem;
+}

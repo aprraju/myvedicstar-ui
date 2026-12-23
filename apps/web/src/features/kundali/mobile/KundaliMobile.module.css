@@ -1,0 +1,556 @@
+/* The Kundali on a phone (< 600px). Rendered only at that width (KundaliPage), so no media query is needed here. */
+
+.mobile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-inline-size: 0;
+  /* The page's own top padding is sized for a title; the profile line needs less. */
+  margin-block-start: calc(-1 * var(--space-md));
+}
+
+.muted {
+  color: var(--color-text-secondary);
+}
+
+/* Profile name · Change, in place of the page title, subtitle and "Kundali for …". */
+.profileLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-inline-size: 0;
+}
+
+.profileName {
+  margin: 0;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Key facts: two by two. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.fact {
+  min-inline-size: 0;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elevated);
+}
+
+.factTerm {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-tight);
+}
+
+.factValue {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+}
+
+/* The tab panel; room at the end so the last line clears the fixed tab bar. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-inline-size: 0;
+  padding-block-end: calc(5rem + env(safe-area-inset-bottom));
+}
+
+.panel:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+/* Section headings on the phone pages that have their own (planet cards). */
+.sectionTitle {
+  composes: sectionTitle from '../headings.module.css';
+  margin: 0 0 var(--space-sm);
+}
+
+/* ---- Bottom tab bar ---- */
+
+.tabBar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 21;
+  padding: var(--space-xxs) max(var(--space-xxs), env(safe-area-inset-right))
+    max(var(--space-xxs), env(safe-area-inset-bottom)) max(var(--space-xxs), env(safe-area-inset-left));
+  border-block-start: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: 0 -2px 12px rgb(0 0 0 / 0.06);
+}
+
+.tabList {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.tab {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-block-size: 3.25rem;
+  padding: var(--space-xxs);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-tight);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tab[aria-selected='true'] {
+  color: var(--color-favorable);
+  font-weight: var(--font-weight-semibold);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* ---- Chart tab ---- */
+
+.chartPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-inline-size: 0;
+}
+
+/* The chart fills the phone's width (the shared style caps it for side-by-side pairs), in a card with less padding. */
+.chartPanel > section {
+  margin: 0;
+  padding: var(--space-sm);
+}
+
+.chartPanel svg[data-testid^='chart-svg'] {
+  max-inline-size: 100%;
+}
+
+/* Planet glyphs a little larger than on the side-by-side desktop charts, so they read at phone size. */
+.chartPanel svg text:has(> tspan[data-planet]) {
+  font-size: 3.3px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-subtle);
+}
+
+.segment {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-block-size: var(--touch-target-minimum);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.segment[data-checked] {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-low);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.segment:focus-within {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.segmentInput {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.houseDetail {
+  /* Scrolled into view on a tap: clear of the fixed tab bar. */
+  scroll-margin-block-end: calc(5rem + env(safe-area-inset-bottom));
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-info-surface);
+}
+
+.houseDetailHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.houseDetailTitle {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.housePlanets {
+  margin: var(--space-xxs) 0 0;
+  padding-inline-start: var(--space-lg);
+}
+
+.linkButton {
+  min-block-size: var(--touch-target-minimum);
+  padding-inline: var(--space-sm);
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+/* ---- Planet cards ---- */
+
+.planets {
+  min-inline-size: 0;
+}
+
+.planetList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planetCard {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elevated);
+}
+
+.planetHeader {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  inline-size: 100%;
+  min-block-size: var(--touch-target-comfortable, 48px);
+  padding: var(--space-sm) calc(var(--space-md) + 1.25rem) var(--space-sm) var(--space-md);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.planetHeader:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+  border-radius: var(--radius-md);
+}
+
+.planetLine1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xxs) var(--space-sm);
+}
+
+.planetName {
+  font-weight: var(--font-weight-semibold);
+}
+
+.planetPosition {
+  font-variant-numeric: tabular-nums;
+}
+
+.planetLine2 {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.chevron {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--space-md);
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  margin-block-start: -0.4rem;
+  border-block-end: 2px solid var(--color-text-secondary);
+  border-inline-end: 2px solid var(--color-text-secondary);
+  transform: rotate(45deg);
+}
+
+.chevron[data-open] {
+  margin-block-start: -0.1rem;
+  transform: rotate(-135deg);
+}
+
+.chip {
+  display: inline-block;
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.6;
+}
+
+.chip[data-tone='strong'] {
+  background: var(--color-favorable-strong-surface);
+  color: var(--color-favorable-strong);
+}
+
+.chip[data-tone='weak'] {
+  background: var(--color-error-surface);
+  color: var(--color-error);
+}
+
+.chip[data-tone='note'] {
+  background: var(--color-info-surface);
+  color: var(--color-info);
+}
+
+.planetDetails {
+  display: grid;
+  gap: var(--space-xxs);
+  margin: 0;
+  padding: var(--space-sm) var(--space-md) var(--space-md);
+  border-block-start: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+}
+
+.detailRow {
+  display: grid;
+  grid-template-columns: minmax(7rem, 45%) minmax(0, 1fr);
+  gap: var(--space-sm);
+}
+
+.detailRow dt {
+  color: var(--color-text-secondary);
+}
+
+.detailRow dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Dasha: running now ---- */
+
+.nowCard {
+  padding: var(--space-md);
+  border: 1px solid var(--color-favorable);
+  border-radius: var(--radius-md);
+  background: var(--color-favorable-surface);
+}
+
+.nowTitle {
+  margin: 0 0 var(--space-xxs);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.nowPath {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+}
+
+.nowUntil,
+.nowNext {
+  margin: var(--space-xxs) 0 0;
+  font-size: var(--font-size-sm);
+}
+
+.nowNext {
+  color: var(--color-text-secondary);
+}
+
+/* ---- More ---- */
+
+.moreList {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elevated);
+  list-style: none;
+}
+
+.moreList li + li {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.moreLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-block-size: var(--touch-target-comfortable, 48px);
+  padding: var(--space-sm) var(--space-md);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.moreLink:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-block-size: var(--touch-target-minimum);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+/* ---- Long tables as label/value rows (StackedTables) ---- */
+
+.stacked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-inline-size: 0;
+}
+
+.stacked table {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  border-collapse: collapse;
+}
+
+.stacked thead {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.stacked tbody,
+.stacked tr {
+  display: block;
+}
+
+.stacked tr {
+  padding-block: var(--space-xs);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.stacked tbody tr:last-child {
+  border-block-end: 0;
+}
+
+.stacked th,
+.stacked td {
+  display: block;
+  padding: 2px 0;
+  border: 0;
+  text-align: start;
+  white-space: normal;
+}
+
+.stacked td[data-label] {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 42%) minmax(0, 1fr);
+  gap: var(--space-sm);
+  overflow-wrap: anywhere;
+}
+
+.stacked td[data-label]::before {
+  content: attr(data-label);
+  content: attr(data-label) / '';
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-regular);
+}
+
+/* A two-cell row with no column headers (label, value) reads as one label/value line. */
+.stacked tr:not(:has(td[data-label])):has(> th[scope='row'] + td:last-child) {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 42%) minmax(0, 1fr);
+  gap: var(--space-sm);
+}
+
+.stacked tr:not(:has(td[data-label])) > th[scope='row'] {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-regular);
+}
+
+.stacked tr:has(td[data-label]) > th[scope='row'] {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The scroll wrappers stay, but nothing in a stacked table needs them. */
+.stacked [role='region']:has(> table),
+.stacked div:has(> table) {
+  overflow-x: visible;
+}
+
+/* ---- Strength grids: scroll sideways, first column pinned ---- */
+
+.grids {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-inline-size: 0;
+}
+
+.grids table th:first-child,
+.grids table td:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--color-surface-elevated);
+}
+
+/* Label/value lists (basic details, Avakhada…) stay two columns on a phone rather than stacking label over value. */
+.stacked dl:has(> dt + dd) {
+  grid-template-columns: minmax(6.5rem, 42%) minmax(0, 1fr);
+  gap: var(--space-xxs) var(--space-sm);
+}
+
+.stacked dl:has(> dt + dd) > dd {
+  margin-block-end: 0;
+}
