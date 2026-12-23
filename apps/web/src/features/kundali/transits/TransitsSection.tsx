@@ -163,8 +163,6 @@ export function TransitsSection({
       <p className={styles.freshness}>
         {t('kundali.transits.freshness', {
           reference: formatInstant(section.referenceInstant, timeZoneId, locale),
-          computed: formatInstant(section.computedAt, timeZoneId, locale),
-          expires: formatInstant(section.expiresAt, timeZoneId, locale),
         })}
       </p>
 

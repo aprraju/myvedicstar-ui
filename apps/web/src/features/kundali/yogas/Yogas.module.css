@@ -5,9 +5,8 @@
 }
 
 .groupTitle {
+  composes: subTitle from '../headings.module.css';
   margin: 0 0 var(--space-xxs);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
   color: var(--color-text-primary);
 }
 
@@ -161,9 +160,8 @@
 }
 
 .coverageTitle {
+  composes: subTitle from '../headings.module.css';
   margin: 0 0 var(--space-xs);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
 }
 
 .coverageList {

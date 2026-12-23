@@ -75,7 +75,9 @@ export function GocharSection({ profileId }: Readonly<{ profileId: string }>) {
 
   return (
     <section className={styles.section} aria-labelledby="kundali-gochar-heading">
-      <h2 id="kundali-gochar-heading">{t('kundali.gochar.title')}</h2>
+      <h2 className={styles.sectionTitle} id="kundali-gochar-heading">
+        {t('kundali.gochar.title')}
+      </h2>
       <p className={styles.note}>{t('kundali.gochar.intro')}</p>
 
       <div className={styles.controls}>

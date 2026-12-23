@@ -33,7 +33,6 @@ describe('KUN-12 Shadbala — a partial total is never printed as a complete one
     renderWithProviders(<BalaSection section={balaComplete} />);
     // A permanent warning would become noise and stop meaning anything.
     expect(screen.queryByText(/Partial total/)).not.toBeInTheDocument();
-    expect(screen.getByText('All six components')).toBeInTheDocument();
   });
 
   it('says the section is partial when the engine says so', () => {
@@ -114,9 +113,9 @@ describe('KUN-12 Shadbala and Bhava Bala stay separate', () => {
   it('renders a real table with one column per component and a total', () => {
     renderWithProviders(<BalaSection section={balaWithChestaWithheld} />);
     const table = screen.getByTestId('shadbala-table');
-    // planet + the five components the payload carries + total + completeness. A withheld component with no value is
-    // not given a column: an empty column would invite the reader to wonder what number is missing.
-    expect(within(table).getAllByRole('columnheader')).toHaveLength(8);
+    // planet + the five components the payload carries + total. A withheld component with no value is not given a
+    // column: an empty column would invite the reader to wonder what number is missing.
+    expect(within(table).getAllByRole('columnheader')).toHaveLength(7);
   });
 });
 
@@ -128,9 +127,9 @@ describe('KUN-12 Shadbala — honest empty and accessibility states', () => {
     expect(screen.queryByTestId('shadbala-table')).not.toBeInTheDocument();
   });
 
-  it('states the rule set and the unit', () => {
+  it('shows no rule-set line', () => {
     renderWithProviders(<BalaSection section={balaWithChestaWithheld} />);
-    expect(screen.getByText(/Rule set shadbala-2024\.1, values in rupas/)).toBeInTheDocument();
+    expect(screen.queryByText(/Rule set/)).not.toBeInTheDocument();
   });
 
   it('has no axe violations with a placeholder and a partial total present', async () => {
@@ -180,7 +179,6 @@ describe('KUN-12 — the real Star engine payload (all six components, a planeta
       expect(within(row).getByText(/Yuddha \(planetary war\) is not calculated/)).toBeInTheDocument();
     }
     const sun = screen.getByTestId('shadbala-row-Sun');
-    expect(within(sun).getByText('All six components')).toBeInTheDocument();
     expect(within(sun).queryByText(/Partial total/)).not.toBeInTheDocument();
     // Every component is a measurement: no cell reads as withheld or a placeholder.
     expect(screen.getByTestId('cell-Mercury-chesta')).toHaveTextContent(/^0\.406$/);

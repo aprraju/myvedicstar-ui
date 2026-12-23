@@ -49,7 +49,7 @@ function RulingPlanets() {
 
   return (
     <section className={styles.block} aria-labelledby={titleId} data-testid="kp-ruling">
-      <h2 className={styles.blockTitle} id={titleId}>
+      <h2 className={styles.sectionTitle} id={titleId}>
         {t('kundali.kp.rulingTitle')}
       </h2>
       {!location ? (

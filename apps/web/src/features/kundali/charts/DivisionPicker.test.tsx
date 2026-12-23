@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { axeViolations } from '../../../test/axe';
@@ -34,36 +34,36 @@ const wider = {
 };
 
 describe('KUN-20 boundary — the chart list is derived from the fetched capabilities', () => {
-  it('offers a chart the boundary supports, and labels it supported', () => {
+  it('labels each division with its Lagna sign, and shows no support status', () => {
     renderWithProviders(
-      <DivisionPicker capabilities={narrow} labels={LABELS} selected={null} onSelect={() => undefined} />,
+      <DivisionPicker
+        capabilities={narrow}
+        labels={LABELS}
+        lagnaSigns={{ D1: 'Virgo', D9: 'Pisces' }}
+        selected={null}
+        onSelect={() => undefined}
+      />,
     );
 
-    const option = screen.getByTestId('division-option-D9');
-    expect(option).toHaveAttribute('data-state', 'supported');
-    expect(within(option).getByText(/Supported/)).toBeInTheDocument();
+    expect(screen.getByTestId('division-option-D1')).toHaveTextContent(/^D1\s*Virgo$/);
+    expect(screen.getByTestId('division-option-D9')).toHaveTextContent(/^D9\s*Pisces$/);
+    expect(screen.getByTestId('division-option-D9')).toHaveAttribute('data-state', 'supported');
+    expect(screen.queryByText(/Supported|Provisional|Not calculated/)).not.toBeInTheDocument();
   });
 
-  it('labels a provisional chart provisional rather than supported', () => {
+  it('shows the division name alone when its Lagna is not known', () => {
     renderWithProviders(
-      <DivisionPicker capabilities={narrow} labels={LABELS} selected={null} onSelect={() => undefined} />,
+      <DivisionPicker
+        capabilities={narrow}
+        labels={LABELS}
+        lagnaSigns={{ D1: 'Virgo' }}
+        selected={null}
+        onSelect={() => undefined}
+      />,
     );
 
-    const option = screen.getByTestId('division-option-D60');
-    // The specific failure this feature exists to prevent: presenting a provisional result as definitive.
-    expect(option).toHaveAttribute('data-state', 'provisional');
-    expect(within(option).getByText(/Provisional/)).toBeInTheDocument();
-    expect(within(option).queryByText(/^Supported$/)).not.toBeInTheDocument();
-  });
-
-  it('labels a chart absent from the boundary as absent, never as supported', () => {
-    renderWithProviders(
-      <DivisionPicker capabilities={narrow} labels={LABELS} selected={null} onSelect={() => undefined} />,
-    );
-
-    const option = screen.getByTestId('division-option-D30');
-    expect(option).toHaveAttribute('data-state', 'absent');
-    expect(within(option).getByText(/Not calculated/)).toBeInTheDocument();
+    expect(screen.getByTestId('division-option-D60')).toHaveTextContent(/^D60$/);
+    expect(screen.getByTestId('division-option-D60')).toHaveAttribute('data-state', 'provisional');
   });
 
   it('CHANGES with the boundary: the same labels render differently for a different capability report', () => {
@@ -91,13 +91,6 @@ describe('KUN-20 boundary — the chart list is derived from the fetched capabil
     // BhavaChalit has no numeric division, so the boundary's lists cannot speak to it. It is reported absent rather
     // than assumed supported: "if missing then supported" is the client-side derivation the contract forbids.
     expect(screen.getByTestId('division-option-BhavaChalit')).toHaveAttribute('data-state', 'absent');
-  });
-
-  it('reports the boundary counts it was given, not a fixed number', () => {
-    renderWithProviders(
-      <DivisionPicker capabilities={narrow} labels={LABELS} selected={null} onSelect={() => undefined} />,
-    );
-    expect(screen.getByText(/2 supported, 1 provisional/)).toBeInTheDocument();
   });
 
   it('calls onSelect with the chosen division', async () => {

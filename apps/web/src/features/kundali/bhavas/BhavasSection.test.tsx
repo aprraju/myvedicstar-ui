@@ -68,15 +68,21 @@ describe('Bhava Chalit', () => {
     expect(kundaliBhavasSchema.safeParse(computed).success).toBe(true);
   });
 
-  it('lists each bhava with sandhi, madhya, end and its planets, and states the house frame', () => {
+  it('lists each bhava with its beginning, middle and planets, without rule or house-frame notes', () => {
     renderWithProviders(<BhavasSection section={computed} />);
-    expect(screen.getByText(/Equal bhavas from the Lagna degree/)).toBeInTheDocument();
+    expect(screen.queryByText(/Equal bhavas from the Lagna degree/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Rules:/)).not.toBeInTheDocument();
     const table = screen.getByTestId('bhava-table');
     const first = within(table).getByRole('rowheader', { name: '1' }).closest('tr') as HTMLElement;
     const cells = within(first).getAllByRole('cell');
+    expect(cells).toHaveLength(3);
     expect(cells[0]).toHaveTextContent('Aries 25°00′');
     expect(cells[1]).toHaveTextContent('Taurus 10°00′');
-    expect(cells[3]).toHaveTextContent('Venus');
+    expect(cells[2]).toHaveTextContent('Venus');
+    // An empty bhava shows a dash, not the word "None".
+    const third = within(table).getByRole('rowheader', { name: '3' }).closest('tr') as HTMLElement;
+    expect(within(third).getAllByRole('cell')[2]).toHaveTextContent(/^—$/);
+    expect(within(table).queryByText('None')).not.toBeInTheDocument();
   });
 
   it('draws the Chalit chart from the server placement, Lagna in the 1st bhava', () => {
@@ -93,9 +99,7 @@ describe('Bhava Chalit', () => {
   it('shows aspect strength on each madhya and names the planets without a rule', () => {
     renderWithProviders(<BhavasSection section={computed} />);
     const aspects = screen.getByTestId('bhava-aspects');
-    const saturn = within(aspects)
-      .getByRole('rowheader', { name: 'Saturn (malefic)' })
-      .closest('tr') as HTMLElement;
+    const saturn = within(aspects).getByRole('rowheader', { name: 'Saturn' }).closest('tr') as HTMLElement;
     expect(within(saturn).getAllByRole('cell')[0]).toHaveTextContent('60');
     expect(within(saturn).getAllByRole('cell')[5]).toHaveTextContent('52');
     expect(screen.getByText(/Not calculated for Rahu, Ketu/)).toBeInTheDocument();
@@ -112,7 +116,7 @@ describe('Bhava Chalit', () => {
     renderWithProviders(<BhavasSection section={section} />);
     expect(screen.getByTestId('bhava-table')).toBeInTheDocument();
     const aspects = screen.getByTestId('bhava-aspects');
-    expect(within(aspects).queryByRole('rowheader', { name: 'Saturn (malefic)' })).not.toBeInTheDocument();
+    expect(within(aspects).queryByRole('rowheader', { name: 'Saturn' })).not.toBeInTheDocument();
     expect(screen.getByTestId('bhava-aspects-rejected')).toHaveTextContent(/Not shown for Saturn/);
   });
 

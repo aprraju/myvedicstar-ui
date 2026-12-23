@@ -1,5 +1,4 @@
 import type { YogaAssessment } from '@myvedicstar/contracts';
-import { useId } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { useFormatters } from '../../../shared/i18n/useFormatters';
@@ -24,11 +23,10 @@ export function YogaAssessmentItem({
 }) {
   const { t } = useTranslation();
   const { dateTime } = useFormatters();
-  const headingId = useId();
 
   return (
     <details className={styles.item} data-scope={assessment.scope} data-status={assessment.status}>
-      <summary className={styles.summary} aria-describedby={headingId}>
+      <summary className={styles.summary}>
         <span className={styles.itemName}>{assessment.name}</span>
         <span className={styles.badges}>
           <span className={styles.status} data-status={assessment.status}>
@@ -42,10 +40,6 @@ export function YogaAssessmentItem({
       </summary>
 
       <div className={styles.evidence}>
-        <p className={styles.ruleSet} id={headingId}>
-          {t('kundali.yogas.ruleSet', { version: assessment.ruleSetVersion })}
-        </p>
-
         {/*
           ui#183 / api#325: the family was never shown at all. `families` is the full set when the API sends it (the
           owner asked for multiple family associations); a cached payload predates that field and carries only

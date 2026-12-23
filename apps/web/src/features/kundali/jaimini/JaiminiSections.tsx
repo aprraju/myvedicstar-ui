@@ -73,7 +73,6 @@ export function JaiminiSection({ section }: { section: KundaliJaimini }) {
             <h3 className={styles.blockTitle} id={padasId}>
               {t('kundali.jaimini.padasTitle')}
             </h3>
-            <p className={styles.lede}>{t('kundali.jaimini.padasRules')}</p>
             <div className={styles.tableWrap} tabIndex={0} role="region" aria-labelledby={padasId}>
               <table className={styles.table} data-testid="jaimini-padas">
                 <thead>
@@ -82,7 +81,6 @@ export function JaiminiSection({ section }: { section: KundaliJaimini }) {
                     <th scope="col">{t('kundali.jaimini.house')}</th>
                     <th scope="col">{t('kundali.jaimini.sign')}</th>
                     <th scope="col">{t('kundali.jaimini.lord')}</th>
-                    <th scope="col">{t('kundali.jaimini.exception')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -94,7 +92,6 @@ export function JaiminiSection({ section }: { section: KundaliJaimini }) {
                       <td>{row.house}</td>
                       <td>{row.sign}</td>
                       <td>{t(`kundali.kp.lord.${row.lord}`)}</td>
-                      <td>{row.exception ? t('kundali.jaimini.moved') : ''}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -130,7 +127,6 @@ export function UpagrahasSection({ section }: { section: KundaliUpagrahas }) {
     >
       {() => (
         <>
-          <p className={styles.conventions}>{t('kundali.upagrahas.rules')}</p>
           {section.timeBasedReason && (
             <p className={styles.lede} data-testid="upagrahas-time-withheld">
               {t('kundali.upagrahas.timeWithheld')}

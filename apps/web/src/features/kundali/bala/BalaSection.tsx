@@ -73,10 +73,7 @@ export function BalaSection({ section }: { section: KundaliBala }) {
       title={t('kundali.bala.title')}
       intro={t('kundali.bala.intro')}
       footer={
-        <p className={styles.rules}>
-          {t('kundali.bala.rulesVersion', { version: section.rulesVersion, unit: section.unit })}
-          {!section.complete && ` ${t('kundali.bala.sectionPartial')}`}
-        </p>
+        section.complete ? undefined : <p className={styles.rules}>{t('kundali.bala.sectionPartial')}</p>
       }
     >
       {() => (
@@ -125,7 +122,6 @@ export function BalaSection({ section }: { section: KundaliBala }) {
                           </th>
                         ))}
                         <th scope="col">{t('kundali.bala.column.total')}</th>
-                        <th scope="col">{t('kundali.bala.column.completeness')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -163,14 +159,11 @@ export function BalaSection({ section }: { section: KundaliBala }) {
                                 </td>
                               );
                             })}
-                            <td>
-                              {t('kundali.bala.valueWithUnit', { value: entry.total, unit: section.unit })}
-                            </td>
                             <td data-state={completeness.kind}>
-                              {completeness.kind === 'complete' ? (
-                                t('kundali.bala.complete')
-                              ) : (
+                              {t('kundali.bala.valueWithUnit', { value: entry.total, unit: section.unit })}
+                              {completeness.kind === 'partial' && (
                                 <span className={styles.partialNote}>
+                                  {' '}
                                   {t('kundali.bala.partialTotal', {
                                     components: completeness.missing
                                       .map((component) => componentLabel(translator, component))

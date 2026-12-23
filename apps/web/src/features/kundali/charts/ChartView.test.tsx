@@ -94,11 +94,11 @@ describe('KUN-07 charts — Lagna and provisional divisions', () => {
     }
   });
 
-  it('draws a provisional D60 with its caveat and no Lagna', () => {
+  it('draws a provisional D60 with no Lagna and no provisional footnote', () => {
     renderWithProviders(<ChartView response={chartProvisional} style="north-indian" title="D60" />);
     const svg = screen.getByTestId('chart-svg-north-indian');
     expect(svg.querySelectorAll('[data-lagna="true"]')).toHaveLength(0);
-    expect(screen.getByTestId('chart-provisional')).toHaveTextContent(/Provisional/);
+    expect(screen.queryByText(/Provisional/)).not.toBeInTheDocument();
     expect(screen.queryByTestId('chart-lagna')).not.toBeInTheDocument();
   });
 

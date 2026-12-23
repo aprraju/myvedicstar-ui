@@ -151,11 +151,11 @@ describe('KUN-13 Sade Sati — absence wording distinguishes the two kinds of ab
 });
 
 describe('KUN-13 transits — freshness and unsupported elements are stated', () => {
-  it('states the reference, computed and expiry instants', () => {
+  it('states the reference instant only, without computed or expiry meta text', () => {
     renderWithProviders(<TransitsSection section={transitsComplete} timeZoneId={TZ} />);
-    const freshness = screen.getByText(/Refers to/i);
-    expect(freshness).toHaveTextContent(/Computed/);
-    expect(freshness).toHaveTextContent(/Valid until/);
+    const freshness = screen.getByText(/As at/i);
+    expect(freshness).not.toHaveTextContent(/Computed/);
+    expect(freshness).not.toHaveTextContent(/Valid until/);
   });
 
   it('lists withheld elements with their reason rather than dropping them', () => {

@@ -67,18 +67,22 @@ describe('Basic details', () => {
 });
 
 describe('Avakhada', () => {
-  it('shows Paya, Yunja, the name syllable, favourable points and Ghatak with their conventions', () => {
+  it('shows Paya, Yunja, the name alphabet, favourable points and Ghatak without convention or rule-set notes', () => {
     renderWithProviders(<AvakhadaSection section={avakhada} />);
     expect(screen.getByText('Punarvasu, pada 4')).toBeInTheDocument();
+    expect(screen.getByText('Birth identity from the Moon sign and nakshatra.')).toBeInTheDocument();
+    expect(screen.queryByText(/Rule set/)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Favourable points' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Ghatak chakra' })).toBeInTheDocument();
     const [main, favourable, ghatak] = screen.getAllByRole('table');
     const row = (table: HTMLElement, label: string) =>
       within(table).getByRole('rowheader', { name: label }).closest('tr')!;
-    expect(row(main!, 'Paya')).toHaveTextContent("Copper (by the Moon's house from the Lagna)");
-    expect(row(main!, 'Paya (by nakshatra)')).toHaveTextContent('Silver');
+    expect(row(main!, 'Paya')).toHaveTextContent(/^PayaCopper$/);
+    expect(row(main!, 'Paya (nakshatra based)')).toHaveTextContent('Silver');
     expect(row(main!, 'Yunja')).toHaveTextContent('Madhya');
-    expect(row(main!, 'Name syllable (Namakshar)')).toHaveTextContent('Hi (ही)');
-    expect(row(favourable!, 'Favourable day')).toHaveTextContent('Monday');
-    expect(row(favourable!, 'Gem')).toHaveTextContent('Pearl');
+    expect(row(main!, 'Name alphabet')).toHaveTextContent('Hi (ही)');
+    expect(row(favourable!, 'Lucky day')).toHaveTextContent('Monday');
+    expect(row(favourable!, 'Lucky stone')).toHaveTextContent('Pearl');
     expect(row(ghatak!, 'Tithi')).toHaveTextContent('Bhadra (2, 7, 12)');
     expect(row(ghatak!, 'Lagna (opposite sex)')).toHaveTextContent('Aries');
     expect(screen.queryByText('Not shown')).not.toBeInTheDocument();
@@ -130,7 +134,7 @@ describe('Karakas', () => {
     const onSchemeChange = vi.fn();
     renderWithProviders(<KarakasSection section={karakas} scheme="bphs-7" onSchemeChange={onSchemeChange} />);
     expect(screen.getByText('Atmakaraka')).toBeInTheDocument();
-    expect(screen.getByText('27° 35′ 46″')).toBeInTheDocument();
+    expect(screen.queryByText('27° 35′ 46″')).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Scheme'), { target: { value: 'bphs-8' } });
     expect(onSchemeChange).toHaveBeenCalledWith('bphs-8');
   });

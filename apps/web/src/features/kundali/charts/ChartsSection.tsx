@@ -1,8 +1,14 @@
-import { divisionalChartValues, type KundaliCapabilities } from '@myvedicstar/contracts';
+import {
+  divisionalChartValues,
+  isChartDrawable,
+  isChartProvisional,
+  type KundaliCapabilities,
+} from '@myvedicstar/contracts';
 import { useState } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { AssessmentHost } from '../assessment/AssessmentHost';
+import { useVargas } from '../vargas/useVargas';
 import styles from './Charts.module.css';
 import { ChartView } from './ChartView';
 import { DivisionPicker } from './DivisionPicker';
@@ -30,6 +36,14 @@ export function ChartsSection({
   const [label, setLabel] = useState<string>(DEFAULT_LABEL);
   const [style] = useChartStyle();
   const chart = useChart(profileId, divisionsOf(label));
+  // Each division is listed with its Lagna sign, read from the same Shodashvarga response the Divisional page uses.
+  // A provisional or undrawn division has no definite Lagna, so it is listed by name alone.
+  const vargas = useVargas(profileId);
+  const lagnaSigns: Record<string, string | undefined> = Object.fromEntries(
+    (vargas.section?.vargas ?? [])
+      .filter((varga) => isChartDrawable(varga) && !isChartProvisional(varga))
+      .map((varga) => [varga.divisional, varga.ascendantSign]),
+  );
 
   return (
     <section className={styles.section} aria-labelledby="kundali-charts-heading">
@@ -39,6 +53,7 @@ export function ChartsSection({
       <DivisionPicker
         capabilities={capabilities}
         labels={divisionalChartValues}
+        lagnaSigns={lagnaSigns}
         selected={label}
         onSelect={setLabel}
       />

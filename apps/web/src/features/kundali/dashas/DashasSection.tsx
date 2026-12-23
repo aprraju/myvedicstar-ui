@@ -45,7 +45,7 @@ export function DashasSection({
 
   return (
     <section className={styles.timeline} aria-labelledby={`${groupId}-title`}>
-      <h2 id={`${groupId}-title`} className={styles.subheading}>
+      <h2 id={`${groupId}-title`} className={styles.sectionTitle}>
         {t('kundali.dashas.title')}
       </h2>
       <p className={styles.help}>{t('kundali.dashas.subtitle')}</p>

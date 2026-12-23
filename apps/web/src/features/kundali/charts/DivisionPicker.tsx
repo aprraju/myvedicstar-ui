@@ -1,11 +1,7 @@
-import {
-  divisionalState,
-  type KundaliCapabilities,
-  provisionalDivisions,
-  supportedDivisions,
-} from '@myvedicstar/contracts';
+import { divisionalState, type KundaliCapabilities } from '@myvedicstar/contracts';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
+import { signKey } from '../vargas/signs';
 import styles from './Charts.module.css';
 
 /**
@@ -17,9 +13,9 @@ import styles from './Charts.module.css';
  * division the boundary omits is not computed at all. Offering all of them equally presented an unimplemented or
  * provisional result as definitive, which is the failure this boundary exists to prevent.
  *
- * Every option now carries the three-way state, so the label can say "provisional" rather than leaving the reader to
- * assume the chart is exact. Nothing here derives support from absence: a division missing from both lists is offered
- * as `absent`, and the UI can then skip or disable it deliberately rather than by accident.
+ * Every option carries the three-way state as data (for ordering and styling); the visible label is the division with
+ * the sign of its Lagna, e.g. "D1 Virgo". A division whose Lagna is not known is labelled with its name alone. Nothing
+ * here derives support from absence: a division missing from both lists is offered as `absent`.
  *
  * Note what this component does NOT do: it takes the boundary as a prop rather than fetching it. That keeps the
  * decision about what the engine can do in one place (the boundary), and keeps this component renderable in isolation
@@ -65,20 +61,23 @@ function divisionOptions(capabilities: KundaliCapabilities, labels: readonly str
 export function DivisionPicker({
   capabilities,
   labels,
+  lagnaSigns = {},
   selected,
   onSelect,
 }: {
   capabilities: KundaliCapabilities;
   labels: readonly string[];
+  /** The Lagna sign of each division by label (`D9` -> `Pisces`); a division with no entry shows its name alone. */
+  lagnaSigns?: Readonly<Record<string, string | undefined>>;
   selected: string | null;
   onSelect: (label: string) => void;
 }) {
   const { t } = useTranslation();
   const options = divisionOptions(capabilities, labels);
-
-  // The boundary's own lists, surfaced so the counts are visible rather than inferred from the option list.
-  const supported = supportedDivisions(capabilities).length;
-  const provisional = provisionalDivisions(capabilities).length;
+  const lagnaOf = (label: string): string | null => {
+    const key = signKey(lagnaSigns[label]);
+    return key ? t(`kundali.ashtakavarga.sign.${key}`) : null;
+  };
 
   if (options.length === 0) {
     return <p className={styles.empty}>{t('kundali.charts.noDivisions')}</p>;
@@ -87,7 +86,6 @@ export function DivisionPicker({
   return (
     <fieldset className={styles.picker} data-testid="division-picker">
       <legend className={styles.pickerLegend}>{t('kundali.charts.pickerLegend')}</legend>
-      <p className={styles.pickerSummary}>{t('kundali.charts.pickerSummary', { supported, provisional })}</p>
       <ul className={styles.pickerList}>
         {options.map((option) => (
           <li key={option.label}>
@@ -100,8 +98,7 @@ export function DivisionPicker({
               onClick={() => onSelect(option.label)}
             >
               <span className={styles.pickerLabel}>{option.label}</span>
-              {/* The state is said in words, never conveyed by styling alone. */}
-              <span className={styles.pickerState}>{t(`kundali.charts.divisionState.${option.state}`)}</span>
+              {lagnaOf(option.label) && <span className={styles.pickerState}>{lagnaOf(option.label)}</span>}
             </button>
           </li>
         ))}

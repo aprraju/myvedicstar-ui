@@ -120,12 +120,6 @@
   font-size: var(--font-size-md);
 }
 
-.pickerSummary {
-  margin: var(--space-xxs) 0 var(--space-sm);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-}
-
 .pickerList {
   display: flex;
   flex-wrap: wrap;
@@ -184,9 +178,8 @@
 }
 
 .sectionTitle {
+  composes: sectionTitle from '../headings.module.css';
   margin: 0 0 var(--space-xs);
-  font-family: var(--font-serif);
-  font-size: var(--font-size-md);
 }
 
 .chartSubtitle {
