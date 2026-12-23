@@ -138,6 +138,7 @@ export const handlers = [
       revision: 0,
       chartStyle: 'south-indian',
       ayanamsa: 'lahiri',
+      dashaSystem: 'vimshottari',
     }),
   ),
   http.get(api('/settings/locations'), () => HttpResponse.json([])),

@@ -53,8 +53,8 @@ function phoneContent(view: MobileViewId, ctx: KundaliViewContext, available: re
     case 'dashas':
       return (
         <>
-          <DashaNowCard profileId={ctx.profileId} system={ctx.system} />
-          <DashasSection profileId={ctx.profileId} system={ctx.system} onSystemChange={ctx.onSystemChange} />
+          <DashaNowCard profileId={ctx.profileId} />
+          <DashasSection profileId={ctx.profileId} />
         </>
       );
     case 'strength':

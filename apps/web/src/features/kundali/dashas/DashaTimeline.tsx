@@ -244,23 +244,11 @@ export function DashaTimeline({
 
   return (
     <div className={styles.timeline} data-testid="dasha-timeline">
-      <p className={styles.meta}>
-        {t('kundali.dashas.timezone', { zone: timeZone })}
-        {timeline.moonLongitude !== undefined && (
-          <>
-            {' · '}
-            {t('kundali.dashas.moonsLongitude', {
-              degrees: timeline.moonLongitude.toFixed(2),
-            })}
-          </>
-        )}
-        {timeline.at !== undefined && (
-          <>
-            {' · '}
-            {t('kundali.dashas.nowLabel', { at: format.dateTimeWithYear(timeline.at, timeZone) })}
-          </>
-        )}
-      </p>
+      {timeline.moonLongitude !== undefined && (
+        <p className={styles.meta}>
+          {t('kundali.dashas.moonsLongitude', { degrees: timeline.moonLongitude.toFixed(2) })}
+        </p>
+      )}
 
       <section aria-labelledby={pathHeadingId} className={styles.path}>
         <h3 id={pathHeadingId} className={styles.subheading}>
@@ -295,35 +283,32 @@ export function DashaTimeline({
       {mahadashas.length === 0 ? (
         <p className={styles.empty}>{t('kundali.dashas.emptyTimeline')}</p>
       ) : (
-        <>
-          <p className={styles.help}>{t('kundali.dashas.expandedHelp')}</p>
-          <ol
-            className={styles.periods}
-            aria-label={t('kundali.dashas.timelineLabel', { system: timeline.system })}
-          >
-            {mahadashas.map((period, index) => (
-              <PeriodRow
-                key={`${period.level}-${period.lord}-${period.startUtc}`}
-                period={period}
-                timeZone={timeZone}
-                depth={0}
-                current={isOnPath(period, periodPath)}
-              >
-                {system !== null ? (
-                  <SubPeriods
-                    profileId={profileId}
-                    system={system}
-                    path={[index]}
-                    periodPath={periodPath}
-                    timeZone={timeZone}
-                  />
-                ) : (
-                  <p className={styles.noChildren}>{t('kundali.dashas.noSubPeriods')}</p>
-                )}
-              </PeriodRow>
-            ))}
-          </ol>
-        </>
+        <ol
+          className={styles.periods}
+          aria-label={t('kundali.dashas.timelineLabel', { system: timeline.system })}
+        >
+          {mahadashas.map((period, index) => (
+            <PeriodRow
+              key={`${period.level}-${period.lord}-${period.startUtc}`}
+              period={period}
+              timeZone={timeZone}
+              depth={0}
+              current={isOnPath(period, periodPath)}
+            >
+              {system !== null ? (
+                <SubPeriods
+                  profileId={profileId}
+                  system={system}
+                  path={[index]}
+                  periodPath={periodPath}
+                  timeZone={timeZone}
+                />
+              ) : (
+                <p className={styles.noChildren}>{t('kundali.dashas.noSubPeriods')}</p>
+              )}
+            </PeriodRow>
+          ))}
+        </ol>
       )}
     </div>
   );

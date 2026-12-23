@@ -1,4 +1,3 @@
-import { type DashaSystem, dashaSystemValues } from '@myvedicstar/contracts';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -14,8 +13,8 @@ import { KundaliNav } from './navigation/KundaliNav';
 import { availableKundaliViews, KUNDALI_VIEW_CONTENT } from './navigation/KundaliViewContent';
 import { resolveView, VIEW_PARAM } from './navigation/kundaliViews';
 
-/** Query parameter carrying the dasha system being read. Presentation-level choice, validated against the contract. */
-const SYSTEM_PARAM = 'system';
+/** Retired: the dasha system is now an account setting. Old links carrying it open the saved system. */
+const RETIRED_SYSTEM_PARAM = 'system';
 export const KUNDALI_PATH = '/kundali';
 
 /**
@@ -33,10 +32,6 @@ export function KundaliPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const requestedId = searchParams.get(PROFILE_PARAM);
-  const requestedSystem = searchParams.get(SYSTEM_PARAM);
-  // An unknown or absent system resolves to Vimshottari, which is also the API's default. Anything else would send the
-  // server a value it must reject, turning a bad link into an error page instead of the default reading.
-  const system: DashaSystem = dashaSystemValues.find((value) => value === requestedSystem) ?? 'vimshottari';
   // An unknown view (a stale link, or a page not built yet) opens the overview rather than an empty page.
   const rawView = searchParams.get(VIEW_PARAM);
   const view = resolveView(rawView, availableKundaliViews);
@@ -63,18 +58,18 @@ export function KundaliPage() {
     );
   }, [defaultId, setSearchParams]);
 
-  const chooseSystem = (next: DashaSystem) => {
+  const hasRetiredSystem = searchParams.has(RETIRED_SYSTEM_PARAM);
+  useEffect(() => {
+    if (!hasRetiredSystem) return;
     setSearchParams(
       (previous) => {
-        const updated = new URLSearchParams(previous);
-        // Vimshottari is the default: keep the URL clean rather than encoding the default.
-        if (next === 'vimshottari') updated.delete(SYSTEM_PARAM);
-        else updated.set(SYSTEM_PARAM, next);
-        return updated;
+        const next = new URLSearchParams(previous);
+        next.delete(RETIRED_SYSTEM_PARAM);
+        return next;
       },
       { replace: true },
     );
-  };
+  }, [hasRetiredSystem, setSearchParams]);
 
   const choose = (id: string) => {
     setSearchParams(
@@ -112,7 +107,7 @@ export function KundaliPage() {
           while the sections take over (unmounting it would abort requests still in flight), and goes once the list
           says the id is not the caller's. */}
       {requestedId && (status === 'loading' || selected?.id === requestedId) && (
-        <KundaliPrefetch profileId={requestedId} system={system} />
+        <KundaliPrefetch profileId={requestedId} />
       )}
 
       {status === 'error' && (
@@ -154,8 +149,6 @@ export function KundaliPage() {
             profileName: selected.name,
             profileRevision: selected.revision,
             timeZoneId: 'UTC',
-            system,
-            onSystemChange: chooseSystem,
           }}
         />
       )}
@@ -183,8 +176,6 @@ export function KundaliPage() {
                 // KUN-10 and KUN-11. The profile summary carries no timezone, so the sections render transit instants in
                 // UTC and label them as such rather than guessing a zone from the browser.
                 timeZoneId: 'UTC',
-                system,
-                onSystemChange: chooseSystem,
               })}
             </div>
           </div>

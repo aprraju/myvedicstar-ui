@@ -1,5 +1,4 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
@@ -77,6 +76,20 @@ const timeline = {
 
 const profileHandler = () => http.get(api('/vedic-profiles'), () => HttpResponse.json([profile]));
 
+/** The account settings, with the dasha system chosen in Settings. */
+const settingsHandler = (dashaSystem: string) =>
+  http.get(api('/settings'), () =>
+    HttpResponse.json({
+      defaultTradition: null,
+      defaultLocationId: null,
+      defaultLocation: null,
+      revision: 1,
+      chartStyle: 'south-indian',
+      ayanamsa: 'lahiri',
+      dashaSystem,
+    }),
+  );
+
 const renderDashas = (url = `/kundali?profile=${PROFILE_ID}&view=dashas`) => {
   storeSelectedLocation();
   return renderRoute(url, { auth: signedIn() });
@@ -100,7 +113,8 @@ describe('DashasSection — KUN-09 timeline', () => {
     expect(timelineRegion).toHaveTextContent('Sun');
     // Rendered in Asia/Kolkata: 2042-03-01T00:00Z is 05:30 the same day there, not 00:00.
     expect(timelineRegion).toHaveTextContent(/5:30\sAM/);
-    expect(timelineRegion).toHaveTextContent('Asia/Kolkata');
+    // No notes about how the list works: the time zone and the selected moment are not narrated.
+    expect(timelineRegion).not.toHaveTextContent(/Times shown in|Selected moment|opened at every level/);
     // A mahadasha spans years, so its dates carry the year: without it a 20-year period reads "Mar 1 – Mar 1".
     expect(timelineRegion).toHaveTextContent(/Mar 1, 2042/);
   });
@@ -127,10 +141,11 @@ describe('DashasSection — KUN-09 timeline', () => {
     expect(current[0]).toHaveTextContent('Venus');
   });
 
-  it("requests the system the user selects and never another system's dates", async () => {
+  it("reads the dasha system saved in Settings, names it, and never requests another system's dates", async () => {
     const requested: string[] = [];
     server.use(
       profileHandler(),
+      settingsHandler('yogini'),
       http.get(api(`/kundali/${PROFILE_ID}/sections/dashas`), ({ request }) => {
         const system = new URL(request.url).searchParams.get('system') ?? '';
         requested.push(system);
@@ -138,22 +153,38 @@ describe('DashasSection — KUN-09 timeline', () => {
       }),
     );
 
-    const { router } = renderDashas();
-    await screen.findByTestId('dasha-timeline');
-    // Distinct systems: the page requests the URL profile's dashas alongside the profile list, and the test client has
-    // no stale time (production keeps it 5 minutes), so the section may read it again when it mounts.
-    expect([...new Set(requested)]).toEqual(['vimshottari']);
+    // An old link that still names a system opens the saved one, and the retired parameter is dropped.
+    const { router } = renderDashas(`/kundali?profile=${PROFILE_ID}&view=dashas&system=chara`);
+    const section = await screen.findByRole('region', { name: 'Yogini dasha' });
+    await within(section).findByTestId('dasha-timeline');
+    expect([...new Set(requested)]).toEqual(['yogini']);
+    // The system is chosen in Settings only: the Dasha page has no switch of its own.
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.search).not.toContain('system='));
+  });
 
-    await userEvent.click(screen.getByRole('radio', { name: 'Yogini' }));
-    await waitFor(() => expect(requested).toContain('yogini'));
-    // The choice is reflected in the URL so a reload or a shared link reads the same system.
-    await waitFor(() => expect(router.state.location.search).toContain('system=yogini'));
+  it('reads Vimshottari when the account has not chosen a system', async () => {
+    const requested: string[] = [];
+    server.use(
+      profileHandler(),
+      http.get(api(`/kundali/${PROFILE_ID}/sections/dashas`), ({ request }) => {
+        requested.push(new URL(request.url).searchParams.get('system') ?? '');
+        return HttpResponse.json(timeline);
+      }),
+    );
+
+    renderDashas();
+
+    expect(await screen.findByRole('heading', { name: 'Vimshottari dasha' })).toBeInTheDocument();
+    await screen.findByTestId('dasha-timeline');
+    expect([...new Set(requested)]).toEqual(['vimshottari']);
   });
 
   it('states that Chara is withheld with the reason the server gave, and shows no periods', async () => {
     const requested: string[] = [];
     server.use(
       profileHandler(),
+      settingsHandler('chara'),
       http.get(api(`/kundali/${PROFILE_ID}/sections/dashas`), ({ request }) => {
         requested.push(new URL(request.url).searchParams.get('system') ?? '');
         // A system whose timeline is withheld still answers 200 with the reason codes rather than an error: the
@@ -172,15 +203,10 @@ describe('DashasSection — KUN-09 timeline', () => {
       }),
     );
 
-    renderDashas(`/kundali?profile=${PROFILE_ID}&view=dashas&system=chara`);
+    renderDashas();
 
-    // The system choice is a live control, so the section's own radios are the readiness signal.
-    expect(await screen.findByRole('radio', { name: 'Chara' })).toBeChecked();
+    const section = await screen.findByRole('region', { name: 'Chara dasha' });
     await waitFor(() => expect([...new Set(requested)]).toEqual(['chara']));
-    // The withheld block only exists once the section has settled on the chara response, so wait on the section's own
-    // chrome first (the same readiness signal the passing cases rely on) and then on the absence statement.
-    const section = await screen.findByRole('region', { name: 'Dashas' });
-    expect(within(section).getByRole('radio', { name: 'Chara' })).toBeChecked();
     const withheld = await within(section).findByTestId('dashas-withheld');
     // The claim is "computed but not yet proven", which is distinct from "not built" and from "cannot know".
     expect(withheld).toHaveTextContent(/no independent reference yet/i);
@@ -203,7 +229,7 @@ describe('DashasSection — KUN-09 timeline', () => {
 
     const timelineRegion = await screen.findByTestId('dasha-timeline');
     expect(within(timelineRegion).queryByTestId('dasha-path')).not.toBeInTheDocument();
-    expect(timelineRegion).toHaveTextContent(/outside the calculated span/i);
+    expect(timelineRegion).toHaveTextContent(/no period is running now/i);
     expect(timelineRegion).toHaveTextContent(/not calculated for this chart/i);
   });
 
@@ -218,7 +244,7 @@ describe('DashasSection — KUN-09 timeline', () => {
     renderDashas();
 
     // Scoped to the dasha section: other Kundali sections render their own retry buttons on the same page.
-    const section = await screen.findByRole('region', { name: 'Dashas' });
+    const section = await screen.findByRole('region', { name: 'Vimshottari dasha' });
     // Wait for the failed read to settle: finding the section only proves it mounted, not that the query resolved.
     expect(await within(section).findByText(/couldn't load the dasha timeline/i)).toBeInTheDocument();
     expect(within(section).getByRole('button', { name: 'Try again' })).toBeInTheDocument();

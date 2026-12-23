@@ -17,6 +17,7 @@ const settings = {
   defaultLocation: null,
   chartStyle: CHART_STYLE,
   ayanamsa: 'lahiri',
+  dashaSystem: 'yogini',
 };
 const traditions = { language: 'en', traditions: [{ key: 'telugu', name: 'Telugu', description: null }] };
 

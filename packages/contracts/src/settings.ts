@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { dashaSystemSchema } from './kundali-dashas';
+
 export const savedLocationSchema = z.object({
   locationId: z.string().uuid(),
   city: z.string().nullable(),
@@ -26,9 +28,11 @@ export const userSettingsSchema = z.object({
   defaultLocation: savedLocationSchema.nullable(),
   chartStyle: chartStyleSchema,
   ayanamsa: ayanamsaSchema,
+  /** The dasha system the Kundali Dasha page shows. Older APIs omit it: read as Vimshottari, their only default. */
+  dashaSystem: dashaSystemSchema.default('vimshottari'),
 });
 export type UserSettings = z.infer<typeof userSettingsSchema>;
 /** The new preference fields are optional on the wire: omitted (or null) means unchanged for the API. */
 export type SaveSettings = Pick<UserSettings, 'defaultTradition' | 'defaultLocationId' | 'revision'> &
-  Partial<Pick<UserSettings, 'chartStyle' | 'ayanamsa'>>;
+  Partial<Pick<UserSettings, 'chartStyle' | 'ayanamsa' | 'dashaSystem'>>;
 export type AddSavedLocation = Omit<SavedLocation, 'locationId'>;

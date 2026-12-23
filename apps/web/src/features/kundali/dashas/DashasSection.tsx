@@ -1,4 +1,3 @@
-import { type DashaSystem, dashaSystemValues } from '@myvedicstar/contracts';
 import type { MessageKey } from '@myvedicstar/localization';
 import { useId } from 'react';
 
@@ -7,30 +6,21 @@ import styles from './Dashas.module.css';
 import { DashaTimeline } from './DashaTimeline';
 import { reasonKey } from './reasonKey';
 import { useDashas } from './useDashas';
+import { useDashaSystem } from './useDashaSystem';
 
 /**
- * KUN-09 dasha section: pick a system, read its timeline.
- *
- * The system choice is a labelled set of radio buttons rather than a select, because there are three, they are
- * mutually exclusive and the label matters: a user must be able to see which system the dates belong to at all times,
- * not just after opening a menu. The section renders what the server answered for and never falls back to another
- * system's dates — a `chara` response that withholds its timeline is shown as withheld.
+ * KUN-09 dasha section: the timeline of the dasha system chosen in Settings (Kundali Settings), named in the heading
+ * so the reader always knows which system the dates belong to. The section renders what the server answered for and
+ * never falls back to another system's dates — a `chara` response that withholds its timeline is shown as withheld.
  *
  * The `at` instant is deliberately not chosen here: omitting it asks the server for its own now and the response
  * echoes the instant used, which is the only way the highlighted period and the clock the server reasoned about can
  * be guaranteed to agree.
  */
-export function DashasSection({
-  profileId,
-  system,
-  onSystemChange,
-}: Readonly<{
-  profileId: string;
-  system: DashaSystem;
-  onSystemChange: (system: DashaSystem) => void;
-}>) {
+export function DashasSection({ profileId }: Readonly<{ profileId: string }>) {
   const { t } = useTranslation();
   const groupId = useId();
+  const system = useDashaSystem();
   const { status, timeline, errorKind, reload } = useDashas(profileId, { system, at: null });
 
   /** The path's own reason, when the server withheld it. Path values are the response property names. */
@@ -46,25 +36,10 @@ export function DashasSection({
   return (
     <section className={styles.timeline} aria-labelledby={`${groupId}-title`}>
       <h2 id={`${groupId}-title`} className={styles.sectionTitle}>
-        {t('kundali.dashas.title')}
+        {system === null
+          ? t('kundali.dashas.title')
+          : t('kundali.dashas.titleFor', { system: t(`kundali.dashas.system.${system}` as MessageKey) })}
       </h2>
-      <p className={styles.help}>{t('kundali.dashas.subtitle')}</p>
-
-      <fieldset className={styles.systemFieldset}>
-        <legend className={styles.help}>{t('kundali.dashas.systemLabel')}</legend>
-        {dashaSystemValues.map((value) => (
-          <label key={value} className={styles.systemOption}>
-            <input
-              type="radio"
-              name={groupId}
-              value={value}
-              checked={system === value}
-              onChange={() => onSystemChange(value)}
-            />
-            <span>{t(`kundali.dashas.system.${value}` as MessageKey)}</span>
-          </label>
-        ))}
-      </fieldset>
 
       <div role="status" aria-live="polite" className="visually-hidden">
         {status === 'loading' ? t('kundali.dashas.loading') : ''}
