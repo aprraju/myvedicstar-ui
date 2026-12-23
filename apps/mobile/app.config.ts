@@ -17,20 +17,23 @@ const ICON_BACKGROUND = '#1E2A44';
  * count). versionCode / buildNumber are not set here: EAS increments them remotely (`appVersionSource: remote`).
  */
 const version = process.env.MOBILE_APP_VERSION ?? pkg.version;
-/** Public identifiers of the EAS project, printed by `eas init`. Required for any EAS command. */
-const easProjectId = process.env.EAS_PROJECT_ID;
-const easOwner = process.env.EXPO_OWNER;
+/** https://expo.dev/accounts/my-vedic-star/projects/my-vedic-star — EAS requires owner, slug and ID to match. Public. */
+const EAS_PROJECT = {
+  owner: 'my-vedic-star',
+  slug: 'my-vedic-star',
+  id: '142f84dc-71bf-4cb1-8210-9d943c6b765e',
+};
 const LOCATION_PURPOSE =
   'My Vedic Star uses your location to calculate sunrise, sunset and Panchang timings for where you are.';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: isProduction ? 'My Vedic Star' : `My Vedic Star (${environment})`,
-  slug: 'myvedicstar',
+  slug: EAS_PROJECT.slug,
+  owner: EAS_PROJECT.owner,
+  extra: { eas: { projectId: EAS_PROJECT.id } },
   scheme: 'myvedicstar',
   version,
-  ...(easOwner ? { owner: easOwner } : {}),
-  ...(easProjectId ? { extra: { eas: { projectId: easProjectId } } } : {}),
   icon: './assets/icon.png',
   orientation: 'default', // portrait and landscape: tablets, foldables and split-screen
   userInterfaceStyle: 'automatic',

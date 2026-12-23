@@ -26,8 +26,6 @@ the tighter choice: other workflows cannot read them. `MOBILE_NOTIFY_WEBHOOK` mu
 
 | Done | Variable                      | Value                                                                                                       |
 | ---- | ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| [ ]  | `EAS_PROJECT_ID`              | Project ID printed by `npx eas-cli init` in `apps/mobile`                                                   |
-| [ ]  | `EXPO_OWNER`                  | Expo account or organization that owns the project. Required with a robot token                             |
 | [ ]  | `ASC_APP_ID`                  | Numeric Apple ID of the production app                                                                      |
 | [ ]  | `ASC_APP_ID_PREVIEW`          | Numeric Apple ID of the staging app, for preview builds on TestFlight                                       |
 | [ ]  | `MOBILE_PREVIEW_API_BASE_URL` | Staging API including the version path                                                                      |
@@ -40,7 +38,7 @@ The workflows request only `contents: read` and `actions: read` from GitHub.
 
 | Done | Platform             | Needed                                                                                          |
 | ---- | -------------------- | ----------------------------------------------------------------------------------------------- |
-| [ ]  | Expo                 | Organization, project `myvedicstar`, robot user                                                 |
+| [ ]  | Expo                 | Organization, project `my-vedic-star`, robot user                                               |
 | [ ]  | Google Play Console  | Developer account and registered app; first AAB uploaded by hand                                |
 | [ ]  | Google Cloud         | Service account; Google Play Android Developer API enabled                                      |
 | [ ]  | Google Play, per app | For the service account: view app information, release to testing tracks, release to production |

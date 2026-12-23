@@ -12,7 +12,6 @@ const request = (overrides = {}) =>
     RELEASE_SUBMIT: 'production',
     RELEASE_ROLLOUT: '10',
     GITHUB_REF: 'refs/heads/main',
-    EAS_PROJECT_ID: 'project-id',
     ...overrides,
   });
 
@@ -30,7 +29,6 @@ test('rejects unsafe or impossible requests', () => {
     [{ RELEASE_ROLLOUT: '0' }, /rollout/],
     [{ RELEASE_ROLLOUT: '101' }, /rollout/],
     [{ RELEASE_ROLLOUT: '10; rm -rf /' }, /rollout/],
-    [{ EAS_PROJECT_ID: '' }, /EAS_PROJECT_ID/],
     [{ MOBILE_AUTH_CONFIG: '{' }, /MOBILE_AUTH_CONFIG/],
   ]) {
     assert.match(validateRequest(request(overrides)).join('\n'), expected, JSON.stringify(overrides));
