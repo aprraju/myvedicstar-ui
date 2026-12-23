@@ -378,7 +378,7 @@ test.describe('phone menus', () => {
         }),
       );
     await expect(page.getByRole('tablist', { name: 'Kundali sections' })).toBeVisible();
-    const kundali = await fontOf('[role="tablist"] [role="tab"] > span');
+    const kundali = await fontOf('[role="tablist"] [role="tab"] > span:not([aria-hidden])');
     expect(kundali).toHaveLength(5);
     expect(new Set(kundali).size).toBe(1);
     const site = await fontOf('nav[aria-label="App navigation"] > :is(a, button) > span');
