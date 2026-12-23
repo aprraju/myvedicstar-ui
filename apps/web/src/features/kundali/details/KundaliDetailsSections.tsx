@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { AssessmentHost } from '../assessment/AssessmentHost';
 import styles from '../Kundali.module.css';
+import { CardTone } from '../tone/CardTone';
+import type { CardTone as CardToneName } from '../tone/cardTones';
 import { AvakhadaSection } from './AvakhadaSection';
 import { AvasthasSection } from './AvasthasSection';
 import { BasicDetailsSection } from './BasicDetailsSection';
@@ -85,6 +87,15 @@ function AvasthasHost({ profileId }: { profileId: string }) {
   );
 }
 
+/** Each details card's colour (tone/cardTones.ts). */
+const DETAILS_TONE: Record<DetailsSectionKey, CardToneName> = {
+  basic: 'details',
+  avakhada: 'avakhada',
+  friendship: 'friendship',
+  karakas: 'jaimini',
+  avasthas: 'avasthas',
+};
+
 const HOSTS: Record<DetailsSectionKey, (props: { profileId: string } & SchemeProps) => React.ReactNode> = {
   basic: BasicHost,
   avakhada: AvakhadaHost,
@@ -111,12 +122,13 @@ export function KundaliDetailsSections({
       {only.map((key) => {
         const Host = HOSTS[key];
         return (
-          <Host
-            key={`${key}-${profileId}`}
-            profileId={profileId}
-            karakaScheme={karakaScheme}
-            onKarakaSchemeChange={onKarakaSchemeChange}
-          />
+          <CardTone key={`${key}-${profileId}`} tone={DETAILS_TONE[key]}>
+            <Host
+              profileId={profileId}
+              karakaScheme={karakaScheme}
+              onKarakaSchemeChange={onKarakaSchemeChange}
+            />
+          </CardTone>
         );
       })}
     </div>

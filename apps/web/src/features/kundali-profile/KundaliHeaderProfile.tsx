@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
+import { Icon } from '../../shared/components/Icon';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
 import { routes } from '../../shared/routing/paths';
 import styles from './KundaliHeaderProfile.module.css';
@@ -64,14 +65,30 @@ export function KundaliHeaderProfile() {
           </option>
         ))}
       </select>
+      <AddProfileLink className={styles.add} />
     </div>
+  );
+}
+
+/** Add Astro Profile as an icon button beside the chooser: named by its label (and tooltip), a 44px square target. */
+function AddProfileLink({ className }: { className: string | undefined }) {
+  const { t } = useTranslation();
+  return (
+    <Link
+      to={routes.astroProfiles}
+      className={className}
+      aria-label={t('vedicProfiles.add')}
+      title={t('vedicProfiles.add')}
+    >
+      <Icon name="userPlus" size={22} />
+    </Link>
   );
 }
 
 /**
  * The same chooser for the Kundali on a phone, at the top of the page: a labelled, full-width native select, always
- * shown (with one profile too, so the reader sees whose chart this is), with a link to add another profile when there
- * is only one.
+ * shown (with one profile too, so the reader sees whose chart this is), with an icon link (named Add Astro Profile) to add
+ * another profile.
  */
 export function KundaliPhoneProfile() {
   const { t } = useTranslation();
@@ -96,11 +113,7 @@ export function KundaliPhoneProfile() {
           </option>
         ))}
       </select>
-      {choice.summaries.length < 2 && (
-        <Link to={routes.astroProfiles} className={styles.phoneAdd}>
-          {t('vedicProfiles.add')}
-        </Link>
-      )}
+      <AddProfileLink className={styles.phoneAdd} />
     </div>
   );
 }

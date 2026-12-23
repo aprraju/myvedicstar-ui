@@ -90,7 +90,12 @@ export function KundaliPage() {
         <h1 className="visually-hidden">{t('kundali.title')}</h1>
       ) : (
         <header className={styles.header}>
-          <h1 className={styles.title}>{t('kundali.title')}</h1>
+          {/* Whose Kundali this is, once a profile is chosen: the page's one title (the menu has no second one). */}
+          <h1 className={styles.title} id="kundali-selected-title">
+            {status === 'ready' && selected
+              ? t('kundali.selected.title', { name: selected.name })
+              : t('kundali.title')}
+          </h1>
           <p className={styles.subtitle}>{t('kundali.subtitle')}</p>
         </header>
       )}
@@ -158,9 +163,6 @@ export function KundaliPage() {
         // which flattened the outline into a list of unrelated h2s and made "Kundali for Asha" indistinguishable
         // from a real section in a screen-reader heading list.
         <div className={styles.selected}>
-          <h2 className={styles.selectedTitle} id="kundali-selected-title">
-            {t('kundali.selected.title', { name: selected.name })}
-          </h2>
           {/*
             The sub-navigation picks one page of the Kundali; the page is held in the URL (`view`) so every page is
             deep-linkable. Each section on a page still loads on its own, and nothing claims a section is unreleased

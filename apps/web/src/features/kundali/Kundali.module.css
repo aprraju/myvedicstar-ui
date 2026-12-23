@@ -3,6 +3,9 @@
 .page {
   /* Cards on the Panchang page's surface (dashboard .panel), in both themes; pinned table cells use the same token. */
   --color-surface-elevated: var(--color-surface);
+  /* The untinted card surface and border, for tables and controls inside a tinted card (tone/CardTone.module.css). */
+  --kundali-plain-surface: var(--color-surface);
+  --kundali-plain-border: var(--color-border);
 
   max-width: var(--content-max-width);
   margin: 0 auto;
@@ -106,8 +109,7 @@
 }
 
 .alertTitle,
-.emptyTitle,
-.selectedTitle {
+.emptyTitle {
   margin: 0 0 var(--space-xs);
   font-family: var(--font-serif);
   font-size: var(--font-size-md);

@@ -1,19 +1,13 @@
 import { type KeyboardEvent, useRef } from 'react';
 import { Link, useNavigate } from 'react-router';
 
-import { Icon, type IconName } from '../../../shared/components/Icon';
+import { Icon } from '../../../shared/components/Icon';
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
+import type { KundaliViewId } from '../navigation/kundaliViews';
+import { ViewIcon } from '../tone/CardTone';
 import styles from './KundaliMobile.module.css';
 import { type MobileTabId, mobileTabIds, VIEW_OF_TAB } from './mobileTabs';
 import { useViewHref } from './useViewHref';
-
-const ICONS: Record<MobileTabId, IconName> = {
-  chart: 'chartGrid',
-  planets: 'sun',
-  dasha: 'clock',
-  strength: 'bars',
-  more: 'more',
-};
 
 export const tabId = (tab: MobileTabId) => `kundali-tab-${tab}`;
 export const PANEL_ID = 'kundali-tabpanel';
@@ -78,7 +72,13 @@ export function KundaliTabBar({ active }: { active: MobileTabId }) {
               className={styles.tab}
               onKeyDown={(event) => onKeyDown(event, index)}
             >
-              <Icon name={ICONS[tab]} size={22} />
+              {tab === 'more' ? (
+                <span className={styles.tabIcon} aria-hidden="true">
+                  <Icon name="more" size={22} />
+                </span>
+              ) : (
+                <ViewIcon view={VIEW_OF_TAB[tab] as KundaliViewId} size={20} />
+              )}
               <span>{t(`kundali.mobile.tabs.${tab}`)}</span>
             </Link>
           );

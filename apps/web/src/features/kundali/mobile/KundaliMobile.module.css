@@ -14,33 +14,19 @@
 }
 
 /* Key facts: two by two. */
+/* The key facts in the Find a Good Time search card's look (activity, birth star, date range): one card on the warm
+   tint, a two-column list with an icon beside each label and value. */
+.factsCard {
+  composes: card from '../../good-time/MobileGoodTime.module.css';
+  background: var(--color-card-a, var(--color-surface-elevated));
+}
+
 .facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-xs);
-  margin: 0;
-}
-
-.fact {
-  min-inline-size: 0;
-  padding: var(--space-xs) var(--space-sm);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-elevated);
-}
-
-.factTerm {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-tight);
+  composes: summaryList from '../../good-time/MobileGoodTime.module.css';
 }
 
 .factValue {
-  margin: 0;
   overflow-wrap: anywhere;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-snug);
 }
 
 /* The tab panel (the site's bottom bar is cleared by the page footer's own padding). */
@@ -109,6 +95,18 @@
   flex: none;
   inline-size: 22px;
   block-size: 22px;
+}
+
+/* A page's coloured icon (tone/CardTone.module.css) on a smaller disc, so the strip keeps its height; More's plain icon
+   in a box of the same size, so every label sits on one line. */
+.tabIcon {
+  display: inline-grid;
+  place-items: center;
+}
+
+.tab > span[aria-hidden] {
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
 }
 
 .tab[aria-selected='true'] {
@@ -375,6 +373,10 @@
   color: var(--color-text-primary);
   font-weight: var(--font-weight-medium);
   text-decoration: none;
+}
+
+.moreLink > span:not([aria-hidden]) {
+  flex: 1;
 }
 
 .moreLink:focus-visible {

@@ -8,6 +8,7 @@ import { KundaliSections } from '../KundaliSections';
 import { KUNDALI_VIEW_CONTENT, type KundaliViewContext } from '../navigation/KundaliViewContent';
 import type { KundaliViewId } from '../navigation/kundaliViews';
 import { KundaliReports } from '../reports/KundaliReports';
+import { CardTone } from '../tone/CardTone';
 import { LazyMount } from '../vargas/LazyMount';
 import { DashaNowCard } from './DashaNowCard';
 import { KeyFactsStrip } from './KeyFactsStrip';
@@ -38,11 +39,18 @@ function phoneContent(view: MobileViewId, ctx: KundaliViewContext, available: re
       return <MoreList available={available} />;
     case 'overview':
     case 'charts':
-      return <MobileChartPanel profileId={ctx.profileId} />;
+      return (
+        <CardTone tone="charts">
+          <MobileChartPanel profileId={ctx.profileId} />
+        </CardTone>
+      );
     case 'planets':
       return (
         <>
-          <PlanetCards profileId={ctx.profileId} />
+          <MoreBack />
+          <CardTone tone="planets">
+            <PlanetCards profileId={ctx.profileId} />
+          </CardTone>
           <SectionDisclosureContext.Provider value={FOLDED}>
             <StackedTables>
               <KundaliDetailsSections profileId={ctx.profileId} only={['friendship', 'avasthas']} />
@@ -52,14 +60,15 @@ function phoneContent(view: MobileViewId, ctx: KundaliViewContext, available: re
       );
     case 'dashas':
       return (
-        <>
+        <CardTone tone="dasha">
           <DashaNowCard profileId={ctx.profileId} />
           <DashasSection profileId={ctx.profileId} />
-        </>
+        </CardTone>
       );
     case 'strength':
       return (
         <SectionDisclosureContext.Provider value={OPEN}>
+          <MoreBack />
           {grids(
             <>
               <KundaliSections profileId={ctx.profileId} timeZoneId={ctx.timeZoneId} only={['bala']} />
@@ -77,6 +86,7 @@ function phoneContent(view: MobileViewId, ctx: KundaliViewContext, available: re
     case 'ashtakavarga':
       return (
         <SectionDisclosureContext.Provider value={OPEN}>
+          <MoreBack />
           {grids(
             <KundaliSections profileId={ctx.profileId} timeZoneId={ctx.timeZoneId} only={['ashtakavarga']} />,
           )}
@@ -86,19 +96,21 @@ function phoneContent(view: MobileViewId, ctx: KundaliViewContext, available: re
       return (
         <>
           <MoreBack />
-          <KundaliReports
-            key={`r-${ctx.profileId}`}
-            profileId={ctx.profileId}
-            profileName={ctx.profileName}
-            profileRevision={ctx.profileRevision}
-            phone
-          />
+          <CardTone key={`r-${ctx.profileId}`} tone="reports">
+            <KundaliReports
+              profileId={ctx.profileId}
+              profileName={ctx.profileName}
+              profileRevision={ctx.profileRevision}
+              phone
+            />
+          </CardTone>
         </>
       );
     default:
       return (
         <>
-          <MoreBack />
+          {/* Basic details and Divisional charts have tabs of their own; the other pages are under More. */}
+          {tabOfView(view) === 'more' && <MoreBack />}
           <SectionDisclosureContext.Provider value={MORE_DISCLOSURE[view] ?? OPEN}>
             <StackedTables>{KUNDALI_VIEW_CONTENT[view]?.(ctx)}</StackedTables>
           </SectionDisclosureContext.Provider>
@@ -108,8 +120,8 @@ function phoneContent(view: MobileViewId, ctx: KundaliViewContext, available: re
 }
 
 /**
- * The Kundali on a phone (< 600px): the Astro Profile chooser, the key facts, the Kundali's five tabs (Chart, Planets,
- * Dasha, Strength, More) as a strip in the page that sticks under the header, and one page at a time. The page is the
+ * The Kundali on a phone (< 600px): the Astro Profile chooser, the key facts, the Kundali's five tabs (Chart, Basic details,
+ * Dasha, Divisional, More) as a strip in the page that sticks under the header, and one page at a time. The page is the
  * URL's `view`, exactly as on wider screens, so links and reloads open the same page in either layout.
  *
  * The site's own bottom bar (the Panchang menu and More) stays on screen as on every page; the header's profile

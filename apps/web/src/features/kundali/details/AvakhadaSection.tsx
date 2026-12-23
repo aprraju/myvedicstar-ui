@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
 import { AssessmentSection } from '../assessment/AssessmentSection';
+import { CardTone } from '../tone/CardTone';
 import styles from './Details.module.css';
 import { detailsReason, vocabulary } from './detailsText';
 
@@ -131,20 +132,26 @@ export function AvakhadaSection({ section }: { section: KundaliAvakhada }) {
           ) : (
             <>
               {twoColumn('kundali-avakhada-table', t('kundali.details.avakhada.title'), rows, false)}
-              {favourable &&
-                twoColumn(
-                  'kundali-avakhada-favourable',
-                  t('kundali.details.avakhada.favourable.title'),
-                  favourableRows,
-                  true,
-                )}
-              {ghatak &&
-                twoColumn(
-                  'kundali-avakhada-ghatak',
-                  t('kundali.details.avakhada.ghatak.title'),
-                  ghatakRows,
-                  true,
-                )}
+              {favourable && (
+                <CardTone tone="favourable" markOnly>
+                  {twoColumn(
+                    'kundali-avakhada-favourable',
+                    t('kundali.details.avakhada.favourable.title'),
+                    favourableRows,
+                    true,
+                  )}
+                </CardTone>
+              )}
+              {ghatak && (
+                <CardTone tone="ghatak" markOnly>
+                  {twoColumn(
+                    'kundali-avakhada-ghatak',
+                    t('kundali.details.avakhada.ghatak.title'),
+                    ghatakRows,
+                    true,
+                  )}
+                </CardTone>
+              )}
             </>
           )}
           {others.length > 0 && (

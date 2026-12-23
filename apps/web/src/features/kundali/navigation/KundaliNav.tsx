@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
+import { ViewIcon } from '../tone/CardTone';
 import styles from './KundaliNav.module.css';
 import { DEFAULT_VIEW, type KundaliViewId, VIEW_PARAM } from './kundaliViews';
 
@@ -35,6 +36,7 @@ export function KundaliNav({ views, current }: { views: readonly KundaliViewId[]
               aria-current={view === current ? 'page' : undefined}
               data-view={view}
             >
+              <ViewIcon view={view} />
               {t(`kundali.nav.view.${view}`)}
             </Link>
           </li>

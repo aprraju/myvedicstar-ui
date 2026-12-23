@@ -45,6 +45,31 @@ describe('Kundali sub-navigation', () => {
     expect(within(nav).getAllByRole('link').at(-1)).toHaveTextContent('Reports');
   });
 
+  it('lists the pages in menu order, each with a decorative coloured icon', async () => {
+    renderAt('');
+    const nav = await screen.findByRole('navigation', { name: 'Kundali pages' });
+    const links = within(nav).getAllByRole('link');
+    expect(links.map((link) => link.textContent)).toEqual([
+      'Overview',
+      'Basic details',
+      'Dashas',
+      'Divisional charts',
+      'Charts',
+      'Planets & tables',
+      'Strength',
+      'Ashtakavarga',
+      'Transits & annual chart',
+      'KP',
+      'Jaimini & special points',
+      'Yogas, doshas & remedies',
+      'Readings',
+      'Reports',
+    ]);
+    for (const link of links) {
+      expect(link.querySelector('[data-accent]')).toHaveAttribute('aria-hidden', 'true');
+    }
+  });
+
   it('opens on the overview and marks it as the current page', async () => {
     renderAt('');
     const nav = await screen.findByRole('navigation', { name: 'Kundali pages' });

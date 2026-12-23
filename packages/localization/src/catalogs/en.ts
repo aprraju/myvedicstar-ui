@@ -1210,9 +1210,9 @@ export const en = {
       tabs: {
         label: 'Kundali sections',
         chart: 'Chart',
-        planets: 'Planets',
+        basic: 'Basic details',
         dasha: 'Dasha',
-        strength: 'Strength',
+        divisional: 'Divisional',
         more: 'More',
       },
       chart: {

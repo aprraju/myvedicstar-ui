@@ -17,6 +17,7 @@ import { PlanetsSection } from './planets/PlanetsSection';
 import { usePlanets } from './planets/usePlanets';
 import { RemediesSection } from './remedies/RemediesSection';
 import { useRemedies } from './remedies/useRemedies';
+import { CardTone } from './tone/CardTone';
 import { TransitsSection } from './transits/TransitsSection';
 import { useTransits } from './transits/useTransits';
 import { useVarshaphal } from './varshaphal/useVarshaphal';
@@ -79,118 +80,149 @@ export function KundaliSections({
     <div className={styles.sections}>
       {/* KUN-03/04: who the chart is for and what could be calculated, before any section that reads from it. */}
       {show('overview') && (
-        <AssessmentHost
-          title={t('kundali.overview.title')}
-          status={overview.status}
-          data={overview.overview}
-          errorKind={overview.errorKind}
-          reload={overview.reload}
-        >
-          {(data) => <OverviewSection overview={data} />}
-        </AssessmentHost>
+        <CardTone tone="keyFacts">
+          {' '}
+          <AssessmentHost
+            title={t('kundali.overview.title')}
+            status={overview.status}
+            data={overview.overview}
+            errorKind={overview.errorKind}
+            reload={overview.reload}
+          >
+            {(data) => <OverviewSection overview={data} />}
+          </AssessmentHost>
+        </CardTone>
       )}
 
       {/* KUN-07: the picker needs the capability boundary to label each division honestly, so it waits for it. */}
       {show('charts') && (
-        <AssessmentHost
-          title={t('kundali.charts.title')}
-          status={capabilities.status}
-          data={capabilities.capabilities}
-          errorKind={capabilities.errorKind}
-          reload={capabilities.reload}
-        >
-          {(data) => <ChartsSection profileId={profileId} capabilities={data} />}
-        </AssessmentHost>
+        <CardTone tone="charts">
+          {' '}
+          <AssessmentHost
+            title={t('kundali.charts.title')}
+            status={capabilities.status}
+            data={capabilities.capabilities}
+            errorKind={capabilities.errorKind}
+            reload={capabilities.reload}
+          >
+            {(data) => <ChartsSection profileId={profileId} capabilities={data} />}
+          </AssessmentHost>
+        </CardTone>
       )}
 
       {show('planets') && (
-        <AssessmentHost
-          title={t('kundali.planets.title')}
-          status={planets.status}
-          data={planets.section}
-          errorKind={planets.errorKind}
-          reload={planets.reload}
-        >
-          {(data) => <PlanetsSection section={data} />}
-        </AssessmentHost>
+        <CardTone tone="planets">
+          {' '}
+          <AssessmentHost
+            title={t('kundali.planets.title')}
+            status={planets.status}
+            data={planets.section}
+            errorKind={planets.errorKind}
+            reload={planets.reload}
+          >
+            {(data) => <PlanetsSection section={data} />}
+          </AssessmentHost>
+        </CardTone>
       )}
 
       {show('bala') && (
-        <AssessmentHost
-          title={t('kundali.bala.title')}
-          status={bala.status}
-          data={bala.section}
-          errorKind={bala.errorKind}
-          reload={bala.reload}
-        >
-          {(data) => <BalaSection section={data} />}
-        </AssessmentHost>
+        <CardTone tone="strength">
+          {' '}
+          <AssessmentHost
+            title={t('kundali.bala.title')}
+            status={bala.status}
+            data={bala.section}
+            errorKind={bala.errorKind}
+            reload={bala.reload}
+          >
+            {(data) => <BalaSection section={data} />}
+          </AssessmentHost>
+        </CardTone>
       )}
 
       {show('yogas') && (
-        <AssessmentHost
-          title={t('kundali.yogas.title')}
-          status={yogas.status}
-          data={yogas.yogas}
-          errorKind={yogas.errorKind}
-          reload={yogas.reload}
-        >
-          {(data) => <YogasSection yogas={data} timeZoneId={timeZoneId} />}
-        </AssessmentHost>
+        <CardTone tone="yogas">
+          {' '}
+          <AssessmentHost
+            title={t('kundali.yogas.title')}
+            status={yogas.status}
+            data={yogas.yogas}
+            errorKind={yogas.errorKind}
+            reload={yogas.reload}
+          >
+            {(data) => <YogasSection yogas={data} timeZoneId={timeZoneId} />}
+          </AssessmentHost>
+        </CardTone>
       )}
 
       {show('ashtakavarga') && (
-        <AssessmentHost
-          title={t('kundali.ashtakavarga.title')}
-          status={ashtakavarga.status}
-          data={ashtakavarga.ashtakavarga}
-          errorKind={ashtakavarga.errorKind}
-          reload={ashtakavarga.reload}
-        >
-          {(data) => <AshtakavargaSection ashtakavarga={data} />}
-        </AssessmentHost>
+        <CardTone tone="ashtakavarga">
+          {' '}
+          <AssessmentHost
+            title={t('kundali.ashtakavarga.title')}
+            status={ashtakavarga.status}
+            data={ashtakavarga.ashtakavarga}
+            errorKind={ashtakavarga.errorKind}
+            reload={ashtakavarga.reload}
+          >
+            {(data) => <AshtakavargaSection ashtakavarga={data} />}
+          </AssessmentHost>
+        </CardTone>
       )}
 
-      {show('transits') && <GocharSection profileId={profileId} />}
+      {show('transits') && (
+        <CardTone tone="charts">
+          <GocharSection profileId={profileId} />
+        </CardTone>
+      )}
 
       {show('transits') && (
-        <AssessmentHost
-          title={t('kundali.transits.title')}
-          status={transits.status}
-          data={transits.section}
-          errorKind={transits.errorKind}
-          reload={transits.reload}
-        >
-          {(data) => <TransitsSection section={data} timeZoneId={timeZoneId} />}
-        </AssessmentHost>
+        <CardTone tone="transits">
+          {' '}
+          <AssessmentHost
+            title={t('kundali.transits.title')}
+            status={transits.status}
+            data={transits.section}
+            errorKind={transits.errorKind}
+            reload={transits.reload}
+          >
+            {(data) => <TransitsSection section={data} timeZoneId={timeZoneId} />}
+          </AssessmentHost>
+        </CardTone>
       )}
 
       {/* KUN-16 is optional and collapsible: it loads like every other section, but renders closed so an optional
           practice list never displaces the assessment the user came for. */}
       {show('remedies') && (
-        <AssessmentHost
-          title={t('kundali.remedies.title')}
-          status={remedies.status}
-          data={remedies.section}
-          errorKind={remedies.errorKind}
-          reload={remedies.reload}
-        >
-          {(data) => <RemediesSection section={data} />}
-        </AssessmentHost>
+        <CardTone tone="remedies">
+          {' '}
+          <AssessmentHost
+            title={t('kundali.remedies.title')}
+            status={remedies.status}
+            data={remedies.section}
+            errorKind={remedies.errorKind}
+            reload={remedies.reload}
+          >
+            {(data) => <RemediesSection section={data} />}
+          </AssessmentHost>
+        </CardTone>
       )}
 
       {show('varshaphal') && (
-        <AssessmentHost
-          title={t('kundali.varshaphal.title')}
-          status={varshaphal.status}
-          data={varshaphal.response}
-          errorKind={varshaphal.errorKind}
-          reload={varshaphal.reload}
-        >
-          {(data) => (
-            <VarshaphalSection title={t('kundali.varshaphal.title')} state={varshaphalState(data)} />
-          )}
-        </AssessmentHost>
+        <CardTone tone="varshaphal">
+          {' '}
+          <AssessmentHost
+            title={t('kundali.varshaphal.title')}
+            status={varshaphal.status}
+            data={varshaphal.response}
+            errorKind={varshaphal.errorKind}
+            reload={varshaphal.reload}
+          >
+            {(data) => (
+              <VarshaphalSection title={t('kundali.varshaphal.title')} state={varshaphalState(data)} />
+            )}
+          </AssessmentHost>
+        </CardTone>
       )}
     </div>
   );

@@ -62,6 +62,10 @@ const paths = {
   mail: ['M3 6h18v12H3z', 'm3 7 9 6 9-6'],
   edit: 'M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4',
   trash: 'M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3',
+  userPlus: ['M6 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0', 'M2 21c1-5 4-7 8-7 1.5 0 2.8.3 4 .9', 'M19 15v6M16 18h6'],
+  layers: ['m12 3 9 5-9 5-9-5 9-5Z', 'm3 13 9 5 9-5'],
+  grid: ['M3 3h18v18H3z', 'M3 9h18M3 15h18M9 3v18M15 3v18'],
+  compass: ['M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z', 'm15.5 8.5-2 5-5 2 2-5 5-2Z'],
 } as const satisfies Record<string, string | readonly string[]>;
 
 export type IconName = keyof typeof paths;

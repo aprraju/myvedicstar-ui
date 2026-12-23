@@ -1,15 +1,19 @@
 import type { KundaliDashaTimeline, KundaliPlanets } from '@myvedicstar/contracts';
 
+import { Icon } from '../../../../shared/components/Icon';
 import { useTranslation, useTranslator } from '../../../../shared/i18n/I18nProvider';
 import styles from './Dashboard.module.css';
+import { KEY_FACT_ICON } from './keyFactIcons';
 import { lordName } from './lords';
 
 /** One fact of the card: a value, or an explicit "not available" — never a blank. */
 function Fact({
+  icon,
   term,
   value,
   detail,
 }: {
+  icon: keyof typeof KEY_FACT_ICON;
   term: string;
   value: string | undefined;
   detail?: string | undefined;
@@ -17,6 +21,7 @@ function Fact({
   const { t } = useTranslation();
   return (
     <div className={styles.fact}>
+      <Icon name={KEY_FACT_ICON[icon]} size={22} />
       <dt className={styles.factTerm}>{term}</dt>
       <dd className={styles.factValue}>
         {value ?? <span className={styles.muted}>{t('kundali.dashboard.notAvailable')}</span>}
@@ -53,16 +58,19 @@ export function GlanceCard({
       </h2>
       <dl className={styles.facts}>
         <Fact
+          icon="lagna"
           term={t('kundali.dashboard.glance.lagna')}
           value={lagna?.sign}
           detail={lordOf(lordName(translator, lagna?.signLord))}
         />
         <Fact
+          icon="rashi"
           term={t('kundali.dashboard.glance.rashi')}
           value={moon?.sign}
           detail={lordOf(lordName(translator, moon?.signLord))}
         />
         <Fact
+          icon="nakshatra"
           term={t('kundali.dashboard.glance.nakshatra')}
           value={
             moon?.nakshatra === undefined
@@ -74,6 +82,7 @@ export function GlanceCard({
           detail={lordOf(lordName(translator, moon?.nakshatraLord))}
         />
         <Fact
+          icon="dasha"
           term={t('kundali.dashboard.glance.dasha')}
           value={
             maha === undefined
