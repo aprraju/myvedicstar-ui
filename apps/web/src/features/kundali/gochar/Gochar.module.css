@@ -92,3 +92,8 @@
   background: var(--color-surface);
   color: var(--color-text-secondary);
 }
+
+.sectionTitle {
+  composes: sectionTitle from '../headings.module.css';
+  margin: 0 0 var(--space-xs);
+}

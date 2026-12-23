@@ -2,7 +2,7 @@ import type { KundaliPlanets } from '@myvedicstar/contracts';
 import type { MessageKey } from '@myvedicstar/localization';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
-import { MethodNotice, ReasonText } from './MethodNotice';
+import { ReasonText } from './MethodNotice';
 import { PlanetRow } from './PlanetRow';
 import styles from './Planets.module.css';
 
@@ -30,8 +30,7 @@ function PlanetTable({ section }: { section: KundaliPlanets }) {
 
   if (!hasAnyRow) {
     // An empty list is not an empty table with a header and no rows: that reads as "there are no planets", which is
-    // false. It is stated as a section-level unavailable, and the method line above it still names the conventions the
-    // (empty) result was produced under.
+    // false. It is stated as a section-level unavailable.
     return (
       <p className={styles.emptySection} data-testid="planets-empty">
         {t('kundali.planets.noneEmpty')}
@@ -84,14 +83,7 @@ export function PlanetsSection({ section }: { section: KundaliPlanets }) {
       </h2>
       <p className={styles.lede}>{t('kundali.planets.subtitle')}</p>
 
-      <MethodNotice section={section} />
       <PlanetTable section={section} />
-
-      <p className={styles.note}>{t('kundali.planets.drishti.method')}</p>
-      <p className={styles.note}>{t('kundali.planets.drishti.combustion')}</p>
-      <p className={styles.note} data-testid="planets-note">
-        {t('kundali.planets.unavailableNote')}
-      </p>
     </section>
   );
 }

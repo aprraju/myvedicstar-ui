@@ -3,7 +3,7 @@ import { type KarakaScheme, karakaSchemeValues, type KundaliKarakas } from '@myv
 import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
 import { AssessmentSection } from '../assessment/AssessmentSection';
 import styles from './Details.module.css';
-import { detailsReason, dms, grahaName, vocabulary } from './detailsText';
+import { detailsReason, grahaName, vocabulary } from './detailsText';
 
 /**
  * Jaimini karakas: the Chara karakas under the chosen scheme (seven or eight, BPHS 32) and the fixed Sthira karakas.
@@ -28,9 +28,6 @@ export function KarakasSection({
       titleId="kundali-karakas-heading"
       title={t('kundali.details.karakas.title')}
       intro={t('kundali.details.karakas.intro')}
-      footer={
-        <p className={styles.note}>{t('kundali.details.rulesVersion', { version: section.rulesVersion })}</p>
-      }
     >
       {() => (
         <>
@@ -52,20 +49,20 @@ export function KarakasSection({
             </select>
           </div>
 
-          <h3 className={styles.groupTitle}>{t('kundali.details.karakas.chara')}</h3>
+          <h3 className={styles.groupTitle} id="kundali-karakas-chara">
+            {t('kundali.details.karakas.chara')}
+          </h3>
           {section.chara.length === 0 ? (
             <p className={styles.note}>
               {detailsReason(translator, charaWithheld?.reason ?? 'engine-unavailable')}
             </p>
           ) : (
             <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <caption className={styles.caption}>{t('kundali.details.karakas.chara')}</caption>
+              <table className={styles.table} aria-labelledby="kundali-karakas-chara">
                 <thead>
                   <tr>
                     <th scope="col">{t('kundali.details.karakas.karaka')}</th>
                     <th scope="col">{t('kundali.details.karakas.planet')}</th>
-                    <th scope="col">{t('kundali.details.karakas.degrees')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -78,7 +75,6 @@ export function KarakasSection({
                         {grahaName(translator, karaka.graha)}
                         {karaka.tiedWithPrevious && ` (${t('kundali.details.karakas.tied')})`}
                       </td>
-                      <td>{dms(karaka.degreesInSign)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -86,10 +82,11 @@ export function KarakasSection({
             </div>
           )}
 
-          <h3 className={styles.groupTitle}>{t('kundali.details.karakas.sthira')}</h3>
+          <h3 className={styles.groupTitle} id="kundali-karakas-sthira">
+            {t('kundali.details.karakas.sthira')}
+          </h3>
           <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <caption className={styles.caption}>{t('kundali.details.karakas.sthira')}</caption>
+            <table className={styles.table} aria-labelledby="kundali-karakas-sthira">
               <thead>
                 <tr>
                   <th scope="col">{t('kundali.details.karakas.planet')}</th>

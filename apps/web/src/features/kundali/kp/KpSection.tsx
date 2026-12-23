@@ -29,14 +29,6 @@ export function KpSection({ section }: { section: KundaliKp }) {
     >
       {() => (
         <>
-          <p className={styles.conventions} data-testid="kp-conventions">
-            {t('kundali.kp.conventions', {
-              ayanamsa: section.ayanamsa,
-              degrees: section.ayanamsaDegrees === undefined ? '' : dms(section.ayanamsaDegrees),
-              houses: section.houseSystem,
-              nodes: section.nodeConvention,
-            })}
-          </p>
           <KpCuspChart cusps={section.cusps ?? []} planets={section.planets ?? []} />
           <PointsTable kind="planets" points={section.planets ?? []} />
           <PointsTable kind="cusps" points={section.cusps ?? []} />
@@ -70,7 +62,6 @@ function KpCuspChart({ cusps, planets }: { cusps: readonly KpPoint[]; planets: r
       <h3 className={styles.blockTitle} id={titleId}>
         {t('kundali.kp.chartTitle')}
       </h3>
-      <p className={styles.lede}>{t('kundali.kp.chartCaption')}</p>
       {/* Decorative: the cusp and planet tables below carry the same facts. */}
       <svg className={styles.svg} viewBox="0 0 100 100" aria-hidden="true" data-testid="kp-cusp-chart">
         <rect x="0" y="0" width="100" height="100" className={styles.frame} />
@@ -118,8 +109,6 @@ function PointsTable({ kind, points }: { kind: 'planets' | 'cusps'; points: read
             <tr>
               <th scope="col">{isPlanets ? t('kundali.kp.planet') : t('kundali.kp.cusp')}</th>
               <th scope="col">{t('kundali.kp.longitude')}</th>
-              <th scope="col">{t('kundali.kp.sign')}</th>
-              <th scope="col">{t('kundali.kp.nakshatra')}</th>
               {isPlanets && (
                 <th scope="col">
                   <abbr title={t('kundali.kp.retrogradeLabel')}>{t('kundali.kp.retrograde')}</abbr>
@@ -136,9 +125,7 @@ function PointsTable({ kind, points }: { kind: 'planets' | 'cusps'; points: read
             {points.map((point) => (
               <tr key={point.planet ?? point.house}>
                 <th scope="row">{point.planet ? lord.name(point.planet) : point.house}</th>
-                <td className={styles.numeric}>{dms(point.longitude)}</td>
-                <td>{`${point.sign} ${inSign(point.longitude)}`}</td>
-                <td>{t('kundali.kp.nakshatraPada', { nakshatra: point.nakshatra, pada: point.pada })}</td>
+                <td className={styles.numeric}>{`${point.sign} ${dms(point.longitude % 30)}`}</td>
                 {isPlanets && <td>{point.retrograde ? t('kundali.kp.retrograde') : ''}</td>}
                 {isPlanets && <td className={styles.numeric}>{point.house}</td>}
                 <td>{lord.name(point.signLord)}</td>

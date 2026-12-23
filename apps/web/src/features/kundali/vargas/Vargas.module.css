@@ -5,13 +5,13 @@
 }
 
 .title {
+  composes: sectionTitle from '../headings.module.css';
   margin: 0 0 var(--space-xs);
-  font-size: var(--font-size-lg);
 }
 
 .subtitle {
+  composes: subTitle from '../headings.module.css';
   margin: var(--space-md) 0 var(--space-xs);
-  font-size: var(--font-size-md);
 }
 
 .intro,

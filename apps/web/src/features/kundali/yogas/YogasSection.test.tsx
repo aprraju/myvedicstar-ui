@@ -78,7 +78,7 @@ describe('KUN-10 yogas — evidence', () => {
     // The evidence is present in the DOM whether or not the row is open.
     expect(within(disclosure).getByText('Jupiter in a kendra from the Moon')).toBeInTheDocument();
     expect(within(disclosure).getByText('Jupiter in the 4th from the Moon')).toBeInTheDocument();
-    expect(within(disclosure).getByText(/Rule set yoga-2026\.1/)).toBeInTheDocument();
+    expect(within(disclosure).queryByText(/Rule set/)).not.toBeInTheDocument();
 
     // And the disclosure actually opens from the keyboard.
     const user = userEvent.setup();
@@ -125,7 +125,7 @@ describe('KUN-10 yogas — evidence', () => {
       .find((el) => el.closest('details'))!
       .closest('details') as HTMLElement;
     // opposing, exceptions and cancellations are all empty for this assessment; each says so explicitly.
-    expect(within(gaja).getAllByText('None recorded by this rule set.').length).toBe(3);
+    expect(within(gaja).getAllByText('None recorded.').length).toBe(3);
     expect(within(gaja).getByText('Supporting placements')).toBeInTheDocument();
   });
 });

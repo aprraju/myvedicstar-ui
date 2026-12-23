@@ -58,9 +58,6 @@ export function BasicDetailsSection({ section }: { section: KundaliBasicDetails 
       titleId="kundali-basic-details-heading"
       title={t('kundali.details.basic.title')}
       intro={t('kundali.details.basic.intro')}
-      footer={
-        <p className={styles.note}>{t('kundali.details.rulesVersion', { version: section.rulesVersion })}</p>
-      }
     >
       {() => (
         <div className={styles.grid}>
@@ -108,12 +105,7 @@ export function BasicDetailsSection({ section }: { section: KundaliBasicDetails 
               <>
                 <Facts
                   rows={[
-                    [
-                      t('kundali.details.basic.tithi'),
-                      `${panchang.tithi} (${t('kundali.details.basic.tithiElapsed', {
-                        percent: Math.round(panchang.tithiElapsed * 100),
-                      })})`,
-                    ],
+                    [t('kundali.details.basic.tithi'), panchang.tithi],
                     [t('kundali.details.basic.paksha'), panchang.paksha],
                     [t('kundali.details.basic.yoga'), panchang.yoga],
                     [t('kundali.details.basic.karana'), panchang.karana],
@@ -143,7 +135,6 @@ export function BasicDetailsSection({ section }: { section: KundaliBasicDetails 
                 {withheld('Panchang.Sunrise') && (
                   <p className={styles.note}>{detailsReason(translator, 'no-sunrise')}</p>
                 )}
-                <p className={styles.note}>{t('kundali.details.basic.sunriseConvention')}</p>
               </>
             )}
           </section>

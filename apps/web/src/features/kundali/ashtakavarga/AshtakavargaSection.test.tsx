@@ -56,25 +56,13 @@ describe('KUN-11 ashtakavarga — accessible values', () => {
     expect(cells[12]).toHaveTextContent('335');
   });
 
-  it('states the methodology, rule version and legend', () => {
+  it('shows the totals and weak signs, without rule-set or method meta text', () => {
     renderWithProviders(<AshtakavargaSection ashtakavarga={ashtakavargaComputed} />);
 
-    expect(screen.getByText('Sarvashtakavarga')).toBeInTheDocument();
-    expect(screen.getAllByText('ashtakavarga-2026.1').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText(/28 or more bindus is considered strong/)).toBeInTheDocument();
+    expect(screen.queryByText('ashtakavarga-2026.1')).not.toBeInTheDocument();
+    expect(screen.queryByText(/28 or more bindus is considered strong/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Bindus by planet and sign\. The same values/)).not.toBeInTheDocument();
     expect(screen.getByText(/Aries, Scorpio, Pisces/)).toBeInTheDocument();
-  });
-
-  it('marks the heat map aria-hidden so screen readers get the table, not a second rendering', () => {
-    renderWithProviders(<AshtakavargaSection ashtakavarga={ashtakavargaComputed} />);
-    // The heat map is the figure captioned "Bindus by planet and sign"; the Sarva chart is a separate figure.
-    const figure = screen
-      .getAllByRole('figure')
-      .find((candidate) => /Bindus by planet and sign/.test(candidate.textContent ?? '')) as HTMLElement;
-    const grid = figure.querySelector('[aria-hidden="true"]');
-    expect(grid).not.toBeNull();
-    // The visible caption explains the relationship.
-    expect(within(figure).getByText(/The same values are listed in the table below/)).toBeInTheDocument();
   });
 
   it('has no axe violations', async () => {

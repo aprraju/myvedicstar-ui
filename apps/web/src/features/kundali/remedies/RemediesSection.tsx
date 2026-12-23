@@ -65,10 +65,6 @@ export function RemediesSection({ section }: { section: KundaliRemediesSection }
 
       {open && (
         <div className={styles.body} id={bodyId} data-testid="remedies-body">
-          <p className={styles.version}>
-            {t('kundali.remedies.catalogVersion', { version: section.catalogVersion })}
-          </p>
-
           {empty ? (
             <p className={styles.empty} data-testid="remedies-empty">
               {t('kundali.remedies.noneApply')}

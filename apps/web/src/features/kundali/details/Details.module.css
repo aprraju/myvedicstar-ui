@@ -11,9 +11,8 @@
 }
 
 .groupTitle {
+  composes: subTitle from '../headings.module.css';
   margin: 0 0 var(--space-xs);
-  font-size: var(--font-size-md);
-  font-weight: 600;
 }
 
 .facts {

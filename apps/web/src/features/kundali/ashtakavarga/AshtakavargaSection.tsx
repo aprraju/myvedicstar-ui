@@ -4,7 +4,6 @@ import { useId } from 'react';
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { AssessmentSection, type SectionState } from '../assessment/AssessmentSection';
 import styles from './Ashtakavarga.module.css';
-import { AshtakavargaHeatMap } from './AshtakavargaHeatMap';
 import { AshtakavargaTable } from './AshtakavargaTable';
 import { PrastaraTables } from './PrastaraTables';
 import { SarvaChart } from './SarvaChart';
@@ -19,10 +18,7 @@ function sectionState(payload: KundaliAshtakavarga): SectionState {
  * KUN-11 — Sarvashtakavarga and Bhinnashtakavarga.
  *
  * Pure presentation of the engine's numbers. The section shell decides availability first: when the section is not
- * computed, the table and heat map are never even evaluated, so an empty grid cannot be mistaken for a chart of zeroes.
- *
- * When computed, the legend, methodology note and version render above the numbers, so the reader knows what system
- * produced them before reading them.
+ * computed, the chart and tables are never even evaluated, so an empty grid cannot be mistaken for a chart of zeroes.
  */
 export function AshtakavargaSection({ ashtakavarga }: { ashtakavarga: KundaliAshtakavarga }) {
   const { t } = useTranslation();
@@ -51,27 +47,12 @@ export function AshtakavargaSection({ ashtakavarga }: { ashtakavarga: KundaliAsh
           <>
             <dl className={styles.legend}>
               <div className={styles.legendRow}>
-                <dt className={styles.legendTerm}>{t('kundali.ashtakavarga.method')}</dt>
-                <dd className={styles.legendValue}>{ashtakavarga.legend.name}</dd>
-              </div>
-              <div className={styles.legendRow}>
-                <dt className={styles.legendTerm}>{t('kundali.ashtakavarga.rulesVersion')}</dt>
-                <dd className={styles.legendValue}>{ashtakavarga.rulesVersion}</dd>
-              </div>
-              {ashtakavarga.legend.note && (
-                <div className={styles.legendRow}>
-                  <dt className={styles.legendTerm}>{t('kundali.ashtakavarga.methodNote')}</dt>
-                  <dd className={styles.legendValue}>{ashtakavarga.legend.note}</dd>
-                </div>
-              )}
-              <div className={styles.legendRow}>
                 <dt className={styles.legendTerm}>{t('kundali.ashtakavarga.grandTotal')}</dt>
                 <dd className={styles.legendValue}>{values.grandTotal}</dd>
               </div>
             </dl>
 
             <SarvaChart values={values} />
-            <AshtakavargaHeatMap values={values} />
             <AshtakavargaTable values={values} />
 
             {values.weakSigns.length > 0 && (

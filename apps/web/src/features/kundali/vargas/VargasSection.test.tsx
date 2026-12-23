@@ -21,15 +21,14 @@ describe('Shodashvarga page', () => {
     expect(cells[5]).toHaveTextContent('Leo'); // D9 is the sixth varga
   });
 
-  it('keeps the D60 flag visible and withholds its Lagna', () => {
+  it('withholds the D60 Lagna without a provisional mark or footnote', () => {
     renderWithProviders(<VargasSection section={vargasComputed} />);
 
     const table = screen.getByTestId('shodashvarga-table');
-    expect(within(table).getByRole('columnheader', { name: 'D60 *' })).toBeInTheDocument();
+    expect(within(table).getByRole('columnheader', { name: 'D60' })).toBeInTheDocument();
     const lagna = within(table).getByRole('rowheader', { name: 'Lagna' }).closest('tr') as HTMLElement;
     expect(within(lagna).getAllByRole('cell')[15]).toHaveTextContent('—');
-    expect(screen.getByText(/Provisional: the divisions are finer/)).toBeInTheDocument();
-    expect(within(screen.getByTestId('varga-D60')).getByTestId('chart-provisional')).toBeInTheDocument();
+    expect(screen.queryByText(/Provisional/)).not.toBeInTheDocument();
   });
 
   it('labels each chart with its life area', () => {

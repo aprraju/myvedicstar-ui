@@ -17,15 +17,11 @@ export function AvasthasSection({ section }: { section: KundaliAvasthas }) {
       titleId="kundali-avasthas-heading"
       title={t('kundali.details.avasthas.title')}
       intro={t('kundali.details.avasthas.intro')}
-      footer={
-        <p className={styles.note}>{t('kundali.details.rulesVersion', { version: section.rulesVersion })}</p>
-      }
     >
       {() => (
         <>
           <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <caption className={styles.caption}>{t('kundali.details.avasthas.title')}</caption>
+            <table className={styles.table} aria-labelledby="kundali-avasthas-heading">
               <thead>
                 <tr>
                   <th scope="col">{t('kundali.details.avasthas.planet')}</th>

@@ -61,40 +61,13 @@ describe('KUN-08 planetary detail — the unsupported path is first class', () =
     expect(within(saturn).queryByText(/House 0/)).not.toBeInTheDocument();
   });
 
-  it('names the house and aspect methods, as AC2 requires', () => {
+  it('shows no method, convention or provenance notes', () => {
     renderWithProviders(<PlanetsSection section={planetsEnginePartial} />);
 
-    const methods = screen.getByTestId('planet-methods');
-    expect(methods).toHaveTextContent('Houses use the whole-sign system');
-    expect(methods).toHaveTextContent('parashari-full-partial');
-  });
-
-  it('labels the API house-system and ayanamsa codes instead of printing them raw', () => {
-    renderWithProviders(
-      <PlanetsSection
-        section={{
-          ...planetsEnginePartial,
-          houseSystem: 'WholeSign',
-          conventions: planetsEnginePartial.conventions && {
-            ...planetsEnginePartial.conventions,
-            ayanamsa: 'lahiri',
-          },
-        }}
-      />,
-    );
-
-    expect(screen.getByTestId('planet-methods')).toHaveTextContent('Houses use the whole-sign system');
-    expect(screen.getByTestId('planet-conventions')).toHaveTextContent('Lahiri ayanamsa');
-    expect(screen.queryByText(/WholeSign|lahiri/)).not.toBeInTheDocument();
-  });
-
-  it('states the calculation provenance when the payload carries it', () => {
-    renderWithProviders(<PlanetsSection section={planetsEnginePartial} />);
-
-    const conventions = screen.getByTestId('planet-conventions');
-    expect(conventions).toHaveTextContent('Lahiri');
-    expect(conventions).toHaveTextContent('parashara');
-    expect(conventions).toHaveTextContent('standard');
+    expect(screen.queryByTestId('planet-methods')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('planet-conventions')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Not available” has its reason/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/whole-sign Parashari drishti/)).not.toBeInTheDocument();
   });
 });
 
@@ -234,7 +207,6 @@ describe('planet table: drishti, combustion basis and relationships', () => {
     const rahu = screen.getByTestId('planet-row-rahu');
     expect(rahu).toHaveTextContent('Aspects Scorpio (house 8)');
     expect(rahu).toHaveTextContent('Grahas aspected: None');
-    expect(screen.getByText(/Rahu and Ketu are given the 7th only/)).toBeInTheDocument();
   });
 
   it('explains combustion with the distance from the Sun and the limit used', () => {

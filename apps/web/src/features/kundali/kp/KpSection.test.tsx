@@ -44,11 +44,10 @@ const computed: KundaliKp = kundaliKpSchema.parse({
 });
 
 describe('KP section', () => {
-  it('states its conventions and lists every planet and cusp with four lords', () => {
+  it('lists every planet and cusp with four lords, without a conventions line', () => {
     renderWithProviders(<KpSection section={computed} />);
 
-    expect(screen.getByTestId('kp-conventions')).toHaveTextContent('Krishnamurti');
-    expect(screen.getByTestId('kp-conventions')).toHaveTextContent('Placidus');
+    expect(screen.queryByTestId('kp-conventions')).not.toBeInTheDocument();
 
     const planetsTable = screen.getByTestId('kp-planets');
     expect(within(planetsTable).getAllByRole('rowheader')).toHaveLength(9);

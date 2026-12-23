@@ -29,7 +29,6 @@ describe('KUN-16 remedies catalog', () => {
       'intro',
       'show',
       'hide',
-      'catalogVersion',
       'finding',
       'category',
       'tradition',
@@ -70,7 +69,7 @@ describe('KUN-16 remedies — only an evaluated finding may carry a remedy', () 
     // A remedy with no attributed tradition or source is an assertion the product cannot stand behind.
     expect(within(gaja).getByText('Smarta')).toBeInTheDocument();
     expect(within(gaja).getByText(/temple observance notes/i)).toBeInTheDocument();
-    expect(screen.getByText(/Remedy catalogue 2026-11-01/)).toBeInTheDocument();
+    expect(screen.queryByText(/Remedy catalogue/)).not.toBeInTheDocument();
   });
 
   it('not-evaluated: a remedy whose finding the engine could not assess is reported, never rendered', async () => {

@@ -1,5 +1,5 @@
 import type { ChartHouse, ChartPrecision, ChartStyle } from '@myvedicstar/contracts';
-import { type DivisionalChartResponse, isChartDrawable, isChartProvisional } from '@myvedicstar/contracts';
+import { type DivisionalChartResponse, isChartDrawable } from '@myvedicstar/contracts';
 import { useId } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
@@ -111,11 +111,6 @@ export function ChartView({
       {subtitle && <p className={styles.chartSubtitle}>{subtitle}</p>}
       {response.precision.status === 'unvalidated-reference' && (
         <p className={styles.caveat}>{t('kundali.charts.unvalidated')}</p>
-      )}
-      {isChartProvisional(response) && (
-        <p className={styles.caveat} data-testid="chart-provisional">
-          {t('kundali.charts.provisional')}
-        </p>
       )}
       {lagna && (
         <p className={styles.lagnaCaption} data-testid="chart-lagna">

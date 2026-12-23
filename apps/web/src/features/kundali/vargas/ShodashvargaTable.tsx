@@ -1,4 +1,4 @@
-import { type DivisionalChartResponse, isChartDrawable, isChartProvisional } from '@myvedicstar/contracts';
+import { type DivisionalChartResponse, isChartDrawable } from '@myvedicstar/contracts';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { signKey } from './signs';
@@ -20,7 +20,6 @@ export function ShodashvargaTable({ vargas }: { vargas: readonly DivisionalChart
     vargas.flatMap((varga) => varga.houses.flatMap((h) => h.placements.map((p) => p.planet))),
   );
   const planets = GRAHA_ORDER.filter((planet) => present.has(planet));
-  const anyProvisional = vargas.some(isChartProvisional);
 
   const cell = (sign: string | undefined, varga: DivisionalChartResponse) => {
     if (!isChartDrawable(varga)) return t('kundali.vargas.withheld');
@@ -37,9 +36,7 @@ export function ShodashvargaTable({ vargas }: { vargas: readonly DivisionalChart
             <th scope="col">{t('kundali.vargas.bodyHeader')}</th>
             {vargas.map((varga) => (
               <th scope="col" key={varga.divisional} title={varga.method}>
-                {isChartProvisional(varga)
-                  ? t('kundali.vargas.provisionalMark', { varga: varga.divisional })
-                  : varga.divisional}
+                {varga.divisional}
               </th>
             ))}
           </tr>
@@ -61,7 +58,6 @@ export function ShodashvargaTable({ vargas }: { vargas: readonly DivisionalChart
           ))}
         </tbody>
       </table>
-      {anyProvisional && <p className={styles.note}>{t('kundali.vargas.provisionalNote')}</p>}
     </div>
   );
 }

@@ -11,8 +11,7 @@ type Row = [string, ReactNode];
 /**
  * The Avakhada chakra as a two-column table (with Paya, Yunja and the name syllable), the favourable points and the
  * Ghatak table in the same style, then every attribute the server did not publish (a withheld Lagna or Paya) with its
- * reason - an absent attribute is listed, never blank. Values read from tables that differ between almanacs carry the
- * convention they were read by.
+ * reason - an absent attribute is listed, never blank.
  */
 export function AvakhadaSection({ section }: { section: KundaliAvakhada }) {
   const { t } = useTranslation();
@@ -20,13 +19,6 @@ export function AvakhadaSection({ section }: { section: KundaliAvakhada }) {
   const table = section.avakhada;
   const tableWithheld = section.unsupported.find((entry) => entry.path === 'Avakhada');
   const others = section.unsupported.filter((entry) => entry.path !== 'Avakhada');
-
-  const withConvention = (value: string, convention: string) => (
-    <>
-      {value}{' '}
-      <span className={styles.convention}>({vocabulary(translator, 'avakhada.convention', convention)})</span>
-    </>
-  );
 
   const rows: [string, ReactNode][] = table
     ? [
@@ -47,24 +39,15 @@ export function AvakhadaSection({ section }: { section: KundaliAvakhada }) {
         [t('kundali.details.avakhada.lagnaLord'), table.lagnaLord],
         [t('kundali.details.avakhada.sunSidereal'), table.sunSignSidereal],
         [t('kundali.details.avakhada.sunTropical'), table.sunSignTropical],
-        [
-          t('kundali.details.avakhada.paya'),
-          table.paya === null ? null : withConvention(table.paya.value, table.paya.convention),
-        ],
-        [
-          t('kundali.details.avakhada.payaByNakshatra'),
-          withConvention(table.payaByNakshatra.value, table.payaByNakshatra.convention),
-        ],
-        [t('kundali.details.avakhada.yunja'), withConvention(table.yunja.value, table.yunja.convention)],
+        [t('kundali.details.avakhada.paya'), table.paya === null ? null : table.paya.value],
+        [t('kundali.details.avakhada.payaByNakshatra'), table.payaByNakshatra.value],
+        [t('kundali.details.avakhada.yunja'), table.yunja.value],
         [
           t('kundali.details.avakhada.namakshar'),
-          withConvention(
-            t('kundali.details.avakhada.syllable', {
-              syllable: table.namakshar.syllable,
-              devanagari: table.namakshar.devanagari,
-            }),
-            table.namakshar.convention,
-          ),
+          t('kundali.details.avakhada.syllable', {
+            syllable: table.namakshar.syllable,
+            devanagari: table.namakshar.devanagari,
+          }),
         ],
       ]
     : [];
@@ -72,7 +55,6 @@ export function AvakhadaSection({ section }: { section: KundaliAvakhada }) {
   const favourable = table?.favourablePoints;
   const favourableRows: Row[] = favourable
     ? [
-        [t('kundali.details.avakhada.favourable.lord'), favourable.lord],
         [t('kundali.details.avakhada.favourable.weekday'), favourable.weekday],
         [t('kundali.details.avakhada.favourable.number'), String(favourable.number)],
         [t('kundali.details.avakhada.favourable.colour'), favourable.colour],
@@ -105,25 +87,32 @@ export function AvakhadaSection({ section }: { section: KundaliAvakhada }) {
       ]
     : [];
 
-  const twoColumn = (caption: string, body: Row[], note?: ReactNode) => (
-    <div className={styles.tableWrap}>
-      <table className={styles.table}>
-        <caption className={styles.caption}>
-          {caption}
-          {note ? <> {note}</> : null}
-        </caption>
-        <tbody>
-          {body.map(([label, value]) => (
-            <tr key={label}>
-              <th scope="row" className={styles.rowHeader}>
-                {label}
-              </th>
-              <td>{value ?? t('kundali.details.notAvailable')}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+  /** A two-column table under its own sub-heading; the main Avakhada table sits directly under the section title. */
+  const twoColumn = (id: string, heading: string, body: Row[], showHeading: boolean) => (
+    <>
+      {showHeading && (
+        <h3 className={styles.groupTitle} id={id}>
+          {heading}
+        </h3>
+      )}
+      <div className={styles.tableWrap}>
+        <table
+          className={styles.table}
+          {...(showHeading ? { 'aria-labelledby': id } : { 'aria-label': heading })}
+        >
+          <tbody>
+            {body.map(([label, value]) => (
+              <tr key={label}>
+                <th scope="row" className={styles.rowHeader}>
+                  {label}
+                </th>
+                <td>{value ?? t('kundali.details.notAvailable')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 
   return (
@@ -132,9 +121,6 @@ export function AvakhadaSection({ section }: { section: KundaliAvakhada }) {
       titleId="kundali-avakhada-heading"
       title={t('kundali.details.avakhada.title')}
       intro={t('kundali.details.avakhada.intro')}
-      footer={
-        <p className={styles.note}>{t('kundali.details.rulesVersion', { version: section.rulesVersion })}</p>
-      }
     >
       {() => (
         <>
@@ -144,22 +130,20 @@ export function AvakhadaSection({ section }: { section: KundaliAvakhada }) {
             </p>
           ) : (
             <>
-              {twoColumn(t('kundali.details.avakhada.title'), rows)}
+              {twoColumn('kundali-avakhada-table', t('kundali.details.avakhada.title'), rows, false)}
               {favourable &&
                 twoColumn(
+                  'kundali-avakhada-favourable',
                   t('kundali.details.avakhada.favourable.title'),
                   favourableRows,
-                  <span className={styles.convention}>
-                    ({vocabulary(translator, 'avakhada.convention', favourable.convention)})
-                  </span>,
+                  true,
                 )}
               {ghatak &&
                 twoColumn(
+                  'kundali-avakhada-ghatak',
                   t('kundali.details.avakhada.ghatak.title'),
                   ghatakRows,
-                  <span className={styles.convention}>
-                    ({vocabulary(translator, 'avakhada.convention', ghatak.convention)})
-                  </span>,
+                  true,
                 )}
             </>
           )}

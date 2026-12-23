@@ -30,8 +30,8 @@ function Longitude({ value, sign }: { value: number; sign: string }) {
 }
 
 /**
- * Bhava Chalit: the bhava table (sandhi, madhya, end and occupants), the Chalit chart drawn from it, and the drishti
- * of each planet on every bhava madhya. The house frame is the server's and is stated in words above the numbers.
+ * Bhava Chalit: the bhava table (beginning, middle and occupants), the Chalit chart drawn from it, and the drishti of
+ * each planet on every bhava madhya.
  */
 export function BhavasSection({ section }: { section: KundaliBhavas }) {
   const { t } = useTranslation();
@@ -50,21 +50,14 @@ export function BhavasSection({ section }: { section: KundaliBhavas }) {
         const aspects = section.aspects;
         return (
           <>
-            <p className={styles.note}>{t(`kundali.bhavas.houseSystem.${section.houseSystem}`)}</p>
-            {section.rulesVersion && (
-              <p className={styles.note}>
-                {t('kundali.bhavas.rulesVersion', { version: section.rulesVersion })}
-              </p>
-            )}
             <div className={styles.tableScroll}>
               <table className={styles.table} data-testid="bhava-table">
-                <caption className={styles.caption}>{t('kundali.bhavas.tableCaption')}</caption>
+                <caption className="visually-hidden">{t('kundali.bhavas.tableCaption')}</caption>
                 <thead>
                   <tr>
                     <th scope="col">{t('kundali.bhavas.bhava')}</th>
                     <th scope="col">{t('kundali.bhavas.start')}</th>
                     <th scope="col">{t('kundali.bhavas.mid')}</th>
-                    <th scope="col">{t('kundali.bhavas.end')}</th>
                     <th scope="col">{t('kundali.bhavas.planets')}</th>
                   </tr>
                 </thead>
@@ -79,10 +72,7 @@ export function BhavasSection({ section }: { section: KundaliBhavas }) {
                         <Longitude value={bhava.midLongitude} sign={bhava.midSign} />
                       </td>
                       <td>
-                        <Longitude value={bhava.endLongitude} sign={bhava.endSign} />
-                      </td>
-                      <td>
-                        {bhava.planets.length > 0 ? bhava.planets.join(', ') : t('kundali.bhavas.none')}
+                        {bhava.planets.length > 0 ? bhava.planets.join(', ') : t('kundali.bhavas.empty')}
                       </td>
                     </tr>
                   ))}
@@ -108,10 +98,10 @@ export function BhavasSection({ section }: { section: KundaliBhavas }) {
                 <p className={styles.note}>{t('kundali.bhavas.aspectsIntro')}</p>
                 <div className={styles.tableScroll}>
                   <table className={styles.table} data-testid="bhava-aspects">
-                    <caption className={styles.caption}>{t('kundali.bhavas.aspectsCaption')}</caption>
+                    <caption className="visually-hidden">{t('kundali.bhavas.aspectsCaption')}</caption>
                     <thead>
                       <tr>
-                        <th scope="col">{t('kundali.bhavas.bhava')}</th>
+                        <th scope="col">{t('kundali.bhavas.planet')}</th>
                         {Array.from({ length: 12 }, (_, index) => (
                           <th scope="col" key={index}>
                             {index + 1}
@@ -122,12 +112,7 @@ export function BhavasSection({ section }: { section: KundaliBhavas }) {
                     <tbody>
                       {aspects.rows.map((row) => (
                         <tr key={row.planet}>
-                          <th scope="row">
-                            {t('kundali.bhavas.planetNature', {
-                              planet: row.planet,
-                              nature: t(`kundali.bhavas.nature.${row.nature}`),
-                            })}
-                          </th>
+                          <th scope="row">{row.planet}</th>
                           {row.virupas.map((value, index) => (
                             <td key={index}>{Math.round(value)}</td>
                           ))}
@@ -148,9 +133,6 @@ export function BhavasSection({ section }: { section: KundaliBhavas }) {
                     })}
                   </p>
                 )}
-                <p className={styles.note}>
-                  {t('kundali.bhavas.rulesVersion', { version: aspects.rulesVersion })}
-                </p>
               </>
             ) : section.aspectsRejected ? (
               <p className={styles.note} data-testid="bhava-aspects-rejected">

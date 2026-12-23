@@ -87,7 +87,7 @@ describe('Jaimini section', () => {
     const padas = screen.getByTestId('jaimini-padas');
     expect(within(padas).getAllByRole('rowheader')).toHaveLength(12);
     expect(within(padas).getByRole('rowheader', { name: 'A12 (Upapada)' })).toBeInTheDocument();
-    expect(within(padas).getByRole('rowheader', { name: 'A1' }).closest('tr')).toHaveTextContent('Moved');
+    expect(within(padas).queryByText('Moved')).not.toBeInTheDocument();
 
     expect(screen.getByRole('heading', { name: /Karakamsa chart/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Swamsa chart/ })).toBeInTheDocument();

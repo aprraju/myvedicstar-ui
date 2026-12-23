@@ -34,56 +34,55 @@ export function FriendshipSection({ section }: { section: KundaliFriendship }) {
       titleId="kundali-friendship-heading"
       title={t('kundali.details.friendship.title')}
       intro={t('kundali.details.friendship.intro')}
-      footer={
-        <p className={styles.note}>{t('kundali.details.rulesVersion', { version: section.rulesVersion })}</p>
-      }
     >
       {() => (
         <>
           {KINDS.map((kind) => {
             const kindLabel = t(`kundali.details.friendship.${kind}`);
             return (
-              <div className={styles.tableWrap} key={kind}>
-                <table className={styles.table}>
-                  <caption className={styles.caption}>
-                    {t('kundali.details.friendship.tableLabel', { kind: kindLabel })}
-                  </caption>
-                  <thead>
-                    <tr>
-                      <td />
-                      {section.grahas.map((graha) => (
-                        <th scope="col" key={graha}>
-                          {planet(graha)}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {section.grahas.map((row) => (
-                      <tr key={row}>
-                        <th scope="row" className={styles.rowHeader}>
-                          {planet(row)}
-                        </th>
-                        {section.grahas.map((column) => {
-                          if (row === column)
+              <div key={kind}>
+                <h3 className={styles.groupTitle} id={`kundali-friendship-${kind}`}>
+                  {kindLabel}
+                </h3>
+                <div className={styles.tableWrap}>
+                  <table className={styles.table} aria-labelledby={`kundali-friendship-${kind}`}>
+                    <thead>
+                      <tr>
+                        <td />
+                        {section.grahas.map((graha) => (
+                          <th scope="col" key={graha}>
+                            {planet(graha)}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {section.grahas.map((row) => (
+                        <tr key={row}>
+                          <th scope="row" className={styles.rowHeader}>
+                            {planet(row)}
+                          </th>
+                          {section.grahas.map((column) => {
+                            if (row === column)
+                              return (
+                                <td key={column} className={styles.diagonal} aria-label="—">
+                                  —
+                                </td>
+                              );
+                            const value = lookup.get(`${row}|${column}`)?.[kind] ?? null;
                             return (
-                              <td key={column} className={styles.diagonal} aria-label="—">
-                                —
+                              <td key={column} className={value ? RELATION_CLASS[value] : undefined}>
+                                {value === null
+                                  ? t('kundali.details.notAvailable')
+                                  : vocabulary(translator, 'friendship.relation', value)}
                               </td>
                             );
-                          const value = lookup.get(`${row}|${column}`)?.[kind] ?? null;
-                          return (
-                            <td key={column} className={value ? RELATION_CLASS[value] : undefined}>
-                              {value === null
-                                ? t('kundali.details.notAvailable')
-                                : vocabulary(translator, 'friendship.relation', value)}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             );
           })}
