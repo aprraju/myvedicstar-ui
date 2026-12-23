@@ -159,3 +159,45 @@ describe('KUN-07 charts — style is presentation only', () => {
     expect(screen.getByText(/Chandra at 12.4°/)).toBeInTheDocument();
   });
 });
+
+describe('ChartView on a phone (< 600px)', () => {
+  const setWidth = (width: number) =>
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: width });
+  const original = window.innerWidth;
+
+  it('opens a tapped house in the card under the drawing, and lists every house in a three-column table', async () => {
+    setWidth(390);
+    try {
+      const user = userEvent.setup();
+      const { container } = renderWithProviders(
+        <ChartView response={chartWithLagna} style="north-indian" title="Karakamsa chart" />,
+      );
+      const section = screen.getByRole('region', { name: 'Karakamsa chart' });
+      expect(screen.getByText('Tap a house to see its sign and planets.')).toBeInTheDocument();
+
+      await user.click(container.querySelector('g[data-sign="Leo"] polygon') as Element);
+      const detail = screen.getByTestId('chart-house-detail');
+      // Inside the chart's own card, after the drawing: never a popover outside it.
+      expect(section).toContainElement(detail);
+      expect(detail).toHaveTextContent('House 1 · Leo');
+      expect(detail).toHaveTextContent('Sun');
+
+      const table = section.querySelector('table[data-chart-houses]') as HTMLTableElement;
+      expect(table).not.toBeNull();
+      expect(table.tHead?.rows[0]?.cells).toHaveLength(3);
+      expect(table.tBodies[0]?.rows).toHaveLength(12);
+
+      await user.click(screen.getByRole('button', { name: 'Close' }));
+      expect(screen.queryByTestId('chart-house-detail')).not.toBeInTheDocument();
+    } finally {
+      setWidth(original);
+    }
+  });
+
+  it('leaves wider screens as they were: no tap target and the full placements table', () => {
+    renderWithProviders(<ChartView response={chartWithLagna} style="north-indian" title="D1" />);
+    expect(document.querySelector('svg[data-selectable]')).toBeNull();
+    expect(document.querySelector('table[data-chart-houses]')).toBeNull();
+    expect(screen.getByRole('table')).toBeInTheDocument();
+  });
+});

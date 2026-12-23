@@ -18,7 +18,7 @@
 .facts {
   display: grid;
   grid-template-columns: minmax(8rem, 45%) 1fr;
-  gap: var(--space-xxs) var(--space-sm);
+  gap: 0;
   margin: 0;
   font-size: var(--font-size-sm);
 }
@@ -27,10 +27,22 @@
   color: var(--color-text-secondary);
 }
 
+/* Label and value on one row with a hairline under it, as the Panchang page's rows; the value in semibold. */
+.facts > :is(dt, dd) {
+  padding-block: var(--space-xs);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.facts > :is(dt, dd):nth-last-child(-n + 2) {
+  border-block-end: 0;
+}
+
 .facts dd {
   margin: 0;
   overflow-wrap: anywhere;
+  padding-inline-start: var(--space-sm);
   font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-semibold);
 }
 
 .tableWrap {

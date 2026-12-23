@@ -26,6 +26,8 @@ function phoneTableKind(table: HTMLTableElement): 'grid' | 'stack' {
  * table drawn with `display: block` loses them in some browsers.
  */
 function labelTable(table: HTMLTableElement) {
+  // A chart's house table is already drawn for a phone (ChartHousesTable).
+  if (table.hasAttribute('data-chart-houses')) return;
   const kind = phoneTableKind(table);
   if (table.dataset.phoneTable !== kind) table.dataset.phoneTable = kind;
   if (kind === 'grid') return;

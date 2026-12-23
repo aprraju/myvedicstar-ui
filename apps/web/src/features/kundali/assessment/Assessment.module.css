@@ -5,6 +5,7 @@
   padding: var(--space-lg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
+  box-shadow: var(--shadow-low);
   background: var(--color-surface-elevated);
   /* Long table and code content must never force the page wider than the viewport. */
   min-inline-size: 0;

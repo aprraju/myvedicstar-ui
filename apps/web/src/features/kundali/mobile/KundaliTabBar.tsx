@@ -19,9 +19,9 @@ export const tabId = (tab: MobileTabId) => `kundali-tab-${tab}`;
 export const PANEL_ID = 'kundali-tabpanel';
 
 /**
- * The Kundali's tabs on a phone, fixed to the bottom of the screen in place of the site's bottom bar. Each tab is a
- * real link (the page lives in the URL), with tab semantics: one tab stop, arrow keys move between tabs, and the page
- * below is their tab panel.
+ * The Kundali's tabs on a phone: a strip in the page under the key facts that sticks below the header while the page
+ * scrolls (the site's bottom bar stays as on every page). Each tab is a real link (the page lives in the URL), with tab
+ * semantics: one tab stop, arrow keys move between tabs, and the page below is their tab panel.
  */
 export function KundaliTabBar({ active }: { active: MobileTabId }) {
   const { t } = useTranslation();

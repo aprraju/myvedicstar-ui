@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { KundaliProfileChange } from '../../kundali-profile';
+import { KundaliPhoneProfile } from '../../kundali-profile';
 import { type SectionDisclosure, SectionDisclosureContext } from '../assessment/sectionDisclosure';
 import { DashasSection } from '../dashas/DashasSection';
 import { KundaliDetailsSections } from '../details/KundaliDetailsSections';
@@ -108,12 +108,12 @@ function phoneContent(view: MobileViewId, ctx: KundaliViewContext, available: re
 }
 
 /**
- * The Kundali on a phone (< 600px): the profile on one line with a Change control, the key facts, one page at a time,
- * and five tabs fixed to the bottom of the screen (Chart, Planets, Dasha, Strength, More). The page is the URL's
- * `view`, exactly as on wider screens, so links and reloads open the same page in either layout.
+ * The Kundali on a phone (< 600px): the Astro Profile chooser, the key facts, the Kundali's five tabs (Chart, Planets,
+ * Dasha, Strength, More) as a strip in the page that sticks under the header, and one page at a time. The page is the
+ * URL's `view`, exactly as on wider screens, so links and reloads open the same page in either layout.
  *
- * While this is on screen the site's own bottom bar and header profile chooser step aside (SiteLayout / SiteHeader,
- * keyed on `data-kundali-mobile`): two fixed bars would stack, and the Change control here replaces the chooser.
+ * The site's own bottom bar (the Panchang menu and More) stays on screen as on every page; the header's profile
+ * chooser steps aside (SiteHeader, keyed on `data-kundali-mobile`) because the chooser here replaces it.
  */
 export function KundaliMobile({
   view,
@@ -127,11 +127,9 @@ export function KundaliMobile({
   const tab = tabOfView(view);
   return (
     <div className={styles.mobile} data-kundali-mobile="" data-view={view}>
-      <div className={styles.profileLine}>
-        <p className={styles.profileName}>{ctx.profileName}</p>
-        <KundaliProfileChange />
-      </div>
+      <KundaliPhoneProfile />
       <KeyFactsStrip profileId={ctx.profileId} />
+      <KundaliTabBar active={tab} />
       <div
         role="tabpanel"
         id={PANEL_ID}
@@ -142,7 +140,6 @@ export function KundaliMobile({
       >
         {phoneContent(view, ctx, available)}
       </div>
-      <KundaliTabBar active={tab} />
     </div>
   );
 }

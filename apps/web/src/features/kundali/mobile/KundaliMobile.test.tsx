@@ -167,7 +167,7 @@ describe('Kundali on a phone', () => {
   beforeEach(() => setWidth(390));
   afterEach(() => setWidth(originalWidth));
 
-  it('shows the profile line, the key facts and five tabs, with Chart selected on the overview', async () => {
+  it('shows the profile chooser, the key facts and five tabs, with Chart selected on the overview', async () => {
     backend();
     const { container } = renderKundali();
 
@@ -180,13 +180,17 @@ describe('Kundali on a phone', () => {
     expect(within(tabs).getByRole('tab', { name: 'Chart' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'kundali-tab-chart');
 
-    // One line in place of the title, subtitle and "Kundali for …"; the desktop menu is gone.
-    expect(screen.getByText('Asha', { selector: 'p' })).toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: 'Change profile' })).toBeInTheDocument();
+    // A labelled profile chooser in place of the title, subtitle and "Kundali for …"; the desktop menu is gone.
+    const chooser = await screen.findByRole('combobox', { name: 'Astro Profile' });
+    expect(chooser).toHaveValue(PROFILE_ID);
+    expect(screen.queryByRole('link', { name: 'Add Astro Profile' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Kundali for Asha' })).not.toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Kundali pages' })).not.toBeInTheDocument();
 
     const facts = screen.getByTestId('kundali-key-facts');
+    // In the page in reading order: chooser, key facts, then the tabs and their panel.
+    expect(chooser.compareDocumentPosition(facts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(facts.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await waitFor(() => expect(facts).toHaveTextContent('LagnaLeo'));
     expect(facts).toHaveTextContent('RashiTaurus');
     expect(facts).toHaveTextContent('NakshatraRohini 2');
@@ -194,6 +198,28 @@ describe('Kundali on a phone', () => {
 
     await screen.findByTestId('chart-lagna');
     expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it('switches the Astro Profile from the chooser, which stays shown with a single profile', async () => {
+    backend();
+    const user = userEvent.setup();
+    const { router } = renderKundali();
+    const chooser = await screen.findByRole('combobox', { name: 'Astro Profile' });
+    await user.selectOptions(chooser, 'Ravi');
+    await waitFor(() =>
+      expect(router.state.location.search).toContain('profile=22222222-2222-4222-8222-222222222222'),
+    );
+  });
+
+  it('shows the chooser and a way to add a profile when there is only one', async () => {
+    backend();
+    server.use(http.get(api('/vedic-profiles'), () => HttpResponse.json(profiles.slice(0, 1))));
+    renderKundali();
+    expect(await screen.findByRole('combobox', { name: 'Astro Profile' })).toHaveValue(PROFILE_ID);
+    expect(screen.getByRole('link', { name: 'Add Astro Profile' })).toHaveAttribute(
+      'href',
+      '/astro-profiles',
+    );
   });
 
   it('keeps the view in the URL: a tab opens its page, and deep links select their tab', async () => {
