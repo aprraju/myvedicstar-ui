@@ -71,7 +71,7 @@ export function KundaliHeaderProfile() {
 }
 
 /** Add Astro Profile as an icon button beside the chooser: named by its label (and tooltip), a 44px square target. */
-function AddProfileLink({ className }: { className: string }) {
+function AddProfileLink({ className }: { className: string | undefined }) {
   const { t } = useTranslation();
   return (
     <Link
