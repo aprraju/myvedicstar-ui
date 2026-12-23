@@ -61,6 +61,7 @@ export function KundaliReports({
   profileRevision,
   delay = defaultDelay,
   embedPdf = canEmbedPdf,
+  phone = false,
 }: {
   profileId: string;
   profileName: string;
@@ -69,6 +70,8 @@ export function KundaliReports({
   delay?: (ms: number, signal: AbortSignal) => Promise<void>;
   /** Injectable so tests can exercise the browsers that cannot show a PDF in the page. */
   embedPdf?: () => boolean;
+  /** Phones: one Download PDF button once a report is ready, and no embedded viewer. */
+  phone?: boolean;
 }) {
   const { t } = useTranslation();
   const { api } = useServices();
@@ -145,7 +148,9 @@ export function KundaliReports({
       <h2 className={styles.title} id={headingId}>
         {t('kundali.reports.title')}
       </h2>
-      <p className={styles.subtitle}>{t('kundali.reports.subtitle', { name: profileName })}</p>
+      <p className={styles.subtitle}>
+        {t(phone ? 'kundali.reports.subtitlePhone' : 'kundali.reports.subtitle', { name: profileName })}
+      </p>
 
       <ul className={styles.list} aria-label={t('kundali.reports.listLabel')}>
         {REPORT_KINDS.map((variant) => {
@@ -217,15 +222,17 @@ export function KundaliReports({
               >
                 {t('kundali.reports.download')}
               </a>
-              <a className={styles.button} href={phase.url} target="_blank" rel="noopener">
-                {t('kundali.reports.openInTab')}
-              </a>
+              {phone ? null : (
+                <a className={styles.button} href={phase.url} target="_blank" rel="noopener">
+                  {t('kundali.reports.openInTab')}
+                </a>
+              )}
             </div>
           </div>
           {profileRevision !== null && phase.report.revision !== profileRevision ? (
             <p className={styles.note}>{t('kundali.reports.stale')}</p>
           ) : null}
-          {embedPdf() ? (
+          {phone ? null : embedPdf() ? (
             <iframe
               className={styles.frame}
               src={phase.url}

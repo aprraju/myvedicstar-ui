@@ -1,7 +1,9 @@
 import type { AssessmentAvailability, AssessmentReason } from '@myvedicstar/contracts';
+import { useState } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import styles from './Assessment.module.css';
+import { startsOpen, useSectionDisclosure } from './sectionDisclosure';
 
 /**
  * Shared availability handling for every Kundali assessment section (KUN-10 yogas, KUN-11 ashtakavarga, and the
@@ -71,14 +73,51 @@ export function AssessmentSection({
   footer?: React.ReactNode;
   children: () => React.ReactNode;
 }) {
-  return (
-    <section className={styles.section} aria-labelledby={titleId} data-availability={state.availability}>
-      <h2 className={styles.sectionTitle} id={titleId}>
-        {title}
-      </h2>
+  const disclosure = useSectionDisclosure();
+  const [open, setOpen] = useState(() => startsOpen(disclosure, titleId));
+  const body = () => (
+    <>
       {intro && <p className={styles.intro}>{intro}</p>}
       {state.availability === 'computed' ? children() : <AssessmentUnavailable reason={state.reason} />}
       {footer}
+    </>
+  );
+
+  if (!disclosure.collapsible) {
+    return (
+      <section className={styles.section} aria-labelledby={titleId} data-availability={state.availability}>
+        <h2 className={styles.sectionTitle} id={titleId}>
+          {title}
+        </h2>
+        {body()}
+      </section>
+    );
+  }
+
+  // Phones: the heading is the toggle. The body is not rendered while closed, so a folded section costs nothing.
+  const bodyId = `${titleId}-body`;
+  return (
+    <section
+      className={styles.section}
+      aria-labelledby={titleId}
+      data-availability={state.availability}
+      data-collapsed={open ? undefined : 'true'}
+    >
+      <h2 className={styles.sectionTitle} id={titleId}>
+        <button
+          type="button"
+          className={styles.toggle}
+          aria-expanded={open}
+          aria-controls={bodyId}
+          onClick={() => setOpen(!open)}
+        >
+          <span>{title}</span>
+          <span className={styles.chevron} aria-hidden="true" data-open={open || undefined} />
+        </button>
+      </h2>
+      <div id={bodyId} hidden={!open}>
+        {open && body()}
+      </div>
     </section>
   );
 }

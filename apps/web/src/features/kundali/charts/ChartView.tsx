@@ -55,6 +55,8 @@ export function ChartView({
   markers,
   showDegrees = false,
   collapseTable = false,
+  onHouseSelect,
+  selectedSign,
 }: {
   response: DivisionalChartResponse | undefined;
   style: ChartStyle;
@@ -75,6 +77,13 @@ export function ChartView({
   showDegrees?: boolean;
   /** Fold the text-equivalent table behind a disclosure, for compact layouts. It stays in the DOM either way. */
   collapseTable?: boolean;
+  /**
+   * When given, tapping a house reports its sign (phones show the house's sign and grahas beside the chart). Pointer
+   * only: the drawing is hidden from assistive tech, which reads the same facts from the placements table.
+   */
+  onHouseSelect?: ((sign: string) => void) | undefined;
+  /** The sign whose house is highlighted as selected. */
+  selectedSign?: string | undefined;
 }) {
   const { t } = useTranslation();
   // Generated, not built from the title: a title with spaces would split into several ids in aria-labelledby.
@@ -125,6 +134,15 @@ export function ChartView({
         aria-hidden="true"
         data-style={style}
         data-testid={`chart-svg-${style}`}
+        data-selectable={onHouseSelect ? 'true' : undefined}
+        onClick={
+          onHouseSelect
+            ? (event) => {
+                const sign = (event.target as Element).closest('g[data-sign]')?.getAttribute('data-sign');
+                if (sign) onHouseSelect(sign);
+              }
+            : undefined
+        }
       >
         <rect x="0" y="0" width="100" height="100" className={styles.frame} />
         {cells.map(({ cell, house, isLagna }) => (
@@ -132,6 +150,7 @@ export function ChartView({
             <polygon
               points={cell.points}
               className={isLagna ? `${styles.cell} ${styles.lagnaCell}` : styles.cell}
+              data-selected={selectedSign !== undefined && house.sign === selectedSign ? 'true' : undefined}
             />
             {isLagna && (
               <text x={cell.x} y={cell.y - 4} className={styles.lagnaMarker} textAnchor="middle">

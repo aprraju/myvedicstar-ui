@@ -54,3 +54,43 @@
     padding: var(--space-md) var(--space-sm);
   }
 }
+
+/* Phones: the section heading is a full-width toggle (see sectionDisclosure.ts). */
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  inline-size: 100%;
+  min-block-size: var(--touch-target-minimum);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.chevron {
+  flex: 0 0 auto;
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  border-block-end: 2px solid currentColor;
+  border-inline-end: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--duration-fast) var(--easing-standard);
+}
+
+.chevron[data-open] {
+  transform: rotate(-135deg);
+}
+
+.section[data-collapsed] .sectionTitle {
+  margin-block-end: 0;
+}
+
+/* A folded section is just its heading row. */
+.section[data-collapsed] {
+  padding-block: var(--space-xs);
+}

@@ -55,6 +55,20 @@
   stroke-width: 0.4;
 }
 
+/* A chart whose houses can be tapped (phones): the whole cell takes the tap, and the chosen one is tinted. */
+.svg[data-selectable] {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.svg[data-selectable] .cell {
+  pointer-events: all;
+}
+
+.svg[data-selectable] .cell[data-selected] {
+  fill: var(--color-info-surface);
+}
+
 .lagnaCell {
   fill: var(--color-surface-subtle);
   stroke: var(--color-primary);

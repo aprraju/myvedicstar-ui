@@ -1,0 +1,55 @@
+import { DEFAULT_VIEW, type KundaliViewId } from '../navigation/kundaliViews';
+
+/**
+ * The phone layout's bottom tabs, and which tab each Kundali page belongs to. The page is still the `view` in the URL
+ * (the source of truth, so every deep link keeps working on a phone); a tab is only a group of pages. A tab opens its
+ * first page, and More opens a list of the rest (`view=more`, a phone-only page: elsewhere it resolves to the overview
+ * like any unknown view).
+ */
+export const mobileTabIds = ['chart', 'planets', 'dasha', 'strength', 'more'] as const;
+export type MobileTabId = (typeof mobileTabIds)[number];
+
+/** The phone-only page listing the pages under More. */
+export const MORE_VIEW = 'more';
+export type MobileViewId = KundaliViewId | typeof MORE_VIEW;
+
+const TAB_OF_VIEW: Record<KundaliViewId, MobileTabId> = {
+  overview: 'chart',
+  charts: 'chart',
+  planets: 'planets',
+  dashas: 'dasha',
+  strength: 'strength',
+  ashtakavarga: 'strength',
+  basic: 'more',
+  divisional: 'more',
+  kp: 'more',
+  jaimini: 'more',
+  yogas: 'more',
+  transits: 'more',
+  readings: 'more',
+  reports: 'more',
+};
+
+export const tabOfView = (view: MobileViewId): MobileTabId =>
+  view === MORE_VIEW ? 'more' : TAB_OF_VIEW[view];
+
+/** The page a tab opens. */
+export const VIEW_OF_TAB: Record<MobileTabId, MobileViewId> = {
+  chart: DEFAULT_VIEW,
+  planets: 'planets',
+  dasha: 'dashas',
+  strength: 'strength',
+  more: MORE_VIEW,
+};
+
+/** The pages listed under More, in menu order. */
+export const moreViews: readonly KundaliViewId[] = [
+  'basic',
+  'divisional',
+  'kp',
+  'jaimini',
+  'yogas',
+  'transits',
+  'readings',
+  'reports',
+];

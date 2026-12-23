@@ -7,6 +7,9 @@ import { primaryProfile, PROFILE_PARAM, useKundaliProfile } from '../kundali-pro
 import { EmptyProfiles } from './EmptyProfiles';
 import styles from './Kundali.module.css';
 import { KundaliPrefetch } from './KundaliPrefetch';
+import { KundaliMobile } from './mobile/KundaliMobile';
+import { MORE_VIEW } from './mobile/mobileTabs';
+import { usePhoneLayout } from './mobile/usePhoneLayout';
 import { KundaliNav } from './navigation/KundaliNav';
 import { availableKundaliViews, KUNDALI_VIEW_CONTENT } from './navigation/KundaliViewContent';
 import { resolveView, VIEW_PARAM } from './navigation/kundaliViews';
@@ -35,7 +38,10 @@ export function KundaliPage() {
   // server a value it must reject, turning a bad link into an error page instead of the default reading.
   const system: DashaSystem = dashaSystemValues.find((value) => value === requestedSystem) ?? 'vimshottari';
   // An unknown view (a stale link, or a page not built yet) opens the overview rather than an empty page.
-  const view = resolveView(searchParams.get(VIEW_PARAM), availableKundaliViews);
+  const rawView = searchParams.get(VIEW_PARAM);
+  const view = resolveView(rawView, availableKundaliViews);
+  // Phones (< 600px) read the Kundali one page at a time under a bottom tab bar; wider screens keep the side menu.
+  const phone = usePhoneLayout();
   const { status, summaries, reload } = useKundaliProfile();
   // Only consulted once the list resolved, so there is no flash of "unavailable" while the request is in flight.
   const selected = status === 'ready' ? (summaries.find((row) => row.id === requestedId) ?? null) : null;
@@ -84,10 +90,15 @@ export function KundaliPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>{t('kundali.title')}</h1>
-        <p className={styles.subtitle}>{t('kundali.subtitle')}</p>
-      </header>
+      {phone ? (
+        // The phone header is the profile line in KundaliMobile; the page keeps its title for assistive tech.
+        <h1 className="visually-hidden">{t('kundali.title')}</h1>
+      ) : (
+        <header className={styles.header}>
+          <h1 className={styles.title}>{t('kundali.title')}</h1>
+          <p className={styles.subtitle}>{t('kundali.subtitle')}</p>
+        </header>
+      )}
 
       {/* The profile is chosen in the site header (KundaliHeaderProfile), where other pages show the location. */}
 
@@ -134,7 +145,22 @@ export function KundaliPage() {
         </section>
       )}
 
-      {status === 'ready' && selected && (
+      {status === 'ready' && selected && phone && (
+        <KundaliMobile
+          view={rawView === MORE_VIEW ? MORE_VIEW : view}
+          available={availableKundaliViews}
+          ctx={{
+            profileId: selected.id,
+            profileName: selected.name,
+            profileRevision: selected.revision,
+            timeZoneId: 'UTC',
+            system,
+            onSystemChange: chooseSystem,
+          }}
+        />
+      )}
+
+      {status === 'ready' && selected && !phone && (
         // A grouping wrapper, not a section: its heading sat at the same level as the section headings it contains,
         // which flattened the outline into a list of unrelated h2s and made "Kundali for Asha" indistinguishable
         // from a real section in a screen-reader heading list.
