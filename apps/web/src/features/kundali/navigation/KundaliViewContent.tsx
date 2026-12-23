@@ -9,6 +9,7 @@ import { KpPage } from '../kp/KpPage';
 import { type KundaliSectionKey, KundaliSections } from '../KundaliSections';
 import { KundaliDashboard } from '../overview/dashboard/KundaliDashboard';
 import { KundaliReports } from '../reports/KundaliReports';
+import { CardTone } from '../tone/CardTone';
 import { DivisionalPage } from '../vargas/DivisionalPage';
 import { LagnaChandraCharts } from '../vargas/LagnaChandraCharts';
 import { DEFAULT_VIEW, type KundaliViewId, kundaliViewIds } from './kundaliViews';
@@ -22,24 +23,27 @@ export interface KundaliViewContext {
   timeZoneId: string;
 }
 
-const dashas = (ctx: KundaliViewContext) => <DashasSection profileId={ctx.profileId} />;
+const dashas = (ctx: KundaliViewContext) => (
+  <CardTone tone="dasha">
+    <DashasSection profileId={ctx.profileId} />
+  </CardTone>
+);
 
 // Keyed by profile so switching profiles never shows the previous one's readings or report.
 const readings = (ctx: KundaliViewContext) => (
-  <KundaliInterpretations
-    key={`i-${ctx.profileId}`}
-    profileId={ctx.profileId}
-    profileName={ctx.profileName}
-  />
+  <CardTone key={`i-${ctx.profileId}`} tone="readings">
+    <KundaliInterpretations profileId={ctx.profileId} profileName={ctx.profileName} />
+  </CardTone>
 );
 
 const reports = (ctx: KundaliViewContext) => (
-  <KundaliReports
-    key={`r-${ctx.profileId}`}
-    profileId={ctx.profileId}
-    profileName={ctx.profileName}
-    profileRevision={ctx.profileRevision}
-  />
+  <CardTone key={`r-${ctx.profileId}`} tone="reports">
+    <KundaliReports
+      profileId={ctx.profileId}
+      profileName={ctx.profileName}
+      profileRevision={ctx.profileRevision}
+    />
+  </CardTone>
 );
 
 const sections =
@@ -61,12 +65,20 @@ export const KUNDALI_VIEW_CONTENT: Partial<Record<KundaliViewId, (ctx: KundaliVi
   basic: details('basic', 'avakhada'),
   charts: (ctx) => (
     <>
-      <LagnaChandraCharts profileId={ctx.profileId} />
+      <CardTone tone="charts">
+        <LagnaChandraCharts profileId={ctx.profileId} />
+      </CardTone>
       {sections('charts')(ctx)}
-      <BhavasPage profileId={ctx.profileId} />
+      <CardTone tone="houses">
+        <BhavasPage profileId={ctx.profileId} />
+      </CardTone>
     </>
   ),
-  divisional: (ctx) => <DivisionalPage profileId={ctx.profileId} />,
+  divisional: (ctx) => (
+    <CardTone tone="charts">
+      <DivisionalPage profileId={ctx.profileId} />
+    </CardTone>
+  ),
   planets: (ctx) => (
     <>
       {sections('planets')(ctx)}
@@ -77,8 +89,16 @@ export const KUNDALI_VIEW_CONTENT: Partial<Record<KundaliViewId, (ctx: KundaliVi
   ashtakavarga: sections('ashtakavarga'),
   dashas,
   transits: sections('transits', 'varshaphal'),
-  kp: (ctx) => <KpPage key={`kp-${ctx.profileId}`} profileId={ctx.profileId} />,
-  jaimini: (ctx) => <JaiminiPage key={`jaimini-${ctx.profileId}`} profileId={ctx.profileId} />,
+  kp: (ctx) => (
+    <CardTone key={`kp-${ctx.profileId}`} tone="kp">
+      <KpPage profileId={ctx.profileId} />
+    </CardTone>
+  ),
+  jaimini: (ctx) => (
+    <CardTone key={`jaimini-${ctx.profileId}`} tone="jaimini">
+      <JaiminiPage profileId={ctx.profileId} />
+    </CardTone>
+  ),
   yogas: sections('yogas', 'remedies'),
   readings,
   reports,

@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { Icon } from '../../../shared/components/Icon';
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import type { KundaliViewId } from '../navigation/kundaliViews';
+import { ViewIcon } from '../tone/CardTone';
 import styles from './KundaliMobile.module.css';
 import { moreViews } from './mobileTabs';
 import { useViewHref } from './useViewHref';
@@ -19,6 +20,7 @@ export function MoreList({ available }: { available: readonly KundaliViewId[] })
           .map((view) => (
             <li key={view}>
               <Link to={hrefFor(view)} replace className={styles.moreLink} data-view={view}>
+                <ViewIcon view={view} />
                 <span>{t(`kundali.nav.view.${view}`)}</span>
                 <Icon name="chevronRight" size={18} />
               </Link>

@@ -54,7 +54,7 @@ describe('mobile navigation — Kundali is reachable through More (ui#164)', () 
     await user.click(kundaliLink);
 
     // The assertion that matters: the Kundali page itself renders, and the router moved.
-    expect(await screen.findByRole('heading', { level: 1, name: 'Kundali' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /^Kundali/ })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/kundali');
   });
 });

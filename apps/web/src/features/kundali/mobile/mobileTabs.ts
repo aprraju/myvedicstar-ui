@@ -6,7 +6,7 @@ import { DEFAULT_VIEW, type KundaliViewId } from '../navigation/kundaliViews';
  * first page, and More opens a list of the rest (`view=more`, a phone-only page: elsewhere it resolves to the overview
  * like any unknown view).
  */
-export const mobileTabIds = ['chart', 'planets', 'dasha', 'strength', 'more'] as const;
+export const mobileTabIds = ['chart', 'basic', 'dasha', 'divisional', 'more'] as const;
 export type MobileTabId = (typeof mobileTabIds)[number];
 
 /** The phone-only page listing the pages under More. */
@@ -16,12 +16,12 @@ export type MobileViewId = KundaliViewId | typeof MORE_VIEW;
 const TAB_OF_VIEW: Record<KundaliViewId, MobileTabId> = {
   overview: 'chart',
   charts: 'chart',
-  planets: 'planets',
+  basic: 'basic',
   dashas: 'dasha',
-  strength: 'strength',
-  ashtakavarga: 'strength',
-  basic: 'more',
-  divisional: 'more',
+  divisional: 'divisional',
+  planets: 'more',
+  strength: 'more',
+  ashtakavarga: 'more',
   kp: 'more',
   jaimini: 'more',
   yogas: 'more',
@@ -36,20 +36,21 @@ export const tabOfView = (view: MobileViewId): MobileTabId =>
 /** The page a tab opens. */
 export const VIEW_OF_TAB: Record<MobileTabId, MobileViewId> = {
   chart: DEFAULT_VIEW,
-  planets: 'planets',
+  basic: 'basic',
   dasha: 'dashas',
-  strength: 'strength',
+  divisional: 'divisional',
   more: MORE_VIEW,
 };
 
 /** The pages listed under More, in menu order. */
 export const moreViews: readonly KundaliViewId[] = [
-  'basic',
-  'divisional',
+  'planets',
+  'strength',
+  'ashtakavarga',
+  'transits',
   'kp',
   'jaimini',
   'yogas',
-  'transits',
   'readings',
   'reports',
 ];

@@ -1,0 +1,124 @@
+/*
+ * Kundali card colours (cardTones.ts), the Panchang page's approach: each kind of card on its own light tint of an
+ * accent, with the accent on the card's border and heading marker. The accents are the Panchang page's (its card tints
+ * and the icon chips of its Panchang rows, dashboard .rowIcon); purple, pink and gold are not theme tokens there either,
+ * so they carry their own dark-theme values here. Tables and form controls inside a tinted card stay on the plain card
+ * surface so they read as before.
+ */
+
+[data-accent='saffron'] {
+  --card-accent: var(--color-primary);
+}
+
+[data-accent='teal'] {
+  --card-accent: var(--color-secondary);
+}
+
+[data-accent='blue'] {
+  --card-accent: var(--color-info);
+}
+
+[data-accent='green'] {
+  --card-accent: var(--color-favorable);
+}
+
+[data-accent='orange'] {
+  --card-accent: var(--color-warning);
+}
+
+[data-accent='red'] {
+  --card-accent: var(--color-caution);
+}
+
+[data-accent='gold'] {
+  --card-accent: #8a6a00;
+}
+
+[data-accent='purple'] {
+  --card-accent: #5a4bc4;
+}
+
+[data-accent='pink'] {
+  --card-accent: #c42a59;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) [data-accent='gold'] {
+    --card-accent: #e2c15a;
+  }
+
+  :global(:root:not([data-theme='light'])) [data-accent='purple'] {
+    --card-accent: #aca2f2;
+  }
+
+  :global(:root:not([data-theme='light'])) [data-accent='pink'] {
+    --card-accent: #f29ab6;
+  }
+}
+
+:global(:root[data-theme='dark']) [data-accent='gold'] {
+  --card-accent: #e2c15a;
+}
+
+:global(:root[data-theme='dark']) [data-accent='purple'] {
+  --card-accent: #aca2f2;
+}
+
+:global(:root[data-theme='dark']) [data-accent='pink'] {
+  --card-accent: #f29ab6;
+}
+
+/* No box of its own: the cards inside keep their layout and pick up the tint from the surface tokens they already use. */
+.tone,
+.mark {
+  display: contents;
+}
+
+.tone {
+  --card-tint-amount: 7%;
+  --color-surface: color-mix(
+    in srgb,
+    var(--card-accent) var(--card-tint-amount),
+    var(--kundali-plain-surface)
+  );
+  --color-surface-elevated: var(--color-surface);
+  --color-border: color-mix(in srgb, var(--card-accent) 24%, var(--kundali-plain-border));
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) .tone {
+    --card-tint-amount: 12%;
+  }
+}
+
+:global(:root[data-theme='dark']) .tone {
+  --card-tint-amount: 12%;
+}
+
+/* Tables and controls stay on the plain surface with plain hairlines, so long tables read as on the plain card. */
+.tone :is(table, select, input, textarea) {
+  --color-surface: var(--kundali-plain-surface);
+  --color-surface-elevated: var(--kundali-plain-surface);
+  --color-border: var(--kundali-plain-border);
+
+  background-color: var(--kundali-plain-surface);
+}
+
+/* The card's heading marker: a bar in the accent before the card's title (a sub-section's, for markOnly). */
+.tone h2,
+.mark h3 {
+  padding-inline-start: var(--space-sm);
+  border-inline-start: 4px solid var(--card-accent);
+}
+
+/* A menu icon in its page's card accent: the icon on a light disc of the same tint. */
+.icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--card-accent) 14%, var(--color-surface));
+  color: var(--card-accent);
+}

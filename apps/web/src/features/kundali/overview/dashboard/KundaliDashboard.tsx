@@ -4,6 +4,7 @@ import { useTranslation } from '../../../../shared/i18n/I18nProvider';
 import { AssessmentHost } from '../../assessment/AssessmentHost';
 import { useDashas } from '../../dashas/useDashas';
 import { usePlanets } from '../../planets/usePlanets';
+import { CardTone } from '../../tone/CardTone';
 import styles from './Dashboard.module.css';
 import { GlanceCard } from './GlanceCard';
 import { OverviewCharts } from './OverviewCharts';
@@ -23,37 +24,45 @@ export function KundaliDashboard({ profileId }: { profileId: string }) {
   return (
     <div className={styles.dashboard}>
       <div className={styles.topRow}>
+        <CardTone tone="keyFacts">
+          <AssessmentHost
+            title={t('kundali.dashboard.glance.title')}
+            status={planets.status}
+            data={planets.section}
+            errorKind={planets.errorKind}
+            reload={planets.reload}
+          >
+            {(data: KundaliPlanets) => <GlanceCard planets={data} dashas={dashas.timeline} />}
+          </AssessmentHost>
+        </CardTone>
+        <CardTone tone="dasha">
+          <AssessmentHost
+            title={t('kundali.dashboard.vimshottari.title')}
+            status={dashas.status}
+            data={dashas.timeline}
+            errorKind={dashas.errorKind}
+            reload={dashas.reload}
+          >
+            {(data: KundaliDashaTimeline) => <VimshottariCard timeline={data} profileId={profileId} />}
+          </AssessmentHost>
+        </CardTone>
+      </div>
+
+      <CardTone tone="charts">
+        <OverviewCharts profileId={profileId} planets={planets.section} />
+      </CardTone>
+
+      <CardTone tone="planets">
         <AssessmentHost
-          title={t('kundali.dashboard.glance.title')}
+          title={t('kundali.dashboard.table.title')}
           status={planets.status}
           data={planets.section}
           errorKind={planets.errorKind}
           reload={planets.reload}
         >
-          {(data: KundaliPlanets) => <GlanceCard planets={data} dashas={dashas.timeline} />}
+          {(data: KundaliPlanets) => <PlanetTable planets={data} />}
         </AssessmentHost>
-        <AssessmentHost
-          title={t('kundali.dashboard.vimshottari.title')}
-          status={dashas.status}
-          data={dashas.timeline}
-          errorKind={dashas.errorKind}
-          reload={dashas.reload}
-        >
-          {(data: KundaliDashaTimeline) => <VimshottariCard timeline={data} profileId={profileId} />}
-        </AssessmentHost>
-      </div>
-
-      <OverviewCharts profileId={profileId} planets={planets.section} />
-
-      <AssessmentHost
-        title={t('kundali.dashboard.table.title')}
-        status={planets.status}
-        data={planets.section}
-        errorKind={planets.errorKind}
-        reload={planets.reload}
-      >
-        {(data: KundaliPlanets) => <PlanetTable planets={data} />}
-      </AssessmentHost>
+      </CardTone>
     </div>
   );
 }

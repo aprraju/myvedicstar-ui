@@ -73,11 +73,28 @@
 
 .phoneAdd {
   grid-column: 2;
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--touch-target-minimum);
+  display: inline-grid;
+  place-items: center;
+  /* An icon button beside the select: a 44px square tap target, named by its aria-label. */
+  inline-size: var(--touch-target-minimum);
+  block-size: var(--touch-target-minimum);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   color: var(--color-primary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  white-space: nowrap;
+}
+
+.phoneAdd:hover {
+  background: var(--color-auspicious-surface);
+}
+
+.phoneAdd:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Add Astro Profile beside the header chooser: the phone chooser's 44px icon button. */
+.add {
+  composes: phoneAdd;
+  grid-column: auto;
 }

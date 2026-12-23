@@ -155,9 +155,22 @@ describe('Kundali tab mapping', () => {
   it('puts every page under exactly one tab, and each tab opens a page under it', () => {
     expect(tabOfView('overview')).toBe('chart');
     expect(tabOfView('charts')).toBe('chart');
-    expect(tabOfView('planets')).toBe('planets');
+    expect(tabOfView('basic')).toBe('basic');
     expect(tabOfView('dashas')).toBe('dasha');
-    expect(tabOfView('ashtakavarga')).toBe('strength');
+    expect(tabOfView('divisional')).toBe('divisional');
+    // Planets, Strength and Ashtakavarga moved under More; their links still open them.
+    for (const view of ['planets', 'strength', 'ashtakavarga'] as const) expect(tabOfView(view)).toBe('more');
+    expect(moreViews).toEqual([
+      'planets',
+      'strength',
+      'ashtakavarga',
+      'transits',
+      'kp',
+      'jaimini',
+      'yogas',
+      'readings',
+      'reports',
+    ]);
     for (const view of moreViews) expect(tabOfView(view)).toBe('more');
     for (const [tab, view] of Object.entries(VIEW_OF_TAB)) expect(tabOfView(view)).toBe(tab);
   });
@@ -176,14 +189,18 @@ describe('Kundali on a phone', () => {
       within(tabs)
         .getAllByRole('tab')
         .map((tab) => tab.textContent),
-    ).toEqual(['Chart', 'Planets', 'Dasha', 'Strength', 'More']);
+    ).toEqual(['Chart', 'Basic details', 'Dasha', 'Divisional', 'More']);
     expect(within(tabs).getByRole('tab', { name: 'Chart' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'kundali-tab-chart');
 
     // A labelled profile chooser in place of the title, subtitle and "Kundali for …"; the desktop menu is gone.
     const chooser = await screen.findByRole('combobox', { name: 'Astro Profile' });
     expect(chooser).toHaveValue(PROFILE_ID);
-    expect(screen.queryByRole('link', { name: 'Add Astro Profile' })).not.toBeInTheDocument();
+    // Adding a profile is an icon link beside the chooser, named for screen readers and with a tooltip.
+    const add = screen.getByRole('link', { name: 'Add Astro Profile' });
+    expect(add).toHaveAttribute('href', '/astro-profiles');
+    expect(add).toHaveAttribute('title', 'Add Astro Profile');
+    expect(add).toHaveTextContent('');
     expect(screen.queryByRole('heading', { name: 'Kundali for Asha' })).not.toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Kundali pages' })).not.toBeInTheDocument();
 
@@ -227,15 +244,40 @@ describe('Kundali on a phone', () => {
     const user = userEvent.setup();
     const { router } = renderKundali('&view=ashtakavarga');
 
-    expect(await screen.findByRole('tab', { name: 'Strength' })).toHaveAttribute('aria-selected', 'true');
+    // A deep link to a page under More selects More and offers the way back to the list.
+    expect(await screen.findByRole('tab', { name: 'More' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('link', { name: /More/ })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('tab', { name: 'Planets' }));
-    await waitFor(() => expect(router.state.location.search).toContain('view=planets'));
-    expect(screen.getByRole('tab', { name: 'Planets' })).toHaveAttribute('aria-selected', 'true');
+    await user.click(screen.getByRole('tab', { name: 'Basic details' }));
+    await waitFor(() => expect(router.state.location.search).toContain('view=basic'));
+    expect(screen.getByRole('tab', { name: 'Basic details' })).toHaveAttribute('aria-selected', 'true');
+    // Basic details has a tab of its own: no back link to More.
+    expect(screen.queryByRole('link', { name: 'More' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Divisional' }));
+    await waitFor(() => expect(router.state.location.search).toContain('view=divisional'));
+    expect(screen.getByRole('tab', { name: 'Divisional' })).toHaveAttribute('aria-selected', 'true');
 
     await user.click(screen.getByRole('tab', { name: 'More' }));
     const more = await screen.findByRole('navigation', { name: 'More Kundali pages' });
-    expect(within(more).getAllByRole('link')).toHaveLength(moreViews.length);
+    expect(
+      within(more)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual([
+      'Planets & tables',
+      'Strength',
+      'Ashtakavarga',
+      'Transits & annual chart',
+      'KP',
+      'Jaimini & special points',
+      'Yogas, doshas & remedies',
+      'Readings',
+      'Reports',
+    ]);
+    // Each item has a decorative coloured icon; the text names the page.
+    for (const icon of more.querySelectorAll('[data-accent]'))
+      expect(icon).toHaveAttribute('aria-hidden', 'true');
     await user.click(within(more).getByRole('link', { name: 'KP' }));
     await waitFor(() => expect(router.state.location.search).toContain('view=kp'));
     expect(screen.getByRole('tab', { name: 'More' })).toHaveAttribute('aria-selected', 'true');
@@ -247,11 +289,11 @@ describe('Kundali on a phone', () => {
     renderKundali();
     const chart = await screen.findByRole('tab', { name: 'Chart' });
     expect(chart).toHaveAttribute('tabindex', '0');
-    expect(screen.getByRole('tab', { name: 'Planets' })).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByRole('tab', { name: 'Basic details' })).toHaveAttribute('tabindex', '-1');
     chart.focus();
     fireEvent.keyDown(chart, { key: 'ArrowRight' });
-    expect(screen.getByRole('tab', { name: 'Planets' })).toHaveFocus();
-    fireEvent.keyDown(screen.getByRole('tab', { name: 'Planets' }), { key: 'End' });
+    expect(screen.getByRole('tab', { name: 'Basic details' })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Basic details' }), { key: 'End' });
     expect(screen.getByRole('tab', { name: 'More' })).toHaveFocus();
   });
 
@@ -320,8 +362,9 @@ describe('Kundali on a wide screen', () => {
     backend();
     renderKundali();
     expect(await screen.findByRole('navigation', { name: 'Kundali pages' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: 'Kundali' })).toBeVisible();
-    expect(screen.getByRole('heading', { name: 'Kundali for Asha' })).toBeInTheDocument();
+    // The page title names the profile; the menu has no second "Kundali for …".
+    expect(screen.getByRole('heading', { level: 1, name: 'Kundali for Asha' })).toBeVisible();
+    expect(screen.getAllByRole('heading', { name: /^Kundali for/ })).toHaveLength(1);
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
     expect(screen.queryByTestId('kundali-key-facts')).not.toBeInTheDocument();
   });

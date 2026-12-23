@@ -72,7 +72,10 @@ describe('KundaliPage — shell', () => {
     server.use(http.get(api('/vedic-profiles'), () => HttpResponse.json([summary()])));
     renderKundali();
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Kundali' })).toBeInTheDocument();
+    // Plain "Kundali" while the list loads, then "Kundali for <name>" once a profile is chosen.
+    expect(await screen.findByRole('heading', { level: 1, name: 'Kundali for Asha' })).toBeInTheDocument();
+    // One title: the menu no longer repeats "Kundali for <name>".
+    expect(screen.getAllByRole('heading', { name: /^Kundali for/ })).toHaveLength(1);
   });
 
   it('shows a loading status while the list request is in flight', async () => {

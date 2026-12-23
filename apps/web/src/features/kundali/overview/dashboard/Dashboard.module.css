@@ -33,38 +33,32 @@
   color: var(--color-text-secondary);
 }
 
-/* At a glance */
+/* At a glance: the Find a Good Time search card's list (activity, birth star, date range), an icon beside each label
+   and value; the lord under the value in the small secondary text Good Time uses under its date range. */
 .facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: var(--space-sm) var(--space-md);
-  margin: 0;
+  composes: summaryList from '../../../good-time/MobileGoodTime.module.css';
+  row-gap: var(--space-md);
 }
 
 .fact {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xxs);
+  align-content: start;
+  align-items: start;
+}
+
+.fact svg {
+  align-self: start;
 }
 
 .factTerm {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  line-height: var(--line-height-tight);
 }
 
 .factValue {
-  margin: 0;
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
 }
 
 .factDetail {
-  display: block;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-regular);
-  color: var(--color-text-secondary);
+  composes: rangeDays from '../../../good-time/MobileGoodTime.module.css';
 }
 
 /* Charts */

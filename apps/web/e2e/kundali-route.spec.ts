@@ -63,12 +63,18 @@ test('desktop: the header link opens Kundali and the page renders with a selecte
   await page.getByRole('link', { name: 'Kundali' }).first().click();
   await expect(page).toHaveURL(/\/kundali/);
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Kundali' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: `Kundali for ${PROFILE.name}` })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Kundali for/ })).toHaveCount(1);
   // No profile in the link: the page opens on the primary (Self) profile, chosen in the header in place of the location.
   await expect(page).toHaveURL(new RegExp('profile=' + PROFILE.id));
   await expect(page.getByRole('banner').getByRole('combobox', { name: 'Astro Profile' })).toHaveValue(
     PROFILE.id,
   );
+  // Add Astro Profile: an icon button beside the header chooser (tablet and desktop), as on phones.
+  const add = page.getByRole('banner').getByRole('link', { name: 'Add Astro Profile' });
+  await expect(add).toBeVisible();
+  await expect(add).toHaveAttribute('href', '/astro-profiles');
+  await expect(add).toHaveAttribute('title', 'Add Astro Profile');
   // The route is not a shell: the page offers the user's profiles and, once one is chosen, renders its sections.
   await page
     .getByRole('combobox', { name: 'Astro Profile', exact: true })
@@ -88,7 +94,7 @@ test('desktop: a direct visit to /kundali deep-links straight to a chosen profil
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/kundali?profile=' + PROFILE.id + '&view=transits');
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Kundali' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: `Kundali for ${PROFILE.name}` })).toBeVisible();
   // Selection is carried in the URL, so a shared link reopens the same chart rather than an empty picker.
   await expect(page.getByRole('combobox', { name: 'Astro Profile', exact: true })).toHaveValue(PROFILE.id);
   await expect(page.getByRole('region', { name: 'Transits, Sade Sati and alerts' })).toBeVisible();

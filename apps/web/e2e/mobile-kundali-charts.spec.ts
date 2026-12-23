@@ -413,7 +413,12 @@ test.describe('phone menus', () => {
     await page.goto(`/kundali?profile=${PROFILE.id}`);
     const chooser = page.getByRole('combobox', { name: 'Astro Profile' });
     await expect(chooser).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Add Astro Profile' })).toHaveCount(0);
+    // The add-profile icon link stays beside the chooser with two profiles too, a 44px square tap target.
+    const add = page.getByRole('link', { name: 'Add Astro Profile' });
+    await expect(add).toBeVisible();
+    const addBox = await add.boundingBox();
+    expect(addBox?.width ?? 0).toBeGreaterThanOrEqual(44);
+    expect(addBox?.height ?? 0).toBeGreaterThanOrEqual(44);
     const box = await chooser.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
     await chooser.selectOption({ label: 'Ravi Test' });
