@@ -3,7 +3,6 @@ import { useMemo } from 'react';
 
 import { useTranslation } from '../../../../shared/i18n/I18nProvider';
 import { AssessmentHost } from '../../assessment/AssessmentHost';
-import { ChartStyleSwitch } from '../../charts/ChartStyleSwitch';
 import { type ChartMarkers, ChartView } from '../../charts/ChartView';
 import { useChart } from '../../charts/useChart';
 import { useChartStyle } from '../../charts/useChartStyle';
@@ -22,7 +21,7 @@ export function OverviewCharts({
   planets: KundaliPlanets | null;
 }) {
   const { t } = useTranslation();
-  const [style, setStyle] = useChartStyle();
+  const [style] = useChartStyle();
   const rashi = useChart(profileId, 1);
   const navamsa = useChart(profileId, 9);
 
@@ -45,7 +44,6 @@ export function OverviewCharts({
         <h2 className={styles.cardTitle} id="kundali-overview-charts-heading">
           {t('kundali.dashboard.charts.title')}
         </h2>
-        <ChartStyleSwitch style={style} onChange={setStyle} />
       </div>
       <div className={styles.chartPair}>
         <AssessmentHost

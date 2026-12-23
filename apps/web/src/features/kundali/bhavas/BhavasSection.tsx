@@ -1,10 +1,10 @@
-import type { ChartStyle, KundaliBhavas } from '@myvedicstar/contracts';
-import { useId, useState } from 'react';
+import type { KundaliBhavas } from '@myvedicstar/contracts';
+import { useId } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { AssessmentSection, type SectionState } from '../assessment/AssessmentSection';
-import { ChartStyleSwitch } from '../charts/ChartStyleSwitch';
 import { ChartView } from '../charts/ChartView';
+import { useChartStyle } from '../charts/useChartStyle';
 import styles from '../vargas/Vargas.module.css';
 import { chalitChart } from './chalitChart';
 
@@ -36,7 +36,7 @@ function Longitude({ value, sign }: { value: number; sign: string }) {
 export function BhavasSection({ section }: { section: KundaliBhavas }) {
   const { t } = useTranslation();
   const titleId = useId();
-  const [style, setStyle] = useState<ChartStyle>('north-indian');
+  const [style] = useChartStyle();
 
   return (
     <AssessmentSection
@@ -92,7 +92,6 @@ export function BhavasSection({ section }: { section: KundaliBhavas }) {
 
             {chart && (
               <>
-                <ChartStyleSwitch style={style} onChange={setStyle} name="chalit-chart-style" />
                 <ChartView
                   response={chart}
                   style={style}

@@ -474,8 +474,6 @@ export const en = {
       },
       retrogradeMark: 'R',
       combustMark: 'C',
-      legend: 'Small numbers are degrees within the sign. R: retrograde. C: combust.',
-      legendMarkers: 'R: retrograde. C: combust.',
       tableToggle: 'Placements in {chart} as a table',
       pickerLegend: 'Divisional charts',
       pickerSummary: '{supported} supported, {provisional} provisional',
@@ -485,7 +483,6 @@ export const en = {
         absent: 'Not calculated',
       },
       noDivisions: 'No divisional charts are available from this calculation.',
-      styleLegend: 'Chart style',
       style: {
         'north-indian': 'North Indian',
         'south-indian': 'South Indian',
@@ -1306,8 +1303,7 @@ export const en = {
       },
       basic: {
         title: 'Basic details',
-        intro:
-          'The birth moment as recorded, the Panchang in force at it, and the astronomical values the chart is cast with.',
+        intro: 'Birth moment, Panchang at birth and astronomical values.',
         birthTitle: 'Birth data',
         panchangTitle: 'Birth Panchang',
         astronomyTitle: 'Astronomical data',
