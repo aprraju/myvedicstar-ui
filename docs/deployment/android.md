@@ -42,7 +42,7 @@ Profiles are in `apps/mobile/eas.json`; see [environments.md](environments.md) f
 | `preview-device` | APK                  | QA by direct install, without a Play account |
 | `production`     | AAB, signed for Play | Tester tracks and production                 |
 
-Normally built by the pipeline below. From a terminal, set `EAS_PROJECT_ID` (and `EXPO_OWNER`) first, then for example
+Normally built by the pipeline below. From a terminal, for example
 `npx eas-cli build --platform android --profile preview-device`. A manual `eas submit` always targets internal testing.
 
 Signing: EAS keeps the upload keystore; Play App Signing holds the app signing key. **Never commit keystores**
@@ -73,7 +73,7 @@ Actions → **Mobile Android** → Run workflow. It runs separately from iOS and
 | `submit`  | `none` (default), `internal`, `closed`, `open`, `production`       |
 | `rollout` | Percentage of users, production track only (default 10)            |
 
-1. **check** validates the request before any EAS quota is used: allowed profile and track, configured project, and that
+1. **check** validates the request before any EAS quota is used: allowed profile and track, and that
    the production approval gate really exists.
 2. **verify** is the same as pull request CI: lint, types, tests, dependency and secret gates, Metro bundles.
 3. **build** runs on EAS and publishes `mobile-android-<profile>-<version>-<versionCode>` on the run (30 days; 90 for

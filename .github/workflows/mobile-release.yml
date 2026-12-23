@@ -25,8 +25,6 @@ env:
   RELEASE_SUBMIT: ${{ inputs.submit }}
   RELEASE_ROLLOUT: ${{ inputs.rollout }}
   RELEASE_NOTES: ${{ inputs.release-notes }}
-  EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
-  EXPO_OWNER: ${{ vars.EXPO_OWNER }}
   MOBILE_PREVIEW_API_BASE_URL: ${{ vars.MOBILE_PREVIEW_API_BASE_URL }}
   MOBILE_AUTH_CONFIG: ${{ vars.MOBILE_AUTH_CONFIG }}
   # Preview builds have their own bundle ID, hence their own App Store Connect app.

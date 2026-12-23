@@ -5,7 +5,7 @@
  * EAS CLI takes the Play track, rollout and store credentials from the submit profile in eas.json, not from flags, and
  * forwards the build profile's `env` to its build workers. See https://docs.expo.dev/eas/json/.
  *
- * Input: RELEASE_* and MOBILE_* / EAS_* environment variables (see `readRequest`). Output: eas.json, and `version` in
+ * Input: RELEASE_* and MOBILE_* environment variables (see `readRequest`). Output: eas.json, and `version` in
  * $GITHUB_OUTPUT. Pass --check to validate without writing eas.json.
  */
 import { execFileSync } from 'node:child_process';
@@ -33,8 +33,6 @@ export function readRequest(env) {
     submit: env.RELEASE_SUBMIT || 'none',
     rollout: env.RELEASE_ROLLOUT || '100',
     ref: env.GITHUB_REF ?? '',
-    projectId: env.EAS_PROJECT_ID ?? '',
-    owner: env.EXPO_OWNER ?? '',
     previewApiBaseUrl: env.MOBILE_PREVIEW_API_BASE_URL ?? '',
     authConfig: env.MOBILE_AUTH_CONFIG ?? '',
     serviceAccountKeyPath: env.GOOGLE_SERVICE_ACCOUNT_KEY_PATH ?? '',
@@ -47,7 +45,7 @@ export function readRequest(env) {
 
 /** Problems with the request; empty when it may run. */
 export function validateRequest(request) {
-  const { platform, profile, submit, rollout, ref, projectId, authConfig } = request;
+  const { platform, profile, submit, rollout, ref, authConfig } = request;
   if (!Object.hasOwn(DESTINATIONS, platform)) return [`Unknown platform "${platform}".`];
   if (!PROFILES.includes(profile)) return [`Unknown build profile "${profile}".`];
   if (!DESTINATIONS[platform].includes(submit)) return [`"${submit}" is not a destination for ${platform}.`];
@@ -66,11 +64,6 @@ export function validateRequest(request) {
   }
   if (!/^\d{1,3}$/.test(rollout) || Number(rollout) < 1 || Number(rollout) > 100) {
     problems.push(`rollout must be a whole percentage from 1 to 100, not "${rollout}".`);
-  }
-  if (!projectId) {
-    problems.push(
-      'Repository variable EAS_PROJECT_ID is not set. Run `eas init` once and copy the project ID.',
-    );
   }
   if (authConfig) {
     try {
@@ -103,8 +96,6 @@ export function applyRequest(easJson, request, version) {
   build.env = {
     ...build.env,
     MOBILE_APP_VERSION: version,
-    EAS_PROJECT_ID: request.projectId,
-    ...(request.owner ? { EXPO_OWNER: request.owner } : {}),
     ...(request.authConfig && request.profile !== 'development'
       ? { EXPO_PUBLIC_AUTH: request.authConfig }
       : {}),
