@@ -12,10 +12,23 @@ function columnLabels(table: HTMLTableElement): string[] {
 }
 
 /**
- * Gives every body cell its column's name (`data-label`), so the stylesheet can show each row as label/value lines,
- * and restates the table roles: a table drawn with `display: block` loses them in some browsers.
+ * How a table reads on a phone. A grid (three or more named columns: planets by varga, KP lords, cusps…) keeps its
+ * columns and scrolls sideways with its first column pinned: stacked, it turns into one long label/value list per row
+ * that is hard to compare. Everything else (label/value tables, two columns) stacks.
+ */
+function phoneTableKind(table: HTMLTableElement): 'grid' | 'stack' {
+  return columnLabels(table).length >= 3 ? 'grid' : 'stack';
+}
+
+/**
+ * Marks the table as a grid or a stack (`data-phone-table`). A stacked table's body cells get their column's name
+ * (`data-label`), so the stylesheet can show each row as label/value lines, and the table roles are restated: a
+ * table drawn with `display: block` loses them in some browsers.
  */
 function labelTable(table: HTMLTableElement) {
+  const kind = phoneTableKind(table);
+  if (table.dataset.phoneTable !== kind) table.dataset.phoneTable = kind;
+  if (kind === 'grid') return;
   const labels = columnLabels(table);
   table.setAttribute('role', 'table');
   for (const group of [table.tHead, ...Array.from(table.tBodies)]) group?.setAttribute('role', 'rowgroup');
@@ -34,9 +47,9 @@ function labelTable(table: HTMLTableElement) {
 }
 
 /**
- * Phones: the long tables below (basic details, Avakhada, KP, Jaimini, friendship…) read as stacked label/value rows
- * instead of a grid that scrolls sideways. The tables themselves are unchanged; tables added later (a section that
- * loads or opens) are labelled as they appear.
+ * Phones: label/value tables below (basic details, Avakhada…) read as stacked label/value rows, and wide grids (planets
+ * by varga, KP planets and cusps, Jaimini…) as compact tables that scroll sideways with the first column pinned. The
+ * tables themselves are unchanged; tables added later (a section that loads or opens) are marked as they appear.
  */
 export function StackedTables({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);

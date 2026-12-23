@@ -4,6 +4,8 @@ import { useId } from 'react';
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { AssessmentSection, type SectionState } from '../assessment/AssessmentSection';
 import { layoutFor } from '../charts/chartLayout';
+import { usePhoneLayout } from '../mobile/usePhoneLayout';
+import { signKey } from '../vargas/signs';
 import { dms, inSign } from './format';
 import styles from './Kp.module.css';
 
@@ -92,11 +94,23 @@ function KpCuspChart({ cusps, planets }: { cusps: readonly KpPoint[]; planets: r
   );
 }
 
+/**
+ * Planets or cusps with their four lords. On a phone the table scrolls sideways, so it is kept narrow: short lord
+ * headers, abbreviated signs, and a retrograde planet carries a small R beside its name instead of a column that is
+ * empty for every direct planet.
+ */
 function PointsTable({ kind, points }: { kind: 'planets' | 'cusps'; points: readonly KpPoint[] }) {
   const { t } = useTranslation();
   const lord = useLord();
   const titleId = useId();
+  const phone = usePhoneLayout();
   const isPlanets = kind === 'planets';
+  const retroColumn = isPlanets && !phone;
+  const signName = (sign: string) => {
+    const key = phone ? signKey(sign) : null;
+    return key ? t(`kundali.ashtakavarga.signAbbr.${key}`) : sign;
+  };
+  const retroLabel = t('kundali.kp.retrogradeLabel');
 
   return (
     <div className={styles.block}>
@@ -109,24 +123,31 @@ function PointsTable({ kind, points }: { kind: 'planets' | 'cusps'; points: read
             <tr>
               <th scope="col">{isPlanets ? t('kundali.kp.planet') : t('kundali.kp.cusp')}</th>
               <th scope="col">{t('kundali.kp.longitude')}</th>
-              {isPlanets && (
+              {retroColumn && (
                 <th scope="col">
-                  <abbr title={t('kundali.kp.retrogradeLabel')}>{t('kundali.kp.retrograde')}</abbr>
+                  <abbr title={retroLabel}>{t('kundali.kp.retrograde')}</abbr>
                 </th>
               )}
               {isPlanets && <th scope="col">{t('kundali.kp.house')}</th>}
-              <th scope="col">{t('kundali.kp.signLord')}</th>
-              <th scope="col">{t('kundali.kp.starLord')}</th>
-              <th scope="col">{t('kundali.kp.subLord')}</th>
-              <th scope="col">{t('kundali.kp.subSubLord')}</th>
+              <LordHeader full="kundali.kp.signLord" short="kundali.kp.signLordShort" phone={phone} />
+              <LordHeader full="kundali.kp.starLord" short="kundali.kp.starLordShort" phone={phone} />
+              <LordHeader full="kundali.kp.subLord" short="kundali.kp.subLordShort" phone={phone} />
+              <LordHeader full="kundali.kp.subSubLord" short="kundali.kp.subSubLordShort" phone={phone} />
             </tr>
           </thead>
           <tbody>
             {points.map((point) => (
               <tr key={point.planet ?? point.house}>
-                <th scope="row">{point.planet ? lord.name(point.planet) : point.house}</th>
-                <td className={styles.numeric}>{`${point.sign} ${dms(point.longitude % 30)}`}</td>
-                {isPlanets && <td>{point.retrograde ? t('kundali.kp.retrograde') : ''}</td>}
+                <th scope="row">
+                  {point.planet ? lord.name(point.planet) : point.house}
+                  {!retroColumn && point.retrograde && (
+                    <abbr className={styles.retro} title={retroLabel} data-testid="kp-retrograde">
+                      {t('kundali.kp.retrograde')}
+                    </abbr>
+                  )}
+                </th>
+                <td className={styles.numeric}>{`${signName(point.sign)} ${dms(point.longitude % 30)}`}</td>
+                {retroColumn && <td>{point.retrograde ? t('kundali.kp.retrograde') : ''}</td>}
                 {isPlanets && <td className={styles.numeric}>{point.house}</td>}
                 <td>{lord.name(point.signLord)}</td>
                 <td>{lord.name(point.starLord)}</td>
@@ -139,6 +160,24 @@ function PointsTable({ kind, points }: { kind: 'planets' | 'cusps'; points: read
       </div>
     </div>
   );
+}
+
+/** A lord column header: the full name on wider screens, one short word on a phone (the full name as its title). */
+function LordHeader({
+  full,
+  short,
+  phone,
+}: {
+  full: 'kundali.kp.signLord' | 'kundali.kp.starLord' | 'kundali.kp.subLord' | 'kundali.kp.subSubLord';
+  short:
+    | 'kundali.kp.signLordShort'
+    | 'kundali.kp.starLordShort'
+    | 'kundali.kp.subLordShort'
+    | 'kundali.kp.subSubLordShort';
+  phone: boolean;
+}) {
+  const { t } = useTranslation();
+  return <th scope="col">{phone ? <abbr title={t(full)}>{t(short)}</abbr> : t(full)}</th>;
 }
 
 function LevelHeaders() {

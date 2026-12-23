@@ -94,6 +94,18 @@
   font-weight: 600;
 }
 
+/* A retrograde planet's R beside its name (phones, where the table has no R column). */
+.retro {
+  margin-inline-start: var(--space-xxs);
+  padding: 0 var(--space-xxs);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
 .numeric {
   font-variant-numeric: tabular-nums;
 }

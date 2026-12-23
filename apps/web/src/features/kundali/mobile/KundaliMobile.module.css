@@ -453,14 +453,14 @@
   min-inline-size: 0;
 }
 
-.stacked table {
+.stacked table[data-phone-table='stack'] {
   display: block;
   inline-size: 100%;
   min-inline-size: 0;
   border-collapse: collapse;
 }
 
-.stacked thead {
+.stacked [data-phone-table='stack'] thead {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -469,22 +469,22 @@
   white-space: nowrap;
 }
 
-.stacked tbody,
-.stacked tr {
+.stacked [data-phone-table='stack'] tbody,
+.stacked [data-phone-table='stack'] tr {
   display: block;
 }
 
-.stacked tr {
+.stacked [data-phone-table='stack'] tr {
   padding-block: var(--space-xs);
   border-block-end: 1px solid var(--color-border);
 }
 
-.stacked tbody tr:last-child {
+.stacked [data-phone-table='stack'] tbody tr:last-child {
   border-block-end: 0;
 }
 
-.stacked th,
-.stacked td {
+.stacked [data-phone-table='stack'] th,
+.stacked [data-phone-table='stack'] td {
   display: block;
   padding: 2px 0;
   border: 0;
@@ -492,14 +492,14 @@
   white-space: normal;
 }
 
-.stacked td[data-label] {
+.stacked [data-phone-table='stack'] td[data-label] {
   display: grid;
   grid-template-columns: minmax(6.5rem, 42%) minmax(0, 1fr);
   gap: var(--space-sm);
   overflow-wrap: anywhere;
 }
 
-.stacked td[data-label]::before {
+.stacked [data-phone-table='stack'] td[data-label]::before {
   content: attr(data-label);
   content: attr(data-label) / '';
   color: var(--color-text-secondary);
@@ -507,25 +507,107 @@
 }
 
 /* A two-cell row with no column headers (label, value) reads as one label/value line. */
-.stacked tr:not(:has(td[data-label])):has(> th[scope='row'] + td:last-child) {
+.stacked [data-phone-table='stack'] tr:not(:has(td[data-label])):has(> th[scope='row'] + td:last-child) {
   display: grid;
   grid-template-columns: minmax(6.5rem, 42%) minmax(0, 1fr);
   gap: var(--space-sm);
 }
 
-.stacked tr:not(:has(td[data-label])) > th[scope='row'] {
+.stacked [data-phone-table='stack'] tr:not(:has(td[data-label])) > th[scope='row'] {
   color: var(--color-text-secondary);
   font-weight: var(--font-weight-regular);
 }
 
-.stacked tr:has(td[data-label]) > th[scope='row'] {
+.stacked [data-phone-table='stack'] tr:has(td[data-label]) > th[scope='row'] {
   font-weight: var(--font-weight-semibold);
 }
 
 /* The scroll wrappers stay, but nothing in a stacked table needs them. */
-.stacked [role='region']:has(> table),
-.stacked div:has(> table) {
+.stacked [role='region']:has(> table[data-phone-table='stack']),
+.stacked div:has(> table[data-phone-table='stack']) {
   overflow-x: visible;
+}
+
+/* ---- Wide tables as compact grids that scroll sideways (StackedTables marks them) ---- */
+
+/*
+ * The scroller: a soft shadow at an edge that has more columns behind it. The two cover gradients scroll with the
+ * content (local) and hide the shadows (scroll) once an edge is reached.
+ */
+.stacked :is(div, [role='region']):has(> table[data-phone-table='grid']) {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+/* A wrapper that holds only the table (not a chart card with a table under it) gets the frame and the edge shadows. */
+.stacked :is(div, [role='region']):has(> table[data-phone-table='grid']):not(:has(> :not(table))) {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background:
+    linear-gradient(to right, var(--color-surface-elevated) 30%, transparent) left / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--color-surface-elevated) 30%, transparent) right / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 22%), transparent) left / 0.75rem 100% no-repeat
+      scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 22%), transparent) right / 0.75rem 100% no-repeat
+      scroll;
+  background-color: var(--color-surface-elevated);
+}
+
+.stacked table[data-phone-table='grid'] {
+  inline-size: max-content;
+  min-inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Captions restate the heading above the table; they stay for screen readers only. */
+.stacked table > caption {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.stacked table[data-phone-table='grid'] :is(th, td) {
+  min-block-size: 2.5rem;
+  padding: var(--space-xs) var(--space-sm);
+  border: 0;
+  border-block-end: 1px solid var(--color-border);
+  background: transparent;
+  text-align: start;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.stacked table[data-phone-table='grid'] tbody tr:last-child > :is(th, td) {
+  border-block-end: 0;
+}
+
+.stacked table[data-phone-table='grid'] thead th {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.stacked table[data-phone-table='grid'] thead abbr {
+  text-decoration: none;
+}
+
+.stacked table[data-phone-table='grid'] tbody th {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The row name (planet, cusp, house) stays in view while the other columns scroll. */
+.stacked table[data-phone-table='grid'] tr > :first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  border-inline-end: 1px solid var(--color-border);
+  background: var(--color-surface-elevated);
 }
 
 /* ---- Strength grids: scroll sideways, first column pinned ---- */
