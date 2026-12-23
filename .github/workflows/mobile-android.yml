@@ -1,0 +1,45 @@
+name: Mobile Android
+
+# Android builds and Google Play releases. Independent of iOS.
+# Manual: Actions → Mobile Android → Run workflow. Automatic: a preview build for internal testers on every relevant push to
+# main, once the repository variable MOBILE_AUTO_PREVIEW is "true" (off by default: it uses EAS build quota).
+on:
+  push:
+    branches: [main]
+    paths: ['apps/mobile/**', 'packages/**', 'package-lock.json']
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: 'EAS build profile'
+        type: choice
+        options: [development, preview, preview-device, production]
+        default: preview
+      submit:
+        description: 'Where to send the build (none = build only)'
+        type: choice
+        options: [none, internal, closed, open, production]
+        default: none
+      rollout:
+        description: 'Production track only: percentage of users (1-100)'
+        type: string
+        default: '10'
+
+permissions:
+  contents: read
+  actions: read # approval gate check and approval record
+
+# Never cancel a release half way. Pull request CI has its own group.
+concurrency:
+  group: mobile-android-${{ inputs.profile || 'preview' }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch' || vars.MOBILE_AUTO_PREVIEW == 'true'
+    uses: ./.github/workflows/mobile-release.yml
+    with:
+      platform: android
+      profile: ${{ inputs.profile || 'preview' }}
+      submit: ${{ github.event_name == 'push' && 'internal' || inputs.submit }}
+      rollout: ${{ inputs.rollout || '100' }}
+    secrets: inherit

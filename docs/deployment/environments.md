@@ -1,24 +1,24 @@
-# Mobile environments — dev, QA and production (#240)
+# Mobile environments: development, QA and production (#240)
 
-The environment is selected by the EAS profile. `apps/mobile/eas.json` sets `EXPO_PUBLIC_ENVIRONMENT` and
-`EXPO_PUBLIC_API_BASE_URL` per profile; `apps/mobile/app.config.ts` derives the app name and the bundle/package id
-suffix from `EXPO_PUBLIC_ENVIRONMENT`.
+The EAS profile selects the environment. `apps/mobile/eas.json` sets `EXPO_PUBLIC_ENVIRONMENT` and
+`EXPO_PUBLIC_API_BASE_URL`; `apps/mobile/app.config.ts` derives the app name and the bundle/package ID from them, so all
+three can be installed side by side.
 
-| Environment | Profile       | `EXPO_PUBLIC_ENVIRONMENT` | API base URL                                                         | App name                | Bundle / package id           | EAS channel  | Store target                                  |
-| ----------- | ------------- | ------------------------- | -------------------------------------------------------------------- | ----------------------- | ----------------------------- | ------------ | --------------------------------------------- |
-| dev         | `development` | `local`                   | localhost / emulator (`EXPO_PUBLIC_API_BASE_URL` override)           | My Vedic Star (local)   | `com.myvedicstar.app.local`   | none         | none (local builds)                           |
-| QA          | `preview`     | `staging`                 | `https://api.staging.myvedicstar.example/api/v1`                     | My Vedic Star (staging) | `com.myvedicstar.app.staging` | `staging`    | Play internal / TestFlight (internal testing) |
-| production  | `production`  | `production`              | `https://apim-myvedicstar-prod-xw4t.azure-api.net/myvedicday/api/v1` | My Vedic Star           | `com.myvedicstar.app`         | `production` | Play production (gated) / App Store (gated)   |
+| Environment | Profile                     | API                                                                  | App name                | Bundle / package ID           | May be submitted to               |
+| ----------- | --------------------------- | -------------------------------------------------------------------- | ----------------------- | ----------------------------- | --------------------------------- |
+| Development | `development`               | Local backend on the emulator's host                                 | My Vedic Star (local)   | `com.myvedicstar.app.local`   | nowhere                           |
+| QA          | `preview`, `preview-device` | Repository variable `MOBILE_PREVIEW_API_BASE_URL`                    | My Vedic Star (staging) | `com.myvedicstar.app.staging` | Play internal testing, TestFlight |
+| Production  | `production`                | `https://apim-myvedicstar-prod-xw4t.azure-api.net/myvedicday/api/v1` | My Vedic Star           | `com.myvedicstar.app`         | every track, App Store            |
 
 ## Rules
 
-- Each environment has a distinct profile, channel and bundle/package id; the production profile points only at the
-  production API.
-- A build for one environment cannot write to another environment's store track: the submit job passes the track as a
-  workflow input, and production tracks (Play `production`, App Store production) run in the `mobile-production`
-  GitHub environment with required reviewer (see #236). Preview builds use the `staging` bundle id and never consume
-  `mobile-production`.
-- Configuration is read from repo config (`eas.json`, `app.config.ts`, workflow inputs); no secrets are committed and
-  `EXPO_PUBLIC_*` values are public by definition.
-- The Android package id and iOS bundle id must be registered in the stores per environment before a submission can
-  succeed; see the store setup sections in `android.md` and `ios.md`.
+Enforced by `apps/mobile/scripts/prepare-release.mjs`, which has tests:
+
+- Preview builds can only reach internal testers. Production builds run only from `main`.
+- Preview builds are refused while the staging address is the `.example` placeholder in `eas.json`.
+- `MOBILE_PREVIEW_API_BASE_URL` never applies to production.
+
+Everything in `eas.json`, `app.config.ts` and `EXPO_PUBLIC_*` ships inside the app and is public. Never put secrets there.
+
+`MOBILE_AUTH_CONFIG` turns on sign-in for preview and production builds. While it is unset, sign-in is **disabled** in
+the app. The format is in [entra-setup.md](../security/entra-setup.md#5-mobile-configuration).

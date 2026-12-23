@@ -1,0 +1,253 @@
+name: Mobile release
+
+# Shared by mobile-android.yml and mobile-ios.yml: check → build on EAS → submit to the store → (iOS) App Review.
+# Signing credentials live in EAS, store credentials in GitHub secrets: docs/deployment/secrets-and-permissions.md.
+on:
+  workflow_call:
+    inputs:
+      platform: { type: string, required: true }
+      profile: { type: string, required: true }
+      submit: { type: string, required: true }
+      rollout: { type: string, default: '100' }
+      release-notes: { type: string, default: '' }
+      release-automatically: { type: boolean, default: false }
+
+permissions:
+  contents: read
+  actions: read
+
+# Read by apps/mobile/scripts/prepare-release.mjs, which validates them. Inputs reach shell steps only as environment
+# variables, never by interpolation into a script.
+env:
+  EAS_CLI_VERSION: 28.5.0
+  RELEASE_PLATFORM: ${{ inputs.platform }}
+  RELEASE_PROFILE: ${{ inputs.profile }}
+  RELEASE_SUBMIT: ${{ inputs.submit }}
+  RELEASE_ROLLOUT: ${{ inputs.rollout }}
+  RELEASE_NOTES: ${{ inputs.release-notes }}
+  EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+  EXPO_OWNER: ${{ vars.EXPO_OWNER }}
+  MOBILE_PREVIEW_API_BASE_URL: ${{ vars.MOBILE_PREVIEW_API_BASE_URL }}
+  MOBILE_AUTH_CONFIG: ${{ vars.MOBILE_AUTH_CONFIG }}
+  # Preview builds have their own bundle ID, hence their own App Store Connect app.
+  ASC_APP_ID: ${{ inputs.profile == 'production' && vars.ASC_APP_ID || vars.ASC_APP_ID_PREVIEW }}
+
+jobs:
+  # Fails fast, before any build quota is used.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the version is derived from the commit count
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - name: Validate the request
+        run: node apps/mobile/scripts/prepare-release.mjs --check
+      # GitHub silently creates a missing environment without protection, which would skip the approval.
+      - name: Require an approval gate for production
+        if: inputs.profile == 'production'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          reviewers=$(gh api "repos/$GITHUB_REPOSITORY/environments/mobile-production" \
+            --jq '[.protection_rules[]? | select(.type == "required_reviewers")] | length' || echo 0)
+          if [ "$reviewers" != "1" ]; then
+            echo "::error title=No approval gate::GitHub environment mobile-production has no required reviewer. Add one under Settings → Environments before releasing."
+            exit 1
+          fi
+
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/mobile-verify
+
+  build:
+    needs: [check, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 300 # includes the EAS queue
+    # Owner decision 2026-12-23: production EAS builds are gated by mobile-production (required reviewer).
+    environment: ${{ inputs.profile == 'production' && 'mobile-production' || 'mobile-preview' }}
+    outputs:
+      id: ${{ steps.eas.outputs.id }}
+      version: ${{ steps.eas.outputs.version }}
+      number: ${{ steps.eas.outputs.number }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Check credentials
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error title=Missing credential::EXPO_TOKEN is not configured; see docs/deployment/secrets-and-permissions.md."
+            exit 1
+          fi
+      - run: npm ci
+      - run: node apps/mobile/scripts/prepare-release.mjs
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: ${{ env.EAS_CLI_VERSION }}
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Build on EAS
+        id: eas
+        working-directory: apps/mobile
+        run: |
+          eas build --non-interactive --json --platform "$RELEASE_PLATFORM" --profile "$RELEASE_PROFILE" \
+            --message "GitHub run $GITHUB_RUN_ID" > "$RUNNER_TEMP/build.json"
+          jq -r '.[0] | "id=\(.id)", "version=\(.appVersion)", "number=\(.appBuildVersion // "0")",
+            "url=\(.artifacts.applicationArchiveUrl // .artifacts.buildUrl)"' "$RUNNER_TEMP/build.json" | tee -a "$GITHUB_OUTPUT"
+      - name: Download the build
+        env:
+          URL: ${{ steps.eas.outputs.url }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/artifact"
+          cd "$RUNNER_TEMP/artifact"
+          curl -fsSL --retry 3 -o "$(basename "${URL%%\?*}")" "$URL"
+          ls -l
+      - uses: actions/upload-artifact@v5
+        with:
+          name: mobile-${{ inputs.platform }}-${{ inputs.profile }}-${{ steps.eas.outputs.version }}-${{ steps.eas.outputs.number }}
+          path: ${{ runner.temp }}/artifact
+          retention-days: ${{ inputs.profile == 'production' && 90 || 30 }}
+          if-no-files-found: error
+
+  submit:
+    needs: build
+    if: inputs.submit != 'none'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    # App Store uploads and the Play production track need approval; tester tracks do not.
+    environment: ${{ (inputs.submit == 'production' || inputs.submit == 'app-store') && 'mobile-production' || 'mobile-preview' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Check and write credentials
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          ASC_API_KEY: ${{ secrets.ASC_API_KEY }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          if [ "$RELEASE_PLATFORM" = android ]; then
+            required="EXPO_TOKEN GOOGLE_SERVICE_ACCOUNT_JSON"
+          else
+            required="EXPO_TOKEN ASC_API_KEY ASC_API_KEY_ID ASC_API_ISSUER_ID ASC_APP_ID"
+          fi
+          missing=""
+          for name in $required; do [ -n "${!name}" ] || missing="$missing $name"; done
+          if [ -n "$missing" ]; then
+            echo "::error title=Missing credential::Not configured:$missing; see docs/deployment/secrets-and-permissions.md. Then re-run the failed jobs; the build is kept."
+            exit 1
+          fi
+          umask 077
+          if [ "$RELEASE_PLATFORM" = android ]; then
+            printf '%s' "$GOOGLE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/play.json"
+            echo "GOOGLE_SERVICE_ACCOUNT_KEY_PATH=$RUNNER_TEMP/play.json" >> "$GITHUB_ENV"
+          else
+            printf '%s\n' "$ASC_API_KEY" > "$RUNNER_TEMP/asc.p8"
+            echo "ASC_API_KEY_PATH=$RUNNER_TEMP/asc.p8" >> "$GITHUB_ENV"
+          fi
+      - run: npm ci
+      - name: Write the submit profile
+        env:
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: node apps/mobile/scripts/prepare-release.mjs
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: ${{ env.EAS_CLI_VERSION }}
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Submit to the store
+        working-directory: apps/mobile
+        env:
+          BUILD_ID: ${{ needs.build.outputs.id }} # exactly this run's build, never "latest"
+        run: |
+          args=(--non-interactive --wait --platform "$RELEASE_PLATFORM" --profile "$RELEASE_PROFILE" --id "$BUILD_ID")
+          if [ "$RELEASE_PLATFORM" = ios ] && [ -n "$RELEASE_NOTES" ]; then args+=(--what-to-test "$RELEASE_NOTES"); fi
+          eas submit "${args[@]}"
+      - name: Remove credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/play.json" "$RUNNER_TEMP/asc.p8"
+
+  # A separate approval: try the TestFlight build first, then approve this job to send it to App Review.
+  app-review:
+    needs: [build, submit]
+    if: inputs.submit == 'app-store'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: mobile-production
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - name: Submit for App Review
+        env:
+          ASC_API_KEY: ${{ secrets.ASC_API_KEY }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+          RELEASE_BUILD_NUMBER: ${{ needs.build.outputs.number }}
+          RELEASE_AUTOMATICALLY: ${{ inputs.release-automatically }}
+        run: |
+          umask 077
+          export ASC_API_KEY_PATH="$RUNNER_TEMP/asc.p8"
+          trap 'rm -f "$ASC_API_KEY_PATH"' EXIT
+          printf '%s\n' "$ASC_API_KEY" > "$ASC_API_KEY_PATH"
+          node apps/mobile/scripts/app-store-review.mjs
+
+  report:
+    needs: [check, verify, build, submit, app-review]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      VERSION: ${{ needs.build.outputs.version }} (${{ needs.build.outputs.number }})
+      RESULTS: check ${{ needs.check.result }}, verify ${{ needs.verify.result }}, build ${{ needs.build.result }}, submit ${{ needs.submit.result }}, app-review ${{ needs.app-review.result }}
+      STATUS: ${{ contains(needs.*.result, 'failure') && 'failed' || contains(needs.*.result, 'cancelled') && 'cancelled' || 'succeeded' }}
+    steps:
+      - name: Write the release record
+        env:
+          BUILD_ID: ${{ needs.build.outputs.id }}
+        run: |
+          {
+            echo "### Mobile $RELEASE_PLATFORM $RELEASE_PROFILE: $STATUS"
+            echo "- Version: $VERSION, EAS build $BUILD_ID"
+            echo "- Destination: $RELEASE_SUBMIT"
+            if [ "$RELEASE_PLATFORM" = android ] && [ "$RELEASE_SUBMIT" = production ]; then echo "- Rollout: $RELEASE_ROLLOUT%"; fi
+            echo "- Requested by: $GITHUB_ACTOR"
+            echo "- Jobs: $RESULTS"
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" \
+              --jq '.[] | "- Approval: \(.state) by \(.user.login) for \([.environments[].name] | join(", "))"' \
+              || echo "- Approval: could not be read; see the run page"
+          } >> "$GITHUB_STEP_SUMMARY"
+      # `text` is what Slack-compatible incoming webhooks display.
+      - name: Send the build status notification
+        env:
+          WEBHOOK: ${{ secrets.MOBILE_NOTIFY_WEBHOOK }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then
+            echo "::notice title=Notification::MOBILE_NOTIFY_WEBHOOK is not configured; no notification sent."
+            exit 0
+          fi
+          jq -n '{text: "My Vedic Star \(env.RELEASE_PLATFORM) \(env.RELEASE_PROFILE) \(env.VERSION) → \(env.RELEASE_SUBMIT): \(env.STATUS)\n\(env.RESULTS)\n\(env.RUN_URL)"}' \
+            | curl -fsS -X POST -H 'Content-Type: application/json' -d @- "$WEBHOOK" \
+            || echo "::warning title=Notification::webhook post failed"

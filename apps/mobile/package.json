@@ -11,6 +11,7 @@
     "prebuild": "expo prebuild --clean",
     "typecheck": "tsc -p tsconfig.json",
     "test": "jest",
+    "test:release": "node --test \"scripts/*.test.mjs\"",
     "doctor": "expo-doctor"
   },
   "dependencies": {

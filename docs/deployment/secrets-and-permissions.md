@@ -1,43 +1,64 @@
-# Mobile CI/CD — Secrets and permissions checklist (#237)
+# Mobile CI/CD: secrets and permissions checklist (#237)
 
-No credential, key, certificate or provisioning profile is ever committed. The workflow references each secret by
-name only; a missing secret fails the job with a message naming the missing key.
+Nothing here is ever committed. A missing item fails its job with a message that names it.
 
-## Credentials
+## GitHub: Settings → Environments
 
-| Credential                                          | Consumer job                                                          | GitHub secret / store                      | Least privilege                                                                  |
-| --------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------- |
-| Expo access token                                   | verify (export), android-build, ios-build, android-submit, ios-submit | `EXPO_TOKEN`                               | Expo account token scoped to this project; CI/CD only; rotate on staff change    |
-| Google Play service account JSON                    | android-submit                                                        | `GOOGLE_SERVICE_ACCOUNT_JSON`              | Play Developer API release-upload role; access limited to this app               |
-| Android upload keystore                             | EAS signing (android-build)                                           | EAS credentials (not a GitHub secret file) | upload key only; Play App Signing holds the app signing key                      |
-| App Store Connect API key (.p8)                     | ios-submit                                                            | `ASC_API_KEY`                              | App Manager key restricted to this app; store the raw .p8 contents in the secret |
-| App Store Connect key id                            | ios-submit                                                            | `ASC_API_KEY_ID`                           | identifier only, not secret-grade but kept as a secret                           |
-| App Store Connect issuer id                         | ios-submit                                                            | `ASC_API_ISSUER_ID`                        | issuer UUID                                                                      |
-| App Store Connect app id                            | ios-submit                                                            | repository variable `ASC_APP_ID`           | numeric app id, not a secret                                                     |
-| Apple Team ID                                       | EAS signing                                                           | EAS credentials                            | team id, not a secret                                                            |
-| iOS distribution certificate + provisioning profile | EAS signing                                                           | EAS credentials (never a git file)         | distribution only; revoke on staff change                                        |
-| Build status webhook                                | notify                                                                | `MOBILE_NOTIFY_WEBHOOK`                    | post-only incoming webhook                                                       |
+- [ ] `mobile-production` with **Required reviewers** set, and deployment branches limited to `main`. Production runs
+      fail while there is no reviewer.
+- [ ] `mobile-preview` without reviewers.
 
-Repository/org variables: `ASC_APP_ID` (not secret).
-Repository/org secrets: `EXPO_TOKEN`, `GOOGLE_SERVICE_ACCOUNT_JSON`, `ASC_API_KEY`, `ASC_API_KEY_ID`,
-`ASC_API_ISSUER_ID`, `MOBILE_NOTIFY_WEBHOOK`. All are owner-supplied; until they exist the dependent jobs fail
-cleanly with `::error title=Missing credential::<name>...`.
+## GitHub: secrets
 
-## Least privilege and handling
+Store them on both environments (tester submissions use `mobile-preview`), or as repository secrets. Environments are
+the tighter choice: other workflows cannot read them. `MOBILE_NOTIFY_WEBHOOK` must be a repository secret.
 
-- Secrets live only in GitHub Actions secrets, EAS credentials or the approved secret store; never in git, never in
-  `eas.json`, `app.config.ts` or any `EXPO_PUBLIC_*` value (these ship inside the binary).
-- Rotate on staff change; revoke Apple keys and Play service accounts when a collaborator leaves.
-- `apps/mobile/scripts/scan-secrets.mjs` runs in the verify job. It fails the build on a keystore, `.p8`, `.p12`,
-  `.mobileprovision`, `.cer`, `.key` or `.pem` file under `apps/mobile` (even if git-ignored), and on token
-  literals such as private-key blocks, Play service-account JSON, Expo tokens or App Store Connect key material.
-- The verify job also runs `apps/mobile/scripts/check-advisory-allowlist.mjs` (blocking high/critical mobile
-  production advisories outside `apps/mobile/security-allowlist.json`).
+| Done | Secret                        | Used by            | Contents and least privilege                                                          |
+| ---- | ----------------------------- | ------------------ | ------------------------------------------------------------------------------------- |
+| [ ]  | `EXPO_TOKEN`                  | build, submit      | Token of an Expo **robot user** with the Developer role, not a personal token         |
+| [ ]  | `GOOGLE_SERVICE_ACCOUNT_JSON` | submit (Android)   | Whole JSON key file. No Google Cloud roles needed; permissions come from Play Console |
+| [ ]  | `ASC_API_KEY`                 | submit, app-review | Whole contents of the `.p8` file. App Manager role                                    |
+| [ ]  | `ASC_API_KEY_ID`              | submit, app-review | Key ID                                                                                |
+| [ ]  | `ASC_API_ISSUER_ID`           | submit, app-review | Issuer ID (UUID)                                                                      |
+| [ ]  | `MOBILE_NOTIFY_WEBHOOK`       | report             | Optional. Slack-compatible incoming webhook                                           |
+
+## GitHub: repository variables (public values)
+
+| Done | Variable                      | Value                                                                                                       |
+| ---- | ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [ ]  | `EAS_PROJECT_ID`              | Project ID printed by `npx eas-cli init` in `apps/mobile`                                                   |
+| [ ]  | `EXPO_OWNER`                  | Expo account or organization that owns the project. Required with a robot token                             |
+| [ ]  | `ASC_APP_ID`                  | Numeric Apple ID of the production app                                                                      |
+| [ ]  | `ASC_APP_ID_PREVIEW`          | Numeric Apple ID of the staging app, for preview builds on TestFlight                                       |
+| [ ]  | `MOBILE_PREVIEW_API_BASE_URL` | Staging API including the version path                                                                      |
+| [ ]  | `MOBILE_AUTH_CONFIG`          | Sign-in settings as JSON ([entra-setup.md](../security/entra-setup.md)). Needs a mobile client registration |
+| [ ]  | `MOBILE_AUTO_PREVIEW`         | Optional. `true` sends a preview build to testers on every relevant push to `main`                          |
+
+The workflows request only `contents: read` and `actions: read` from GitHub.
+
+## Accounts and store permissions (owner)
+
+| Done | Platform             | Needed                                                                                          |
+| ---- | -------------------- | ----------------------------------------------------------------------------------------------- |
+| [ ]  | Expo                 | Organization, project `myvedicstar`, robot user                                                 |
+| [ ]  | Google Play Console  | Developer account and registered app; first AAB uploaded by hand                                |
+| [ ]  | Google Cloud         | Service account; Google Play Android Developer API enabled                                      |
+| [ ]  | Google Play, per app | For the service account: view app information, release to testing tracks, release to production |
+| [ ]  | Android signing      | Upload keystore in EAS; Play App Signing accepted                                               |
+| [ ]  | Apple Developer      | Active membership; Bundle IDs registered                                                        |
+| [ ]  | App Store Connect    | App records; API key (App Manager)                                                              |
+| [ ]  | iOS signing          | Team ID, distribution certificate and provisioning profiles in EAS                              |
+
+Setup steps: [android.md](android.md#store-account-setup-owner-once) and [ios.md](ios.md#store-account-setup-owner-once).
+
+## Handling
+
+- Rotate the Expo token, Google key and Apple key when someone with access leaves, or at once if one leaks.
+- Back up the upload keystore outside EAS: `npx eas-cli credentials -p android` can download it.
+- `scripts/scan-secrets.mjs` fails CI on keystores, Apple key or profile files and token literals under `apps/mobile`.
 
 ## Dependency advisory allowlist (#233)
 
-`apps/mobile/security-allowlist.json` is the explicit, reviewed allowlist of known high/critical advisories in the
-mobile production dependency tree that need an Expo SDK upgrade. Each entry records the GHSA id, package, severity,
-affected range, advisory URL, reason, owner and review date. The upgrade path and owner are recorded in the file
-header. A new high/critical advisory fails the verify gate until it is fixed or added to this file with a reason and
-review date.
+`apps/mobile/security-allowlist.json` lists the known high and critical advisories in the mobile production dependencies
+that need an Expo SDK upgrade, each with a reason, owner and review date. Any other high or critical advisory fails CI
+until it is fixed or added there with a reason.
