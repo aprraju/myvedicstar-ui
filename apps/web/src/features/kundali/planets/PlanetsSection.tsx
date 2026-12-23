@@ -87,6 +87,8 @@ export function PlanetsSection({ section }: { section: KundaliPlanets }) {
       <MethodNotice section={section} />
       <PlanetTable section={section} />
 
+      <p className={styles.note}>{t('kundali.planets.drishti.method')}</p>
+      <p className={styles.note}>{t('kundali.planets.drishti.combustion')}</p>
       <p className={styles.note} data-testid="planets-note">
         {t('kundali.planets.unavailableNote')}
       </p>

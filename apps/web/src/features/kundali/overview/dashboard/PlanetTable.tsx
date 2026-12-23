@@ -2,7 +2,7 @@ import type { KundaliPlanets, Planet, PlanetDetail } from '@myvedicstar/contract
 import { Fragment, useId, useState } from 'react';
 
 import { useTranslation, useTranslator } from '../../../../shared/i18n/I18nProvider';
-import { dignityLabel, planetLabel } from '../../planets/vocabulary';
+import { dignityLabel, planetLabel, relationshipLabel } from '../../planets/vocabulary';
 import styles from './Dashboard.module.css';
 import { dms } from './format';
 import { lordName } from './lords';
@@ -43,11 +43,19 @@ const houseList = (houses: readonly number[]) => houses.join(', ');
 function PlanetDetails({ row, all }: { row: PlanetDetail; all: readonly PlanetDetail[] }) {
   const { t } = useTranslation();
   const translator = useTranslator();
-  const aspectedBy = all.filter((other) =>
-    other.aspects?.some((aspect) => aspect.to === row.planet && aspect.type === 'full'),
-  );
+  // The server's own list when it sends one; otherwise inverted from the other rows' aspects.
+  const aspectedBy =
+    row.aspectedBy ??
+    all
+      .filter((other) => other.aspects?.some((aspect) => aspect.to === row.planet && aspect.type === 'full'))
+      .map((other) => other.planet);
   // Whether anyone's aspects are known at all: with none, "aspected by nobody" would be a claim we cannot make.
-  const aspectsKnown = all.some((other) => other.aspects !== undefined);
+  const aspectsKnown = row.aspectedBy !== undefined || all.some((other) => other.aspects !== undefined);
+  const names = (planets: readonly Planet[]) =>
+    planets.length === 0
+      ? t('kundali.dashboard.table.none')
+      : planets.map((other) => planetLabel(translator, other)).join(', ');
+  const relation = row.signLordRelation;
 
   return (
     <dl className={styles.detailList}>
@@ -71,20 +79,60 @@ function PlanetDetails({ row, all }: { row: PlanetDetail; all: readonly PlanetDe
           )}
         </dd>
       </div>
+      {row.aspectedSigns !== undefined && (
+        <div>
+          <dt>{t('kundali.dashboard.table.aspectsSigns')}</dt>
+          <dd>{row.aspectedSigns.join(', ')}</dd>
+        </div>
+      )}
+      {row.aspects !== undefined && (
+        <div>
+          <dt>{t('kundali.dashboard.table.aspectsGrahas')}</dt>
+          <dd>{names(row.aspects.map((aspect) => aspect.to))}</dd>
+        </div>
+      )}
       <div>
         <dt>{t('kundali.dashboard.table.aspectedBy')}</dt>
-        <dd>
-          {aspectsKnown ? (
-            aspectedBy.length === 0 ? (
-              t('kundali.dashboard.table.none')
-            ) : (
-              aspectedBy.map((other) => planetLabel(translator, other.planet)).join(', ')
-            )
-          ) : (
-            <NotAvailable />
-          )}
-        </dd>
+        <dd>{aspectsKnown ? names(aspectedBy) : <NotAvailable />}</dd>
       </div>
+      {row.conjunctions !== undefined && (
+        <div>
+          <dt>{t('kundali.dashboard.table.conjunct')}</dt>
+          <dd>{names(row.conjunctions)}</dd>
+        </div>
+      )}
+      {row.signLord !== undefined && (
+        <div>
+          <dt>{t('kundali.dashboard.table.lordRelation')}</dt>
+          <dd>
+            {row.signLord === row.planet
+              ? t('kundali.planets.relation.ownSign')
+              : relation
+                ? t('kundali.planets.relation.toLord', {
+                    lord: planetLabel(translator, row.signLord),
+                    compound: relationshipLabel(translator, relation.compound),
+                    natural: relationshipLabel(translator, relation.natural),
+                    temporal: relationshipLabel(translator, relation.temporal),
+                  })
+                : t('kundali.planets.relation.lordOnly', { lord: planetLabel(translator, row.signLord) })}
+          </dd>
+        </div>
+      )}
+      {(row.sunDistance !== undefined || row.planet === 'sun') && (
+        <div>
+          <dt>{t('kundali.dashboard.table.combustion')}</dt>
+          <dd>
+            {row.planet === 'sun'
+              ? t('kundali.planets.combustSun')
+              : row.combustionOrb === undefined
+                ? t('kundali.planets.combustNoOrb', { distance: (row.sunDistance ?? 0).toFixed(1) })
+                : t('kundali.planets.combustBasis', {
+                    distance: (row.sunDistance ?? 0).toFixed(1),
+                    orb: row.combustionOrb,
+                  })}
+          </dd>
+        </div>
+      )}
     </dl>
   );
 }
