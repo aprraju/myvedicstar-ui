@@ -258,6 +258,14 @@ export const en = {
         'east-indian': 'East Indian',
       },
     },
+    dashaSystem: {
+      label: 'Dasha system',
+      options: {
+        vimshottari: 'Vimshottari',
+        yogini: 'Yogini',
+        chara: 'Chara',
+      },
+    },
     ayanamsa: {
       label: 'Ayanamsa',
       options: {
@@ -646,8 +654,8 @@ export const en = {
     },
     dashas: {
       title: 'Dashas',
-      subtitle: 'Your planetary periods. The highlighted period contains the selected moment.',
-      systemLabel: 'Dasha system',
+      /** The Dasha page heading, naming the system chosen in Settings. */
+      titleFor: '{system} dasha',
       system: {
         vimshottari: 'Vimshottari',
         yogini: 'Yogini',
@@ -656,8 +664,8 @@ export const en = {
       moonsLongitude: 'Starting from Moon at {degrees}° sidereal',
       timelineLabel: 'Dasha timeline for {system}',
       mahadashasHeading: 'Mahadashas',
-      pathHeading: 'At the selected time',
-      pathEmpty: 'The selected time falls outside the calculated span.',
+      pathHeading: 'Running now',
+      pathEmpty: 'No period is running now in the calculated span.',
       level: {
         mahadasha: 'Mahadasha',
         antardasha: 'Antardasha',
@@ -675,17 +683,12 @@ export const en = {
       noSubPeriods: 'No sub-periods were calculated for this period.',
       loadingSubPeriods: 'Loading sub-periods…',
       subPeriodsError: "We couldn't load these sub-periods.",
-      expandedHelp:
-        'Open a period to see its sub-periods (Vimshottari to Sookshma; Yogini and Chara to Antardasha). The current period is opened at every level. Each period starts at its opening instant and ends at the next one.',
       emptyTimeline: 'No periods were returned for this system.',
       loading: 'Loading dasha periods…',
       errorTitle: "We couldn't load the dasha timeline.",
       errorBody: 'The calculation could not be read. Try again in a moment.',
       retry: 'Try again',
       unavailableTitle: 'This system is not available',
-      timezone: 'Times shown in {zone}',
-      nowLabel: 'Selected moment: {at}',
-      useNow: 'Use current time',
     },
 
     section: {

@@ -27,7 +27,8 @@ export interface DashasState {
  */
 export function useDashas(
   profileId: string | null,
-  options: { system: DashaSystem; at: string | null },
+  /** `system` null waits: the saved system is not known yet. */
+  options: { system: DashaSystem | null; at: string | null },
 ): DashasState {
   const { api } = useServices();
   const { user } = useAuth();
@@ -37,20 +38,20 @@ export function useDashas(
     queryKey: queryKeys.kundali.dashas(
       userId ?? 'anonymous',
       profileId ?? 'none',
-      options.system,
+      options.system ?? 'pending',
       options.at,
     ),
     queryFn: ({ signal }) =>
       api.kundali.dashas(
         profileId as string,
-        { system: options.system, at: options.at ?? undefined },
+        { system: options.system as DashaSystem, at: options.at ?? undefined },
         { signal },
       ),
     // No profile selected means there is nothing to fetch; firing a request would produce a misleading 404.
-    enabled: profileId !== null && userId !== null,
+    enabled: profileId !== null && userId !== null && options.system !== null,
   });
 
-  if (profileId === null || userId === null) {
+  if (profileId === null || userId === null || options.system === null) {
     return { status: 'loading', timeline: null, errorKind: null, reload: () => undefined };
   }
 

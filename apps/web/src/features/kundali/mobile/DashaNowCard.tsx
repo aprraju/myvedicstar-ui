@@ -3,6 +3,7 @@ import type { DashaSystem, KundaliDashaPeriod, KundaliDashaTimeline } from '@myv
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { useDashaPeriods } from '../dashas/useDashaPeriods';
 import { useDashas } from '../dashas/useDashas';
+import { useDashaSystem } from '../dashas/useDashaSystem';
 import styles from './KundaliMobile.module.css';
 
 const samePeriod = (a: KundaliDashaPeriod, b: KundaliDashaPeriod) =>
@@ -52,11 +53,12 @@ function NextPeriod({
  * The Dasha tab's first card: the periods running now (maha › antar › pratyantar, as the server resolved them), when
  * the antardasha ends and what follows it. The full timeline sits below it.
  */
-export function DashaNowCard({ profileId, system }: { profileId: string; system: DashaSystem }) {
+export function DashaNowCard({ profileId }: { profileId: string }) {
   const { t } = useTranslation();
+  const system = useDashaSystem();
   const { status, timeline } = useDashas(profileId, { system, at: null });
   const date = useDate(timeline?.displayTimezone ?? 'UTC');
-  if (status !== 'ready' || !timeline) return null;
+  if (status !== 'ready' || !timeline || system === null) return null;
 
   const [maha, antar] = timeline.periodPath;
   const deepest = antar ?? maha;

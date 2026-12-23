@@ -1,4 +1,3 @@
-import type { DashaSystem } from '@myvedicstar/contracts';
 import type { ReactNode } from 'react';
 
 import { BhavasPage } from '../bhavas/BhavasPage';
@@ -14,20 +13,16 @@ import { DivisionalPage } from '../vargas/DivisionalPage';
 import { LagnaChandraCharts } from '../vargas/LagnaChandraCharts';
 import { DEFAULT_VIEW, type KundaliViewId, kundaliViewIds } from './kundaliViews';
 
-/** What a Kundali page is given to render: the selected profile and the page-level choices held in the URL. */
+/** What a Kundali page is given to render: the selected profile. */
 export interface KundaliViewContext {
   profileId: string;
   profileName: string;
   profileRevision: number;
   /** Transit instants are rendered in UTC: the profile summary carries no timezone (KUN-10, KUN-11). */
   timeZoneId: string;
-  system: DashaSystem;
-  onSystemChange: (system: DashaSystem) => void;
 }
 
-const dashas = (ctx: KundaliViewContext) => (
-  <DashasSection profileId={ctx.profileId} system={ctx.system} onSystemChange={ctx.onSystemChange} />
-);
+const dashas = (ctx: KundaliViewContext) => <DashasSection profileId={ctx.profileId} />;
 
 // Keyed by profile so switching profiles never shows the previous one's readings or report.
 const readings = (ctx: KundaliViewContext) => (

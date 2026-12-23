@@ -1,9 +1,8 @@
-import type { DashaSystem } from '@myvedicstar/contracts';
-
 import { useAshtakavarga } from './ashtakavarga/useAshtakavarga';
 import { useBala } from './bala/useBala';
 import { useChart } from './charts/useChart';
 import { useDashas } from './dashas/useDashas';
+import { useDashaSystem } from './dashas/useDashaSystem';
 import { useOverview } from './overview/useOverview';
 import { usePlanets } from './planets/usePlanets';
 import { useRemedies } from './remedies/useRemedies';
@@ -22,7 +21,8 @@ const NAVAMSA_DIVISIONS = 9;
  * caller's own, and a foreign id only produces the server's refusals, which are never shown. The hooks are the same
  * ones the sections use, so the requests share their cache entries and are not repeated.
  */
-export function KundaliPrefetch({ profileId, system }: { profileId: string; system: DashaSystem }) {
+export function KundaliPrefetch({ profileId }: { profileId: string }) {
+  const system = useDashaSystem();
   useOverview(profileId);
   usePlanets(profileId);
   useChart(profileId, DEFAULT_CHART_DIVISIONS);

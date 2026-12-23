@@ -178,7 +178,7 @@ describe('Settings', () => {
       within(kundali)
         .getAllByRole('combobox')
         .map((select) => select.id),
-    ).toEqual(['chart-style', 'ayanamsa']);
+    ).toEqual(['chart-style', 'ayanamsa', 'dasha-system']);
     const siteSave = screen.getByRole('button', { name: 'Save' });
     const kundaliSave = screen.getByRole('button', { name: 'Save Kundali settings' });
     expect(siteSave.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -232,11 +232,42 @@ describe('Settings', () => {
         revision: 2,
         chartStyle,
         ayanamsa,
+        // The settings response predates the dasha setting, so it reads as Vimshottari and is saved as such.
+        dashaSystem: 'vimshottari',
       },
     ]);
     expect(chartSelect).toHaveValue(chartStyle);
     expect(ayanamsaSelect).toHaveValue(ayanamsa);
   });
+  it.each(['yogini', 'chara', 'vimshottari'] as const)(
+    'saves the dasha system %s with the Kundali settings',
+    async (dashaSystem) => {
+      const { saves } = backend();
+      renderRoute('/settings', { auth: auth() });
+      const dashaSelect = await screen.findByRole('combobox', { name: 'Dasha system' });
+      await waitFor(() => expect(dashaSelect).toHaveValue('vimshottari'));
+      expect(
+        within(dashaSelect)
+          .getAllByRole('option')
+          .map((option) => option.textContent),
+      ).toEqual(['Vimshottari', 'Yogini', 'Chara']);
+      await userEvent.selectOptions(dashaSelect, dashaSystem);
+      expect(saves).toHaveLength(0);
+      await userEvent.click(screen.getByRole('button', { name: 'Save Kundali settings' }));
+      expect(await screen.findByText('Your Kundali settings have been saved.')).toBeInTheDocument();
+      expect(saves).toEqual([
+        {
+          defaultTradition: 'telugu',
+          defaultLocationId: location.locationId,
+          revision: 2,
+          chartStyle: 'south-indian',
+          ayanamsa: 'lahiri',
+          dashaSystem,
+        },
+      ]);
+      expect(dashaSelect).toHaveValue(dashaSystem);
+    },
+  );
   it('saves unchanged values and preserves tradition and location selections', async () => {
     const { saves } = backend();
     renderRoute('/settings', { auth: auth() });

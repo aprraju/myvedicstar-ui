@@ -48,6 +48,7 @@ const settings = (defaultLocation: SavedLocation | null): UserSettings => ({
   revision: 1,
   chartStyle: 'south-indian',
   ayanamsa: 'lahiri',
+  dashaSystem: 'vimshottari',
 });
 
 describe('findSavedLocation', () => {
