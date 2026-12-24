@@ -755,15 +755,7 @@ export const en = {
         false: 'Not met',
         unknown: 'Cannot be determined',
       },
-      source: {
-        reasonLabel: 'Why',
-        citationLabel: 'Source',
-        basis: {
-          classical: 'From the classical texts',
-          modern: 'Modern (not from classical texts)',
-          calculation: 'MyVedicStar calculation',
-        },
-      },
+      reasonLabel: 'Why',
       family: {
         raja: 'Raja Yoga',
         dhana: 'Dhana Yoga',
