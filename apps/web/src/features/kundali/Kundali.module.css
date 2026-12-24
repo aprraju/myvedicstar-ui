@@ -3,20 +3,14 @@
 .page {
   /* Cards on the Panchang page's surface (dashboard .panel), in both themes; pinned table cells use the same token. */
   --color-surface-elevated: var(--color-surface);
-  /* The untinted card surface and border, for tables and controls inside a tinted card (tone/CardTone.module.css). */
-  --kundali-plain-surface: var(--color-surface);
-  --kundali-plain-border: var(--color-border);
 
-  max-width: var(--content-max-width);
-  margin: 0 auto;
-  padding: var(--space-lg) var(--gutter) var(--space-xl);
   font-family: var(--font-sans);
   color: var(--color-text-primary);
 }
 
 /*
  * One table format for every Kundali table, the Birth data list's (details/Details.module.css .facts): no box and no
- * surface of its own, so it sits on its card's tint, small secondary header text and only a hairline between rows.
+ * surface of its own, so it sits on its card, small secondary header text and only a hairline between rows.
  */
 .page table tr > * {
   border-block-start: 0;
@@ -52,7 +46,7 @@
   font-weight: var(--font-weight-semibold);
 }
 
-/* The page title on the Panchang page's banner image. Nothing overlaps it here, so it needs no extra bottom padding. */
+/* The page title on the Panchang page's banner, at the site's own width and spacing (the page adds none). */
 .header {
   composes: hero from '../dashboard/DashboardPage.module.css';
 }
@@ -85,6 +79,11 @@
   .page .header {
     margin-block-end: var(--space-lg);
     padding: var(--space-xl);
+  }
+
+  /* Room for the at-a-glance card over the lower edge, as on the Panchang page. */
+  .page .header[data-overlapped] {
+    padding-block-end: 5.25rem;
   }
 
   .title {
@@ -138,8 +137,7 @@
 
 /* Alert / empty blocks share a surface card so states look consistent. */
 .alert,
-.empty,
-.selected {
+.empty {
   padding: var(--space-lg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -187,12 +185,6 @@
 .button:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
-}
-
-@media (max-width: 30rem) {
-  .page {
-    padding: var(--space-md) var(--space-sm) var(--space-lg);
-  }
 }
 
 /* Empty-state actions sit side by side on wide screens and stack on narrow ones. */

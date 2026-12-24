@@ -1,6 +1,7 @@
 /* Gochar: transit chart beside the natal chart, the transit table and the Moon's Tara / Chandra Bala. Tokens only. */
 
 .section {
+  composes: card from '../tone/Card.module.css';
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
@@ -139,9 +140,4 @@
 .table thead th {
   background: var(--color-surface);
   color: var(--color-text-secondary);
-}
-
-.sectionTitle {
-  composes: sectionTitle from '../headings.module.css';
-  margin: 0 0 var(--space-xs);
 }

@@ -1,16 +1,7 @@
 /* KUN-20 capability boundary: tokens only, no literal colours or sizes. */
 
 .panel {
-  margin: 0 0 var(--space-lg);
-  padding: var(--space-lg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-elevated);
-}
-
-.title {
-  composes: sectionTitle from '../headings.module.css';
-  margin: 0 0 var(--space-xs);
+  composes: card from '../tone/Card.module.css';
 }
 
 .intro {

@@ -6,6 +6,7 @@ import { AssessmentHost } from '../assessment/AssessmentHost';
 import { dms } from '../overview/dashboard/format';
 import { usePlanets } from '../planets/usePlanets';
 import { dignityLabel, planetLabel } from '../planets/vocabulary';
+import { CardHead } from '../tone/CardHead';
 import styles from './KundaliMobile.module.css';
 
 /** Dignities worth a coloured chip on the card's first line; the milder ones are said in words on the second. */
@@ -198,9 +199,7 @@ function PlanetCardList({ planets }: { planets: KundaliPlanets }) {
   const { t } = useTranslation();
   return (
     <section className={styles.planets} aria-labelledby="kundali-planet-cards-heading">
-      <h2 className={styles.sectionTitle} id="kundali-planet-cards-heading">
-        {t('kundali.mobile.planets.title')}
-      </h2>
+      <CardHead id="kundali-planet-cards-heading" title={t('kundali.mobile.planets.title')} />
       <ul className={styles.planetList} data-testid="planet-cards">
         {planets.ascendant && <AscendantCard lagna={planets.ascendant} />}
         {planets.planets.map((row) => (

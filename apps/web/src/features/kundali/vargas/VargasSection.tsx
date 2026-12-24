@@ -3,6 +3,7 @@ import { type KundaliVargas, shodashvargaValues } from '@myvedicstar/contracts';
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { ChartView } from '../charts/ChartView';
 import { useChartStyle } from '../charts/useChartStyle';
+import { CardHead } from '../tone/CardHead';
 import { LazyMount } from './LazyMount';
 import { ShodashvargaTable } from './ShodashvargaTable';
 import styles from './Vargas.module.css';
@@ -21,10 +22,11 @@ export function VargasSection({ section }: { section: KundaliVargas }) {
 
   return (
     <section className={styles.section} aria-labelledby="kundali-vargas-heading">
-      <h2 className={styles.title} id="kundali-vargas-heading">
-        {t('kundali.vargas.title')}
-      </h2>
-      <p className={styles.intro}>{t('kundali.vargas.intro')}</p>
+      <CardHead
+        id="kundali-vargas-heading"
+        title={t('kundali.vargas.title')}
+        intro={t('kundali.vargas.intro')}
+      />
 
       <h3 className={styles.subtitle}>{t('kundali.vargas.tableTitle')}</h3>
       <ShodashvargaTable vargas={section.vargas} />

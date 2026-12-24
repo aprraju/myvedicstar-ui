@@ -9,6 +9,7 @@ import { useFormatters } from '../../../shared/i18n/useFormatters';
 import { useServices } from '../../../shared/services/ServicesContext';
 import { useLocationState } from '../../location/LocationStateProvider';
 import { AssessmentHost } from '../assessment/AssessmentHost';
+import { CardHead } from '../tone/CardHead';
 import styles from './Kp.module.css';
 import { KpSection } from './KpSection';
 import { useKp, useKpRulingPlanets } from './useKp';
@@ -80,9 +81,7 @@ function RulingPlanets() {
 
   return (
     <section className={styles.rulingCard} aria-labelledby={titleId} data-testid="kp-ruling">
-      <h2 className={styles.sectionTitle} id={titleId}>
-        {t('kundali.kp.rulingTitle')}
-      </h2>
+      <CardHead id={titleId} title={t('kundali.kp.rulingTitle')} />
       {pending ? (
         <p className={styles.note}>{t('kundali.kp.rulingLoading')}</p>
       ) : !location ? (

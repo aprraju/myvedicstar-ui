@@ -3,6 +3,7 @@ import { useId } from 'react';
 
 import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
 import { reasonKey } from '../reasonText';
+import { CardHead } from '../tone/CardHead';
 import { varshaphalPathLabel, varshaphalValueText } from './pathLabels';
 import styles from './VarshaphalSection.module.css';
 
@@ -36,9 +37,7 @@ export function VarshaphalSection({
     const { chart } = state;
     return (
       <section className={styles.section} aria-labelledby={titleId}>
-        <h2 className={styles.title} id={titleId}>
-          {title}
-        </h2>
+        <CardHead id={titleId} title={title} />
         <p className={styles.summary}>
           {/* A year is an identifier, not a quantity: passed as a string so the translator does not print "2,026". */}
           {t('kundali.varshaphal.annualYear', { year: String(chart.annualYear) })}
@@ -85,9 +84,7 @@ export function VarshaphalSection({
   // chart, and neither is worded as "no results" — a missing annual chart is not an empty one.
   return (
     <section className={styles.section} aria-labelledby={titleId}>
-      <h2 className={styles.title} id={titleId}>
-        {title}
-      </h2>
+      <CardHead id={titleId} title={title} />
       <p className={styles.gap} data-varshaphal-state={state.kind}>
         {state.kind === 'capability-gap'
           ? t('kundali.varshaphal.capabilityGap', { reason: t(reasonKey(state.reason)) })

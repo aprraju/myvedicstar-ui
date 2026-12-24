@@ -2,6 +2,7 @@ import type { MessageKey } from '@myvedicstar/localization';
 import { useId } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
+import { CardHead } from '../tone/CardHead';
 import styles from './Dashas.module.css';
 import { DashaTimeline } from './DashaTimeline';
 import { reasonKey } from './reasonKey';
@@ -35,11 +36,14 @@ export function DashasSection({ profileId }: Readonly<{ profileId: string }>) {
 
   return (
     <section className={styles.timeline} aria-labelledby={`${groupId}-title`}>
-      <h2 id={`${groupId}-title`} className={styles.sectionTitle}>
-        {system === null
-          ? t('kundali.dashas.title')
-          : t('kundali.dashas.titleFor', { system: t(`kundali.dashas.system.${system}` as MessageKey) })}
-      </h2>
+      <CardHead
+        id={`${groupId}-title`}
+        title={
+          system === null
+            ? t('kundali.dashas.title')
+            : t('kundali.dashas.titleFor', { system: t(`kundali.dashas.system.${system}` as MessageKey) })
+        }
+      />
 
       <div role="status" aria-live="polite" className="visually-hidden">
         {status === 'loading' ? t('kundali.dashas.loading') : ''}

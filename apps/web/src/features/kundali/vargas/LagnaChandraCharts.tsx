@@ -4,6 +4,7 @@ import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { AssessmentHost } from '../assessment/AssessmentHost';
 import { ChartView } from '../charts/ChartView';
 import { useChartStyle } from '../charts/useChartStyle';
+import { CardHead } from '../tone/CardHead';
 import { useVargas } from './useVargas';
 import styles from './Vargas.module.css';
 
@@ -23,10 +24,11 @@ function LagnaChandraBody({ section }: { section: KundaliVargas }) {
 
   return (
     <section className={styles.section} aria-labelledby="kundali-lagna-chandra-heading">
-      <h2 className={styles.title} id="kundali-lagna-chandra-heading">
-        {t('kundali.lagnaChandra.title')}
-      </h2>
-      <p className={styles.intro}>{t('kundali.lagnaChandra.intro')}</p>
+      <CardHead
+        id="kundali-lagna-chandra-heading"
+        title={t('kundali.lagnaChandra.title')}
+        intro={t('kundali.lagnaChandra.intro')}
+      />
       <div className={styles.pair}>
         <ChartView response={rasi} style={style} compact title={t('kundali.lagnaChandra.lagnaTitle')} />
         {chandra ? (

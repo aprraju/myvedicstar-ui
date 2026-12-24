@@ -1,11 +1,7 @@
 /* KUN-09 dasha timeline: tokens only, no literal colours or sizes. Mirrors planets/Planets.module.css. */
 
 .timeline {
-  margin: 0 0 var(--space-lg);
-  padding: var(--space-lg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-elevated);
+  composes: card from '../tone/Card.module.css';
 }
 
 /* The timeline inside the Dasha card has no second box around it. */
@@ -14,6 +10,7 @@
   padding: 0;
   border: 0;
   background: none;
+  box-shadow: none;
 }
 
 .meta {
@@ -107,6 +104,7 @@
 }
 
 .period[data-current] {
+  padding-inline-start: var(--space-sm);
   border-inline-start: 2px solid var(--color-accent, var(--color-text-primary));
   background: var(--color-surface);
 }
@@ -157,9 +155,4 @@
 .subPeriods {
   padding-block-end: var(--space-xs);
   padding-inline-start: var(--space-md);
-}
-
-.sectionTitle {
-  composes: sectionTitle from '../headings.module.css';
-  margin: 0 0 var(--space-xs);
 }

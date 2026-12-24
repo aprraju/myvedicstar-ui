@@ -72,7 +72,21 @@ function layoutFaults(page: Page) {
         if (!sideBySide && gap < 4) touching.push(`${name(other)} / ${name(card)} (${gap})`);
       }
     }
-    return { boxed, touching, sideways: document.documentElement.scrollWidth - window.innerWidth };
+    // Every table, chart, list of facts and paragraph of a page is on a card: something with a border and a surface.
+    const uncarded = Array.from(
+      document.querySelectorAll('[data-view] :is(table, dl, p, h2, h3, svg[data-testid])'),
+    )
+      .filter((node) => visible(node) && !node.closest('.visually-hidden, nav, [role="tablist"]'))
+      .filter((node) => {
+        for (let up = node.parentElement; up && up.tagName !== 'MAIN'; up = up.parentElement) {
+          const style = getComputedStyle(up);
+          if (parseFloat(style.borderTopWidth) > 0 && parseFloat(style.borderInlineStartWidth) > 0)
+            return false;
+        }
+        return true;
+      })
+      .map(name);
+    return { boxed, touching, uncarded, sideways: document.documentElement.scrollWidth - window.innerWidth };
   });
 }
 
@@ -91,6 +105,7 @@ for (const size of SIZES) {
         const faults = await layoutFaults(page);
         if (!(size.name === 'phone' && FRAMED_ON_PHONE.includes(view))) expect(faults.boxed).toEqual([]);
         expect(faults.touching).toEqual([]);
+        expect(faults.uncarded).toEqual([]);
         expect(faults.sideways).toBeLessThanOrEqual(0);
       });
     }
@@ -141,6 +156,44 @@ test.describe('tablet', () => {
     await shot(page, 'tablet-chooser', false);
   });
 });
+
+for (const { name, width, height } of SIZES.slice(1)) {
+  test(`${name}: the banner matches the Panchang page's, with at a glance over it and always in view`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await withSavedLocation(page);
+    await withKundaliBackend(page);
+    await open(page, 'transits');
+    const main = (await page.getByRole('main').boundingBox())!;
+    const banner = (await page.getByRole('main').locator('header').first().boundingBox())!;
+    // The site's own gutter and top spacing, with nothing added by the page.
+    const padding = await page
+      .getByRole('main')
+      .evaluate((node) =>
+        [getComputedStyle(node).paddingLeft, getComputedStyle(node).paddingTop].map(parseFloat),
+      );
+    expect(banner.x - main.x).toBeCloseTo(padding[0]!, 0);
+    expect(banner.y - main.y).toBeCloseTo(padding[1]!, 0);
+    expect(banner.width).toBeCloseTo(main.width - 2 * padding[0]!, 0);
+
+    const glance = page.getByRole('region', { name: 'Kundali at a glance' });
+    const box = (await glance.boundingBox())!;
+    expect(box.y).toBeLessThan(banner.y + banner.height);
+    expect(box.y + box.height).toBeGreaterThan(banner.y + banner.height);
+    const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+    expect(box.y).toBeGreaterThan(title.y + title.height);
+    for (const fact of ['2000-03-21', '10:30:00', 'Tuesday', 'Synthetic place'])
+      await expect(glance).toContainText(fact);
+
+    await page.mouse.move(width / 2, height - 100);
+    await page.mouse.wheel(0, 900);
+    const siteHeader = (await page.getByRole('banner').first().boundingBox())!;
+    await expect.poll(async () => (await glance.boundingBox())!.y).toBeLessThan(siteHeader.height + 4);
+    expect((await glance.boundingBox())!.y).toBeGreaterThanOrEqual(siteHeader.height - 2);
+    await shot(page, `${name}-pinned`, false);
+  });
+}
 
 test('KP ruling planets use the default location from Settings', async ({ page }) => {
   // Another place is in use in the app; the default in Settings is Hyderabad.

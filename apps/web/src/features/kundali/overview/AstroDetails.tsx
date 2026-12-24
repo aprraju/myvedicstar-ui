@@ -2,6 +2,7 @@ import type { KundaliOverview } from '@myvedicstar/contracts';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { useFormatters } from '../../../shared/i18n/useFormatters';
+import { CardHead } from '../tone/CardHead';
 import { resolveField } from './certainty';
 import { FieldValue } from './FieldValue';
 import styles from './Overview.module.css';
@@ -39,9 +40,7 @@ export function AstroDetails({ overview }: { overview: KundaliOverview }) {
 
   return (
     <section className={styles.section} aria-labelledby="kundali-astro-heading">
-      <h2 className={styles.sectionTitle} id="kundali-astro-heading">
-        {t('kundali.overview.astroTitle')}
-      </h2>
+      <CardHead id="kundali-astro-heading" title={t('kundali.overview.astroTitle')} />
       <dl className={styles.list}>
         <div className={styles.row}>
           <dt className={styles.term}>{t('kundali.overview.ascendant')}</dt>

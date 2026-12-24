@@ -6,6 +6,7 @@ import {
 } from '@myvedicstar/contracts';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
+import { CardHead } from '../tone/CardHead';
 import styles from './Capabilities.module.css';
 
 /**
@@ -29,10 +30,11 @@ export function CapabilitiesPanel({ capabilities }: { capabilities: KundaliCapab
 
   return (
     <section className={styles.panel} aria-labelledby="kundali-capabilities-heading">
-      <h2 className={styles.title} id="kundali-capabilities-heading">
-        {t('kundali.capabilities.title')}
-      </h2>
-      <p className={styles.intro}>{t('kundali.capabilities.intro')}</p>
+      <CardHead
+        id="kundali-capabilities-heading"
+        title={t('kundali.capabilities.title')}
+        intro={t('kundali.capabilities.intro')}
+      />
 
       <h3 className={styles.subTitle}>{t('kundali.capabilities.divisionalHeading')}</h3>
       <ul className={styles.list} data-testid="divisional-list">

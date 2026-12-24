@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
+import { CardHead } from '../tone/CardHead';
 import styles from './AssessmentHost.module.css';
 
 /**
@@ -47,9 +48,7 @@ export function AssessmentHost<T>({ title, status, data, errorKind, reload, chil
 
       {status === 'error' ? (
         <section className={styles.section} aria-labelledby={titleId}>
-          <h2 className={styles.title} id={titleId}>
-            {title}
-          </h2>
+          <CardHead id={titleId} title={title} />
           {/* role="alert" here is the visible error panel, not a second live region for the same event: it carries the
               actionable retry control, and the region above carries the one-line announcement. */}
           <div className={styles.alert} role="alert">
@@ -62,9 +61,7 @@ export function AssessmentHost<T>({ title, status, data, errorKind, reload, chil
         </section>
       ) : loading ? (
         <section className={styles.section} aria-labelledby={titleId} aria-busy="true">
-          <h2 className={styles.title} id={titleId}>
-            {title}
-          </h2>
+          <CardHead id={titleId} title={title} />
           {/* Visual only: the live region above already carries this text. A second copy here would be read twice by
               anything that queries the page text, and duplicated announcements are their own defect. */}
           <p className={styles.loading} aria-hidden="true">

@@ -171,7 +171,7 @@ export function KundaliSections({
       )}
 
       {show('transits') && (
-        <CardTone tone="charts">
+        <CardTone tone="transits">
           <GocharSection profileId={profileId} />
         </CardTone>
       )}

@@ -3,14 +3,23 @@
 
 .nav {
   position: sticky;
-  top: var(--space-md);
+  /* Below the site header and the at-a-glance card, which stay in view; the menu scrolls if the window is short. */
+  --nav-top: calc(var(--today-header-height, 0px) + var(--kundali-glance-height, 0px) + var(--space-md));
+
+  top: var(--nav-top);
   z-index: 1;
+  max-block-size: calc(100dvh - var(--nav-top) - var(--space-md));
+  overflow-y: auto;
+  padding: var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-low);
 }
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xxs);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -20,8 +29,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  /* 44px touch target. */
-  min-block-size: 44px;
+  /* Short enough for the whole menu to fit beside the page under the at-a-glance card. */
+  min-block-size: 40px;
   padding: 0 var(--space-sm);
   border-radius: var(--radius-md);
   color: var(--color-text-secondary);
@@ -31,7 +40,7 @@
 
 .link:hover {
   color: var(--color-text-primary);
-  background: var(--color-surface);
+  background: var(--color-surface-subtle);
 }
 
 .link:focus-visible {
@@ -41,8 +50,15 @@
 
 /* The current page is marked by weight and a bar as well as colour, so it is not colour-only. */
 .link[aria-current='page'] {
-  background: var(--color-surface);
+  background: var(--color-surface-subtle);
   box-shadow: inset 3px 0 0 var(--color-primary);
   color: var(--color-primary);
   font-weight: var(--font-weight-semibold);
+}
+
+/* The at-a-glance card does not stay in view in a short window (KundaliGlance.module.css). */
+@media (max-height: 600px) {
+  .nav {
+    --nav-top: calc(var(--today-header-height, 0px) + var(--space-md));
+  }
 }

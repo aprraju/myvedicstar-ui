@@ -1,25 +1,5 @@
 /* The Kundali on a tablet (600-1023px). Rendered only at that width (KundaliPage). Tokens only. */
 
-/* The at-a-glance card and the tabs stay under the site's fixed header while the page scrolls. */
-.pinned {
-  position: sticky;
-  inset-block-start: var(--today-header-height, 0);
-  z-index: 5;
-  margin-block-end: var(--space-md);
-  padding-block-start: var(--space-xs);
-  background: var(--color-background);
-}
-
-.pinned section {
-  margin: 0;
-  padding-block: var(--space-sm);
-}
-
-/* One row of four facts, so the pinned block stays short. */
-.pinned dl {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
 .panel {
   display: flex;
   flex-direction: column;
@@ -30,11 +10,4 @@
 .panel:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 4px;
-}
-
-/* A short window (a phone or small tablet on its side) has no room to keep the card in view: only the tabs stay. */
-@media (max-height: 600px) {
-  .pinned {
-    position: static;
-  }
 }

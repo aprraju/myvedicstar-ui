@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router';
 
 import { useTranslation } from '../../../../shared/i18n/I18nProvider';
 import { useDashaPeriods } from '../../dashas/useDashaPeriods';
+import { CardHead } from '../../tone/CardHead';
 import styles from './Dashboard.module.css';
 import { dashaSpan } from './format';
 
@@ -110,9 +111,7 @@ export function VimshottariCard({
 
   return (
     <section className={styles.card} aria-labelledby="kundali-vimshottari-heading">
-      <h2 className={styles.cardTitle} id="kundali-vimshottari-heading">
-        {t('kundali.dashboard.vimshottari.title')}
-      </h2>
+      <CardHead id="kundali-vimshottari-heading" title={t('kundali.dashboard.vimshottari.title')} />
       {timeline.mahadashas.length === 0 ? (
         <p className={styles.muted}>{t('kundali.dashboard.vimshottari.none')}</p>
       ) : (

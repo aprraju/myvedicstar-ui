@@ -1,12 +1,7 @@
 /* Shodashvarga page and Bhava Chalit. Tokens only. */
 
 .section {
-  margin: 0 0 var(--space-lg);
-}
-
-.title {
-  composes: sectionTitle from '../headings.module.css';
-  margin: 0 0 var(--space-xs);
+  composes: card from '../tone/Card.module.css';
 }
 
 .subtitle {

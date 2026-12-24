@@ -3,12 +3,12 @@ import type { ReactNode } from 'react';
 import { Icon } from '../../../shared/components/Icon';
 import type { KundaliViewId } from '../navigation/kundaliViews';
 import styles from './CardTone.module.css';
-import { CARD_ACCENT, type CardTone as Tone, VIEW_ICON } from './cardTones';
+import { CARD_ACCENT, type CardTone as Tone, CardToneContext, VIEW_ICON } from './cardTones';
 
 /**
  * Gives the cards inside it the colour of one kind of Kundali card (see cardTones). It adds no box of its own
- * (`display: contents`), so the layout around the cards is unchanged. `markOnly` colours only the heading marker, for a
- * sub-section inside a card that is already tinted.
+ * (`display: contents`), so the layout around the cards is unchanged. `markOnly` colours only a sub-section's heading,
+ * inside a card of another kind.
  */
 export function CardTone({
   tone,
@@ -25,7 +25,7 @@ export function CardTone({
       data-card-tone={tone}
       data-accent={CARD_ACCENT[tone]}
     >
-      {children}
+      <CardToneContext.Provider value={tone}>{children}</CardToneContext.Provider>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { Fragment, useId, useState } from 'react';
 
 import { useTranslation, useTranslator } from '../../../../shared/i18n/I18nProvider';
 import { dignityLabel, planetLabel, relationshipLabel } from '../../planets/vocabulary';
+import { CardHead } from '../../tone/CardHead';
 import styles from './Dashboard.module.css';
 import { dms } from './format';
 import { lordName } from './lords';
@@ -159,9 +160,7 @@ export function PlanetTable({ planets }: { planets: KundaliPlanets }) {
 
   return (
     <section className={styles.card} aria-labelledby="kundali-planet-table-heading">
-      <h2 className={styles.cardTitle} id="kundali-planet-table-heading">
-        {t('kundali.dashboard.table.title')}
-      </h2>
+      <CardHead id="kundali-planet-table-heading" title={t('kundali.dashboard.table.title')} />
       <div className={styles.tableScroll}>
         <table className={styles.table}>
           <caption className="visually-hidden">{t('kundali.dashboard.table.caption')}</caption>

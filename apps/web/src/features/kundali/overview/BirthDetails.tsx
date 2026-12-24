@@ -2,6 +2,7 @@ import type { BirthDetails as BirthDetailsData } from '@myvedicstar/contracts';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { useFormatters } from '../../../shared/i18n/useFormatters';
+import { CardHead } from '../tone/CardHead';
 import styles from './Overview.module.css';
 
 /**
@@ -19,9 +20,7 @@ export function BirthDetails({ details }: { details: BirthDetailsData }) {
 
   return (
     <section className={styles.section} aria-labelledby="kundali-birth-heading">
-      <h2 className={styles.sectionTitle} id="kundali-birth-heading">
-        {t('kundali.overview.birthTitle')}
-      </h2>
+      <CardHead id="kundali-birth-heading" title={t('kundali.overview.birthTitle')} />
       <dl className={styles.list}>
         <div className={styles.row}>
           <dt className={styles.term}>{t('kundali.overview.name')}</dt>

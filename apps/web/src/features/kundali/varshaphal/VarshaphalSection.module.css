@@ -1,17 +1,7 @@
 /* Varshaphal section: gap statement, or a values table once the engine produces a chart. Tokens only. */
 
 .section {
-  margin: 0 0 var(--space-lg);
-  padding: var(--space-lg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-low);
-  background: var(--color-surface-elevated);
-}
-
-.title {
-  composes: sectionTitle from '../headings.module.css';
-  margin: 0 0 var(--space-sm);
+  composes: card from '../tone/Card.module.css';
 }
 
 .summary {

@@ -1,17 +1,7 @@
 /* KUN-14 interpretations. Tokens only - no literal colours or sizes. */
 
 .section {
-  margin: 0 0 var(--space-lg);
-  padding: var(--space-md);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-low);
-  background: var(--color-surface-elevated);
-}
-
-.sectionTitle {
-  composes: sectionTitle from '../headings.module.css';
-  margin: 0 0 var(--space-xs);
+  composes: card from '../tone/Card.module.css';
 }
 
 .subtitle {
