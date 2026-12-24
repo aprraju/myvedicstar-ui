@@ -123,8 +123,6 @@ All development settings, including the `auth` block, live in
 
 ## 5. Mobile configuration
 
-Add `"google"` to `providers` to show **Continue with Google** in the app. Google must be enabled in the user flow.
-
 `EXPO_PUBLIC_AUTH` per EAS build profile, same schema, with the **mobile** client ID and custom-scheme redirect:
 
 ```json

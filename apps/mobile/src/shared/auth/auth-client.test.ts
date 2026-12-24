@@ -122,21 +122,6 @@ describe('Entra sign-in in the system browser (simulated tenant)', () => {
     expect(await auth.getAccessToken()).toBe('access');
   });
 
-  it.each(['login', 'register'] as const)('goes straight to Google from %s', async (intent) => {
-    let asked = new URLSearchParams();
-    jest.mocked(WebBrowser.openAuthSessionAsync).mockImplementation(async (url, redirect) => {
-      asked = new URLSearchParams(url.split('?')[1]);
-      return { type: 'success', url: `${redirect}?code=c&state=${asked.get('state')}` };
-    });
-    await client().signIn({ intent, provider: 'google' });
-    expect(asked.get('domain_hint')).toBe('Google');
-    expect(asked.get('prompt')).toBeNull();
-
-    await client().signIn({ intent, provider: 'email' });
-    expect(asked.get('domain_hint')).toBeNull();
-    expect(asked.get('prompt')).toBe(intent === 'register' ? 'create' : null);
-  });
-
   it.each([
     ['error=access_denied&error_description=AADSTS65001%3A%20not%20consented', 'AADSTS65001'],
     ['error=server_error', 'server_error'],
