@@ -7,6 +7,7 @@ export {
   createExpoOidcAuthClient,
   createInMemoryAuthClient,
   SignInCancelled,
+  SignInFailed,
   type SignInRequest,
   userFromIdToken,
 } from './auth-client';

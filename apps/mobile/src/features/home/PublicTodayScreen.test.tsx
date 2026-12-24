@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
-import { createInMemoryAuthClient, SignInCancelled } from '../../shared/auth';
+import { createInMemoryAuthClient, SignInCancelled, SignInFailed } from '../../shared/auth';
 import {
   apiRequests,
   atInstant,
@@ -215,46 +215,39 @@ describe('sign-in (mobile)', () => {
     expect(await screen.findByText('Sign-in is not available yet in this environment.')).toBeTruthy();
   });
 
-  it('validates the email hint', async () => {
-    const auth = createInMemoryAuthClient({ providers: ['email'] });
-    await renderApp(routes, { initialUrl: '/login', auth });
-    await fireEvent.changeText(await screen.findByLabelText('Email'), 'nope');
-    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
-    expect(await screen.findByText(/Enter a valid email address/)).toBeTruthy();
-    expect(auth.requests).toHaveLength(0);
-  });
-
-  it('Find a Good Time → Login → back to Good Time', async () => {
+  it('Find a Good Time → the provider page, with nothing to fill in here → back to Good Time', async () => {
     await storeLocation();
-    const auth = createInMemoryAuthClient({ providers: ['email', 'google'] });
+    const auth = createInMemoryAuthClient();
     await renderApp(routes, { auth });
     await fireEvent.press(await screen.findByRole('button', { name: 'Find a Good Time' }));
-    await fireEvent.press(await screen.findByRole('button', { name: 'Continue with Google' }));
     expect(await screen.findByText('Good Time screen')).toBeTruthy();
-    expect(auth.requests[0]).toMatchObject({ intent: 'login', provider: 'google' });
+    expect(auth.requests).toEqual([{ intent: 'login' }]);
   });
 
-  it('starts registration with the register intent and email hint', async () => {
-    const auth = createInMemoryAuthClient({ providers: ['email'] });
+  it('opens the provider page for registration', async () => {
+    const auth = createInMemoryAuthClient();
     await renderApp(routes, { initialUrl: '/register', auth });
-    expect(await screen.findByText('Create your account')).toBeTruthy();
-    await fireEvent.changeText(screen.getByLabelText('Email'), 'devotee@example.com');
-    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
-    await waitFor(() =>
-      expect(auth.requests[0]).toEqual({
-        intent: 'register',
-        provider: 'email',
-        loginHint: 'devotee@example.com',
-      }),
-    );
+    await waitFor(() => expect(auth.requests).toEqual([{ intent: 'register' }]));
   });
 
-  it('reports a cancelled sign-in', async () => {
-    const auth = createInMemoryAuthClient({ providers: ['google'] });
-    auth.signIn = jest.fn().mockRejectedValue(new SignInCancelled());
+  it('reports a cancelled sign-in and opens the provider page again only on request', async () => {
+    const auth = createInMemoryAuthClient();
+    const signIn = jest.fn().mockRejectedValue(new SignInCancelled());
+    auth.signIn = signIn;
     await renderApp(routes, { initialUrl: '/login', auth });
-    await fireEvent.press(await screen.findByRole('button', { name: 'Continue with Google' }));
     const alert = await screen.findByRole('alert');
     expect(within(alert).getByText(/Sign-in was cancelled/)).toBeTruthy();
+    expect(screen.queryByLabelText('Email')).toBeNull();
+    expect(signIn).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(signIn).toHaveBeenCalledTimes(2));
+  });
+
+  it('shows the reason code when sign-in fails', async () => {
+    const auth = createInMemoryAuthClient();
+    auth.signIn = jest.fn().mockRejectedValue(new SignInFailed('AADSTS65001'));
+    await renderApp(routes, { initialUrl: '/login', auth });
+    const alert = await screen.findByRole('alert');
+    expect(within(alert).getByText(/couldn't sign you in.*\(AADSTS65001\)/)).toBeTruthy();
   });
 });
