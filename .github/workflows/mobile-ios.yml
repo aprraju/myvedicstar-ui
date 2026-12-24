@@ -6,7 +6,7 @@ name: Mobile iOS
 on:
   push:
     branches: [main]
-    paths: ['apps/mobile/**', 'packages/**', 'package-lock.json']
+    paths: ['apps/mobile/**', 'apps/web/**', 'packages/**', 'package-lock.json']
   workflow_dispatch:
     inputs:
       profile:

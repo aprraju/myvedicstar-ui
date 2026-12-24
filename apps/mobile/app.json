@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "My Vedic Star",
+    "slug": "my-vedic-star",
+    "owner": "my-vedic-star",
+    "version": "0.1.0",
+    "ios": {
+      "bundleIdentifier": "com.myvedicstar.app"
+    },
+    "android": {
+      "package": "com.myvedicstar.app"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "142f84dc-71bf-4cb1-8210-9d943c6b765e"
+      }
+    }
+  }
+}

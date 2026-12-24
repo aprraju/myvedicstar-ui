@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
- * Validates a release request and writes the per-run settings into eas.json (in the CI checkout only, never committed).
+ * Validates a release request and writes the per-run settings into eas.json and the native projects (in the CI checkout
+ * only, never committed).
  *
  * EAS CLI takes the Play track, rollout and store credentials from the submit profile in eas.json, not from flags, and
- * forwards the build profile's `env` to its build workers. See https://docs.expo.dev/eas/json/.
+ * forwards the build profile's `env` to its build workers, where scripts/build-app.ts reads it.
+ * See https://docs.expo.dev/eas/json/.
  *
- * Input: RELEASE_* and MOBILE_* environment variables (see `readRequest`). Output: eas.json, and `version` in
- * $GITHUB_OUTPUT. Pass --check to validate without writing eas.json.
+ * Input: RELEASE_* and MOBILE_* environment variables (see `readRequest`). Output: those files, and `version`
+ * in $GITHUB_OUTPUT. Pass --check to validate without writing files.
  */
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,7 +21,7 @@ const mobileRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const PLAY_TRACKS = { internal: 'internal', closed: 'alpha', open: 'beta', production: 'production' };
 
 const PROFILES = ['development', 'preview', 'preview-device', 'production', 'production-apk'];
-/** The scheme and path the app registers (app.config.ts, auth-client.ts); Entra must have exactly this redirect. */
+/** The scheme and path the app registers (AndroidManifest.xml, Info.plist, native-sign-in.ts); Entra must have exactly this redirect. */
 const AUTH_REDIRECT = 'myvedicstar://auth/callback';
 const GUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const DESTINATIONS = {
@@ -100,34 +102,71 @@ export function releaseVersion(packageVersion, commitCount) {
   return `${major}.${minor}.${commitCount}`;
 }
 
-function apiHost(easJson, profile) {
-  const env = easJson.build[profile].env ?? {};
-  const inherited = easJson.build[easJson.build[profile].extends]?.env ?? {};
-  const url = env.EXPO_PUBLIC_API_BASE_URL ?? inherited.EXPO_PUBLIC_API_BASE_URL;
-  return url ? new URL(url).hostname : undefined;
+/**
+ * The native project files that carry the app's version and identity, with a function for each that writes them.
+ * Preview and development builds get their own name and ID, so they install beside the store app.
+ */
+const NATIVE_FILES = {
+  'android/app/build.gradle': (text, { version, suffix }) =>
+    replace(
+      replace(text, /versionName ".*"/, `versionName "${version}"`),
+      /(applicationId ".*?)"/,
+      `$1${suffix}"`,
+    ),
+  'android/app/src/main/res/values/strings.xml': (text, { label }) =>
+    replace(text, /(name="app_name">[^<]*)/, `$1${label}`),
+  'apple/App/App.xcodeproj/project.pbxproj': (text, { version, suffix }) =>
+    replace(
+      replace(text, /MARKETING_VERSION = .*;/g, `MARKETING_VERSION = ${version};`),
+      /(PRODUCT_BUNDLE_IDENTIFIER = [\w.]+);/g,
+      `$1${suffix};`,
+    ),
+  'apple/App/App/Info.plist': (text, { label }) =>
+    replace(text, /(<key>CFBundleDisplayName<\/key>\s*<string>[^<]*)/, `$1${label}`),
+};
+
+function replace(text, pattern, replacement) {
+  const next = text.replace(pattern, replacement);
+  if (next === text && text.search(pattern) === -1)
+    throw new Error(`Nothing in the native project matches ${pattern}.`);
+  return next;
 }
 
-/** eas.json with this run's version, environment and submit settings applied. The input is not modified. */
-export function applyRequest(easJson, request, version) {
+/** Native project files for this run, by path. `read` returns a file's committed text. */
+export function applyIdentity(read, request, version) {
+  const environment = request.profile.startsWith('production')
+    ? ''
+    : request.profile.startsWith('preview')
+      ? 'staging'
+      : 'local';
+  const identity = {
+    version,
+    suffix: environment && `.${environment}`,
+    label: environment && ` (${environment})`,
+  };
+  return Object.fromEntries(
+    Object.entries(NATIVE_FILES).map(([path, write]) => [path, write(read(path), identity)]),
+  );
+}
+
+/** eas.json with this run's environment and submit settings applied. The input is not modified. */
+export function applyRequest(easJson, request) {
   const next = structuredClone(easJson);
   const build = next.build[request.profile];
   const isPreview = request.profile.startsWith('preview');
-  build.env = {
-    ...build.env,
-    MOBILE_APP_VERSION: version,
-    ...(request.authConfig && request.profile !== 'development'
-      ? { EXPO_PUBLIC_AUTH: request.authConfig }
-      : {}),
-    ...(isPreview && request.previewApiBaseUrl
-      ? { EXPO_PUBLIC_API_BASE_URL: request.previewApiBaseUrl }
-      : {}),
-  };
-  // `.example` never resolves (RFC 2606): it marks an environment that does not exist yet.
-  if (apiHost(next, request.profile)?.endsWith('.example')) {
+  if (isPreview && !request.previewApiBaseUrl) {
     throw new Error(
-      `The ${request.profile} profile still has a placeholder API address. Set repository variable MOBILE_PREVIEW_API_BASE_URL to the staging API.`,
+      `${request.profile} builds need the staging API: set repository variable MOBILE_PREVIEW_API_BASE_URL.`,
     );
   }
+  // An `env` here replaces nothing: EAS merges it over the profile this one extends.
+  build.env = {
+    ...build.env,
+    ...(request.authConfig && request.profile !== 'development'
+      ? { MOBILE_AUTH_CONFIG: request.authConfig }
+      : {}),
+    ...(isPreview ? { MOBILE_API_BASE_URL: request.previewApiBaseUrl } : {}),
+  };
 
   if (request.submit === 'none') return next;
   if (request.platform === 'android') {
@@ -162,8 +201,16 @@ function main() {
     const { version: packageVersion } = JSON.parse(readFileSync(resolve(mobileRoot, 'package.json'), 'utf8'));
     const version = releaseVersion(packageVersion, commits);
     try {
-      const next = applyRequest(JSON.parse(readFileSync(easPath, 'utf8')), request, version);
-      if (!process.argv.includes('--check')) writeFileSync(easPath, `${JSON.stringify(next, null, 2)}\n`);
+      const next = applyRequest(JSON.parse(readFileSync(easPath, 'utf8')), request);
+      const native = applyIdentity(
+        (path) => readFileSync(resolve(mobileRoot, path), 'utf8'),
+        request,
+        version,
+      );
+      if (!process.argv.includes('--check')) {
+        writeFileSync(easPath, `${JSON.stringify(next, null, 2)}\n`);
+        for (const [path, text] of Object.entries(native)) writeFileSync(resolve(mobileRoot, path), text);
+      }
       if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`);
       console.log(`${request.platform} ${request.profile} ${version} → ${request.submit}`);
       // Client IDs are public. Printed so that a build with sign-in off, or for the wrong client, is seen before approval.

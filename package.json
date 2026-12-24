@@ -2,7 +2,7 @@
   "name": "myvedicstar-ui",
   "private": true,
   "type": "module",
-  "description": "My Vedic Star — web (React SPA) and mobile (React Native / Expo) frontends for the MyVedicDay Panchang API.",
+  "description": "My Vedic Star — web (React SPA) and mobile (the same app in Capacitor) frontends for the MyVedicDay Panchang API.",
   "license": "UNLICENSED",
   "packageManager": "npm@11.11.0",
   "engines": {
@@ -33,7 +33,7 @@
     "deploy:test": "vitest run --root infrastructure/web/static-web-apps",
     "cache:benchmark": "tsx infrastructure/cache/benchmark.ts",
     "location:proxy:test": "dotnet run --project infrastructure/location-search-proxy/tests/ProxyTests.csproj --no-launch-profile",
-    "mobile:start": "npm run start -w @myvedicstar/mobile",
+    "mobile:build": "npm run build:app -w @myvedicstar/mobile --",
     "mobile:android": "npm run android -w @myvedicstar/mobile",
     "mobile:ios": "npm run ios -w @myvedicstar/mobile",
     "tokens:css": "npm run build:css -w @myvedicstar/design-tokens",
@@ -61,7 +61,6 @@
   },
   "overrides": {
     "react": "19.2.3",
-    "domutils": "^4.1.2",
     "terser": "^5.51.3",
     "react-dom": "19.2.3",
     "eslint-plugin-jsx-a11y": {

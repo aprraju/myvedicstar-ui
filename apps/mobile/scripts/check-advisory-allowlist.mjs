@@ -29,8 +29,8 @@ try {
 } catch (error) {
   fail(`security-allowlist.json is missing or not valid JSON: ${error.message}`);
 }
-if (!Array.isArray(allowlist.entries) || allowlist.entries.length === 0) {
-  fail('security-allowlist.json must contain a non-empty "entries" array.');
+if (!Array.isArray(allowlist.entries)) {
+  fail('security-allowlist.json must contain an "entries" array.');
 }
 for (const entry of allowlist.entries) {
   if (!entry.ghsa || !entry.package || !entry.severity) {

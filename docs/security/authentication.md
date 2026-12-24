@@ -25,13 +25,13 @@ The primary configuration. Setup and the Entra → config field mapping: [entra-
 | Platform      | Library                                                                                                         | Notes                                                                                                                                                          |
 | ------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Web           | **`oidc-client-ts`** (`createEntraAuthClient` in `apps/web/src/shared/auth/oidc-auth-client.ts`, loaded lazily) | Full-page redirect, authorization code + PKCE, public client, tokens in sessionStorage. Issuer: `entraIssuer()` → `https://<sub>.ciamlogin.com/<tenant>/v2.0`. |
-| Android / iOS | `expo-auth-session` + `expo-secure-store`                                                                       | System browser, PKCE, same issuer; tokens in Keychain / Keystore.                                                                                              |
+| Android / iOS | The same client, with `shared/native/native-sign-in.ts`                                                         | System browser, PKCE, same issuer; tokens in Keychain / Keystore.                                                                                              |
 
 **Why not MSAL (`@azure/msal-browser`)?** It was ruled out when tokens had to be held in memory only: MSAL refuses a
 redirect sign-in with a memory cache (`in_mem_redirect_unavailable`), and its only memory-compatible option is a popup
 window. Tokens now live in sessionStorage (see below) and `oidc-client-ts` remains the client, keeping the provider
 configurable and the bundle small. Entra External ID is a standard OpenID
-Connect provider and works with it unchanged. Microsoft also ships no MSAL for React Native/Expo.
+Connect provider and works with it unchanged. Microsoft also ships no MSAL for Capacitor.
 
 ### Flows
 
@@ -82,14 +82,14 @@ Next Login after Logout  ──►  Entra with prompt=login (credentials asked a
 | Platform | Library                                               | Why                                                                                                                                                                                                                                                                                                                          |
 | -------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Web      | **`oidc-client-ts` 3.5** (Apache-2.0, one dependency) | Standards-based OIDC/PKCE, provider-neutral (Entra External ID or any other), no `eval`, ~15 kB gzip, loaded **lazily** only when `auth.mode = "oidc"`. Chosen over `@azure/msal-browser` to keep the provider configurable and the bundle small; MSAL remains a drop-in alternative behind the same `AuthClient` interface. |
-| Mobile   | **`expo-auth-session`** + **`expo-secure-store`**     | Expo-supported OIDC with PKCE in the system browser (`ASWebAuthenticationSession` / Custom Tabs); tokens in Keychain / Keystore.                                                                                                                                                                                             |
+| Mobile   | The web client                                        | Capacitor opens the provider's page in the system browser and returns by link; tokens in Keychain / Keystore.                                                                                                                                                                                                                |
 
 ## Token handling
 
-| Platform      | Tokens stored in                                           | Notes                                                                                                                                                                                       |
-| ------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Web           | `sessionStorage` (default) or memory — `auth.tokenStorage` | Tab-scoped; cleared when the tab closes; **never localStorage**. `memory` is stricter but loses the session on reload. Redirect state (PKCE verifier, `returnTo`) always in sessionStorage. |
-| Android / iOS | `expo-secure-store`, `AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY` | Never AsyncStorage; not included in backups/transfers to other devices.                                                                                                                     |
+| Platform      | Tokens stored in                                                            | Notes                                                                                                                                                                                       |
+| ------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web           | `sessionStorage` (default) or memory — `auth.tokenStorage`                  | Tab-scoped; cleared when the tab closes; **never localStorage**. `memory` is stricter but loses the session on reload. Redirect state (PKCE verifier, `returnTo`) always in sessionStorage. |
+| Android / iOS | `@aparajita/capacitor-secure-storage`, after first unlock, this device only | Never web storage; not included in backups or transfers to other devices. The app stays signed in between starts.                                                                           |
 
 - Renewal uses **refresh tokens** (`offline_access` is always requested), so the web needs no hidden iframes and no
   `frame-src` CSP exception.
@@ -99,16 +99,16 @@ Next Login after Logout  ──►  Entra with prompt=login (credentials asked a
 
 ## Code
 
-| Piece                                                                                            | Web                                                                                                                               | Mobile                                          |
-| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Interface (`getState`, `subscribe`, `getAccessToken`, `signIn`, `signOut`, `handleUnauthorized`) | `apps/web/src/shared/auth/auth-client.ts`                                                                                         | `apps/mobile/src/shared/auth/auth-client.ts`    |
-| OIDC implementation                                                                              | `oidc-auth-client.ts` (lazy chunk)                                                                                                | `createExpoOidcAuthClient`                      |
-| `auth.mode = "disabled"`                                                                         | public experience works; Login explains sign-in is unavailable                                                                    | same                                            |
-| `auth.mode = "mock"`                                                                             | instant sign-in; **allowed only in `local`/`test` environments** (config schema) — used by E2E                                    | same                                            |
-| Route guard                                                                                      | `ProtectedRoute` waits while a session is restored, then starts sign-in at the provider (`returnTo` kept)                         | Find a Good Time → `/login?returnTo=/good-time` |
-| Callback                                                                                         | `/auth/callback` → validated `returnTo`; failures → `/auth/callback?error=cancelled\|network\|failed` (codes only) with Try again | handled in-process by `promptAsync`             |
+| Piece                                                                                            | Web                                                                                                                               | Mobile                                                     |
+| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Interface (`getState`, `subscribe`, `getAccessToken`, `signIn`, `signOut`, `handleUnauthorized`) | `apps/web/src/shared/auth/auth-client.ts`                                                                                         | same                                                       |
+| OIDC implementation                                                                              | `oidc-auth-client.ts` (lazy chunk)                                                                                                | same, with a `SignInHost`                                  |
+| `auth.mode = "disabled"`                                                                         | public experience works; Login explains sign-in is unavailable                                                                    | same                                                       |
+| `auth.mode = "mock"`                                                                             | instant sign-in; **allowed only in `local`/`test` environments** (config schema) — used by E2E                                    | same                                                       |
+| Route guard                                                                                      | `ProtectedRoute` waits while a session is restored, then starts sign-in at the provider (`returnTo` kept)                         | same                                                       |
+| Callback                                                                                         | `/auth/callback` → validated `returnTo`; failures → `/auth/callback?error=cancelled\|network\|failed` (codes only) with Try again | the link `myvedicstar://auth/callback` opens the same page |
 
-## Configuration (`config.json` → `auth`; mobile: `EXPO_PUBLIC_AUTH`)
+## Configuration (`config.json` → `auth`; apps: `MOBILE_AUTH_CONFIG`)
 
 ```json
 {

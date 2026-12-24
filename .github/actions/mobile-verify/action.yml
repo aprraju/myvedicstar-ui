@@ -1,5 +1,5 @@
 name: Verify the mobile app
-description: Lint, type check, tests, security gates and JavaScript bundles. Requires a checkout; needs no secrets.
+description: Lint, type check, tests, security gates and the packaged web app. Requires a checkout; needs no secrets.
 runs:
   using: composite
   steps:
@@ -17,14 +17,11 @@ runs:
       run: |
         npm run typecheck --workspace=packages
         npm run typecheck -w @myvedicstar/mobile
-    - name: Unit and component tests
+    - name: Tests (shared packages, packaging and release scripts)
       shell: bash
       run: |
         npm run test --workspace=packages
-        npm run test -w @myvedicstar/mobile -- --ci
-    - name: Release script tests
-      shell: bash
-      run: npm run test:release -w @myvedicstar/mobile
+        npm run test -w @myvedicstar/mobile
     # Blocking security gate (#233): fails on high/critical mobile production advisories outside
     # apps/mobile/security-allowlist.json. The allowlist is explicit and reviewed, never silent.
     - name: Dependency audit (mobile production dependencies, blocking)
@@ -37,9 +34,12 @@ runs:
     - name: Lockfile integrity
       shell: bash
       run: npm ci --dry-run --workspace=@myvedicstar/mobile --ignore-scripts >/dev/null && git diff --exit-code -- package-lock.json
-    - name: Bundle JavaScript for Android and iOS (Metro)
+    # Packages the production app for both platforms. A changed native file means `cap sync` was not committed.
+    - name: Package the web app
       shell: bash
-      working-directory: apps/mobile
-      run: npx expo export --platform android --platform ios --output-dir "$RUNNER_TEMP/expo-export"
       env:
-        CI: 1
+        MOBILE_ENVIRONMENT: production
+      run: |
+        npm run build:app -w @myvedicstar/mobile -- android
+        npm run build:app -w @myvedicstar/mobile -- ios
+        git diff --exit-code -- apps/mobile

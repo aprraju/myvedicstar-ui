@@ -36,20 +36,13 @@
       "dependsOn": ["api: MyVedicStar shared host (http://localhost:5289)", "web: dev server"]
     },
     {
-      "label": "mobile: Android emulator (native debug build)",
+      "label": "mobile: Android emulator",
       "type": "shell",
-      "command": "npx expo run:android",
+      "command": "npm run android",
       "options": {
         "cwd": "${workspaceFolder}/apps/mobile",
-        "env": { "EXPO_PUBLIC_API_BASE_URL": "http://10.0.2.2:5289/api/v1" }
+        "env": { "MOBILE_API_BASE_URL": "http://10.0.2.2:5289/api/v1" }
       },
-      "problemMatcher": []
-    },
-    {
-      "label": "mobile: expo start",
-      "type": "shell",
-      "command": "npm run mobile:start",
-      "isBackground": true,
       "problemMatcher": []
     }
   ]

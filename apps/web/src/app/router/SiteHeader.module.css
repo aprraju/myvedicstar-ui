@@ -2,6 +2,8 @@
   position: sticky;
   inset-block-start: 0;
   z-index: 10;
+  /* Zero in browsers; the status bar in the Android and iOS apps. */
+  padding-block-start: env(safe-area-inset-top);
   border-block-end: 1px solid var(--color-border);
   background: color-mix(in srgb, var(--color-surface) 96%, transparent);
   backdrop-filter: blur(8px);

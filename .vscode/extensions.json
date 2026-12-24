@@ -3,8 +3,6 @@
     "dbaeumer.vscode-eslint",
     "esbenp.prettier-vscode",
     "vitest.explorer",
-    "ms-playwright.playwright",
-    "expo.vscode-expo-tools",
-    "msjsdiag.vscode-react-native"
+    "ms-playwright.playwright"
   ]
 }

@@ -21,7 +21,7 @@ import type { Persister } from '@tanstack/react-query-persist-client';
 
 import { withAuthAudit } from '../auth/audited-auth-client';
 import { createAuditedSessions } from '../auth/audited-sessions';
-import { type AuthClient, createAuthClient } from '../auth/auth-client';
+import { type AuthClient, createAuthClient, type SignInHost } from '../auth/auth-client';
 import { createIndexedDbCacheStorage } from './cache-storage';
 import { createQueryClient } from './query-client';
 import { installSessionQuerySnapshot } from './session-query-snapshot';
@@ -39,12 +39,24 @@ export interface AppServices {
   queryClient: QueryClient;
   cachePersister?: Persister | undefined;
   locationSearch: LocationSearchService;
+  /** Only in the Android and iOS apps, whose web view cannot download or display a file. */
+  files?: DeviceFiles | undefined;
 }
 
-interface ServiceOverrides {
+/** Hands a generated file (a report PDF) to the phone. */
+export interface DeviceFiles {
+  open(file: Blob, name: string): Promise<void>;
+  share(file: Blob, name: string): Promise<void>;
+}
+
+export interface ServiceOverrides {
   auth?: AuthClient;
   sinks?: readonly TelemetrySink[];
   fetchImpl?: typeof fetch;
+  /** Set by the Android and iOS apps (shared/native). */
+  platform?: string;
+  signInHost?: SignInHost;
+  files?: DeviceFiles;
 }
 
 /**
@@ -79,11 +91,11 @@ export function createServices(config: AppConfig, overrides: ServiceOverrides = 
     appVersion: __APP_VERSION__,
     buildId: __BUILD_ID__,
     environment: config.environment,
-    platform: 'web',
+    platform: overrides.platform ?? 'web',
     deviceClass: getWindowClass(window.innerWidth),
   });
 
-  const auth = overrides.auth ?? createAuthClient(config.auth);
+  const auth = overrides.auth ?? createAuthClient(config.auth, overrides.signInHost);
 
   const api = createApiClient({
     baseUrl: config.apiBaseUrl,
@@ -133,5 +145,6 @@ export function createServices(config: AppConfig, overrides: ServiceOverrides = 
     queryClient,
     cachePersister,
     locationSearch,
+    files: overrides.files,
   };
 }

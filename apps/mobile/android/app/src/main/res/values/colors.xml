@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#1E2A44</color>
+    <!-- The web app's page background, so the launch screen and first page match. -->
+    <color name="page_background">#FBFAF7</color>
+</resources>

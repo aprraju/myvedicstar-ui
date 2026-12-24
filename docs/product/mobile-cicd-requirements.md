@@ -1,5 +1,8 @@
 # Mobile Application Development and CI/CD — Requirements
 
+> The apps have since moved from Expo screens to the packaged web app:
+> [ADR-0001](../architecture/adr/0001-capacitor-mobile-apps.md). References to Expo screens below are historical.
+
 Source: owner-pasted spec, 2026-12-23 01:56 CST (verbatim summary in /home/raju/.openclaw/workspace/reports/mobile-cicd-requirements.md).
 Status: DRAFT product requirements, filed as GitHub stories in aprraju/myvedicstar-ui. Not approved for implementation of production release steps.
 

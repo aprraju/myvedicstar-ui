@@ -58,5 +58,5 @@ Setup steps: [android.md](android.md#store-account-setup-owner-once) and [ios.md
 ## Dependency advisory allowlist (#233)
 
 `apps/mobile/security-allowlist.json` lists the known high and critical advisories in the mobile production dependencies
-that need an Expo SDK upgrade, each with a reason, owner and review date. Any other high or critical advisory fails CI
+that need an upstream upgrade, each with a reason, owner and review date. Any other high or critical advisory fails CI
 until it is fixed or added there with a reason.

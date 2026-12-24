@@ -41,13 +41,7 @@ const problems = [];
 // 1. Filesystem walk: credential files must never exist in the mobile tree.
 function walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (
-      entry.name === 'node_modules' ||
-      entry.name === '.expo' ||
-      entry.name === 'android' ||
-      entry.name === 'ios'
-    )
-      continue;
+    if (['node_modules', 'www', 'build', '.gradle'].includes(entry.name)) continue;
     const abs = join(dir, entry.name);
     if (entry.isDirectory()) {
       walk(abs);

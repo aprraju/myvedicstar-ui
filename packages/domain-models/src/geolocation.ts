@@ -1,7 +1,7 @@
 import { type LocationResolver, type SelectedLocation, toSelectedLocation } from './location';
 
 /**
- * Device-position abstraction shared by web (browser Geolocation API) and mobile (expo-location). UI code never
+ * Device-position abstraction over the browser Geolocation API. UI code never
  * touches a platform location API directly, so providers can be swapped for tests or other platforms.
  */
 export type GeolocationErrorKind = 'permissionDenied' | 'unavailable' | 'timeout' | 'unsupported';
