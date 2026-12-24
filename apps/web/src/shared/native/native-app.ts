@@ -4,10 +4,11 @@ import { Capacitor, CapacitorHttp, SystemBars, SystemBarsStyle } from '@capacito
 import { SplashScreen } from '@capacitor/splash-screen';
 
 import { replacePage } from '../auth/page-navigation';
+import { routes } from '../routing/paths';
 import type { ServiceOverrides } from '../services/services';
 import { createNativeFetch } from './native-fetch';
 import { nativeFiles } from './native-files';
-import { createNativeSignInHost, signInCallbackPath } from './native-sign-in';
+import { createNativeSignInHost, launchCallbackPath, signInCallbackPath } from './native-sign-in';
 
 interface NativeApp {
   services: ServiceOverrides;
@@ -29,12 +30,21 @@ export function startNativeApp(): NativeApp {
     void Browser.close().catch(() => undefined); // iOS keeps its browser sheet open; Android has closed it already.
     replacePage(callback);
   });
+  void continueSignIn();
   followTheme();
 
   return {
     services: { platform: Capacitor.getPlatform(), signInHost: createNativeSignInHost(), files: nativeFiles },
     ready: () => requestAnimationFrame(() => void SplashScreen.hide()),
   };
+}
+
+/** Completes a sign-in whose link had to start the app again. */
+async function continueSignIn(): Promise<void> {
+  if (window.location.pathname === routes.authCallback) return;
+  const launch = await App.getLaunchUrl();
+  const callback = launch ? await launchCallbackPath(launch.url) : null;
+  if (callback) replacePage(callback);
 }
 
 /** Android's Back: closes an open dialog first, then goes back a page, then leaves the app as Home does. */

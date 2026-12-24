@@ -16,8 +16,11 @@ const REDIRECT = 'myvedicstar://auth/callback';
 /** Installs the simulated phone. Its storage outlives a reload, as secure storage does. */
 async function installPhone(page: Page, storage = new Map<string, string>()) {
   const calls: Call[] = [];
+  /** The link that started the app, when one did. */
+  const launch: { url?: string } = {};
   await page.exposeFunction('__phoneCall', (...[plugin, method, options]: Call) => {
     calls.push([plugin, method, options]);
+    if (method === 'getLaunchUrl') return launch.url ? launch : undefined;
     const key = String(options?.prefixedKey);
     if (method === 'internalGetItem') return { data: storage.get(key) ?? null };
     if (method === 'internalSetItem') storage.set(key, String(options?.data));
@@ -62,7 +65,10 @@ async function installPhone(page: Page, storage = new Map<string, string>()) {
     phone.Capacitor = {
       isNativePlatform: () => true,
       PluginHeaders: [
-        { name: 'App', methods: [...events, ...promised(['minimizeApp', 'removeAllListeners'])] },
+        {
+          name: 'App',
+          methods: [...events, ...promised(['getLaunchUrl', 'minimizeApp', 'removeAllListeners'])],
+        },
         { name: 'Browser', methods: [...events, ...promised(['open', 'close', 'removeAllListeners'])] },
         { name: 'CapacitorHttp', methods: promised(['request']) },
         { name: 'FileViewer', methods: promised(['openDocumentFromLocalPath']) },
@@ -104,6 +110,7 @@ async function installPhone(page: Page, storage = new Map<string, string>()) {
   const of = (plugin: string, method: string) =>
     calls.filter(([p, m]) => p === plugin && m === method).map(([, , options]) => options ?? {});
   return {
+    launch,
     storage,
     of,
     emit: (event: string, data: unknown = {}) =>
@@ -176,6 +183,31 @@ test.describe('the Android and iOS app', () => {
     expect(phone.of('Browser', 'open')).toHaveLength(1); // Signing out opens nothing.
     await page.getByRole('button', { name: 'Login / Sign Up' }).click();
     expect((await phone.browser(2)).get('prompt')).toBe('login');
+  });
+
+  test('completes sign-in when Android closed the app meanwhile, and only once', async ({
+    page,
+    baseURL,
+  }) => {
+    const phone = await installPhone(page);
+    const entra = await simulateEntra(page, baseURL!, { redirectUri: REDIRECT });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Login / Sign Up' }).click();
+    const authorize = await phone.browser(1);
+    entra.authorize.push(authorize);
+
+    phone.launch.url = `${REDIRECT}?code=auth-code-1&state=${authorize.get('state')}`;
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/calendar$/);
+
+    // Reopened later with the same link: the used code is not sent again.
+    await page.goto('/festivals');
+    await expect(account(page)).toBeVisible();
+    await expect(page).toHaveURL(/\/festivals$/);
+    const codes = phone
+      .of('CapacitorHttp', 'request')
+      .filter(({ data }) => String(data).includes('grant_type=authorization_code'));
+    expect(codes).toHaveLength(1);
   });
 
   test('closing the sign-in page returns to the app with Try again', async ({ page, baseURL }) => {

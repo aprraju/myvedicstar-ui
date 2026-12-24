@@ -29,6 +29,16 @@ export function signInCallbackPath(link: string): string | null {
   return `${routes.authCallback}?${kept.toString()}`;
 }
 
+/**
+ * The same for the link that started the app: Android may have stopped it while the browser was in front. Null unless
+ * that sign-in is still waiting for its answer, because Android repeats the link when the app is reopened later.
+ */
+export async function launchCallbackPath(link: string): Promise<string | null> {
+  const path = signInCallbackPath(link);
+  const state = path && new URLSearchParams(path.split('?')[1]).get('state');
+  return state && (await requestStore.get(state)) !== null ? path : null;
+}
+
 /** Storage encrypted by the phone: Android Keystore or iOS Keychain, never copied to another device. */
 function secureStore(prefix: string): StateStore {
   const ready = SecureStorage.setDefaultKeychainAccess(KeychainAccess.afterFirstUnlockThisDeviceOnly);
@@ -56,6 +66,9 @@ function secureStore(prefix: string): StateStore {
   };
 }
 
+/** Sign-ins in progress. In secure storage too: Android may stop the app while the browser is in front. */
+const requestStore = secureStore('request.');
+
 /** Opens the provider's page in the system browser, because Google refuses to sign anyone in inside an app's web view. */
 const systemBrowser: INavigator = {
   prepare: async () => ({
@@ -76,8 +89,7 @@ export function createNativeSignInHost(): SignInHost {
     // The scopes MyVedicStar-Mobile has consent for.
     baseScopes: ['openid', 'profile', 'offline_access'],
     userStore: secureStore('session.'),
-    // Kept in secure storage too: Android may stop the app while the browser is in front.
-    stateStore: secureStore('request.'),
+    stateStore: requestStore,
     navigator: systemBrowser,
     onSignedOut: () => replacePage(routes.home),
   };
