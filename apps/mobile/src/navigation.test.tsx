@@ -50,7 +50,7 @@ describe('primary navigation', () => {
   it('keeps working when the window expands (e.g. a foldable unfolding)', async () => {
     setWindowWidth(884);
     await renderRouter(routes, { initialUrl: '/festivals' });
-    expect(await screen.findByRole('header', { name: 'Festivals' })).toBeTruthy();
+    expect(await screen.findByRole('header', { name: 'Festivals & Observances' })).toBeTruthy();
     expect(screen.getByLabelText('Today')).toBeTruthy();
   });
 });

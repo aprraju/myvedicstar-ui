@@ -1,17 +1,19 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { type ComponentProps, type ReactNode, useId } from 'react';
+import { type ComponentProps, type ReactNode, type Ref, useId } from 'react';
 import {
   type AccessibilityState,
   ActivityIndicator,
   Modal,
   Pressable,
   ScrollView,
+  type StyleProp,
   StyleSheet,
   Text,
   TextInput,
   type TextInputProps,
   type TextProps,
   View,
+  type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -24,7 +26,18 @@ export type IconName = ComponentProps<typeof Ionicons>['name'];
  * Screen container: safe areas (notches, gesture bars, insets reported around hinges), scrolling, and a readable max
  * width so content is not stretched edge-to-edge on tablets and unfolded foldables.
  */
-export function Screen({ children, padding }: { children: ReactNode; padding?: number }) {
+export function Screen({
+  children,
+  padding,
+  wide = false,
+  scrollRef,
+}: {
+  children: ReactNode;
+  padding?: number;
+  /** Lets a two-pane screen use the width of a tablet or unfolded foldable. */
+  wide?: boolean;
+  scrollRef?: Ref<ScrollView>;
+}) {
   const theme = useTheme();
   return (
     <SafeAreaView
@@ -32,10 +45,11 @@ export function Screen({ children, padding }: { children: ReactNode; padding?: n
       style={[styles.fill, { backgroundColor: theme.colors.background }]}
     >
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={[styles.content, { padding: padding ?? theme.spacing.lg }]}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.readable}>{children}</View>
+        <View style={[styles.readable, wide && styles.wide]}>{children}</View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -161,7 +175,7 @@ export function TextField({
       </AppText>
       <TextInput
         accessibilityLabel={label}
-        accessibilityLabelledBy={`${id}-label`}
+        accessibilityLabelledBy={input.accessibilityLabel ? undefined : `${id}-label`}
         accessibilityHint={hint}
         aria-invalid={error ? true : undefined}
         maxFontSizeMultiplier={2}
@@ -264,26 +278,71 @@ export function Sheet({
   );
 }
 
-/** Placeholder for screens delivered in later phases; clearly labelled, never an empty screen. */
-export function ComingSoon({ title }: { title: string }) {
-  const { t } = useTranslation();
+/** Surface card: every block of content on a screen sits on one. */
+export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const theme = useTheme();
   return (
-    <Screen>
-      <AppText variant="display">{title}</AppText>
-      <View
-        style={[
-          styles.card,
-          {
-            backgroundColor: theme.colors.surfaceSubtle,
-            borderRadius: theme.radius.md,
-            padding: theme.spacing.lg,
-          },
-        ]}
-      >
-        <AppText variant="secondary">{t('pages.comingSoon.body')}</AppText>
-      </View>
-    </Screen>
+    <View
+      style={[
+        {
+          backgroundColor: theme.colors.surface,
+          borderColor: theme.colors.border,
+          borderWidth: 1,
+          borderRadius: theme.radius.md,
+          padding: theme.spacing.md,
+          gap: theme.spacing.sm,
+        },
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
+
+/** One choice out of a few, as wrapping chips; the chosen one is filled and announced as checked. */
+export function ChoiceChips<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  disabled = false,
+}: {
+  label: string;
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+  disabled?: boolean;
+}) {
+  const theme = useTheme();
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.chips}>
+      {options.map((option) => {
+        const checked = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="radio"
+            accessibilityLabel={option.label}
+            accessibilityState={{ checked, disabled }}
+            disabled={disabled}
+            onPress={() => onChange(option.value)}
+            style={[
+              styles.chip,
+              {
+                minHeight: theme.touchTarget.minimum,
+                backgroundColor: checked ? theme.colors.primary : theme.colors.surface,
+                borderColor: checked ? theme.colors.primary : theme.colors.borderStrong,
+              },
+            ]}
+          >
+            <AppText style={{ color: checked ? theme.colors.onPrimary : theme.colors.textPrimary }}>
+              {option.label}
+            </AppText>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
@@ -292,7 +351,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { flexGrow: 1, alignItems: 'center' },
   readable: { width: '100%', maxWidth: 720, gap: 16 },
-  card: { marginTop: 8 },
+  wide: { maxWidth: 1200 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { justifyContent: 'center', paddingHorizontal: 16, borderRadius: 999, borderWidth: 1 },
   button: {
     flexDirection: 'row',
     alignItems: 'center',

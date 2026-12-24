@@ -1,5 +1,4 @@
-import type { Festival } from '@myvedicstar/contracts';
-import { buildDaySummary } from '@myvedicstar/domain-models';
+import { buildDaySummary, groupFestivalsByMonth } from '@myvedicstar/domain-models';
 import { useMemo, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -57,7 +56,7 @@ export function FestivalsPage() {
     () => (query.data?.festivals ?? []).filter((f) => show === 'all' || f.category === show),
     [query.data, show],
   );
-  const months = useMemo(() => groupByMonth(festivals, locale), [festivals, locale]);
+  const months = useMemo(() => groupFestivalsByMonth(festivals, locale), [festivals, locale]);
 
   // Wide windows: the Panchang page's day banner for today (imported by file, not through the dashboard / today
   // indexes, which import this feature).
@@ -205,20 +204,4 @@ export function FestivalsPage() {
       )}
     </section>
   );
-}
-
-function groupByMonth(festivals: readonly Festival[], locale: string) {
-  const format = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const groups: { key: string; title: string; items: Festival[] }[] = [];
-  for (const festival of festivals) {
-    const key = festival.date.slice(0, 7);
-    let group = groups.at(-1);
-    if (group?.key !== key) {
-      const [year, month] = key.split('-').map(Number) as [number, number];
-      group = { key, title: format.format(Date.UTC(year, month - 1, 1)), items: [] };
-      groups.push(group);
-    }
-    group.items.push(festival);
-  }
-  return groups;
 }

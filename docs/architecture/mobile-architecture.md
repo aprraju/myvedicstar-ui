@@ -28,7 +28,7 @@ apps/mobile/
   src/shared/services.tsx api client, telemetry, QueryClient — same shared packages as web
   src/shared/theme.ts    tokens → RN values, light/dark from system, window size class
   src/shared/i18n.tsx    device locales → translator (@myvedicstar/localization)
-  src/shared/components.tsx Screen (safe areas, readable width), AppText (font scaling), ComingSoon
+  src/shared/components.tsx Screen (safe areas, readable width), AppText (font scaling), Card
 ```
 
 ## Adaptive layout (phones, tablets, foldables)

@@ -8,7 +8,7 @@ import {
   type SelectedLocation,
   toSelectedLocation,
 } from '@myvedicstar/domain-models';
-import { fixtures } from '@myvedicstar/testing';
+import { buildPanchangMonth, fixtures } from '@myvedicstar/testing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { cleanup, configure } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
@@ -36,21 +36,35 @@ function goodTimesFor(url: URL, hyderabadRequested: boolean) {
   return goodTimes.austinGeneral;
 }
 
+/** Panchang month, upcoming festivals and an empty Astro Profile list. */
+function calendarResponse(url: URL) {
+  const month = /\/panchang\/month\/(\d+)\/(\d+)$/.exec(url.pathname);
+  if (month)
+    return {
+      status: 200,
+      body: buildPanchangMonth(fixtures.panchang.austinTelugu, Number(month[1]), Number(month[2])),
+    };
+  if (url.pathname.endsWith('/festivals/upcoming')) return { status: 200, body: fixtures.festivals };
+  if (url.pathname.endsWith('/vedic-profiles')) return { status: 200, body: [] };
+  return undefined;
+}
+
 /** Every API request the fake backend received. */
 export const apiRequests: URL[] = [];
 
-type Responder = (url: URL) => { status: number; body: unknown } | undefined;
+type Responder = (url: URL, init?: RequestInit) => { status: number; body: unknown } | undefined;
 
 /** Fake backend serving fixtures captured from the real API; `override` handles specific scenarios first. */
 export function fakeFetch(override?: Responder): typeof fetch {
-  return (async (input: RequestInfo | URL) => {
+  return (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input));
     apiRequests.push(url);
     const hyderabadRequested =
       url.searchParams.get('latitude')?.startsWith('17.') ||
       /hyderabad/i.test(url.searchParams.get('place') ?? '');
     const response =
-      override?.(url) ??
+      override?.(url, init) ??
+      calendarResponse(url) ??
       (url.pathname.endsWith('/settings')
         ? {
             status: 200,
@@ -102,7 +116,7 @@ export function fakeFetch(override?: Responder): typeof fetch {
                               ? fixtures.panchang.hyderabadAll
                               : fixtures.panchang.austinTelugu,
                           });
-    return new Response(JSON.stringify(response.body), {
+    return new Response(response.status === 204 ? null : JSON.stringify(response.body), {
       status: response.status,
       headers: { 'Content-Type': response.status >= 400 ? 'application/problem+json' : 'application/json' },
     });

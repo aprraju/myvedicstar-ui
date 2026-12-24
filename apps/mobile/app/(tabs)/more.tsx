@@ -25,6 +25,11 @@ export default function MoreScreen() {
         <>
           {userInfo?.name && <AppText variant="heading">{userInfo.name}</AppText>}
           {userInfo?.email && <AppText>{userInfo.email}</AppText>}
+          <Button
+            label={t('nav.vedicProfiles')}
+            variant="secondary"
+            onPress={() => router.push('/astro-profiles')}
+          />
           <Button label="Profile" variant="secondary" onPress={() => router.push('/profile')} />
           <Button label="Settings" variant="secondary" onPress={() => router.push('/settings')} />
           <Button label="Log out" variant="ghost" onPress={() => void signOut()} />

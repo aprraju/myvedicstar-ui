@@ -1,31 +1,23 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { formatDayMonth, formatLocalDate } from '@myvedicstar/date-time';
-import {
-  buildDayDashboard,
-  dashboardFactorReason,
-  dashboardFirstName,
-  toneForRating,
-} from '@myvedicstar/domain-models';
+import { formatLocalDate } from '@myvedicstar/date-time';
+import { buildDayDashboard, dashboardFirstName } from '@myvedicstar/domain-models';
 import { useLoginUserInfo } from '@myvedicstar/query-cache';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
-import { type ReactNode, useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { ImageBackground, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import dashboardImage from '../../../assets/images/dashboard.jpg';
 import { useAuth } from '../../shared/auth';
-import { AppText, Button, Screen } from '../../shared/components';
+import { AppText, Screen } from '../../shared/components';
 import { useTranslation } from '../../shared/i18n';
-import { statusToneColors } from '../../shared/statusTone';
 import { useTheme } from '../../shared/theme';
 import { useLocationState } from '../location/LocationProvider';
 import { DaySummaryCard } from '../today/DaySummaryCard';
 import { useNow, usePanchangToday } from '../today/usePanchangToday';
 import { TraditionPicker } from '../tradition/TraditionProvider';
-import { MobileTimeline } from './MobileTimeline';
-import { PanchangCard } from './PanchangCard';
-import { PeriodCard } from './PeriodCard';
+import { DayDetails } from './DayDetails';
 
 /** Authenticated native Today, composed from the same API-backed dashboard model as desktop. */
 export function TodayDashboard() {
@@ -124,83 +116,9 @@ export function TodayDashboard() {
       <View style={{ padding: theme.spacing.md, gap: theme.spacing.md }}>
         <DaySummaryCard mobile onFindGoodTime={() => router.push('/good-time')} />
         {dashboard && location && (
-          <>
-            <MobileTimeline dashboard={dashboard} timeZone={location.timeZone} glossary={glossary} />
-            <PeriodCard
-              title={t('dashboard.auspiciousTitle', { day: formatDayMonth(dashboard.summary.date, locale) })}
-              items={dashboard.auspicious}
-              glossary={glossary}
-              timeZone={location.timeZone}
-              date={dashboard.summary.date}
-              previewCount={3}
-            />
-            <PanchangCard dashboard={dashboard} timeZone={location.timeZone} />
-            <Disclosure
-              title={t('dashboard.avoidTitle', { day: formatDayMonth(dashboard.summary.date, locale) })}
-            >
-              <PeriodCard
-                title={t('dashboard.avoidTitle', { day: formatDayMonth(dashboard.summary.date, locale) })}
-                items={dashboard.avoid}
-                glossary={glossary}
-                timeZone={location.timeZone}
-                date={dashboard.summary.date}
-              />
-            </Disclosure>
-            <Disclosure
-              title={t('dashboard.factorsTitle', {
-                day: formatDayMonth(dashboard.summary.date, locale),
-                rating: dashboard.ratingName,
-              })}
-            >
-              {dashboard.factors.map((factor) => {
-                const colors = statusToneColors(theme, toneForRating(factor.rating));
-                return (
-                  <View
-                    key={`${factor.limb}-${factor.key}`}
-                    style={{
-                      padding: theme.spacing.sm,
-                      backgroundColor: colors.bg,
-                      borderRadius: theme.radius.md,
-                      gap: theme.spacing.xs,
-                    }}
-                  >
-                    <AppText variant="label" style={{ color: colors.fg }}>
-                      {factor.limbName}: {factor.name} · {factor.ratingName}
-                    </AppText>
-                    <AppText>{dashboardFactorReason(factor)}</AppText>
-                  </View>
-                );
-              })}
-            </Disclosure>
-          </>
+          <DayDetails dashboard={dashboard} timeZone={location.timeZone} glossary={glossary} />
         )}
       </View>
     </Screen>
-  );
-}
-
-function Disclosure({ title, children }: { title: string; children: ReactNode }) {
-  const theme = useTheme();
-  const [expanded, setExpanded] = useState(false);
-  return (
-    <View
-      style={{
-        backgroundColor: theme.colors.surface,
-        borderWidth: 1,
-        borderColor: theme.colors.border,
-        borderRadius: theme.radius.md,
-        padding: theme.spacing.sm,
-        gap: theme.spacing.sm,
-      }}
-    >
-      <Button
-        variant="ghost"
-        label={title}
-        expanded={expanded}
-        icon={expanded ? 'chevron-up' : 'chevron-down'}
-        onPress={() => setExpanded(!expanded)}
-      />
-      {expanded && children}
-    </View>
   );
 }

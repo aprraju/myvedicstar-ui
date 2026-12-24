@@ -1,5 +1,11 @@
 import { type PanchangParams } from '@myvedicstar/api-client';
-import { buildDaySummary, panchangLocationParams, windowStatus } from '@myvedicstar/domain-models';
+import type { DailyPanchang } from '@myvedicstar/contracts';
+import {
+  buildDaySummary,
+  type DaySummary,
+  panchangLocationParams,
+  windowStatus,
+} from '@myvedicstar/domain-models';
 import { useToday } from '@myvedicstar/query-cache';
 import { useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
@@ -53,6 +59,22 @@ export function useNow(): number {
   return now;
 }
 
+/** Fills a summary's Good Time from the evaluation the backend embeds in the day, when no full evaluation is loaded. */
+export function withEmbeddedGoodTime(summary: DaySummary, day: DailyPanchang, now: number): DaySummary {
+  const evaluation = day.goodTime;
+  const reference = summary.isToday ? now : Date.parse(day.sunrise);
+  return {
+    ...summary,
+    goodTime: evaluation
+      ? windowStatus(evaluation.bestGoodTime ? [evaluation.bestGoodTime] : [], reference)
+      : { status: 'unavailable' },
+    noGoodTimeMessage:
+      evaluation?.noGoodTimeReason && !/^[A-Z][A-Z0-9_]*$/.test(evaluation.noGoodTimeReason)
+        ? evaluation.noGoodTimeReason
+        : undefined,
+  };
+}
+
 /** Visitors use Today's embedded evaluation; signed-in users can load the full General evaluation. */
 export function useDaySummary() {
   const { query, location } = usePanchangToday();
@@ -65,18 +87,7 @@ export function useDaySummary() {
     if (isAuthenticated || !result) return result;
     const day = query.data.days[0];
     if (!day) return result;
-    const evaluation = day.goodTime;
-    const reference = result.isToday ? now : Date.parse(day.sunrise);
-    return {
-      ...result,
-      goodTime: evaluation
-        ? windowStatus(evaluation.bestGoodTime ? [evaluation.bestGoodTime] : [], reference)
-        : { status: 'unavailable' as const },
-      noGoodTimeMessage:
-        evaluation?.noGoodTimeReason && !/^[A-Z][A-Z0-9_]*$/.test(evaluation.noGoodTimeReason)
-          ? evaluation.noGoodTimeReason
-          : undefined,
-    };
+    return withEmbeddedGoodTime(result, day, now);
   }, [query.data, now, goodTimes.data, isAuthenticated]);
 
   return { query, goodTimes, location, summary, glossary: query.data?.glossary };
