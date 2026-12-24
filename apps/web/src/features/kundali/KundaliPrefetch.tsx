@@ -5,7 +5,6 @@ import { useDashas } from './dashas/useDashas';
 import { useDashaSystem } from './dashas/useDashaSystem';
 import { useOverview } from './overview/useOverview';
 import { usePlanets } from './planets/usePlanets';
-import { useRemedies } from './remedies/useRemedies';
 import { useTransits } from './transits/useTransits';
 import { useVarshaphal } from './varshaphal/useVarshaphal';
 import { useYogas } from './yogas/useYogas';
@@ -32,7 +31,6 @@ export function KundaliPrefetch({ profileId }: { profileId: string }) {
   useYogas(profileId);
   useAshtakavarga(profileId);
   useTransits(profileId);
-  useRemedies(profileId);
   useVarshaphal(profileId);
   useDashas(profileId, { system, at: null });
   return null;

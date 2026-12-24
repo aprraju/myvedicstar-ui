@@ -38,7 +38,7 @@ export function KundaliPage() {
   const rawView = searchParams.get(VIEW_PARAM);
   const view = resolveView(rawView, availableKundaliViews);
   // Phones (< 600px) read the Kundali one page at a time under a bottom tab bar; wider screens keep the side menu.
-  // Tablets keep the at-a-glance card and the phone's tabs in view under the title.
+  // Tablets show the at-a-glance card and the phone's tabs under the title; the whole page scrolls.
   const phone = usePhoneLayout();
   const tablet = useTabletLayout();
   const { status, summaries, reload } = useKundaliProfile();
@@ -91,8 +91,10 @@ export function KundaliPage() {
     <div className={styles.page}>
       <header
         className={styles.header}
-        // Kundali at a glance overlaps the banner on tablets and wide windows, so the banner leaves it room.
-        data-overlapped={(status === 'ready' && selected !== null && !phone) || undefined}
+        // Kundali at a glance overlaps the banner on wide windows, so the banner leaves it room.
+        data-overlapped={(status === 'ready' && selected !== null && !phone && !tablet) || undefined}
+        // Tablets have the title alone, without the banner.
+        data-plain={tablet || undefined}
       >
         {/* Whose Kundali this is, once a profile is chosen: the page's one title (the menu has no second one). */}
         <h1 className={styles.title} id="kundali-selected-title">
@@ -100,7 +102,7 @@ export function KundaliPage() {
             ? t('kundali.selected.title', { name: selected.name })
             : t('kundali.title')}
         </h1>
-        <p className={styles.subtitle}>{t('kundali.subtitle')}</p>
+        {!tablet && <p className={styles.subtitle}>{t('kundali.subtitle')}</p>}
       </header>
 
       {/* The profile is chosen in the site header (KundaliHeaderProfile), where other pages show the location. */}

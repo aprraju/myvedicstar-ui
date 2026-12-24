@@ -13,16 +13,19 @@ export function CardHead({
   title,
   intro,
   action,
+  icon = true,
 }: {
   id: string;
   title: ReactNode;
   intro?: ReactNode;
   action?: ReactNode;
+  /** False for a title without the kind's icon. */
+  icon?: boolean;
 }) {
   const tone = useContext(CardToneContext);
   return (
     <div className={styles.head}>
-      {tone && (
+      {icon && tone && (
         <span className={styles.icon} aria-hidden="true">
           <Icon name={CARD_ICON[tone]} size={18} />
         </span>

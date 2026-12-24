@@ -9,11 +9,19 @@ import { GlanceCard } from './GlanceCard';
 import styles from './KundaliGlance.module.css';
 
 /**
- * Kundali at a glance on tablets and wide windows: overlapping the page banner, as the day's summary does on the
- * Panchang page, and kept under the site header while any Kundali page scrolls. `children` (the tablet's tabs) stay in
- * view with it. Its height is published as `--kundali-glance-height` on its parent, so the side menu sticks below it.
+ * Kundali at a glance on tablets and wide windows. On wide windows it overlaps the page banner, as the day's summary does
+ * on the Panchang page, and stays under the site header while any Kundali page scrolls. On tablets (`inFlow`) it scrolls
+ * with the page, like everything on the Panchang page; `children` are the tablet's tabs. Its height is published as `--kundali-glance-height` on its parent, so the side menu sticks below it.
  */
-export function KundaliGlance({ profileId, children }: { profileId: string; children?: ReactNode }) {
+export function KundaliGlance({
+  profileId,
+  inFlow = false,
+  children,
+}: {
+  profileId: string;
+  inFlow?: boolean;
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   const planets = usePlanets(profileId);
   const dashas = useDashas(profileId, { system: 'vimshottari', at: null });
@@ -34,10 +42,27 @@ export function KundaliGlance({ profileId, children }: { profileId: string; chil
     return () => observer?.disconnect();
   }, []);
 
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || inFlow) return;
+    // Whether the card is being held under the site header rather than resting on the banner (CSS cannot tell).
+    const update = () => {
+      const held = parseFloat(getComputedStyle(node).top);
+      node.toggleAttribute('data-stuck', window.scrollY > 0 && node.getBoundingClientRect().top <= held + 1);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [inFlow]);
+
   const failed = [planets, dashas, basic].filter((read) => read.status === 'error');
 
   return (
-    <div className={styles.pinned} ref={ref}>
+    <div className={styles.pinned} data-in-flow={inFlow || undefined} ref={ref}>
       <CardTone tone="keyFacts">
         <GlanceCard
           planets={planets.section}

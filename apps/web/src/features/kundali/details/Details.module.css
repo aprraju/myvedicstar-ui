@@ -57,6 +57,25 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Label/value tables stacked on one card: the same label column in each, so the values line up down the card and start
+   where the headings do. The label takes the share it has in .facts. */
+.factTable {
+  table-layout: fixed;
+}
+
+.factTable th {
+  inline-size: 45%;
+}
+
+.factTable :is(th, td) {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.table.factTable th {
+  padding-inline-start: 0;
+}
+
 .caption {
   padding: var(--space-xs) var(--space-sm);
   text-align: start;

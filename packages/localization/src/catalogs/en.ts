@@ -736,49 +736,15 @@ export const en = {
     },
     yogas: {
       title: 'Yogas and doshas',
-      intro:
-        'Expand any yoga or dosha to see the conditions that were tested, what supported or opposed it, and any exceptions or cancellations.',
-      natalGroup: 'Natal findings',
       transitGroup: 'Transit findings',
       transitNote:
         'Transit findings describe the sky at a specific moment and are not permanent natal findings.',
       transitReference: 'Referenced at {when}.',
-      conditions: 'Tested conditions',
-      supporting: 'Supporting placements',
-      opposing: 'Opposing placements',
-      exceptions: 'Exceptions',
-      cancellations: 'Cancellations',
-      noneRecorded: 'None recorded.',
       noneFound: 'No yogas or doshas were found for this profile.',
-      familyLabel: 'Family',
-      coverageTitle: 'Assessment coverage',
-      coverageAvailable: 'Available',
-      coverageUnavailable: 'Not available: {reason}',
       status: {
         satisfied: 'Present',
         'not-satisfied': 'Not present',
         indeterminate: 'Cannot be determined',
-      },
-      scope: {
-        natal: 'Natal',
-        transit: 'Transit',
-      },
-      truth: {
-        true: 'Met',
-        false: 'Not met',
-        unknown: 'Cannot be determined',
-      },
-      reasonLabel: 'Why',
-      family: {
-        raja: 'Raja Yoga',
-        dhana: 'Dhana Yoga',
-        'gaja-kesari': 'Gaja Kesari Yoga',
-        'panch-mahapurusha': 'Pancha Mahapurusha Yoga',
-        manglik: 'Manglik Dosha',
-        'kaal-sarp': 'Kaal Sarp Dosha',
-        pitra: 'Pitra Dosha',
-        arishta: 'Arishta Yoga',
-        'graha-samyoga': 'Graha Samyoga',
       },
     },
     vargas: {
@@ -1172,31 +1138,8 @@ export const en = {
     },
 
     remedies: {
-      title: 'Optional traditional remedies',
-      intro:
-        'Traditional practices associated with the findings above, where the calculation evaluated them. These are customary observances, not medical advice and not a prediction of outcome.',
-      show: 'Show remedies',
-      hide: 'Hide remedies',
-      finding: 'Linked finding',
-      category: 'Category',
-      tradition: 'Tradition',
-      noneApply: 'No traditional remedy applies to the findings in this profile.',
-      noneForFindings:
-        'No remedy is available for the findings in this profile. The calculation evaluated them, but the catalogue carries nothing for those codes.',
-      suppressedTitle: 'Not shown',
-      suppressedNote:
-        'The response contained remedies whose finding was not evaluated in this result. They are listed here rather than displayed, because a remedy beside a finding the calculation did not assess would be guidance the server never attached.',
-      suppressedItem: '{finding} — {status}.',
-      unsupportedTitle: 'Reported as unavailable',
-      unsupportedItem: '{path} could not be provided ({reason}).',
-      disclaimer:
-        'Optional practices from tradition, offered for interest. Nothing here treats, cures or guarantees any outcome, and none of it is a substitute for professional advice.',
-      status: {
-        evaluated: 'Evaluated',
-        notEvaluated: 'Not evaluated — an input was missing',
-        withheld: 'Withheld — a capability gap',
-        unknownCode: 'Unrecognised status — the catalogue may have changed',
-      },
+      title: 'Remedies',
+      comingSoon: 'AI-based analysis is coming soon.',
     },
     caching: {
       stale:

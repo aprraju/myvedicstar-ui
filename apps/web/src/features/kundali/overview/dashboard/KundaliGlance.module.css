@@ -4,11 +4,31 @@
   position: sticky;
   inset-block-start: var(--today-header-height, 0);
   z-index: 5;
-  /* Over the banner's lower edge, as the Panchang page's summary card (dashboard .overlap), and as wide as the cards
-     that scroll under it, so none shows beside it. */
-  margin-block: calc(-1 * (var(--space-lg) + 2.5rem)) var(--space-lg);
+  /* Over the banner's lower edge, as the Panchang page's summary card (dashboard .overlap), centred and a little
+     narrower than the banner. */
+  inline-size: 95%;
+  margin-block: calc(-1 * (var(--space-lg) + 3.5rem)) var(--space-lg);
+  margin-inline: auto;
   border-radius: var(--radius-md);
   background: var(--color-background);
+}
+
+/* Held under the site header: the page's own background fills the strips beside the narrower card, so the cards scrolling
+   under it do not show there. */
+.pinned[data-stuck]::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(-2.5% / 0.95);
+  z-index: -1;
+  background: var(--color-background);
+}
+
+/* Tablets: no banner to overlap, and it scrolls with the page. */
+.pinned[data-in-flow] {
+  position: static;
+  inline-size: auto;
+  margin-block: 0 var(--space-lg);
 }
 
 .card {

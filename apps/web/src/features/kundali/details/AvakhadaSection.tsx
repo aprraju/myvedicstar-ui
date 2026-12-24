@@ -98,7 +98,7 @@ export function AvakhadaSection({ section }: { section: KundaliAvakhada }) {
       )}
       <div className={styles.tableWrap}>
         <table
-          className={styles.table}
+          className={`${styles.table} ${styles.factTable}`}
           {...(showHeading ? { 'aria-labelledby': id } : { 'aria-label': heading })}
         >
           <tbody>

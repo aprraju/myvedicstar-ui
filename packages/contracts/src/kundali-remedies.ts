@@ -63,24 +63,13 @@ export const kundaliRemedySchema = z.object({
 });
 export type KundaliRemedy = z.infer<typeof kundaliRemedySchema>;
 
-/** A finding or catalogue entry the server reports as suppressed, using the shared section reason vocabulary. */
-export const kundaliRemedyUnsupportedSchema = z.object({
-  path: z.string().min(1),
-  reason: z.string().min(1),
-});
-export type KundaliRemedyUnsupported = z.infer<typeof kundaliRemedyUnsupportedSchema>;
-
 /**
- * The remedy section for one profile.
- *
- * An empty `items` with an empty `unsupported` is a real answer: no finding applies, and nothing was withheld. An
- * empty `items` with entries in `unsupported` is a different answer, and the section must say which one it is -
- * otherwise a reader cannot distinguish "nothing applies" from "the engine could not assess it".
+ * The remedy section for one profile. Findings without a remedy are not listed; an older payload's `unsupported` list is
+ * dropped on parse.
  */
 export const kundaliRemediesSectionSchema = z.object({
   catalogVersion: z.string().min(1),
   items: z.array(kundaliRemedySchema),
-  unsupported: z.array(kundaliRemedyUnsupportedSchema),
 });
 export type KundaliRemediesSection = z.infer<typeof kundaliRemediesSectionSchema>;
 
