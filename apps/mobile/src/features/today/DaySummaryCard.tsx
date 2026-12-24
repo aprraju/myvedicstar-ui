@@ -198,7 +198,8 @@ function GoodTime({
     status.status === 'unavailable'
       ? t(compact && !loading ? 'dashboard.goodTimeUnavailable' : 'summary.goodTimeChecking')
       : status.status === 'none'
-        ? (summary.noGoodTimeMessage ?? t('summary.noGoodTime'))
+        ? (summary.noGoodTimeMessage ??
+          t(summary.isToday ? 'summary.noGoodTime' : 'goodTime.monthNoGoodTimeShort'))
         : status.status === 'now'
           ? t('summary.goodTimeUntil', { time: formatTime(status.window.end, options) })
           : formatRangeForDay(

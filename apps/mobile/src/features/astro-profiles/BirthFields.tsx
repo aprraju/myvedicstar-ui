@@ -142,6 +142,7 @@ function TimeInput({
   };
   return (
     <View style={styles.field}>
+      <AppText variant="label">{label}</AppText>
       <View style={styles.row}>
         {(['hour', 'minute', 'second'] as const).map((part) => (
           <View key={part} style={styles.part}>

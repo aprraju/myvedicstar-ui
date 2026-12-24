@@ -32,6 +32,8 @@ describe('Panchang calendar', () => {
     await renderApp({ index: CalendarScreen }, { auth: auth() });
     await fireEvent.press(await screen.findByRole('button', { name: /^Thursday, October 1,/ }));
     expect(await screen.findByText('October 1 Panchang')).toBeTruthy();
+    // Wording about "today" is only for today.
+    expect(screen.queryByText('No more recommended times today')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Previous day' }));
     expect(await screen.findByText('September 30 Panchang')).toBeTruthy();
     expect(screen.getByRole('header', { name: 'September 2026' })).toBeTruthy();
