@@ -1,0 +1,7 @@
+# Deliberately without pods: this project uses Swift packages (CapApp-SPM). EAS Build always runs CocoaPods and builds
+# the workspace it creates.
+platform :ios, '16.0'
+project 'App.xcodeproj'
+
+target 'App' do
+end
