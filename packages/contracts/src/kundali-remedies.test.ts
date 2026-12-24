@@ -18,7 +18,6 @@ describe('KUN-16 remedy contract — the status is parsed, never assumed', () =>
         category: 'observance',
         suggestion: 'Offer sesame on Saturdays.',
         tradition: 'Smarta',
-        reference: 'Common practice.',
       },
       {
         findingCode: 'dosha:mangal',
@@ -26,7 +25,6 @@ describe('KUN-16 remedy contract — the status is parsed, never assumed', () =>
         category: 'fasting',
         suggestion: 'Observe a Tuesday fast.',
         tradition: 'Vaishnava',
-        reference: 'Regional practice.',
       },
       {
         findingCode: 'yoga:future',
@@ -34,7 +32,6 @@ describe('KUN-16 remedy contract — the status is parsed, never assumed', () =>
         category: 'mantra',
         suggestion: 'Recite at dawn.',
         tradition: 'Smarta',
-        reference: 'Common practice.',
       },
     ],
     unsupported: [{ path: 'dosha:mangal', reason: 'input-missing' }],
@@ -76,7 +73,7 @@ describe('KUN-16 remedy contract — the status is parsed, never assumed', () =>
     expect(kundaliRemediesSectionSchema.safeParse(withoutVersion).success).toBe(false);
   });
 
-  it('rejects a remedy with no tradition or no source', () => {
+  it('rejects a remedy with no tradition', () => {
     const base = section.items[0]!;
     expect(
       kundaliRemediesSectionSchema.safeParse({
@@ -84,11 +81,14 @@ describe('KUN-16 remedy contract — the status is parsed, never assumed', () =>
         items: [{ ...base, tradition: '' }],
       }).success,
     ).toBe(false);
-    expect(
-      kundaliRemediesSectionSchema.safeParse({
-        ...section,
-        items: [{ ...base, reference: '' }],
-      }).success,
-    ).toBe(false);
+  });
+
+  it('accepts an older payload that still sends a source, and drops it', () => {
+    const base = section.items[0]!;
+    const parsed = kundaliRemediesSectionSchema.parse({
+      ...section,
+      items: [{ ...base, reference: 'A book, page 12.' }],
+    });
+    expect(parsed.items[0]).not.toHaveProperty('reference');
   });
 });

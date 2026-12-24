@@ -99,7 +99,7 @@ const bhavas = {
 const gochar = {
   at: '2026-12-22T06:00:00+00:00',
   displayTimezone: 'Asia/Kolkata',
-  rulesVersion: 'gochar-raman-1',
+  rulesVersion: 'gochar-2',
   natalLagnaSign: 'Virgo',
   natalMoonSign: 'Taurus',
   grahas: [
@@ -138,7 +138,7 @@ const KARAKAS = ['atmakaraka', 'amatyakaraka', 'bhratrikaraka', 'matrikaraka', '
 const jaimini = {
   availability: 'computed',
   karakaScheme: 'seven-karaka',
-  padaRules: 'BPHS 29',
+  padaRules: 'Pada rules',
   karakas: [...KARAKAS, 'darakaraka'].map((karaka, index) => ({
     karaka,
     planet: ['mars', 'mercury', 'moon', 'sun', 'jupiter', 'saturn', 'venus'][index],
@@ -163,7 +163,7 @@ const jaimini = {
 
 const upagrahas = {
   availability: 'computed',
-  rules: 'BPHS 3',
+  rules: 'Upagraha rules',
   upagrahas: ['dhuma', 'vyatipata', 'parivesha', 'indrachapa', 'upaketu'].map((name) => ({
     name,
     basis: 'sun',

@@ -21,7 +21,7 @@ describe('KUN-12 Shadbala — a partial total is never printed as a complete one
     const row = screen.getByTestId('shadbala-row-Sun');
     expect(within(row).getByText(/Partial total/)).toBeInTheDocument();
     expect(within(row).getByText(/Chesta is not calculated/)).toBeInTheDocument();
-    expect(within(row).getByText(/not a classical required-rupas verdict/)).toBeInTheDocument();
+    expect(within(row).getByText(/not a required-rupas verdict/)).toBeInTheDocument();
   });
 
   it('puts the same caveat beside the bar value, not only in the table', () => {

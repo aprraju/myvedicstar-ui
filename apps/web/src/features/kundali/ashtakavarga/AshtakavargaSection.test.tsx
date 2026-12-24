@@ -15,7 +15,7 @@ describe('KUN-11 ashtakavarga — unsupported states', () => {
     renderWithProviders(<AshtakavargaSection ashtakavarga={ashtakavargaRuleNotImplemented} />);
 
     expect(screen.getByText('Not available yet')).toBeInTheDocument();
-    expect(screen.getByText(/the rule set for this is not implemented yet/)).toBeInTheDocument();
+    expect(screen.getByText(/this is not calculated yet/)).toBeInTheDocument();
     // The crucial guarantee: an unsupported section has no chart and no table, so no zero-filled grid can appear.
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.queryByRole('figure')).not.toBeInTheDocument();

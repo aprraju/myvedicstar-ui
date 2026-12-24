@@ -32,7 +32,6 @@ describe('KUN-16 remedies catalog', () => {
       'finding',
       'category',
       'tradition',
-      'reference',
       'noneApply',
       'noneForFindings',
       'suppressedTitle',
@@ -57,8 +56,16 @@ describe('KUN-16 remedies — only an evaluated finding may carry a remedy', () 
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('attached: renders the evaluated remedies with tradition and source beside them', async () => {
-    renderWithProviders(<RemediesSection section={remediesEvaluated} />);
+  it('attached: renders the evaluated remedies with their tradition and no source', async () => {
+    renderWithProviders(
+      <RemediesSection
+        section={{
+          ...remediesEvaluated,
+          // An older API still sends a source; the section never shows it.
+          items: remediesEvaluated.items.map((item) => ({ ...item, reference: 'A book, page 12.' })),
+        }}
+      />,
+    );
     await open();
 
     const list = screen.getByTestId('remedies-list');
@@ -66,9 +73,9 @@ describe('KUN-16 remedies — only an evaluated finding may carry a remedy', () 
 
     const gaja = screen.getByTestId('remedy-yoga:gaja-kesari');
     expect(within(gaja).getByText('yoga:gaja-kesari')).toBeInTheDocument();
-    // A remedy with no attributed tradition or source is an assertion the product cannot stand behind.
     expect(within(gaja).getByText('Smarta')).toBeInTheDocument();
-    expect(within(gaja).getByText(/temple observance notes/i)).toBeInTheDocument();
+    expect(within(gaja).queryByText(/A book, page 12/)).not.toBeInTheDocument();
+    expect(within(gaja).queryByText('Source')).not.toBeInTheDocument();
     expect(screen.queryByText(/Remedy catalogue/)).not.toBeInTheDocument();
   });
 

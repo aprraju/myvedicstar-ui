@@ -64,7 +64,7 @@ describe('KUN-07 charts — never a placeholder', () => {
 
     const section = screen.getByRole('region', { name: 'D9' });
     expect(section.querySelector('svg')).toBeNull();
-    expect(screen.getByText(/unverified reference and have not been validated/i)).toBeInTheDocument();
+    expect(screen.getByText(/These positions have not been validated yet/i)).toBeInTheDocument();
   });
 });
 

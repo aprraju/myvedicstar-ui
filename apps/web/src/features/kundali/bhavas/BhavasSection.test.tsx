@@ -40,7 +40,7 @@ const computed: KundaliBhavas = {
     planets: index === 0 ? ['Venus'] : index === 1 ? ['Sun'] : [],
   })),
   aspects: {
-    rulesVersion: 'drishti-bphs-26-sphuta-2',
+    rulesVersion: 'drishti-sphuta-3',
     rows: [{ planet: 'Saturn', nature: 'malefic', virupas: [60, 0, 15, 30, 45, 52.4, 0, 0, 0, 0, 0, 0] }],
     unsupported: [
       { planet: 'Rahu', reason: 'rule-not-implemented' },

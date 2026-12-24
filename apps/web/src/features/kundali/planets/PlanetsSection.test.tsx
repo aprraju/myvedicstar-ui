@@ -227,6 +227,8 @@ describe('planet table: drishti, combustion basis and relationships', () => {
     expect(sun).toHaveTextContent('With Mercury');
     expect(sun).not.toHaveTextContent('Not available');
     expect(screen.getByTestId('planet-row-saturn')).toHaveTextContent('In its own sign');
-    expect(screen.getByTestId('planet-row-rahu')).toHaveTextContent('do not cover Rahu and Ketu');
+    expect(screen.getByTestId('planet-row-rahu')).toHaveTextContent(
+      'friendship is not defined for Rahu and Ketu',
+    );
   });
 });
