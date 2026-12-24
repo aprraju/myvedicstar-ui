@@ -8,7 +8,7 @@ UI selections remain in router parameters or component/context state.
 ## Configuration
 
 Web `config.json` accepts this optional section. The deployment renderer and GitHub workflow accept the same JSON
-through `MVS_CACHE`. Mobile uses `EXPO_PUBLIC_CACHE` JSON. Defaults shown below are applied to omitted properties.
+through `MVS_CACHE`. The Android and iOS apps use the defaults. Defaults shown below are applied to omitted properties.
 
 ```json
 {
@@ -83,9 +83,8 @@ Policies are centralized in `packages/query-cache/src/policies.ts` and individua
 
 `staleTime` controls eligibility for refresh; `gcTime` controls unused memory retention. Neither replaces the
 24-hour persistence restoration maximum age. Browser focus and reconnect refetch stale reads, not fresh reads.
-Autocomplete avoids automatic focus/reconnect refetching. Mobile bridges AppState and NetInfo to TanStack's managers.
-No calculation polling was added. [TanStack's native integration guidance](https://tanstack.com/query/latest/docs/framework/react/react-native)
-describes these manager bridges.
+Autocomplete avoids automatic focus/reconnect refetching.
+No calculation polling was added.
 
 `useLocalDate` uses timezone-aware next-midnight calculation, a timer and resume/reconnect notifications. DST days
 can have 23 or 25 hours. Today switches to a new key at midnight and accepts only a response for that date and zone;

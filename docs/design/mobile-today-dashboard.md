@@ -1,5 +1,8 @@
 # Mobile Today dashboard
 
+> The native screens described here were replaced by the web app:
+> [ADR-0001](../architecture/adr/0001-capacitor-mobile-apps.md).
+
 The authenticated Today dashboard follows the supplied mobile mockup on web windows narrower than 1024 CSS pixels and in the native app. Mobile web pages share the fixed brand header and bottom navigation. Desktop web keeps its existing component tree and layout, with the timeline subtitle removed as requested.
 
 Mobile web uses a fixed brand header with location and tradition selectors. The Today sunrise banner is removed; the date and wrapping Paksha, Tithi and location text appear above the day summary. The screen retains paired next-good-time and caution cards, Find a Good Time, timeline, auspicious periods, Panchang, avoid periods and rating explanations. Bottom Profile opens the existing identity, Profile, Settings and Log out menu. Mobile web footers retain only the decision notice; desktop keeps the full footer. Native retains its existing sunrise header.

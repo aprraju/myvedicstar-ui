@@ -1,6 +1,6 @@
 # My Vedic Star — UI
 
-Web (React SPA) and mobile (React Native / Expo, Android + iOS) frontends for **My Vedic Star**, a Hindu Panchang
+The website (React) and the Android and iOS apps, which contain the same web app (Capacitor), for **My Vedic Star**, a Hindu Panchang
 application. Panchang values are calculated by the separate **MyVedicDay API**; this repository contains UI code only.
 
 > Status: **Phase 2 — Public experience** complete on web and mobile: public home with a live Panchang summary,
@@ -17,12 +17,12 @@ application. Panchang values are calculated by the separate **MyVedicDay API**; 
 MyVedicDay API (separate repo)
         │ HTTPS · JSON · Problem Details
  ┌──────┴────────────────────────┐
- apps/web  (static SPA → CDN)    apps/mobile (Expo → Play Store / App Store)
+ apps/web  (static SPA → CDN) ──► apps/mobile (same build → Play Store / App Store)
  └──────────── packages/* (framework-agnostic TypeScript) ─┘
    contracts · validation · api-client · date-time · design-tokens · localization · analytics · config · testing
 ```
 
-Web and mobile are **independently deployable** (separate pipelines, no shared runtime). Details:
+One user interface, released separately: a web change reaches phones with the next app build. Details:
 [frontend architecture](docs/architecture/frontend-architecture.md) ·
 [web](docs/architecture/web-architecture.md) · [mobile](docs/architecture/mobile-architecture.md) ·
 [state](docs/architecture/state-management.md) · [API integration](docs/architecture/api-integration.md).
@@ -55,7 +55,6 @@ npm run web:preview      # serve dist with production security headers at http:/
 ## Running mobile
 
 ```bash
-npm run mobile:start     # Expo dev server (press a / i)
 npm run mobile:android   # Android emulator — API at http://10.0.2.2:5275
 npm run mobile:ios       # iOS simulator (macOS) — API at http://localhost:5275
 ```
@@ -65,7 +64,7 @@ Android: [docs/deployment/android.md](docs/deployment/android.md) · iOS: [docs/
 ## Testing
 
 ```bash
-npm test                                  # all unit/component tests (packages: Vitest, web: Vitest + RTL + MSW, mobile: Jest + RNTL)
+npm test                                  # all unit/component tests (packages: Vitest, web: Vitest + RTL + MSW, mobile: packaging and release scripts)
 npm run test -w @myvedicstar/web          # web only
 npm run test -w @myvedicstar/mobile       # mobile only
 npm run web:e2e                           # Playwright against the production build and production CSP
@@ -87,11 +86,11 @@ npm run check            # all of the above + tests
 
 ## Building
 
-| Target                 | Command                                                | Output                   |
-| ---------------------- | ------------------------------------------------------ | ------------------------ |
-| Web                    | `npm run web:build`                                    | `apps/web/dist` (static) |
-| Mobile JS bundles      | `npx expo export -p android -p ios` (in `apps/mobile`) | Hermes bytecode bundles  |
-| Android / iOS binaries | `npx eas build --profile <preview\|production>`        | AAB / IPA via EAS        |
+| Target                 | Command                                         | Output                                               |
+| ---------------------- | ----------------------------------------------- | ---------------------------------------------------- |
+| Web                    | `npm run web:build`                             | `apps/web/dist` (static)                             |
+| App web files          | `npm run mobile:build`                          | `apps/mobile/www`, copied into `android/` and `ios/` |
+| Android / iOS binaries | `npx eas build --profile <preview\|production>` | AAB / IPA via EAS                                    |
 
 ## Environment configuration
 
@@ -107,8 +106,8 @@ npm run check            # all of the above + tests
   (default `https://localhost:7055`).
 - Telemetry: Azure Application Insights when `telemetry.enabled` and `telemetry.connectionString` are set (redacted,
   sampled, no vendor SDK).
-- **Mobile:** `EXPO_PUBLIC_ENVIRONMENT`, `EXPO_PUBLIC_API_BASE_URL`, `EXPO_PUBLIC_FEATURE_FLAGS` per EAS profile
-  (`apps/mobile/eas.json`).
+- **Apps:** the same `config.json`, written when the app is packaged from `MOBILE_ENVIRONMENT`, `MOBILE_API_BASE_URL` and
+  `MOBILE_AUTH_CONFIG`: [mobile environments](docs/deployment/environments.md).
 - Feature flags: `goodTime`, `notifications`, `aiExplanation`, `kundali`, `horoscope`, `compatibility`, `premium`
   (default off). Read via `isFeatureEnabled(config, flag)` — never via scattered environment checks.
 - **Everything in this configuration is public.** No secrets, client secrets, tokens or keys — ever.
@@ -138,7 +137,7 @@ UX: [design system](docs/ux/design-system.md) · [responsive & foldables](docs/u
 ```text
 apps/
   web/            React + Vite SPA (src/app, src/features, src/shared, security/, e2e/)
-  mobile/         Expo Router app (app/ routes, src/)
+  mobile/         Capacitor projects (android/, ios/), packaging and release scripts
 packages/
   analytics/      provider-independent analytics & telemetry, redaction
   api-client/     typed HTTP client, errors, retry policy, query keys

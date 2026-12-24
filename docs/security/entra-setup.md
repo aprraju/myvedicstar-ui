@@ -1,7 +1,7 @@
 # Microsoft Entra External ID setup
 
 How to create the app registrations and copy their values into the web runtime config
-(`infrastructure/web/config/config.<environment>.json` → `auth`) and the mobile build (`EXPO_PUBLIC_AUTH`).
+(`infrastructure/web/config/config.<environment>.json` → `auth`) and the mobile build (`MOBILE_AUTH_CONFIG`).
 Everything listed here is **public client configuration**; no secret is ever needed by the web or mobile apps.
 
 ## 1. App registrations (external tenant)
@@ -123,7 +123,7 @@ All development settings, including the `auth` block, live in
 
 ## 5. Mobile configuration
 
-`EXPO_PUBLIC_AUTH` per EAS build profile, same schema, with the **mobile** client ID and custom-scheme redirect:
+The GitHub variable `MOBILE_AUTH_CONFIG`, same schema, with the **mobile** client ID and custom-scheme redirect:
 
 ```json
 {
@@ -138,6 +138,7 @@ All development settings, including the `auth` block, live in
 }
 ```
 
-Android package / iOS bundle ID come from `apps/mobile/app.config.ts` (`com.myvedicstar.app[.<env>]`); the
-`myvedicstar` URL scheme is registered by Expo for both platforms. No signing hash is needed for a custom-scheme
+Android package / iOS bundle ID come from `apps/mobile/scripts/prepare-release.mjs`
+(`com.myvedicstar.app[.<env>]`); the
+`myvedicstar` URL scheme is registered in `AndroidManifest.xml` and `Info.plist`. No signing hash is needed for a custom-scheme
 redirect with the system browser.

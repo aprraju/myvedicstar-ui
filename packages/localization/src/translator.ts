@@ -27,7 +27,7 @@ export interface Translator {
  * Creates a translator for a locale. Missing entries fall back to English, so partially translated catalogs are safe.
  */
 export function createTranslator(locale: string, catalog?: PartialMessages): Translator {
-  // Hermes on Android (React Native) has no Intl.PluralRules, and may lack Intl.NumberFormat: fall back to the English
+  // Some JavaScript engines have no Intl.PluralRules, and may lack Intl.NumberFormat: fall back to the English
   // rule (1 → "one", else "other") and plain numbers there. Browsers and Node have both.
   const plural =
     typeof Intl.PluralRules === 'function'

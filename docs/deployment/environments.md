@@ -1,8 +1,8 @@
 # Mobile environments: development, QA and production (#240)
 
-The EAS profile selects the environment. `apps/mobile/eas.json` sets `EXPO_PUBLIC_ENVIRONMENT` and
-`EXPO_PUBLIC_API_BASE_URL`; `apps/mobile/app.config.ts` derives the app name and the bundle/package ID from them, so all
-three can be installed side by side.
+The EAS profile selects the environment. `apps/mobile/eas.json` sets `MOBILE_ENVIRONMENT`;
+`apps/mobile/scripts/prepare-release.mjs` sets the app name and the bundle/package ID from it, so all three can be
+installed side by side.
 
 | Environment | Profile                        | API                                                                  | App name                | Bundle / package ID           | May be submitted to                        |
 | ----------- | ------------------------------ | -------------------------------------------------------------------- | ----------------------- | ----------------------------- | ------------------------------------------ |
@@ -18,7 +18,7 @@ Enforced by `apps/mobile/scripts/prepare-release.mjs`, which has tests:
 - Preview builds are refused while the staging address is the `.example` placeholder in `eas.json`.
 - `MOBILE_PREVIEW_API_BASE_URL` never applies to production.
 
-Everything in `eas.json`, `app.config.ts` and `EXPO_PUBLIC_*` ships inside the app and is public. Never put secrets there.
+Everything in `eas.json` and the `MOBILE_*` build variables ships inside the app and is public. Never put secrets there.
 
 `MOBILE_AUTH_CONFIG` turns on sign-in for preview and production builds. While it is unset, sign-in is **disabled** in
 the app. The format is in [entra-setup.md](../security/entra-setup.md#5-mobile-configuration).

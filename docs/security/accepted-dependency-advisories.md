@@ -44,12 +44,10 @@ tooling that depends on picomatch, not by fixing anything. Lockfile churn cannot
 `npm ls picomatch --all` in this repository resolves to two major lines: `picomatch@4.0.7` (the vulnerable line) and
 `picomatch@2.3.2` (outside the advisory range), both reached only through tooling:
 
-| Path                                           | Tree                     | When it runs        |
-| ---------------------------------------------- | ------------------------ | ------------------- |
-| `knip` → `fdir`, `tinyglobby`, direct          | devDependency            | unused-export check |
-| `vite`, `vitest`                               | devDependency            | build, unit tests   |
-| `react-native` → `tinyglobby`, `@expo/cli`     | mobile runtime (bundler) | mobile build        |
-| `react-native` → `jest` → `micromatch` (2.3.2) | mobile devDependency     | mobile tests        |
+| Path                                  | Tree          | When it runs        |
+| ------------------------------------- | ------------- | ------------------- |
+| `knip` → `fdir`, `tinyglobby`, direct | devDependency | unused-export check |
+| `vite`, `vitest`                      | devDependency | build, unit tests   |
 
 `npm ls --workspace=@myvedicstar/web --omit=dev` lists **no picomatch at all**: the vulnerable package is not in the
 web runtime dependency tree, so it is not in the browser bundle and no production request can reach it. It also

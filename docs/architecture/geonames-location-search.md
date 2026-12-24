@@ -15,8 +15,8 @@ set `GeoNames__Enabled=true` and `GeoNames__Username` to a dedicated account bef
 
 ## Frontend configuration
 
-Web `config.json` supports the following section. Deployment/GitHub variables use `MVS_LOCATION_SEARCH` JSON; native
-uses `EXPO_PUBLIC_LOCATION_SEARCH` JSON. Do not include a GeoNames username in frontend configuration.
+Web `config.json` supports the following section. Deployment/GitHub variables use `MVS_LOCATION_SEARCH` JSON; the
+apps use the same `config.json` key. Do not include a GeoNames username in frontend configuration.
 
 ```json
 {

@@ -14,7 +14,7 @@ z.config({ jitless: true });
  * never put secrets, client secrets, signing keys or instrumentation secrets in it.
  *
  * Web: loaded at startup from `/config.json` (written per environment at deploy time; build once, deploy many).
- * Mobile: built from `EXPO_PUBLIC_*` variables per EAS build profile.
+ * Android and iOS apps: written by `apps/mobile/scripts/build-app.ts` when the app is packaged.
  */
 
 export const environments = ['local', 'development', 'test', 'uat', 'staging', 'production'] as const;
@@ -76,7 +76,7 @@ const authSchema = z.discriminatedUnion('mode', [
   z.object({ mode: z.literal('disabled') }),
   z.object({
     /**
-     * Microsoft Entra External ID as an OpenID Connect provider (web: oidc-client-ts; mobile: expo-auth-session).
+     * Microsoft Entra External ID as an OpenID Connect provider (oidc-client-ts, on the web and in the apps).
      * Authorization code + PKCE, public client, full-page redirect; tokens in sessionStorage; refresh tokens renew
      * silently.
      * Values come from the Entra admin center — see docs/security/entra-setup.md.

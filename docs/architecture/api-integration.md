@@ -9,8 +9,7 @@ UI component → feature hook (useQuery) → ApiClient endpoint → HttpTranspor
 
 - `apiBaseUrl` **includes the API version**, e.g. `http://localhost:5275/api/v1` (development) or
   `https://api.myvedicstar.example/api/v1`. Moving to a new API version is a configuration change.
-- Endpoint paths are **configuration, not code**: `endpoints` in `config.json` (web) or `EXPO_PUBLIC_API_ENDPOINTS`
-  (mobile, JSON). Any subset may be given; missing ones use the defaults in
+- Endpoint paths are **configuration, not code**: `endpoints` in `config.json`. Any subset may be given; missing ones use the defaults in
   `packages/api-client/src/endpoints.ts`, which mirror the backend OpenAPI document (`/openapi/v1.json`).
 - Paths are validated at startup: relative to `apiBaseUrl` only (no scheme, no `//`, no `.`/`..` segments — configuration
   can never send requests to another host), exactly the required `{placeholders}`, and unknown names are rejected.

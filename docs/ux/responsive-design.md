@@ -53,8 +53,8 @@ Rules:
 
 Playwright checks **no horizontal overflow with the Panchang card loaded** at 320, 344, 360, 375, 390, 412, 430, 480,
 600, 768, 820, 884, 1024, 1280, 1440 and 1920 px, in desktop and mobile (Pixel 7 emulation) projects; Login at 320 px
-(the 200 %-zoom equivalent of 640 px); the header menu at 390 px and the one-row header at 1280 px. Mobile Jest tests
-render navigation at 390 dp and 884 dp.
+(the 200 %-zoom equivalent of 640 px); the header menu at 390 px and the one-row header at 1280 px. The Android
+emulator test checks every page of the app for overflow.
 
 ## Visual regression (Phase 6)
 

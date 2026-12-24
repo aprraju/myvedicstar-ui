@@ -25,5 +25,5 @@ never shown for another. Defaults (`shared/services/query-client.ts`):
 ## Persistence
 
 Browser `localStorage` holds only non-sensitive preferences (appearance now; recent locations and tradition in
-Phase 2), always validated on read. Tokens are never persisted in browser storage. Mobile will use
-AsyncStorage for preferences and `expo-secure-store` (Keychain/Keystore) for tokens.
+Phase 2), always validated on read. Tokens are never persisted in browser storage. The apps
+keep tokens in the Keychain / Keystore.
