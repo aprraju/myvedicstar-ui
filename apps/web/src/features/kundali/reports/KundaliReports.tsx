@@ -8,6 +8,7 @@ import {
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
+import type { DeviceFiles } from '../../../shared/services/services';
 import { useServices } from '../../../shared/services/ServicesContext';
 import { CardHead } from '../tone/CardHead';
 import { CardTone } from '../tone/CardTone';
@@ -29,7 +30,14 @@ const POLL_INTERVAL_MS = 2000;
 type Phase =
   | { kind: 'idle' }
   | { kind: 'working'; variant: ReportVariant }
-  | { kind: 'ready'; variant: ReportVariant; report: ReportResponse; url: string; fileName: string }
+  | {
+      kind: 'ready';
+      variant: ReportVariant;
+      report: ReportResponse;
+      file: Blob;
+      url: string;
+      fileName: string;
+    }
   | { kind: 'failed'; variant: ReportVariant; report: ReportResponse }
   | { kind: 'error'; variant: ReportVariant };
 
@@ -80,7 +88,7 @@ export function KundaliReports({
   phone?: boolean;
 }) {
   const { t } = useTranslation();
-  const { api } = useServices();
+  const { api, files } = useServices();
   const headingId = useId();
   const viewerHeadingId = useId();
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
@@ -130,12 +138,14 @@ export function KundaliReports({
         const fresh = await api.kundali.report(profileId, report.reportId, { signal });
         const blob = await api.kundali.downloadReport(fresh, { signal });
         if (signal.aborted) return;
-        const url = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+        const file = new Blob([blob], { type: 'application/pdf' });
+        const url = URL.createObjectURL(file);
         objectUrl.current = url;
         setPhase({
           kind: 'ready',
           variant,
           report: fresh,
+          file,
           url,
           fileName: `kundali-report-${variant === 'detailed' ? 'full' : 'summary'}-r${fresh.revision}.pdf`,
         });
@@ -223,25 +233,29 @@ export function KundaliReports({
             <h3 className={styles.cardTitle} id={viewerHeadingId}>
               {t(`kundali.reports.kind.${phase.variant}.title`)}
             </h3>
-            <div className={styles.actions}>
-              <a
-                className={`${styles.button} ${styles.buttonPrimary}`}
-                href={phase.url}
-                download={phase.fileName}
-              >
-                {t('kundali.reports.download')}
-              </a>
-              {phone ? null : (
-                <a className={styles.button} href={phase.url} target="_blank" rel="noopener">
-                  {t('kundali.reports.openInTab')}
+            {files ? (
+              <DeviceFileActions files={files} file={phase.file} fileName={phase.fileName} />
+            ) : (
+              <div className={styles.actions}>
+                <a
+                  className={`${styles.button} ${styles.buttonPrimary}`}
+                  href={phase.url}
+                  download={phase.fileName}
+                >
+                  {t('kundali.reports.download')}
                 </a>
-              )}
-            </div>
+                {phone ? null : (
+                  <a className={styles.button} href={phase.url} target="_blank" rel="noopener">
+                    {t('kundali.reports.openInTab')}
+                  </a>
+                )}
+              </div>
+            )}
           </div>
           {profileRevision !== null && phase.report.revision !== profileRevision ? (
             <p className={styles.note}>{t('kundali.reports.stale')}</p>
           ) : null}
-          {phone ? null : embedPdf() ? (
+          {phone || files ? null : embedPdf() ? (
             <iframe
               className={styles.frame}
               src={phase.url}
@@ -256,5 +270,34 @@ export function KundaliReports({
         </section>
       ) : null}
     </section>
+  );
+}
+
+/** The Android and iOS apps: the phone's own PDF viewer and share sheet, which also saves the file. */
+function DeviceFileActions({ files, file, fileName }: { files: DeviceFiles; file: Blob; fileName: string }) {
+  const { t } = useTranslation();
+  const [failed, setFailed] = useState(false);
+  const run = (action: 'open' | 'share') => {
+    setFailed(false);
+    files[action](file, fileName).catch(() => setFailed(true));
+  };
+  return (
+    <div className={styles.actions}>
+      <button
+        type="button"
+        className={`${styles.button} ${styles.buttonPrimary}`}
+        onClick={() => run('open')}
+      >
+        {t('kundali.reports.open')}
+      </button>
+      <button type="button" className={styles.button} onClick={() => run('share')}>
+        {t('kundali.reports.share')}
+      </button>
+      {failed ? (
+        <p className={styles.note} role="alert">
+          {t('kundali.reports.openFailed')}
+        </p>
+      ) : null}
+    </div>
   );
 }

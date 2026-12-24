@@ -17,11 +17,7 @@ apps/web/playwright-report/
 apps/web/test-results/
 apps/web/e2e/.cache/
 
-# Mobile (Expo prebuild output is generated, not committed)
-apps/mobile/.expo/
-apps/mobile/android/
-apps/mobile/ios/
-apps/mobile/expo-env.d.ts
+# Mobile (signing credentials; build output is ignored by the native projects' own .gitignore)
 *.jks
 *.keystore
 *.p8

@@ -12,5 +12,6 @@ import type { AppConfig } from '@myvedicstar/config';
 
 export function siteOrigin(config: AppConfig, fallbackOrigin: string = window.location.origin): string {
   const redirectUri = 'redirectUri' in config.auth ? config.auth.redirectUri : undefined;
-  return redirectUri ? new URL(redirectUri).origin : fallbackOrigin;
+  // The apps return from sign-in through their own link scheme, which is not an origin.
+  return redirectUri?.startsWith('http') ? new URL(redirectUri).origin : fallbackOrigin;
 }

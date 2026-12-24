@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { applyRequest, readRequest, releaseVersion, validateRequest } from './prepare-release.mjs';
+import {
+  applyIdentity,
+  applyRequest,
+  readRequest,
+  releaseVersion,
+  validateRequest,
+} from './prepare-release.mjs';
 
 const easJson = JSON.parse(readFileSync(new URL('../eas.json', import.meta.url), 'utf8'));
 const request = (overrides = {}) =>
@@ -33,8 +39,8 @@ test('an installable production APK has sign-in and the production API', () => {
     MOBILE_AUTH_CONFIG: authConfig(),
   });
   assert.deepEqual(validateRequest(apk), []);
-  const profile = applyRequest(easJson, apk, '0.1.5').build['production-apk'];
-  assert.equal(profile.env.EXPO_PUBLIC_AUTH, authConfig());
+  const profile = applyRequest(easJson, apk).build['production-apk'];
+  assert.equal(profile.env.MOBILE_AUTH_CONFIG, authConfig());
   assert.equal(profile.extends, 'production');
   assert.equal(profile.android.buildType, 'apk');
 });
@@ -77,43 +83,53 @@ test('maps each destination to the Play API track name', () => {
     ['production', 'production'],
   ]) {
     assert.equal(
-      applyRequest(easJson, request({ RELEASE_SUBMIT: submit }), '1.0.1').submit.production.android.track,
+      applyRequest(easJson, request({ RELEASE_SUBMIT: submit })).submit.production.android.track,
       track,
     );
   }
 });
 
 test('stages production only, as a fraction', () => {
-  const staged = applyRequest(easJson, request(), '1.0.1').submit.production.android;
+  const staged = applyRequest(easJson, request()).submit.production.android;
   assert.equal(staged.releaseStatus, 'inProgress');
   assert.equal(staged.rollout, 0.1);
   for (const overrides of [{ RELEASE_ROLLOUT: '100' }, { RELEASE_SUBMIT: 'internal' }]) {
-    const full = applyRequest(easJson, request(overrides), '1.0.1').submit.production.android;
+    const full = applyRequest(easJson, request(overrides)).submit.production.android;
     assert.equal(full.releaseStatus, 'completed');
     assert.equal('rollout' in full, false);
   }
 });
 
-test('refuses the placeholder staging API until a real one is configured', () => {
+test('refuses a preview build until the staging API is configured', () => {
   for (const RELEASE_PROFILE of ['preview', 'preview-device']) {
     const preview = { RELEASE_PROFILE, RELEASE_SUBMIT: 'none' };
-    assert.throws(() => applyRequest(easJson, request(preview), '1.0.1'), /MOBILE_PREVIEW_API_BASE_URL/);
+    assert.throws(() => applyRequest(easJson, request(preview)), /MOBILE_PREVIEW_API_BASE_URL/);
     const url = 'https://staging.myvedicstar.com/api/v1';
-    const next = applyRequest(easJson, request({ ...preview, MOBILE_PREVIEW_API_BASE_URL: url }), '1.0.1');
-    assert.equal(next.build[RELEASE_PROFILE].env.EXPO_PUBLIC_API_BASE_URL, url);
+    const next = applyRequest(easJson, request({ ...preview, MOBILE_PREVIEW_API_BASE_URL: url }));
+    assert.equal(next.build[RELEASE_PROFILE].env.MOBILE_API_BASE_URL, url);
   }
 });
 
 test('never applies the staging API to production', () => {
-  const next = applyRequest(
-    easJson,
-    request({ MOBILE_PREVIEW_API_BASE_URL: 'https://staging.test' }),
-    '1.0.1',
-  );
-  assert.equal(
-    next.build.production.env.EXPO_PUBLIC_API_BASE_URL,
-    easJson.build.production.env.EXPO_PUBLIC_API_BASE_URL,
-  );
+  const next = applyRequest(easJson, request({ MOBILE_PREVIEW_API_BASE_URL: 'https://staging.test' }));
+  assert.deepEqual(next.build.production.env, { MOBILE_ENVIRONMENT: 'production' });
+});
+
+test('writes the version and identity into the native projects', () => {
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  const files = (RELEASE_PROFILE) =>
+    Object.values(applyIdentity(read, request({ RELEASE_PROFILE }), '0.1.207')).join('\n');
+  const production = files('production-apk');
+  assert.match(production, /versionName "0\.1\.207"/);
+  assert.equal(production.match(/MARKETING_VERSION = 0\.1\.207;/g).length, 2);
+  assert.match(production, /applicationId "com\.myvedicstar\.app"/);
+  assert.match(production, /name="app_name">My Vedic Star</);
+
+  const preview = files('preview');
+  assert.match(preview, /applicationId "com\.myvedicstar\.app\.staging"/);
+  assert.equal(preview.match(/PRODUCT_BUNDLE_IDENTIFIER = com\.myvedicstar\.app\.staging;/g).length, 2);
+  assert.equal(preview.match(/>My Vedic Star \(staging\)</g).length, 2);
+  assert.throws(() => applyIdentity(() => '', request(), '0.1.207'), /native project/);
 });
 
 test('version keeps major.minor and takes the commit count as patch', () => {

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 
 import { DEFAULT_AUTHENTICATED_PATH, paths } from '../routing/paths';
 import { useServices } from '../services/ServicesContext';
+import { SignInCancelled } from './auth-client';
 
 export type SignInIntent = 'login' | 'register';
 
@@ -29,9 +30,10 @@ export function useStartSignIn() {
           navigate(destination, { replace: true });
         }
         // Otherwise the browser is navigating to the provider; stay busy until it does.
-      } catch {
+      } catch (error) {
         setPending(null);
-        navigate(paths.signInError('failed', destination), { replace: true });
+        const reason = error instanceof SignInCancelled ? 'cancelled' : 'failed';
+        navigate(paths.signInError(reason, destination), { replace: true });
       }
     },
     [auth, navigate],

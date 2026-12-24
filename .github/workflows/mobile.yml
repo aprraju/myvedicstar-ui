@@ -1,13 +1,15 @@
 name: Mobile
 
-# Mobile CI, on every relevant pull request and push to main. Independent of the web pipeline.
+# Mobile CI, on every relevant pull request and push to main. The apps package the web app, so web changes run it too.
+# It never blocks or triggers a web deployment.
 # Builds and store releases: mobile-android.yml and mobile-ios.yml (both call mobile-release.yml).
 on:
   pull_request:
     paths:
       [
         'apps/mobile/**',
-        'apps/web/src/content/pages/**',
+        'apps/web/**',
+        'infrastructure/web/static-web-apps/**',
         'packages/**',
         'package.json',
         'package-lock.json',
@@ -21,7 +23,8 @@ on:
     paths:
       [
         'apps/mobile/**',
-        'apps/web/src/content/pages/**',
+        'apps/web/**',
+        'infrastructure/web/static-web-apps/**',
         'packages/**',
         'package.json',
         'package-lock.json',
@@ -47,3 +50,63 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/mobile-verify
+
+  # The packaged app on a real Android web view, against fixtures: every page, sign-in storage, links, Back, sharing.
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      MOBILE_ENVIRONMENT: test
+      SYSTEM_IMAGE: system-images;android-36;google_apis;x86_64
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/mobile-setup
+        with:
+          platform: android
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Build the debug APK
+        working-directory: apps/mobile/android
+        run: ./gradlew :app:assembleDebug --no-daemon --console=plain
+      - name: Start an emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          (yes || true) | "$tools/sdkmanager" --install emulator platform-tools "$SYSTEM_IMAGE" > /dev/null
+          "$tools/avdmanager" create avd --name smoke --device pixel_7 --package "$SYSTEM_IMAGE" < /dev/null
+          nohup "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -memory 4096 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          adb="$ANDROID_HOME/platform-tools/adb"
+          timeout 300 "$adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
+            "$adb" shell settings put global "$scale" 0
+          done
+      - name: Use the app
+        run: npm run smoke:android -w @myvedicstar/mobile
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: android-screenshots
+          path: apps/mobile/smoke/output
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # Compiles the iOS app for the simulator, which needs no Apple account.
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/mobile-setup
+        with:
+          platform: ios
+      - name: Build for the simulator
+        working-directory: apps/mobile/ios/App
+        run: |
+          xcodebuild build -project App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/ios" \
+            CODE_SIGNING_ALLOWED=NO -quiet

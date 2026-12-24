@@ -15,10 +15,9 @@ export default tseslint.config(
       '**/coverage/**',
       '**/playwright-report/**',
       '**/test-results/**',
-      'apps/mobile/.expo/**',
+      'apps/mobile/www/**',
       'apps/mobile/android/**',
       'apps/mobile/ios/**',
-      'apps/mobile/expo-env.d.ts',
       '**/mockServiceWorker.js',
     ],
   },
@@ -64,7 +63,7 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ['react', 'react-*', 'react-native', 'expo*'],
+              group: ['react', 'react-*', '@capacitor/*'],
               message: 'Shared packages must stay framework-agnostic.',
             },
             { group: ['@myvedicstar/*/src/*'], message: 'Import packages through their public entry point.' },
@@ -81,7 +80,7 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ['react-native', 'expo*'],
+              group: ['@capacitor/*'],
               message: 'Shared cache code must not import native dependencies.',
             },
             { group: ['@myvedicstar/*/src/*'], message: 'Import packages through their public entry point.' },
@@ -127,24 +126,12 @@ export default tseslint.config(
       ],
     },
   },
-  // Mobile app.
-  {
-    files: ['apps/mobile/**/*.{ts,tsx}'],
-    rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: "CallExpression[callee.name='fetch']",
-          message: 'Call the backend through @myvedicstar/api-client, never fetch() directly.',
-        },
-      ],
-    },
-  },
   // Node-executed configuration and scripts.
   {
     files: [
       '**/*.config.{js,ts,mjs,cjs}',
       '**/scripts/**/*.{js,ts,mjs}',
+      'apps/mobile/smoke/**/*.ts',
       'apps/web/security/**/*.ts',
       'eslint.config.js',
     ],
@@ -152,12 +139,7 @@ export default tseslint.config(
     rules: { 'no-console': 'off' },
   },
   {
-    files: [
-      '**/*.cjs',
-      'apps/mobile/babel.config.js',
-      'apps/mobile/metro.config.js',
-      'apps/mobile/jest.setup.js',
-    ],
+    files: ['**/*.cjs'],
     languageOptions: { sourceType: 'commonjs', globals: { ...globals.node, ...globals.jest } },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },

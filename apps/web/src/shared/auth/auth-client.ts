@@ -1,4 +1,5 @@
 import type { AuthConfig, IdentityProvider } from '@myvedicstar/config';
+import type { INavigator, StateStore } from 'oidc-client-ts';
 
 /** Minimal, non-sensitive profile of the signed-in user. Tokens are never part of it. */
 export interface AuthUser {
@@ -27,6 +28,31 @@ export interface SignInRequest {
 export type SignInCallbackResult =
   | { ok: true; returnTo: string | undefined }
   | { ok: false; reason: 'cancelled' | 'network' | 'failed'; returnTo: string | undefined };
+
+/** The person closed the provider's page without signing in. Only the apps can tell; a browser just goes back. */
+export class SignInCancelled extends Error {
+  constructor() {
+    super('Sign-in cancelled');
+    this.name = 'SignInCancelled';
+  }
+}
+
+/**
+ * What the Android and iOS apps provide for sign-in in place of the browser tab (shared/native/native-sign-in.ts). The
+ * protocol, the session rules and the callback page are the web's.
+ */
+export interface SignInHost {
+  /** Requested besides the API's own scopes. */
+  baseScopes: readonly string[];
+  /** Tokens. */
+  userStore: StateStore;
+  /** The PKCE verifier and return path of the sign-in in progress. */
+  stateStore: StateStore;
+  /** Opens the provider's page. */
+  navigator: INavigator;
+  /** Shows the signed-out start page. */
+  onSignedOut(): void;
+}
 
 /**
  * The UI's only view of authentication. Implementations wrap a standards-based OIDC library (authorization code +
@@ -105,7 +131,7 @@ export function createInMemoryAuthClient(
  * Creates the client for the configured mode. Identity libraries are separate, lazily loaded chunks:
  * `entra-external-id` and `oidc` → oidc-client-ts (Entra: memory-only tokens, issuer derived from the tenant).
  */
-export function createAuthClient(config: AuthConfig): AuthClient {
+export function createAuthClient(config: AuthConfig, host?: SignInHost): AuthClient {
   switch (config.mode) {
     case 'disabled':
       return createDisabledAuthClient();
@@ -114,7 +140,7 @@ export function createAuthClient(config: AuthConfig): AuthClient {
     case 'entra-external-id':
       return createLazyAuthClient(
         config.providers,
-        import('./oidc-auth-client').then(({ createEntraAuthClient }) => createEntraAuthClient(config)),
+        import('./oidc-auth-client').then(({ createEntraAuthClient }) => createEntraAuthClient(config, host)),
       );
     case 'oidc':
       return createLazyAuthClient(

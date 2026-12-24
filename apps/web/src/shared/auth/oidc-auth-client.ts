@@ -4,10 +4,11 @@ import {
   InMemoryWebStorage,
   type User,
   UserManager,
+  type UserManagerSettings,
   WebStorageStateStore,
 } from 'oidc-client-ts';
 
-import type { AuthClient, AuthState, SignInCallbackResult } from './auth-client';
+import type { AuthClient, AuthState, SignInCallbackResult, SignInHost } from './auth-client';
 import { replacePage } from './page-navigation';
 
 type OidcConfig = Extract<AuthConfig, { mode: 'oidc' }>;
@@ -80,10 +81,10 @@ export function createOidcAuthClient(config: OidcConfig, origin: string): AuthCl
  * sign-up (`prompt=create`: email verification, password, attributes) and password-reset pages. Tokens are kept in
  * tab-scoped sessionStorage, so a page refresh keeps the user signed in until they log out (never localStorage; closing
  * the tab ends the session). Entra External ID is a compliant OpenID Connect provider — see
- * docs/security/authentication.md.
+ * docs/security/authentication.md. In the Android and iOS apps, `host` replaces the browser tab.
  */
-export function createEntraAuthClient(config: EntraConfig): AuthClient {
-  return createClient({
+export function createEntraAuthClient(config: EntraConfig, host?: SignInHost): AuthClient {
+  const settings: OidcClientSettings = {
     authority: entraIssuer(config),
     clientId: config.clientId,
     scopes: config.apiScopes,
@@ -93,7 +94,8 @@ export function createEntraAuthClient(config: EntraConfig): AuthClient {
     providers: config.providers,
     providerParams: {},
     registerParams: { prompt: 'create' },
-  });
+  };
+  return createClient(settings, host);
 }
 
 /**
@@ -105,32 +107,39 @@ export function createEntraAuthClient(config: EntraConfig): AuthClient {
  *   access token has expired or is about to, and a timer renews it shortly before expiry. No hidden iframes, so no
  *   `frame-src` CSP exception. A rejected refresh token ends the session.
  */
-function createClient(settings: OidcClientSettings): AuthClient {
+function createClient(settings: OidcClientSettings, host?: SignInHost): AuthClient {
   const tabStorage = window.sessionStorage;
-  const manager = new UserManager({
+  const options: UserManagerSettings = {
     authority: settings.authority,
     client_id: settings.clientId,
     redirect_uri: settings.redirectUri,
     post_logout_redirect_uri: settings.postLogoutRedirectUri,
     response_type: 'code',
-    scope: [...new Set([...BASE_SCOPES, ...settings.scopes])].join(' '),
-    userStore: new WebStorageStateStore({
-      store: settings.tokenStorage === 'session' ? tabStorage : new InMemoryWebStorage(),
-    }),
-    stateStore: new WebStorageStateStore({ store: tabStorage }),
-    automaticSilentRenew: true,
+    scope: [...new Set([...(host?.baseScopes ?? BASE_SCOPES), ...settings.scopes])].join(' '),
+    userStore:
+      host?.userStore ??
+      new WebStorageStateStore({
+        store: settings.tokenStorage === 'session' ? tabStorage : new InMemoryWebStorage(),
+      }),
+    stateStore: host?.stateStore ?? new WebStorageStateStore({ store: tabStorage }),
+    // A phone wakes with an expired token and often no connection yet: there, only a request renews it.
+    automaticSilentRenew: !host,
     accessTokenExpiringNotificationTimeInSeconds: RENEW_BEFORE_EXPIRY_SECONDS,
     monitorSession: false,
     loadUserInfo: false,
-  });
+  };
+  const manager = host ? new UserManager(options, host.navigator) : new UserManager(options);
 
   let state: AuthState = { status: 'loading', user: null };
   let sessionRejected = false;
+  let signingOut = false;
   const listeners = new Set<() => void>();
+  /** The apps stay signed in while offline with an expired token; the next request renews it. */
+  const usable = (user: User) => !user.expired || (host !== undefined && !!user.refresh_token);
   const publish = (user: User | null) => {
     state = {
       status: 'ready',
-      user: !sessionRejected && user && !user.expired ? toAuthUser(user) : null,
+      user: !sessionRejected && user && usable(user) ? toAuthUser(user) : null,
       ...(sessionRejected ? { signInError: 'failed' as const } : {}),
     };
     listeners.forEach((listener) => listener());
@@ -204,7 +213,9 @@ function createClient(settings: OidcClientSettings): AuthClient {
       return renewed && !renewed.expired ? renewed.access_token : null;
     },
     async signIn({ returnTo, intent, provider, loginHint }) {
-      if (state.user) return;
+      // Signing out of a protected page makes it ask for sign-in while the page is being replaced. A browser drops that
+      // request with the page; a phone would open the provider's page.
+      if (state.user || (host && signingOut)) return;
       sessionRejected = false;
       publish(null);
       await manager.signinRedirect({
@@ -241,10 +252,12 @@ function createClient(settings: OidcClientSettings): AuthClient {
       // Silent logout: no provider end-session page (Entra shows "Pick an account" or "Hang on a moment… sign you
       // out"). The tokens (memory only) and any leftover redirect state are cleared and the post-logout page opens;
       // the next sign-in asks for credentials, so the provider session left in place is never reused silently.
+      signingOut = true;
       reauthenticate.set(true);
       await endSession();
       await manager.clearStaleState().catch(() => undefined);
-      replacePage(settings.postLogoutRedirectUri);
+      if (host) host.onSignedOut();
+      else replacePage(settings.postLogoutRedirectUri);
     },
     handleUnauthorized() {
       void endSession(true);

@@ -50,16 +50,6 @@
       "skipFiles": ["<node_internals>/**", "**/node_modules/**"]
     },
     {
-      "name": "Mobile tests: debug current file (Jest)",
-      "type": "node",
-      "request": "launch",
-      "program": "${workspaceFolder}/node_modules/jest/bin/jest.js",
-      "args": ["--runInBand", "--no-cache", "${file}"],
-      "cwd": "${workspaceFolder}/apps/mobile",
-      "console": "integratedTerminal",
-      "skipFiles": ["<node_internals>/**", "**/node_modules/**"]
-    },
-    {
       "name": "Web E2E: debug (Playwright inspector)",
       "type": "node",
       "request": "launch",
