@@ -1,4 +1,4 @@
-/* Remedies: tokens only, no literal colours or sizes. */
+/* Coming-soon card: tokens only, no literal colours or sizes. */
 
 .section {
   composes: card from '../tone/Card.module.css';

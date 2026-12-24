@@ -27,6 +27,7 @@ const VIEWS = [
   'kp',
   'jaimini',
   'yogas',
+  'readings',
   'reports',
 ];
 /** The phone pages whose tables keep their frame. */

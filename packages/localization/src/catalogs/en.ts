@@ -443,42 +443,8 @@ export const en = {
     },
     interpretations: {
       title: 'Interpretations',
-      subtitle: 'Traditional readings for {name}, based on the calculated chart.',
-      /** Rendered above every reading. Traditional interpretations are informational and must never read as outcomes. */
-      traditionalLabel:
-        'These are traditional interpretations for information and reflection. They are not predictions, and nothing here is guaranteed.',
-      domain: {
-        career: 'Career',
-        marriage: 'Marriage',
-        wellbeing: 'Wellbeing',
-        finance: 'Finance',
-        education: 'Education',
-      },
-      factorsTitle: 'Based on these calculated factors',
-      /**
-       * Pending and failed are different sentences on purpose: not yet computed versus computed and did not succeed.
-       * Collapsing them would tell a reader something is broken when it is merely unfinished.
-       */
-      pending: 'The {domain} interpretation is still being prepared.',
-      failedNeutral: 'The {domain} interpretation could not be calculated.',
-      absent: 'No interpretation was returned for this area.',
-      notEnabled:
-        'A {domain} interpretation is not available yet: written interpretations are not enabled on this service.',
-      withheld: 'No interpretation is shown for this area, because {reason}.',
-      unavailable: 'No interpretation could be prepared for this area, because {reason}.',
-      reason: {
-        'generation-failed': 'the interpretation could not be generated',
-        'ai-disabled': 'written interpretations are not enabled on this service',
-        'content-rejected': 'the generated text did not pass the content checks',
-        'no-attributable-factors': 'it could not be tied to calculated factors in this chart',
-        'input-missing': 'the chart values it needs have not been calculated',
-        'capability-gap': 'a calculation it needs is not available yet',
-        'not-requested': 'it was not requested',
-        unrecognised: 'of a reason this app does not recognise yet',
-      },
-      notAvailableTitle: 'Interpretations are not available yet',
-      notAvailableBody:
-        'Written interpretations are not enabled on this service yet, so no readings are shown. The calculated sections above are unaffected; the areas below are the ones this section will cover.',
+      comingSoon:
+        'AI-powered daily, weekly, monthly, and yearly predictions are coming soon, covering career, finances, education, and more.',
     },
     charts: {
       title: 'Charts',

@@ -1,14 +1,13 @@
-import { InterpretationsPanel } from './InterpretationsPanel';
-import { useInterpretations } from './useInterpretations';
+import { useTranslation } from '../../../shared/i18n/I18nProvider';
+import { ComingSoonCard } from '../coming-soon/ComingSoonCard';
 
-/** KUN-14 interpretations for one owned Astro Profile: each domain is requested and rendered on its own. */
-export function KundaliInterpretations({
-  profileId,
-  profileName,
-}: {
-  profileId: string;
-  profileName: string;
-}) {
-  const { requests, reload } = useInterpretations(profileId);
-  return <InterpretationsPanel profileName={profileName} requests={requests} onRetry={reload} />;
+/** Written readings, until AI-powered predictions are available. */
+export function KundaliInterpretations() {
+  const { t } = useTranslation();
+  return (
+    <ComingSoonCard
+      title={t('kundali.interpretations.title')}
+      message={t('kundali.interpretations.comingSoon')}
+    />
+  );
 }
