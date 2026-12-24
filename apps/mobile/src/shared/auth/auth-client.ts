@@ -140,7 +140,8 @@ export function createAuthClient(config: AuthConfig): AuthClient {
         postLogoutRedirectPath: '/',
         providers: config.providers,
         tokenStorage: 'session',
-        providerParams: {},
+        // Opens Google at once instead of Microsoft's page. Case matters: Entra refuses "google", ignores "google.com".
+        providerParams: { google: { domain_hint: 'Google' } },
         registerParams: { prompt: 'create' },
       });
   }
@@ -221,7 +222,8 @@ export function createExpoOidcAuthClient(config: OidcConfig): AuthClient {
         responseType: AuthSession.ResponseType.Code,
         extraParams: {
           ...(provider ? config.providerParams[provider] : {}),
-          ...(intent === 'register' ? config.registerParams : {}),
+          // A new Google user is signed up on the way back; `prompt=create` would ask for an email and password.
+          ...(intent === 'register' && (!provider || provider === 'email') ? config.registerParams : {}),
           ...(loginHint ? { login_hint: loginHint } : {}),
         },
       });
