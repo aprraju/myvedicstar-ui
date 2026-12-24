@@ -12,7 +12,7 @@ on:
       profile:
         description: 'EAS build profile'
         type: choice
-        options: [development, preview, preview-device, production]
+        options: [development, preview, preview-device, production, production-apk]
         default: preview
       submit:
         description: 'Where to send the build (none = build only)'

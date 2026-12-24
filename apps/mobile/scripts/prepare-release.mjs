@@ -18,7 +18,10 @@ const mobileRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 /** Workflow choice → Google Play Developer API track name. */
 export const PLAY_TRACKS = { internal: 'internal', closed: 'alpha', open: 'beta', production: 'production' };
 
-const PROFILES = ['development', 'preview', 'preview-device', 'production'];
+const PROFILES = ['development', 'preview', 'preview-device', 'production', 'production-apk'];
+/** The scheme and path the app registers (app.config.ts, auth-client.ts); Entra must have exactly this redirect. */
+const AUTH_REDIRECT = 'myvedicstar://auth/callback';
+const GUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const DESTINATIONS = {
   android: ['none', ...Object.keys(PLAY_TRACKS)],
   ios: ['none', 'testflight', 'app-store'],
@@ -43,6 +46,28 @@ export function readRequest(env) {
   };
 }
 
+/** Problems with MOBILE_AUTH_CONFIG. The app checks it again at startup, but by then a build has been spent. */
+export function authConfigProblems(text) {
+  let auth;
+  try {
+    auth = JSON.parse(text);
+  } catch {
+    return ['Repository variable MOBILE_AUTH_CONFIG is not valid JSON.'];
+  }
+  if (auth?.mode !== 'entra-external-id') return [];
+  const problems = [];
+  for (const key of ['tenantId', 'clientId']) {
+    if (!GUID.test(auth[key] ?? ''))
+      problems.push(`MOBILE_AUTH_CONFIG: ${key} must be the ID (a GUID) from Entra.`);
+  }
+  if (auth.redirectUri !== AUTH_REDIRECT)
+    problems.push(`MOBILE_AUTH_CONFIG: redirectUri must be ${AUTH_REDIRECT}.`);
+  if (!Array.isArray(auth.apiScopes) || auth.apiScopes.length === 0) {
+    problems.push('MOBILE_AUTH_CONFIG: apiScopes must list the API scope.');
+  }
+  return problems;
+}
+
 /** Problems with the request; empty when it may run. */
 export function validateRequest(request) {
   const { platform, profile, submit, rollout, ref, authConfig } = request;
@@ -59,19 +84,13 @@ export function validateRequest(request) {
       `preview builds use the staging API and may only go to ${PREVIEW_DESTINATIONS.join(' / ')}.`,
     );
   }
-  if (profile === 'production' && ref !== 'refs/heads/main') {
+  if (profile.startsWith('production') && ref !== 'refs/heads/main') {
     problems.push(`production builds must run from main, not ${ref || 'an unknown ref'}.`);
   }
   if (!/^\d{1,3}$/.test(rollout) || Number(rollout) < 1 || Number(rollout) > 100) {
     problems.push(`rollout must be a whole percentage from 1 to 100, not "${rollout}".`);
   }
-  if (authConfig) {
-    try {
-      JSON.parse(authConfig);
-    } catch {
-      problems.push('Repository variable MOBILE_AUTH_CONFIG is not valid JSON.');
-    }
-  }
+  if (authConfig && profile !== 'development') problems.push(...authConfigProblems(authConfig));
   return problems;
 }
 
@@ -147,6 +166,10 @@ function main() {
       if (!process.argv.includes('--check')) writeFileSync(easPath, `${JSON.stringify(next, null, 2)}\n`);
       if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`);
       console.log(`${request.platform} ${request.profile} ${version} → ${request.submit}`);
+      // Client IDs are public. Printed so that a build with sign-in off, or for the wrong client, is seen before approval.
+      const auth =
+        request.authConfig && request.profile !== 'development' ? JSON.parse(request.authConfig) : {};
+      console.log(`Sign-in: ${auth.mode ?? 'disabled'}${auth.clientId ? `, client ${auth.clientId}` : ''}`);
       return;
     } catch (error) {
       problems.push(error.message);
