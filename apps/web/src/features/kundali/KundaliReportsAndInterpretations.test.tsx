@@ -1,5 +1,5 @@
 import type { ReportResponse, VedicProfileSummary } from '@myvedicstar/contracts';
-import { interpretationDomainValues, reportSectionsForVariant } from '@myvedicstar/contracts';
+import { reportSectionsForVariant } from '@myvedicstar/contracts';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -23,25 +23,6 @@ const profile: VedicProfileSummary = {
   customRelationship: null,
   revision: 3,
 };
-
-/** The interpretations section exactly as Star answers with no narrator configured: the requested domain is refused
- * with `ai-disabled`, every other domain is `not-requested`. */
-const narratorOffResponse = (requested: string) => ({
-  sourceRevision: 3,
-  promptVersion: 'kundali-interpretation-unconfigured',
-  modelProvenance: 'none',
-  locale: 'en',
-  interpretationLabel: 'Traditional interpretation',
-  sections: interpretationDomainValues.map((domain) => ({
-    domain,
-    status: 'not-evaluated',
-    text: null,
-    factors: [],
-    reason: domain === requested ? 'ai-disabled' : 'not-requested',
-    unknownFactorReferences: [],
-  })),
-  unsupported: [],
-});
 
 const lease = 1_900_000_000;
 const readyReport = (overrides: Partial<ReportResponse> = {}): ReportResponse => ({
@@ -83,23 +64,22 @@ afterEach(() => vi.restoreAllMocks());
 const immediately = () => Promise.resolve();
 
 describe('Kundali page — Readings and Reports views', () => {
-  it('shows the interpretations on the Readings view, for each domain separately', async () => {
-    const domains: string[] = [];
+  it('says on the Readings view that predictions are coming soon, and asks the server for no reading', async () => {
+    const requested = vi.fn();
     server.use(
       http.get(api('/vedic-profiles'), () => HttpResponse.json([profile])),
-      http.get(api('/kundali/:profileId/sections/interpretations'), ({ request }) => {
-        const domain = new URL(request.url).searchParams.get('domain') ?? '';
-        domains.push(domain);
-        return HttpResponse.json(narratorOffResponse(domain));
+      http.get(api('/kundali/:profileId/sections/interpretations'), () => {
+        requested();
+        return new HttpResponse(null, { status: 500 });
       }),
     );
 
     renderRoute(`/kundali?profile=${PROFILE_ID}&view=readings`, { auth: auth() });
 
-    expect(
-      await screen.findByRole('heading', { name: /interpretations are not available yet/i }),
-    ).toBeInTheDocument();
-    expect([...domains].sort()).toEqual([...interpretationDomainValues].sort());
+    expect(await screen.findByRole('region', { name: 'Interpretations' })).toHaveTextContent(
+      /^InterpretationsAI-powered daily, weekly, monthly, and yearly predictions are coming soon, covering career, finances, education, and more\.$/,
+    );
+    expect(requested).not.toHaveBeenCalled();
     expect(screen.queryByRole('heading', { name: 'Reports' })).not.toBeInTheDocument();
   });
 

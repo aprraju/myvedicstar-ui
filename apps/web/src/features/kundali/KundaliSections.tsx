@@ -16,7 +16,6 @@ import { useOverview } from './overview/useOverview';
 import { PlanetsSection } from './planets/PlanetsSection';
 import { usePlanets } from './planets/usePlanets';
 import { RemediesSection } from './remedies/RemediesSection';
-import { useRemedies } from './remedies/useRemedies';
 import { CardTone } from './tone/CardTone';
 import { TransitsSection } from './transits/TransitsSection';
 import { useTransits } from './transits/useTransits';
@@ -68,7 +67,6 @@ export function KundaliSections({
   const yogas = useYogas(profileId);
   const ashtakavarga = useAshtakavarga(profileId);
   const transits = useTransits(profileId);
-  const remedies = useRemedies(profileId);
   // KUN-14: the annual chart, or the server's capability gap. It becomes a chart only when the payload reports
   // `computed`, and nothing here can construct one (ui#123).
   const varshaphal = useVarshaphal(profileId);
@@ -191,20 +189,9 @@ export function KundaliSections({
         </CardTone>
       )}
 
-      {/* KUN-16 is optional and collapsible: it loads like every other section, but renders closed so an optional
-          practice list never displaces the assessment the user came for. */}
       {show('remedies') && (
         <CardTone tone="remedies">
-          {' '}
-          <AssessmentHost
-            title={t('kundali.remedies.title')}
-            status={remedies.status}
-            data={remedies.section}
-            errorKind={remedies.errorKind}
-            reload={remedies.reload}
-          >
-            {(data) => <RemediesSection section={data} />}
-          </AssessmentHost>
+          <RemediesSection />
         </CardTone>
       )}
 

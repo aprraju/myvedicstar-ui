@@ -8,7 +8,6 @@ import { server } from '../../test/msw/server';
 import { renderWithProviders } from '../../test/render';
 import { ashtakavargaRuleNotImplemented } from './ashtakavarga/fixtures';
 import { KundaliSections } from './KundaliSections';
-import { remediesEvaluated } from './remedies/fixtures';
 import { transitsWithAbsences } from './transits/fixtures';
 import { yogasRuleNotImplemented } from './yogas/fixtures';
 
@@ -24,7 +23,6 @@ describe('KundaliSections — day one wiring', () => {
         HttpResponse.json(ashtakavargaRuleNotImplemented),
       ),
       http.get(api('/kundali/:profileId/sections/transits'), () => HttpResponse.json(transitsWithAbsences)),
-      http.get(api('/kundali/:profileId/sections/remedies'), () => HttpResponse.json(remediesEvaluated)),
     );
     renderWithProviders(<KundaliSections profileId={PROFILE_ID} timeZoneId="Asia/Kolkata" />, {
       auth: signedIn(),

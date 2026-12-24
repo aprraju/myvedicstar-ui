@@ -8,8 +8,8 @@ import { type MobileViewId, MORE_VIEW, tabletMoreViews, tabOfTabletView } from '
 import { MoreBack, MoreList } from './MoreList';
 
 /**
- * The Kundali on a tablet (600-1023px): Kundali at a glance directly under the page title and the phone's five tabs under
- * it, both staying in view while the page scrolls; then the same pages as on wide screens. Nothing in the menu scrolls
+ * The Kundali on a tablet (600-1023px): Kundali at a glance directly under the page title, the phone's five tabs under
+ * it, then the same pages as on wide screens. The whole page scrolls, as the Panchang page does. Nothing in the menu scrolls
  * sideways: the pages without a tab are listed under More.
  */
 export function KundaliTablet({
@@ -26,7 +26,7 @@ export function KundaliTablet({
 
   return (
     <div data-kundali-tablet="">
-      <KundaliGlance profileId={ctx.profileId}>
+      <KundaliGlance profileId={ctx.profileId} inFlow>
         <KundaliTabBar active={tab} chartLabel={t('kundali.nav.view.overview')} />
       </KundaliGlance>
       <div

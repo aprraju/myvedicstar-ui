@@ -5,8 +5,7 @@ import { z } from 'zod';
  *
  * Binding shape from the architect (2026-11-17):
  *   `GET /api/v1/kundali/{profileId}/sections/yogas` →
- *   [{ code, name, scope, status, conditions[{text, truth}], supporting[], opposing[], exceptions[],
- *      cancellations[], ruleSetVersion }]
+ *   [{ key, code, name, scope, status, interpretation?, reason? }]
  *
  * Load-bearing rules:
  *  - `status` is a three-way answer, not a boolean. `not-satisfied` (the engine looked and it does not hold) and
@@ -74,85 +73,18 @@ export const assessmentStatusValues = ['satisfied', 'not-satisfied', 'indetermin
 export const assessmentStatusSchema = z.enum(assessmentStatusValues);
 export type AssessmentStatus = z.infer<typeof assessmentStatusSchema>;
 
-/** Outcome of one tested condition. `unknown` means the placement the condition needs is itself indeterminate. */
-export const conditionTruthValues = ['true', 'false', 'unknown'] as const;
-export const conditionTruthSchema = z.enum(conditionTruthValues);
-export type ConditionTruth = z.infer<typeof conditionTruthSchema>;
-
 /**
- * Families the owner named in KUN-10. `family` is the stable identifier; `name` is rule-set text.
- */
-export const yogaFamilyCodes = [
-  'raja',
-  'dhana',
-  'gaja-kesari',
-  'panch-mahapurusha',
-  'manglik',
-  'kaal-sarp',
-  'pitra',
-  /**
-   * Arishta Yoga (affliction). Added for api#325: `kemadruma` is an arishta, not a Raja Yoga, and the old enum
-   * forced it under `raja` merely because no better member existed (owner decision, api#310).
-   */
-  'arishta',
-  /**
-   * Graha Samyoga (planetary conjunction). Added for api#325: `budha-aditya` belongs here, again not under `raja`.
-   */
-  'graha-samyoga',
-] as const;
-export const yogaFamilyCodeSchema = z.enum(yogaFamilyCodes);
-export type YogaFamilyCode = z.infer<typeof yogaFamilyCodeSchema>;
-
-export const assessmentConditionSchema = z.object({
-  /** Stable condition identifier within its rule set, so the UI can key and test it. */
-  code: z.string().min(1),
-  /** Rule-set wording for the condition, e.g. "Jupiter in a kendra from the Moon". */
-  text: z.string().min(1),
-  truth: conditionTruthSchema,
-});
-export type AssessmentCondition = z.infer<typeof assessmentConditionSchema>;
-
-/**
- * A placement or factor that argued for or against the assessment. `code` is the stable identifier; `text` is the
- * rule-set rendering of it (e.g. "Saturn in the 7th house").
- */
-export const assessmentFactorSchema = z.object({
-  code: z.string().min(1),
-  text: z.string().min(1),
-});
-export type AssessmentFactor = z.infer<typeof assessmentFactorSchema>;
-
-/**
- * One assessment. `key` is unique inside the response so an expandable row can be identified and a test can name it.
- *
- * `ruleSetVersion` is part of the assessment, not of the page, so a mixed payload (two rule families at different
- * versions) is representable and is rendered per row rather than pretending one version covers everything.
+ * One assessment: the finding, its verdict and its plain-language explanation. `key` is unique inside the response so a
+ * row can be identified. How a verdict was reached (families, tested conditions, supporting and opposing placements,
+ * exceptions, cancellations) is not part of this contract; an older payload that still carries it parses, and those keys
+ * are dropped.
  */
 export const yogaAssessmentSchema = z.object({
   key: z.string().min(1),
-  /**
-   * The single family this assessment was originally filed under. Kept, and still required, because cached responses
-   * on the wire carry `raja` for yogas whose correct family is now known — a stale cache must still parse rather than
-   * blank the section (api#325 backward-compatibility requirement).
-   */
-  family: yogaFamilyCodeSchema,
-  /**
-   * Every family the assessment legitimately belongs to (api#325, owner decision: support multiple family
-   * associations where the classical references justify it). Optional and additive: an older payload has only
-   * `family`, and `family` remains the one it was filed under. When present it must not be truncated to one value, and
-   * it must include `family` — a payload that contradicts itself is rejected below.
-   */
-  families: z.array(yogaFamilyCodeSchema).min(1).optional(),
   code: z.string().min(1),
   name: z.string().min(1),
   scope: assessmentScopeSchema,
   status: assessmentStatusSchema,
-  conditions: z.array(assessmentConditionSchema),
-  supporting: z.array(assessmentFactorSchema),
-  opposing: z.array(assessmentFactorSchema),
-  exceptions: z.array(assessmentFactorSchema),
-  cancellations: z.array(assessmentFactorSchema),
-  ruleSetVersion: z.string().min(1),
   /**
    * Present only for `scope: 'transit'`. The reference instant the moving sky was sampled at, rendered in the
    * profile's zone. A natal assessment must not carry one, and a transit assessment must not omit one.
@@ -169,20 +101,6 @@ export const yogaAssessmentSchema = z.object({
 });
 export type YogaAssessment = z.infer<typeof yogaAssessmentSchema>;
 
-/**
- * A rule family the engine knows about but did not evaluate. The reason is a code; the UI words it. This is what makes
- * "you own seven families and four have rules so far" visible, instead of silently returning four rows.
- */
-export const yogaFamilySupportSchema = z.object({
-  family: yogaFamilyCodeSchema,
-  available: z.boolean(),
-  /** Present only when `available` is false. */
-  reason: assessmentReasonSchema.optional(),
-  /** Rule-set version that would evaluate this family, when known. */
-  ruleSetVersion: z.string().min(1).optional(),
-});
-export type YogaFamilySupport = z.infer<typeof yogaFamilySupportSchema>;
-
 export const kundaliYogasSchema = z
   .object({
     /** Section-level availability. `unsupported` with a reason is the day-one state, never an empty array alone. */
@@ -190,8 +108,6 @@ export const kundaliYogasSchema = z
     /** Present when `availability` is not 'computed'. */
     reason: assessmentReasonSchema.optional(),
     assessments: z.array(yogaAssessmentSchema),
-    /** Coverage per owned family: which of Raja/Dhana/Gaja Kesari/... this payload can speak to. */
-    families: z.array(yogaFamilySupportSchema),
     /** Rule-set versions this payload was produced with, for provenance. */
     ruleSetVersions: z.array(z.string().min(1)),
   })
@@ -218,23 +134,6 @@ export const kundaliYogasSchema = z
     }
 
     for (const assessment of value.assessments) {
-      // `families`, when sent, is the full set for this assessment and must be self-consistent: it has to contain the
-      // `family` the row is filed under (otherwise the two disagree and the UI would have to pick which to believe),
-      // and it must not repeat a value (a duplicate is a rule error, not two family memberships).
-      if (assessment.families !== undefined) {
-        if (!assessment.families.includes(assessment.family)) {
-          ctx.addIssue({
-            code: 'custom',
-            message: `assessment "${assessment.key}" lists families without its own family "${assessment.family}"`,
-          });
-        }
-        if (new Set(assessment.families).size !== assessment.families.length) {
-          ctx.addIssue({
-            code: 'custom',
-            message: `assessment "${assessment.key}" repeats a family in families[]`,
-          });
-        }
-      }
       if (assessment.scope === 'transit' && !assessment.referenceInstant) {
         ctx.addIssue({
           code: 'custom',
@@ -246,29 +145,6 @@ export const kundaliYogasSchema = z
           code: 'custom',
           message: `natal assessment "${assessment.key}" must not carry referenceInstant`,
         });
-      }
-      // An indeterminate verdict that lists no unknown condition is unexplained: the user would see "cannot decide"
-      // with nothing to expand and no way to learn why.
-      if (
-        assessment.status === 'indeterminate' &&
-        !assessment.conditions.some((c) => c.truth === 'unknown')
-      ) {
-        ctx.addIssue({
-          code: 'custom',
-          message: `indeterminate assessment "${assessment.key}" requires at least one unknown condition`,
-        });
-      }
-      if (assessment.status !== 'indeterminate' && assessment.conditions.some((c) => c.truth === 'unknown')) {
-        ctx.addIssue({
-          code: 'custom',
-          message: `assessment "${assessment.key}" has unknown conditions but a definite status`,
-        });
-      }
-    }
-
-    for (const family of value.families) {
-      if (!family.available && !family.reason) {
-        ctx.addIssue({ code: 'custom', message: `unavailable family "${family.family}" requires a reason` });
       }
     }
   });

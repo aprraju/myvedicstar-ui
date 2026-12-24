@@ -27,7 +27,7 @@ export type SectionState =
   | { availability: Exclude<AssessmentAvailability, 'computed'>; reason: AssessmentReason };
 
 /** Maps a reason code to localized text. Unknown codes fall back to the generic reason, never to the code itself. */
-export function useReasonText() {
+function useReasonText() {
   const { t, tDynamic } = useTranslation();
   // tDynamic, not t: the key is built from a server code, so an unrecognised reason falls back to the generic wording
   // instead of echoing the raw code to the user.

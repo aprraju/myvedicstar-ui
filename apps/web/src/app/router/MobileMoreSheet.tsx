@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Link } from 'react-router';
+import { NavLink } from 'react-router';
 
 import { Icon, type IconName } from '../../shared/components/Icon';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
@@ -74,10 +74,10 @@ export function MobileMoreSheet({ onClose }: { onClose: () => void }) {
         <ul className={styles.links}>
           {MORE_LINKS.map(({ to, label, icon }) => (
             <li key={label}>
-              <Link to={to} className={styles.link} onClick={onClose}>
+              <NavLink to={to} className={() => styles.link} onClick={onClose}>
                 <Icon name={icon} size={20} />
                 <span>{t(label)}</span>
-              </Link>
+              </NavLink>
             </li>
           ))}
         </ul>

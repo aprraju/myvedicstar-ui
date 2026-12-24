@@ -6,29 +6,20 @@ import { kundaliAshtakavargaSchema, kundaliYogasSchema } from './index';
  * Contract guards for KUN-10 and KUN-11.
  *
  * These tests exist because the UI's honesty depends on the schema refusing shapes it cannot render truthfully: a
- * transit finding without a date, an "indeterminate" verdict with no unknown condition, a bindu table that does not
- * reconcile. Each rejection here is a class of lie the interface cannot tell.
+ * transit finding without a date, a bindu table that does not reconcile. Each rejection here is a class of lie the interface cannot tell.
  */
 
 const natalAssessment = {
   key: 'gaja-kesari:natal',
-  family: 'gaja-kesari' as const,
   code: 'gaja-kesari',
   name: 'Gaja Kesari Yoga',
   scope: 'natal' as const,
   status: 'satisfied' as const,
-  conditions: [{ code: 'c1', text: 'Jupiter in a kendra from the Moon', truth: 'true' as const }],
-  supporting: [{ code: 's1', text: 'Jupiter in the 4th from the Moon' }],
-  opposing: [],
-  exceptions: [],
-  cancellations: [],
-  ruleSetVersion: 'yoga-2026.1',
 };
 
 const yogas = {
   availability: 'computed' as const,
   assessments: [natalAssessment],
-  families: [{ family: 'gaja-kesari' as const, available: true, ruleSetVersion: 'yoga-2026.1' }],
   ruleSetVersions: ['yoga-2026.1'],
 };
 
@@ -42,7 +33,6 @@ describe('KUN-10 yogas contract', () => {
       availability: 'unsupported',
       reason: 'rule-not-implemented',
       assessments: [],
-      families: [{ family: 'raja', available: false, reason: 'rule-not-implemented' }],
       ruleSetVersions: [],
     });
     expect(result.success).toBe(true);
@@ -56,79 +46,47 @@ describe('KUN-10 yogas contract', () => {
       availability: 'unsupported',
       reason: 'unvalidated-reference',
       assessments: [],
-      families: [],
       ruleSetVersions: [],
     });
     expect(result.success).toBe(true);
   });
 
-  it('accepts the corrected api#325 families: arishta and graha-samyoga', () => {
-    // kemadruma and budha-aditya used to be forced under raja because the enum had no better member. With the
-    // corrected families in the enum a payload naming them parses instead of being rejected and blanking the section.
-    const result = kundaliYogasSchema.safeParse({
+  it('drops the technical detail an older payload still carries', () => {
+    const factor = [{ code: 'c1', text: 'Jupiter in a kendra from the Moon' }];
+    const result = kundaliYogasSchema.parse({
       ...yogas,
+      families: [{ family: 'raja', available: false }],
       assessments: [
         {
           ...natalAssessment,
-          key: 'kemadruma:natal',
-          family: 'arishta',
-          code: 'kemadruma',
-          name: 'Kemadruma',
-        },
-        {
-          ...natalAssessment,
-          key: 'budha-aditya:natal',
-          family: 'graha-samyoga',
-          code: 'budha-aditya',
-          name: 'Budha-Aditya',
+          family: 'raja',
+          families: ['raja'],
+          conditions: [{ ...factor[0], truth: 'true' }],
+          supporting: factor,
+          opposing: factor,
+          exceptions: factor,
+          cancellations: factor,
+          ruleSetVersion: 'yoga-2026.1',
         },
       ],
-      families: [
-        { family: 'arishta', available: true, ruleSetVersion: 'yoga-2026.1' },
-        { family: 'graha-samyoga', available: true, ruleSetVersion: 'yoga-2026.1' },
+    });
+    expect(result).toEqual(yogas);
+  });
+
+  it('accepts an indeterminate verdict with its plain-language reason alone', () => {
+    const result = kundaliYogasSchema.safeParse({
+      ...yogas,
+      assessments: [
+        { ...natalAssessment, status: 'indeterminate', reason: 'The birth time is not known exactly.' },
       ],
     });
     expect(result.success).toBe(true);
   });
 
-  it('accepts a yoga carrying more than one family (api#325 families[])', () => {
-    // The owner asked for multiple family associations where the references justify it. families is additive: the
-    // single family is kept so a cached payload still parses, and families is the full set.
-    const result = kundaliYogasSchema.safeParse({
-      ...yogas,
-      assessments: [{ ...natalAssessment, family: 'arishta', families: ['arishta', 'raja'] }],
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it('rejects a families[] that omits the assessment own family', () => {
-    const result = kundaliYogasSchema.safeParse({
-      ...yogas,
-      assessments: [{ ...natalAssessment, family: 'arishta', families: ['raja'] }],
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it('rejects a families[] that repeats a family', () => {
-    const result = kundaliYogasSchema.safeParse({
-      ...yogas,
-      assessments: [{ ...natalAssessment, family: 'arishta', families: ['arishta', 'arishta'] }],
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it('still accepts a cached assessment that has only the old single family', () => {
-    const result = kundaliYogasSchema.safeParse({
-      ...yogas,
-      assessments: [{ ...natalAssessment, family: 'raja' }],
-    });
-    expect(result.success).toBe(true);
-  });
   it('rejects an unsupported section without a reason', () => {
     const result = kundaliYogasSchema.safeParse({
       availability: 'unsupported',
       assessments: [],
-      families: [],
       ruleSetVersions: [],
     });
     expect(result.success).toBe(false);
@@ -155,34 +113,10 @@ describe('KUN-10 yogas contract', () => {
     expect(result.success).toBe(false);
   });
 
-  it('rejects an indeterminate verdict with no unknown condition', () => {
-    const result = kundaliYogasSchema.safeParse({
-      ...yogas,
-      assessments: [{ ...natalAssessment, status: 'indeterminate' }],
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it('rejects a definite verdict that lists an unknown condition', () => {
-    const result = kundaliYogasSchema.safeParse({
-      ...yogas,
-      assessments: [{ ...natalAssessment, conditions: [{ code: 'c1', text: 'x', truth: 'unknown' }] }],
-    });
-    expect(result.success).toBe(false);
-  });
-
   it('rejects duplicate assessment keys', () => {
     const result = kundaliYogasSchema.safeParse({
       ...yogas,
       assessments: [natalAssessment, natalAssessment],
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it('rejects an unavailable family with no reason', () => {
-    const result = kundaliYogasSchema.safeParse({
-      ...yogas,
-      families: [{ family: 'raja', available: false }],
     });
     expect(result.success).toBe(false);
   });

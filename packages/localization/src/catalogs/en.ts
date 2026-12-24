@@ -443,42 +443,8 @@ export const en = {
     },
     interpretations: {
       title: 'Interpretations',
-      subtitle: 'Traditional readings for {name}, based on the calculated chart.',
-      /** Rendered above every reading. Traditional interpretations are informational and must never read as outcomes. */
-      traditionalLabel:
-        'These are traditional interpretations for information and reflection. They are not predictions, and nothing here is guaranteed.',
-      domain: {
-        career: 'Career',
-        marriage: 'Marriage',
-        wellbeing: 'Wellbeing',
-        finance: 'Finance',
-        education: 'Education',
-      },
-      factorsTitle: 'Based on these calculated factors',
-      /**
-       * Pending and failed are different sentences on purpose: not yet computed versus computed and did not succeed.
-       * Collapsing them would tell a reader something is broken when it is merely unfinished.
-       */
-      pending: 'The {domain} interpretation is still being prepared.',
-      failedNeutral: 'The {domain} interpretation could not be calculated.',
-      absent: 'No interpretation was returned for this area.',
-      notEnabled:
-        'A {domain} interpretation is not available yet: written interpretations are not enabled on this service.',
-      withheld: 'No interpretation is shown for this area, because {reason}.',
-      unavailable: 'No interpretation could be prepared for this area, because {reason}.',
-      reason: {
-        'generation-failed': 'the interpretation could not be generated',
-        'ai-disabled': 'written interpretations are not enabled on this service',
-        'content-rejected': 'the generated text did not pass the content checks',
-        'no-attributable-factors': 'it could not be tied to calculated factors in this chart',
-        'input-missing': 'the chart values it needs have not been calculated',
-        'capability-gap': 'a calculation it needs is not available yet',
-        'not-requested': 'it was not requested',
-        unrecognised: 'of a reason this app does not recognise yet',
-      },
-      notAvailableTitle: 'Interpretations are not available yet',
-      notAvailableBody:
-        'Written interpretations are not enabled on this service yet, so no readings are shown. The calculated sections above are unaffected; the areas below are the ones this section will cover.',
+      comingSoon:
+        'AI-powered daily, weekly, monthly, and yearly predictions are coming soon, covering career, finances, education, and more.',
     },
     charts: {
       title: 'Charts',
@@ -580,9 +546,11 @@ export const en = {
     },
     planets: {
       title: 'Planetary detail',
-      subtitle: 'Sign, degree, Nakshatra and pada, house, dignity and aspects for each graha.',
+      subtitle:
+        'Sign, degree, Nakshatra and pada, house and dignity for each graha. Open a graha for its combustion, relationships and aspects.',
       tableLabel: 'Planetary detail table, scrollable horizontally',
-      tableCaption: 'Positions, dignity and aspects by graha',
+      tableCaption:
+        'Positions and dignity by graha; each row opens its combustion, relationships and aspects',
       degreeValue: '{degree}°',
       houseValue: 'House {house}',
       nakshatraPada: '{nakshatra}, pada {pada}',
@@ -736,49 +704,15 @@ export const en = {
     },
     yogas: {
       title: 'Yogas and doshas',
-      intro:
-        'Expand any yoga or dosha to see the conditions that were tested, what supported or opposed it, and any exceptions or cancellations.',
-      natalGroup: 'Natal findings',
       transitGroup: 'Transit findings',
       transitNote:
         'Transit findings describe the sky at a specific moment and are not permanent natal findings.',
       transitReference: 'Referenced at {when}.',
-      conditions: 'Tested conditions',
-      supporting: 'Supporting placements',
-      opposing: 'Opposing placements',
-      exceptions: 'Exceptions',
-      cancellations: 'Cancellations',
-      noneRecorded: 'None recorded.',
       noneFound: 'No yogas or doshas were found for this profile.',
-      familyLabel: 'Family',
-      coverageTitle: 'Assessment coverage',
-      coverageAvailable: 'Available',
-      coverageUnavailable: 'Not available: {reason}',
       status: {
         satisfied: 'Present',
         'not-satisfied': 'Not present',
         indeterminate: 'Cannot be determined',
-      },
-      scope: {
-        natal: 'Natal',
-        transit: 'Transit',
-      },
-      truth: {
-        true: 'Met',
-        false: 'Not met',
-        unknown: 'Cannot be determined',
-      },
-      reasonLabel: 'Why',
-      family: {
-        raja: 'Raja Yoga',
-        dhana: 'Dhana Yoga',
-        'gaja-kesari': 'Gaja Kesari Yoga',
-        'panch-mahapurusha': 'Pancha Mahapurusha Yoga',
-        manglik: 'Manglik Dosha',
-        'kaal-sarp': 'Kaal Sarp Dosha',
-        pitra: 'Pitra Dosha',
-        arishta: 'Arishta Yoga',
-        'graha-samyoga': 'Graha Samyoga',
       },
     },
     vargas: {
@@ -1172,31 +1106,8 @@ export const en = {
     },
 
     remedies: {
-      title: 'Optional traditional remedies',
-      intro:
-        'Traditional practices associated with the findings above, where the calculation evaluated them. These are customary observances, not medical advice and not a prediction of outcome.',
-      show: 'Show remedies',
-      hide: 'Hide remedies',
-      finding: 'Linked finding',
-      category: 'Category',
-      tradition: 'Tradition',
-      noneApply: 'No traditional remedy applies to the findings in this profile.',
-      noneForFindings:
-        'No remedy is available for the findings in this profile. The calculation evaluated them, but the catalogue carries nothing for those codes.',
-      suppressedTitle: 'Not shown',
-      suppressedNote:
-        'The response contained remedies whose finding was not evaluated in this result. They are listed here rather than displayed, because a remedy beside a finding the calculation did not assess would be guidance the server never attached.',
-      suppressedItem: '{finding} — {status}.',
-      unsupportedTitle: 'Reported as unavailable',
-      unsupportedItem: '{path} could not be provided ({reason}).',
-      disclaimer:
-        'Optional practices from tradition, offered for interest. Nothing here treats, cures or guarantees any outcome, and none of it is a substitute for professional advice.',
-      status: {
-        evaluated: 'Evaluated',
-        notEvaluated: 'Not evaluated — an input was missing',
-        withheld: 'Withheld — a capability gap',
-        unknownCode: 'Unrecognised status — the catalogue may have changed',
-      },
+      title: 'Remedies',
+      comingSoon: 'AI-based analysis is coming soon.',
     },
     caching: {
       stale:
@@ -1833,9 +1744,9 @@ export const en = {
     shortNavigation: 'Policies and help',
     actions: {
       label: 'Feedback and support',
-      feedback: { label: 'Beta Feedback', short: 'Feedback', hint: 'Help shape MyVedicStar' },
-      issue: { label: 'Report an Issue', short: 'Report issue', hint: 'Something not working?' },
-      contact: { label: 'Contact', short: 'Contact', hint: 'Questions or requests' },
+      feedback: 'Feedback',
+      issue: 'Report issue',
+      contact: 'Contact',
     },
     columns: {
       company: 'MyVedicStar',
@@ -1851,6 +1762,8 @@ export const en = {
       calendar: 'Panchang',
       compatibility: 'Compatibility',
       matrimony: 'Matrimony',
+      feedback: 'Beta Feedback',
+      reportIssue: 'Report an Issue',
       contact: 'Contact Us',
       helpFaq: 'Help / FAQ',
       privacy: 'Privacy Policy',

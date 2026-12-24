@@ -4,7 +4,6 @@ import { useId } from 'react';
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { AssessmentSection, type SectionState } from '../assessment/AssessmentSection';
 import { YogaAssessmentItem } from './YogaAssessmentItem';
-import { YogaFamilyCoverage } from './YogaFamilyCoverage';
 import styles from './Yogas.module.css';
 
 /** Maps a loaded payload to the section state the shell understands, without inventing a reason for a computed section. */
@@ -16,11 +15,10 @@ function sectionState(yogas: KundaliYogas): SectionState {
 }
 
 /**
- * KUN-10 — explainable yoga and dosha assessments.
+ * KUN-10 — yoga and dosha findings.
  *
  * Pure presentation: it takes the payload and renders it. No calculation, no client-side yoga rules, no inferred
- * verdicts. Natal and transit findings are rendered in separate groups so a transit activation can never be read as a
- * permanent natal finding; within each group every assessment is an expandable evidence block.
+ * verdicts. Transit findings have their own titled group, so one can never be read as a permanent birth-chart finding.
  */
 export function YogasSection({ yogas, timeZoneId }: { yogas: KundaliYogas; timeZoneId: string }) {
   const { t } = useTranslation();
@@ -30,18 +28,11 @@ export function YogasSection({ yogas, timeZoneId }: { yogas: KundaliYogas; timeZ
   const transit = yogas.assessments.filter((row) => row.scope === 'transit');
 
   return (
-    <AssessmentSection
-      state={sectionState(yogas)}
-      titleId={titleId}
-      title={t('kundali.yogas.title')}
-      intro={t('kundali.yogas.intro')}
-      footer={<YogaFamilyCoverage families={yogas.families} />}
-    >
+    <AssessmentSection state={sectionState(yogas)} titleId={titleId} title={t('kundali.yogas.title')}>
       {() => (
         <>
           {natal.length > 0 && (
             <div className={styles.group} data-scope="natal">
-              <h3 className={styles.groupTitle}>{t('kundali.yogas.natalGroup')}</h3>
               <ul className={styles.items}>
                 {natal.map((assessment) => (
                   <li key={assessment.key}>

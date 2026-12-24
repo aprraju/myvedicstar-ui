@@ -86,6 +86,16 @@
     padding-block-end: 5.25rem;
   }
 
+  /* Tablets: the title on the page itself, no banner. */
+  .page .header[data-plain] {
+    margin-block-end: var(--space-md);
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--color-text-primary);
+    text-shadow: none;
+  }
+
   .title {
     font-size: var(--font-size-xxl);
   }

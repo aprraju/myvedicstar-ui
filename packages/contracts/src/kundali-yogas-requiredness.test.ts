@@ -20,22 +20,16 @@ type RequiredKeysAreNotOptional = {
 /**
  * `availability` is required; `reason` is NOT in this list on purpose — the schema marks it optional and the
  * refinement enforces when it must appear, which is a conditional requirement rather than a type-level one. The other
- * four fields are required: an omitted `assessments` array is "no rows were evaluated", which is a different statement
+ * three fields are required: an omitted `assessments` array is "no rows were evaluated", which is a different statement
  * from "the section could not be evaluated".
  */
-const FIELDS_REQUIRED_BY_THE_CONTRACT = [
-  'availability',
-  'assessments',
-  'families',
-  'ruleSetVersions',
-] as const;
+const FIELDS_REQUIRED_BY_THE_CONTRACT = ['availability', 'assessments', 'ruleSetVersions'] as const;
 
 describe('yogas — the exported contract TYPE keeps every required field required', () => {
   it('accepts every contract key as a required key of the type, one explicitly-typed witness per field', () => {
     const witnesses = {
       availability: true,
       assessments: true,
-      families: true,
       ruleSetVersions: true,
     } satisfies Record<RequiredKeysAreNotOptional, true>;
 

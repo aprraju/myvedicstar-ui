@@ -14,6 +14,7 @@ import { planetsWithDrishti } from '../src/features/kundali/planets/fixtures';
 import { transitsComplete } from '../src/features/kundali/transits/fixtures';
 import { vargasComputed } from '../src/features/kundali/vargas/fixtures';
 import { varshaphalComputed } from '../src/features/kundali/varshaphal/fixtures';
+import { yogasWithTransit } from '../src/features/kundali/yogas/fixtures';
 
 /** The Kundali backend as synthetic fixtures, served by route interception; no real person's chart. */
 
@@ -290,6 +291,7 @@ export async function withKundaliBackend(page: Page) {
     if (path.endsWith('/sections/bala')) return json(balaWithBreakdown);
     if (path.endsWith('/sections/varshaphal')) return json(varshaphalComputed);
     if (path.endsWith('/sections/dashas')) return json(dashas);
+    if (path.endsWith('/sections/yogas')) return json(yogasWithTransit);
     if (path.endsWith('/sections/kp')) return json(kp);
     if (path.endsWith('/kp/ruling-planets')) return json(rulingPlanets);
     return json({ sections: {}, reason: 'birth-time-unknown' });

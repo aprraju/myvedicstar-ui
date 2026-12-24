@@ -56,7 +56,7 @@ describe('KUN-16 remedy contract — the status is parsed, never assumed', () =>
     expect(parseRemedyFindingStatus('')).toBe('unknown-code');
   });
 
-  it('only evaluated items may render, and suppressed items are still reportable', () => {
+  it('only evaluated items may render', () => {
     const parsed = kundaliRemediesSectionSchema.parse(section);
 
     expect(remediesThatMayRender(parsed).map((item) => item.findingCode)).toEqual(['yoga:gaja-kesari']);

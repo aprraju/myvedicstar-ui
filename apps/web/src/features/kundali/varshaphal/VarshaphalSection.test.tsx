@@ -8,7 +8,6 @@ import { server } from '../../../test/msw/server';
 import { renderWithProviders } from '../../../test/render';
 import { ashtakavargaRuleNotImplemented } from '../ashtakavarga/fixtures';
 import { KundaliSections } from '../KundaliSections';
-import { remediesEvaluated } from '../remedies/fixtures';
 import { transitsWithAbsences } from '../transits/fixtures';
 import { yogasRuleNotImplemented } from '../yogas/fixtures';
 import { varshaphalCapabilityGap, varshaphalComputed } from './fixtures';
@@ -39,7 +38,6 @@ function stubOtherSections() {
       HttpResponse.json(ashtakavargaRuleNotImplemented),
     ),
     http.get(api('/kundali/:profileId/sections/transits'), () => HttpResponse.json(transitsWithAbsences)),
-    http.get(api('/kundali/:profileId/sections/remedies'), () => HttpResponse.json(remediesEvaluated)),
   );
 }
 

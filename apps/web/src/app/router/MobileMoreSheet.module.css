@@ -1,41 +1,51 @@
+/* The More menu, in the active theme: every colour is a design token, so light, dark and system all apply. */
+
 .scrim {
   position: fixed;
   inset: 0;
   z-index: 40;
   display: grid;
   align-content: end;
-  background: rgb(0 0 0 / 45%);
+  background: rgb(16 24 40 / 0.45);
 }
 
 .sheet {
   max-block-size: 70vh;
   overflow-y: auto;
-  padding: var(--space-s) var(--space-s) max(var(--space-s), env(safe-area-inset-bottom));
-  border-start-start-radius: var(--radius-l);
-  border-start-end-radius: var(--radius-l);
-  background: var(--color-surface);
+  padding: var(--space-md) max(var(--space-md), env(safe-area-inset-right))
+    max(var(--space-md), env(safe-area-inset-bottom)) max(var(--space-md), env(safe-area-inset-left));
+  border-block-start: 1px solid var(--color-border);
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-lg);
+  background: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-high);
 }
 
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-s);
+  gap: var(--space-sm);
   margin-block-end: var(--space-xs);
 }
 
 .title {
   margin: 0;
-  font-size: var(--font-size-m);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-lg);
 }
 
 .close {
-  padding: var(--space-xxs) var(--space-xs);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-s);
-  background: transparent;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
+  min-block-size: var(--touch-target-minimum);
+  padding: var(--space-xxs) var(--space-md);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
 }
 
 .links {
@@ -49,15 +59,33 @@
 .link {
   display: flex;
   align-items: center;
-  gap: var(--space-xs);
-  min-block-size: 44px;
-  padding: var(--space-xs);
-  border-radius: var(--radius-s);
-  color: var(--color-text);
+  gap: var(--space-sm);
+  min-block-size: var(--touch-target-comfortable);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
   text-decoration: none;
 }
 
+.link svg {
+  color: var(--color-primary);
+}
+
+.close:hover,
 .link:hover,
+.link:active {
+  background: var(--color-surface-subtle);
+}
+
+.link[aria-current='page'] {
+  background: var(--color-surface-subtle);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.close:focus-visible,
 .link:focus-visible {
-  background: var(--color-surface-raised);
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
 }

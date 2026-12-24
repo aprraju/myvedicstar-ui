@@ -1,7 +1,7 @@
 /* KUN-10 yoga and dosha assessments. Tokens only. */
 
-.group {
-  margin: 0 0 var(--space-lg);
+.group + .group {
+  margin-block-start: var(--space-lg);
 }
 
 .groupTitle {
@@ -13,7 +13,7 @@
 /* Says out loud that the transits below are dated, so they cannot be read as permanent natal findings. */
 .groupNote {
   margin: 0 0 var(--space-sm);
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
 }
 
@@ -32,81 +32,69 @@
   background: var(--color-surface);
 }
 
-/* The disclosure inside the card; the card itself (.item) carries the border so the explanation sits inside it. */
-.disclosure {
-  margin: 0;
-}
-
-/* The yoga's explanation: interpretation and reason. Visible with the row collapsed. */
-.explanation {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xxs);
-  padding: var(--space-xs) var(--space-sm) var(--space-sm);
-  border-block-start: 1px solid var(--color-border);
-  font-size: var(--font-size-xs);
-}
-
-.interpretation {
-  margin: 0;
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
-}
-
-.reason {
-  margin: 0;
-  color: var(--color-text-secondary);
-}
-
-.summary {
+.row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-xs) var(--space-sm);
-  /* 44px minimum touch target for the disclosure control. */
   min-block-size: var(--space-xxxl);
   padding: var(--space-xs) var(--space-sm);
-  cursor: pointer;
   font-size: var(--font-size-sm);
+}
+
+.summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
 }
 
 .summary:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+  border-radius: var(--radius-md);
 }
 
 .itemName {
-  font-weight: 600;
+  flex: 1 1 10rem;
   color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
 }
 
-.badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
+.chevron {
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  margin-inline: var(--space-xxs);
+  border: solid var(--color-text-secondary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 
-/* Status badges carry a dot AND a word; the word alone is sufficient, so colour is never the only signal. */
-.status,
-.scope {
+.item[open] .chevron {
+  transform: rotate(225deg);
+}
+
+/* A dot AND a word; the word alone is sufficient, so colour is never the only signal. */
+.status {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xxs);
-  padding-block: 0;
   padding-inline: var(--space-xs);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-primary);
   background: var(--color-surface-subtle);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xs);
 }
 
 .statusDot {
   inline-size: 0.5rem;
   block-size: 0.5rem;
   border-radius: 50%;
-  background: var(--color-text-muted);
+  background: var(--color-text-secondary);
 }
 
 .status[data-status='satisfied'] .statusDot {
@@ -121,112 +109,27 @@
   background: var(--color-warning);
 }
 
-.evidence {
-  padding: var(--space-sm) var(--space-sm) var(--space-md);
-  border-block-start: 1px solid var(--color-border);
-}
-
-.ruleSet {
-  margin: 0 0 var(--space-xs);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-}
-
-.transitNote {
-  margin: 0 0 var(--space-sm);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-}
-
-.evidenceTitle {
-  margin: var(--space-sm) 0 var(--space-xxs);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-}
-
-.conditions,
-.factors {
-  margin: 0;
-  padding-inline-start: var(--space-md);
-  font-size: var(--font-size-sm);
-}
-
-.condition {
-  margin-block-end: var(--space-xxs);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xxs) var(--space-sm);
-}
-
-.conditionTruth {
-  font-weight: 600;
-  color: var(--color-text-secondary);
-}
-
-.condition[data-truth='true'] .conditionTruth {
-  color: var(--color-text-primary);
-}
-
-.conditionText {
-  flex: 1 1 12rem;
-  overflow-wrap: anywhere;
-}
-
-.factorNone {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  font-style: italic;
-}
-
-.coverage {
-  margin-block-start: var(--space-md);
-  padding-block-start: var(--space-md);
-  border-block-start: 1px solid var(--color-border);
-}
-
-.coverageTitle {
-  composes: subTitle from '../headings.module.css';
-  margin: 0 0 var(--space-xs);
-}
-
-.coverageList {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.explanation {
   display: flex;
   flex-direction: column;
   gap: var(--space-xxs);
-  font-size: var(--font-size-xs);
-}
-
-.coverageItem {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xxs) var(--space-sm);
-}
-
-.coverageName {
-  font-weight: 600;
+  padding: var(--space-sm);
+  border-block-start: 1px solid var(--color-border);
   color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
 }
 
-.coverageState {
-  color: var(--color-text-muted);
+.explanation p {
+  margin: 0;
+}
+
+.explanation .transitNote {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
 }
 
 .empty {
   margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
-}
-
-/*
- * One supporting/excluded factor group: a heading followed by its list, or by the "none recorded" sentence.
- *
- * The wrapper, not the list - `.factors` is the `ul` inside it. Groups are stacked because an assessment reports
- * several kinds of factor side by side and a reader needs them separated.
- */
-.factorGroup {
-  margin-block-start: var(--space-xs);
 }

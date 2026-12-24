@@ -29,13 +29,13 @@ const dashas = (ctx: KundaliViewContext) => (
   </CardTone>
 );
 
-// Keyed by profile so switching profiles never shows the previous one's readings or report.
-const readings = (ctx: KundaliViewContext) => (
-  <CardTone key={`i-${ctx.profileId}`} tone="readings">
-    <KundaliInterpretations profileId={ctx.profileId} profileName={ctx.profileName} />
+const readings = () => (
+  <CardTone tone="readings">
+    <KundaliInterpretations />
   </CardTone>
 );
 
+// Keyed by profile so switching profiles never shows the previous one's report.
 const reports = (ctx: KundaliViewContext) => (
   <CardTone key={`r-${ctx.profileId}`} tone="reports">
     <KundaliReports

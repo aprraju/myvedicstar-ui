@@ -69,6 +69,78 @@
   white-space: nowrap;
 }
 
+/* The whole row opens its details: the planet's button is stretched over it. */
+.row {
+  position: relative;
+}
+
+.row:hover,
+.row[data-open] {
+  background: var(--color-surface-subtle);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.toggle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.toggle:focus-visible {
+  outline: none;
+}
+
+.toggle:focus-visible::after {
+  outline: 2px solid var(--color-focus, var(--color-text-primary));
+  outline-offset: -2px;
+}
+
+.chevron {
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border-block-end: 2px solid currentcolor;
+  border-inline-end: 2px solid currentcolor;
+  transform: rotate(-45deg);
+}
+
+.toggle[aria-expanded='true'] .chevron {
+  transform: rotate(45deg);
+}
+
+.table .detailsRow > td {
+  padding: 0 var(--space-sm) var(--space-sm);
+  border-block-start: 0;
+  background: var(--color-surface-subtle);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin: 0;
+  padding-block-start: var(--space-xs);
+}
+
+.details dt {
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+
+.details dd {
+  margin: 0;
+}
+
 .numeric {
   font-variant-numeric: tabular-nums;
 }
@@ -137,7 +209,7 @@
   }
 
   .table {
-    /* Phones: let the table exceed the viewport and scroll inside its wrapper rather than crush ten columns. */
+    /* Phones: let the table exceed the viewport and scroll inside its wrapper rather than crush its columns. */
     min-width: 44rem;
   }
 }

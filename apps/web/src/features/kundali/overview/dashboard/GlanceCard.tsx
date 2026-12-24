@@ -64,7 +64,12 @@ export function GlanceCard({
 
   return (
     <section className={styles.card} aria-labelledby="kundali-glance-heading">
-      <CardHead id="kundali-glance-heading" title={t('kundali.dashboard.glance.title')} action={action} />
+      <CardHead
+        id="kundali-glance-heading"
+        title={t('kundali.dashboard.glance.title')}
+        action={action}
+        icon={false}
+      />
       <dl className={styles.facts}>
         <Fact
           icon="lagna"
