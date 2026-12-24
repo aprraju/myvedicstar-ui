@@ -18,6 +18,7 @@ on:
         'package-lock.json',
         'tsconfig.base.json',
         'eslint.config.js',
+        '.prettierignore',
         'knip.json',
         '.github/workflows/web.yml',
         'infrastructure/web/**',
