@@ -8,6 +8,7 @@
     "build:app": "tsx scripts/build-app.ts",
     "android": "npm run build:app -- android && cap run android",
     "ios": "npm run build:app -- ios && cap run ios",
+    "eas-build-pre-install": "[ \"$EAS_BUILD_PLATFORM\" != android ] || (sudo apt-get update -q && sudo apt-get install -yq openjdk-21-jdk-headless)",
     "eas-build-post-install": "npm run build:app",
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --import tsx --test \"scripts/*.test.{mjs,ts}\"",

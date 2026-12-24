@@ -90,7 +90,8 @@ jobs:
             "$adb" shell settings put global "$scale" 0
           done
       - name: Use the app
-        run: npm run smoke:android -w @myvedicstar/mobile
+        timeout-minutes: 10
+        run: PATH="$ANDROID_HOME/platform-tools:$PATH" npm run smoke:android -w @myvedicstar/mobile
       - uses: actions/upload-artifact@v5
         if: always()
         with:

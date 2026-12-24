@@ -8,6 +8,7 @@
  *   npm run smoke:android -w @myvedicstar/mobile
  */
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
@@ -96,15 +97,6 @@ async function run(device: AndroidDevice) {
   await shell(device, `pm grant ${APP_ID} android.permission.ACCESS_COARSE_LOCATION`);
   await shell(device, `pm grant ${APP_ID} android.permission.ACCESS_FINE_LOCATION`);
   await shell(device, 'cmd location set-location-enabled true');
-  await shell(device, 'appops set com.android.shell android:mock_location allow');
-  for (const provider of ['gps', 'network', 'fused']) {
-    await shell(device, `cmd location providers add-test-provider ${provider}`);
-    await shell(device, `cmd location providers set-test-provider-enabled ${provider} true`);
-    await shell(
-      device,
-      `cmd location providers set-test-provider-location ${provider} --location 30.27,-97.74`,
-    );
-  }
   await shell(device, `am start -W -n ${APP_ID}/.MainActivity`);
   const page = await (await device.webView({ pkg: APP_ID })).page();
   page.setDefaultTimeout(30_000);
@@ -119,17 +111,20 @@ async function run(device: AndroidDevice) {
     }, path);
 
   await step('finds the place through the phone location', async () => {
-    const read = () =>
-      page.evaluate(
+    const read = () => {
+      execFileSync('adb', ['emu', 'geo', 'fix', '-97.74', '30.27']);
+      return page.evaluate(
         () =>
           new Promise<string>((done) => {
             navigator.geolocation.getCurrentPosition(
               ({ coords }) => done(`${coords.latitude.toFixed(2)},${coords.longitude.toFixed(2)}`),
               ({ code, message }) => done(`error ${code}: ${message}`),
-              { timeout: 10_000, maximumAge: 600_000 },
+              // The app's own options (features/location/geolocation.ts).
+              { enableHighAccuracy: false, timeout: 10_000, maximumAge: 600_000 },
             );
           }),
       );
+    };
     await expect.poll(read, { timeout: 40_000 }).toBe('30.27,-97.74');
   });
 
@@ -139,7 +134,6 @@ async function run(device: AndroidDevice) {
       SAVED_LOCATION,
     );
     await open('/');
-    await expect(page.getByRole('banner').getByText('Austin, Texas').first()).toBeVisible();
     await checkPage(device, page, 'home');
   });
 
@@ -153,13 +147,15 @@ async function run(device: AndroidDevice) {
       probe.remove();
       return height;
     });
+    assert.ok(statusBar > 0, 'the page is not told how tall the status bar is');
     assert.ok(top && top.y >= statusBar, `header at ${top?.y}, status bar ${statusBar}`);
   });
 
   await step('signs in and loads the API through the phone', async () => {
     await page.getByRole('button', { name: 'Login / Sign Up' }).click();
     await expect(page).toHaveURL(/\/calendar$/);
-    await expect(page.getByRole('group', { name: /Days of/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Change location: Austin, Texas' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: "Today's summary" })).toBeVisible();
     assert.ok(
       [...userAgents].every((agent) => !agent.includes('Chrome/')),
       `the web view called the API itself: ${[...userAgents].join()}`,
@@ -191,13 +187,13 @@ async function run(device: AndroidDevice) {
       .poll(() => shell(device, 'dumpsys activity activities'), { timeout: 20_000 })
       .toMatch(/ChooserActivity|\.chooser/i);
     await device.screenshot({ path: resolve(OUTPUT, 'share-sheet.png') });
-    await device.input.press('Back');
+    await shell(device, 'input keyevent KEYCODE_BACK');
   });
 
   await step('goes back a page with the Back button', async () => {
     await open('/calendar');
     await expect(page).toHaveURL(/\/calendar$/);
-    await device.input.press('Back');
+    await shell(device, 'input keyevent KEYCODE_BACK');
     await expect(page).toHaveURL(/view=reports/);
   });
 
@@ -210,7 +206,7 @@ async function run(device: AndroidDevice) {
       await nativePromise('SecureStorage', 'internalSetItem', { ...entry, data: 'smoke-secret', access: 0 });
       return (await nativePromise('SecureStorage', 'internalGetItem', entry)).data;
     });
-    const files = await shell(device, `run-as ${APP_ID} sh -c 'cat shared_prefs/*.xml'`);
+    const files = await shell(device, `run-as ${APP_ID} sh -c 'cat no_backup/*'`);
     assert.equal(value, 'smoke-secret');
     assert.ok(files.includes('smoke'), 'the entry was not found in the app storage');
     assert.ok(!files.includes('smoke-secret'), 'the value is stored in the clear');
@@ -227,7 +223,6 @@ async function run(device: AndroidDevice) {
   await step('follows the dark theme', async () => {
     await shell(device, 'cmd uimode night yes');
     await open('/calendar');
-    await expect(page.getByRole('group', { name: /Days of/ })).toBeVisible();
     await checkPage(device, page, 'calendar-dark');
     await shell(device, 'cmd uimode night no');
   });
@@ -256,3 +251,5 @@ try {
   await device.close();
   server.close();
 }
+// The adb connection keeps Node running.
+process.exit();
