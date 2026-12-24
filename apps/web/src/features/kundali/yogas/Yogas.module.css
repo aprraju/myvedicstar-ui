@@ -32,6 +32,44 @@
   background: var(--color-surface);
 }
 
+/* The disclosure inside the card; the card itself (.item) carries the border so the source note sits inside it. */
+.disclosure {
+  margin: 0;
+}
+
+/* Where the verdict came from: interpretation, reason, source label and citation. Visible with the row collapsed. */
+.source {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  padding: var(--space-xs) var(--space-sm) var(--space-sm);
+  border-block-start: 1px solid var(--color-border);
+  font-size: var(--font-size-xs);
+}
+
+.interpretation {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+}
+
+.sourceReason {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.sourceLabel {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.citation {
+  margin: 0;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
 .summary {
   display: flex;
   flex-wrap: wrap;
