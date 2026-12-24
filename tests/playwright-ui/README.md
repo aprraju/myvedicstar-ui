@@ -32,7 +32,7 @@ Results are in `playwright-report/` (HTML) and `test-results/` (JSON, JUnit, tra
 
 ## Rules
 
-- **Not an npm workspace.** It uses the packages the root already installs. A workspace would change `package-lock.json`, and that redeploys the web app and starts the Android and iOS builds.
+- **Not an npm workspace.** It uses the packages the root already installs. A workspace would change `package-lock.json`, and that redeploys the web app and can start the Android and iOS builds.
 - `desktop-chromium` and `mobile-chromium` must keep their names: tests in `apps/web/e2e` skip themselves by project name.
 - Retries are off. Find the cause of an unstable test instead.
 - Problems found in the app are in [KNOWN-PROBLEMS.md](KNOWN-PROBLEMS.md).

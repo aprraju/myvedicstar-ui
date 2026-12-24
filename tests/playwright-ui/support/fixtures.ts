@@ -18,7 +18,9 @@ export const test = base.extend<{
   violations: async ({ violations }, provide) => {
     await provide(violations);
     // A notice that layout work was put off to the next frame, not an error; slow machines see it now and then.
-    const errors = violations.filter((text) => !text.includes('ResizeObserver loop completed'));
+    const errors = violations.filter(
+      (text) => text !== 'Uncaught: ResizeObserver loop completed with undelivered notifications.',
+    );
     violations.splice(0, violations.length, ...errors);
   },
 });
@@ -48,9 +50,12 @@ export async function expectKnownViolation(violations: string[], known: RegExp) 
 /** The page's own first heading. The phone and wide layouts are both in the page, and one of them is hidden. */
 export const pageHeading = (page: Page) => page.locator('main h1, main h2').filter({ visible: true }).first();
 
+/** Compares with clientWidth: on phones window.innerWidth grows with content that is too wide, which hides it. */
 export async function expectNoSidewaysScroll(page: Page) {
   await expect
-    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    )
     .toBeLessThanOrEqual(0);
 }
 

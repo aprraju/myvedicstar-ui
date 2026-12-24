@@ -29,6 +29,7 @@ test.describe('when a service fails', () => {
         await page.clock.runFor(5_000); // failed reads are retried after a delay on the page's simulated clock
         await expect(problem).toBeVisible({ timeout: 500 });
       }).toPass({ timeout: 20_000 });
+      await expect(problem).toContainText("We couldn't load this right now. Please try again in a moment.");
       await expect(page.locator('body')).not.toContainText(/Npgsql|Internal Server Error/);
       await expectNoSidewaysScroll(page);
     });
@@ -43,6 +44,8 @@ test('festivals: an empty answer is not shown as an error', async ({ page }) => 
   });
   await page.goto('/festivals');
   await expect(page.getByRole('heading', { level: 1, name: 'Festivals & Observances' })).toBeVisible();
+  const empty = page.getByText('No festivals or observances in this period.').filter({ visible: true });
+  await expect(empty.first()).toBeVisible();
   await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0);
 });
 
