@@ -1,7 +1,8 @@
+import { PROFILE } from '@myvedicstar/testing/kundali/backend';
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './fixtures';
-import { PROFILE, withKundaliBackend } from './kundali-backend';
+import { withKundaliBackend } from './kundali-backend';
 
 /**
  * Phones: every chart's house details stay inside the screen (no sideways page scroll, no box past the edge), the

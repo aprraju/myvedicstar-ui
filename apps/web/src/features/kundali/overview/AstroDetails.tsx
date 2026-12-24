@@ -1,9 +1,9 @@
 import type { KundaliOverview } from '@myvedicstar/contracts';
+import { resolveField } from '@myvedicstar/kundali-model/certainty';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { useFormatters } from '../../../shared/i18n/useFormatters';
 import { CardHead } from '../tone/CardHead';
-import { resolveField } from './certainty';
 import { FieldValue } from './FieldValue';
 import styles from './Overview.module.css';
 

@@ -1,11 +1,17 @@
 import type { PlanetDetail } from '@myvedicstar/contracts';
+import { type CellView, reasonFor, resolveCell } from '@myvedicstar/kundali-model/planet-cells';
+import {
+  aspectTypeLabel,
+  dignityLabel,
+  dignityScale,
+  planetLabel,
+  relationshipLabel,
+} from '@myvedicstar/kundali-model/planet-labels';
 import { useId, useState } from 'react';
 
 import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
-import { type CellView, reasonFor, resolveCell } from './cells';
 import { ReasonText } from './MethodNotice';
 import styles from './Planets.module.css';
-import { aspectTypeLabel, dignityLabel, dignityScale, planetLabel, relationshipLabel } from './vocabulary';
 
 /**
  * One fact: a table cell, or a description (`dd`) in the row's opened details.

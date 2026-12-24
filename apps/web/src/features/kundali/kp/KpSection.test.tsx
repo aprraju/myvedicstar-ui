@@ -1,11 +1,11 @@
 import type { KundaliKp } from '@myvedicstar/contracts';
 import { kundaliKpSchema } from '@myvedicstar/contracts';
+import { dms, inSign } from '@myvedicstar/kundali-model/kp-format';
 import { act, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { axeViolations } from '../../../test/axe';
 import { renderWithProviders } from '../../../test/render';
-import { dms, inSign } from './format';
 import { KpSection } from './KpSection';
 
 const planets = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'] as const;

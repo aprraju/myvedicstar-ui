@@ -1,3 +1,4 @@
+import { karakas } from '@myvedicstar/testing/kundali/details';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -6,7 +7,6 @@ import { createInMemoryAuthClient } from '../../../shared/auth';
 import { TEST_API_BASE_URL } from '../../../test/msw/handlers';
 import { server } from '../../../test/msw/server';
 import { renderWithProviders } from '../../../test/render';
-import { karakas } from '../details/fixtures';
 import { JaiminiPage } from './JaiminiPage';
 
 const api = (path: string) => `${TEST_API_BASE_URL}/api/v1${path}`;

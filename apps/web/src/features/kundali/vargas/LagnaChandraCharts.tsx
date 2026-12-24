@@ -1,4 +1,5 @@
-import type { DivisionalChartResponse, KundaliVargas } from '@myvedicstar/contracts';
+import type { KundaliVargas } from '@myvedicstar/contracts';
+import { chandraChart } from '@myvedicstar/kundali-model/derived-charts';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { AssessmentHost } from '../assessment/AssessmentHost';
@@ -7,14 +8,6 @@ import { useChartStyle } from '../charts/useChartStyle';
 import { CardHead } from '../tone/CardHead';
 import { useVargas } from './useVargas';
 import styles from './Vargas.module.css';
-
-/** The birth chart counted from the Moon's sign: the same placements, a different first house. */
-export function chandraChart(rasi: DivisionalChartResponse): DivisionalChartResponse | null {
-  const moon = rasi.houses
-    .flatMap((house) => house.placements)
-    .find((placement) => placement.planet === 'Moon');
-  return moon ? { ...rasi, ascendantSign: moon.sign } : null;
-}
 
 function LagnaChandraBody({ section }: { section: KundaliVargas }) {
   const { t } = useTranslation();

@@ -1,9 +1,9 @@
+import { capabilitiesFixture } from '@myvedicstar/testing/kundali/capabilities';
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { axeViolations } from '../../../test/axe';
 import { renderWithProviders } from '../../../test/render';
-import { capabilitiesFixture } from '../capabilities/fixtures';
 import { DivisionPicker } from './DivisionPicker';
 
 /**

@@ -1,9 +1,9 @@
+import { DEFAULT_VIEW, type KundaliViewId, VIEW_PARAM } from '@myvedicstar/kundali-model/views';
 import { Link, useLocation } from 'react-router';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { ViewIcon } from '../tone/CardTone';
 import styles from './KundaliNav.module.css';
-import { DEFAULT_VIEW, type KundaliViewId, VIEW_PARAM } from './kundaliViews';
 
 /**
  * The Kundali sub-navigation: a vertical menu beside the page on wide screens (phones and tablets have the tab strip, KundaliTabBar). Each link is a

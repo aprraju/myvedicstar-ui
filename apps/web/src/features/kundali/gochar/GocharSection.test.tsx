@@ -1,3 +1,4 @@
+import { transitChart } from '@myvedicstar/kundali-model/derived-charts';
 import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -7,7 +8,7 @@ import { axeViolations } from '../../../test/axe';
 import { TEST_API_BASE_URL } from '../../../test/msw/handlers';
 import { server } from '../../../test/msw/server';
 import { renderWithProviders } from '../../../test/render';
-import { GocharSection, transitChart } from './GocharSection';
+import { GocharSection } from './GocharSection';
 
 const PROFILE_ID = '11111111-1111-4111-8111-111111111111';
 const api = (path: string) => `${TEST_API_BASE_URL}/api/v1${path}`;

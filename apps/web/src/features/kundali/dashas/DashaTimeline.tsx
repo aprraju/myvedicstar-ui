@@ -5,13 +5,13 @@ import {
   type KundaliDashaPeriod,
   type KundaliDashaTimeline,
 } from '@myvedicstar/contracts';
+import { reasonKey } from '@myvedicstar/kundali-model/reason-text';
 import type { MessageKey } from '@myvedicstar/localization';
 import { useId, useState } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { useFormatters } from '../../../shared/i18n/useFormatters';
 import styles from './Dashas.module.css';
-import { reasonKey } from './reasonKey';
 import { useDashaPeriods } from './useDashaPeriods';
 
 /**

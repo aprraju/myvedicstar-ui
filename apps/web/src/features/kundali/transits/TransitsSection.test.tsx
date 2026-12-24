@@ -1,15 +1,15 @@
-import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-
-import { axeViolations } from '../../../test/axe';
-import { renderWithProviders } from '../../../test/render';
 import {
   transitsComplete,
   transitsNoSadeSatiInterval,
   transitsSadeSatiGap,
   transitsSadeSatiNotYetActive,
   transitsWithAbsences,
-} from './fixtures';
+} from '@myvedicstar/testing/kundali/transits';
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import { axeViolations } from '../../../test/axe';
+import { renderWithProviders } from '../../../test/render';
 import { TransitsSection } from './TransitsSection';
 
 const TZ = 'Asia/Kolkata';

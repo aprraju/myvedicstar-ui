@@ -1,4 +1,5 @@
 import type { KundaliBasicDetails, KundaliDashaTimeline, KundaliPlanets } from '@myvedicstar/contracts';
+import { lordName } from '@myvedicstar/kundali-model/lords';
 import type { ReactNode } from 'react';
 
 import { Icon } from '../../../../shared/components/Icon';
@@ -6,7 +7,6 @@ import { useTranslation, useTranslator } from '../../../../shared/i18n/I18nProvi
 import { CardHead } from '../../tone/CardHead';
 import { KEY_FACT_ICON } from './keyFactIcons';
 import styles from './KundaliGlance.module.css';
-import { lordName } from './lords';
 
 /** One fact of the card: a value, "…" while it loads, or an explicit "not available" — never a blank. */
 function Fact({

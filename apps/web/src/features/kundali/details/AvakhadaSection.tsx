@@ -1,11 +1,11 @@
 import type { KundaliAvakhada } from '@myvedicstar/contracts';
+import { detailsReason, vocabulary } from '@myvedicstar/kundali-model/details-text';
 import type { ReactNode } from 'react';
 
 import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
 import { AssessmentSection } from '../assessment/AssessmentSection';
 import { CardTone } from '../tone/CardTone';
 import styles from './Details.module.css';
-import { detailsReason, vocabulary } from './detailsText';
 
 type Row = [string, ReactNode];
 

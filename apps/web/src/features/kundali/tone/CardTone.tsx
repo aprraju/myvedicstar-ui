@@ -1,7 +1,7 @@
+import type { KundaliViewId } from '@myvedicstar/kundali-model/views';
 import type { ReactNode } from 'react';
 
 import { Icon } from '../../../shared/components/Icon';
-import type { KundaliViewId } from '../navigation/kundaliViews';
 import styles from './CardTone.module.css';
 import { CARD_ACCENT, type CardTone as Tone, CardToneContext, VIEW_ICON } from './cardTones';
 

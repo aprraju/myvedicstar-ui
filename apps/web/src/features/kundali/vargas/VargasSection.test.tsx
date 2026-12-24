@@ -1,10 +1,10 @@
+import { chandraChart } from '@myvedicstar/kundali-model/derived-charts';
+import { vargasComputed } from '@myvedicstar/testing/kundali/vargas';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { axeViolations } from '../../../test/axe';
 import { renderWithProviders } from '../../../test/render';
-import { vargasComputed } from './fixtures';
-import { chandraChart } from './LagnaChandraCharts';
 import { VargasSection } from './VargasSection';
 
 describe('Shodashvarga page', () => {

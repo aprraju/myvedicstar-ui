@@ -5,6 +5,15 @@ import {
   kundaliFriendshipSchema,
   kundaliKarakasSchema,
 } from '@myvedicstar/contracts';
+import { dms, hms, signedMinutes, utcOffset } from '@myvedicstar/kundali-model/details-text';
+import {
+  avakhada,
+  avasthas,
+  basicDetails,
+  basicDetailsWithoutTime,
+  friendship,
+  karakas,
+} from '@myvedicstar/testing/kundali/details';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -13,8 +22,6 @@ import { renderWithProviders } from '../../../test/render';
 import { AvakhadaSection } from './AvakhadaSection';
 import { AvasthasSection } from './AvasthasSection';
 import { BasicDetailsSection } from './BasicDetailsSection';
-import { dms, hms, signedMinutes, utcOffset } from './detailsText';
-import { avakhada, avasthas, basicDetails, basicDetailsWithoutTime, friendship, karakas } from './fixtures';
 import { FriendshipSection } from './FriendshipSection';
 import { KarakasSection } from './KarakasSection';
 

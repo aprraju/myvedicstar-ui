@@ -28,6 +28,7 @@ export function GoodTimeMonth({
   thisMonth,
   activity,
   otherText,
+  nakshatra,
   onMonthChange,
   onSelectDay,
 }: Readonly<{
@@ -35,13 +36,14 @@ export function GoodTimeMonth({
   thisMonth: YearMonth | undefined;
   activity: string;
   otherText: string | undefined;
+  nakshatra: string | undefined;
   onMonthChange: (yearMonth: YearMonth) => void;
   onSelectDay: (date: LocalDate) => void;
 }>) {
   const { t, locale } = useTranslation();
   const theme = useTheme();
   const awaitingDescription = activity === 'other' && !otherText?.trim();
-  const query = useGoodTimeMonth(awaitingDescription ? null : { yearMonth, activity, otherText });
+  const query = useGoodTimeMonth(awaitingDescription ? null : { yearMonth, activity, otherText, nakshatra });
   // A placeholder from another month must not be laid out as this one.
   const response = query.data?.days[0]?.date.startsWith(formatYearMonth(yearMonth)) ? query.data : undefined;
   const month = useMemo(() => buildGoodTimeMonth(response, yearMonth), [response, yearMonth]);

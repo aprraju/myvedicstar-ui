@@ -1,11 +1,11 @@
 import { kundaliAshtakavargaSchema } from '@myvedicstar/contracts';
+import { ashtakavargaComputed, ashtakavargaWithPrastara } from '@myvedicstar/testing/kundali/ashtakavarga';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { axeViolations } from '../../../test/axe';
 import { renderWithProviders } from '../../../test/render';
 import { AshtakavargaSection } from './AshtakavargaSection';
-import { ashtakavargaComputed, ashtakavargaWithPrastara } from './fixtures';
 
 describe('Sarvashtakavarga chart', () => {
   it('badges every sign with its sarva total, weak exactly where the server says so', () => {

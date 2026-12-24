@@ -1,6 +1,6 @@
 import type { MessageKey, Translator } from '@myvedicstar/localization';
 
-import { conventionLabel } from '../conventionLabels';
+import { conventionLabel } from './convention-labels';
 
 /**
  * Catalog labels for the engine's Varshaphal value paths.

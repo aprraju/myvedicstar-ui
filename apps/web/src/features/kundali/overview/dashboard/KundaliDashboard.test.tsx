@@ -1,4 +1,5 @@
 import type { DivisionalChartResponse, KundaliDashaTimeline, KundaliPlanets } from '@myvedicstar/contracts';
+import { basicDetails } from '@myvedicstar/testing/kundali/details';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -9,7 +10,6 @@ import { axeViolations } from '../../../../test/axe';
 import { TEST_API_BASE_URL } from '../../../../test/msw/handlers';
 import { server } from '../../../../test/msw/server';
 import { renderWithProviders } from '../../../../test/render';
-import { basicDetails } from '../../details/fixtures';
 import { KundaliDashboard } from './KundaliDashboard';
 import { KundaliGlance } from './KundaliGlance';
 

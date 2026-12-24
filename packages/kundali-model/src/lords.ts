@@ -1,7 +1,7 @@
 import type { Planet } from '@myvedicstar/contracts';
 import type { Translator } from '@myvedicstar/localization';
 
-import { planetLabel } from '../../planets/vocabulary';
+import { planetLabel } from './planet-labels';
 
 /** A planet id as its display name; undefined stays undefined so the caller decides how to state an absence. */
 export const lordName = (translator: Translator, planet: Planet | undefined): string | undefined =>

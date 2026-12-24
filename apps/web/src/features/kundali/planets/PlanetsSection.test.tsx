@@ -1,8 +1,3 @@
-import { screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
-
-import { renderWithProviders } from '../../../test/render';
 import {
   planetsApproximateTime,
   planetsEmpty,
@@ -11,7 +6,12 @@ import {
   planetsUnexplainedGap,
   planetsUnknownTime,
   planetsWithDrishti,
-} from './fixtures';
+} from '@myvedicstar/testing/kundali/planets';
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+
+import { renderWithProviders } from '../../../test/render';
 import { PlanetsSection } from './PlanetsSection';
 
 /**

@@ -1,4 +1,5 @@
 import type { KundaliAshtakavarga } from '@myvedicstar/contracts';
+import { toValues } from '@myvedicstar/kundali-model/ashtakavarga-values';
 import { useId } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
@@ -7,7 +8,6 @@ import styles from './Ashtakavarga.module.css';
 import { AshtakavargaTable } from './AshtakavargaTable';
 import { PrastaraTables } from './PrastaraTables';
 import { SarvaChart } from './SarvaChart';
-import { toValues } from './values';
 
 function sectionState(payload: KundaliAshtakavarga): SectionState {
   if (payload.availability === 'computed') return { availability: 'computed' };

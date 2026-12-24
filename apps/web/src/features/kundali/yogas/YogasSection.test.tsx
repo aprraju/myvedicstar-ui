@@ -1,17 +1,17 @@
 import { kundaliYogasSchema } from '@myvedicstar/contracts';
-import { screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
-
-import { axeViolations } from '../../../test/axe';
-import { renderWithProviders } from '../../../test/render';
 import {
   yogasComputed,
   yogasEngineUnavailable,
   yogasRuleNotImplemented,
   yogasUnknownBirthTime,
   yogasWithTransit,
-} from './fixtures';
+} from '@myvedicstar/testing/kundali/yogas';
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+
+import { axeViolations } from '../../../test/axe';
+import { renderWithProviders } from '../../../test/render';
 import { YogasSection } from './YogasSection';
 
 const zone = 'Asia/Kolkata';

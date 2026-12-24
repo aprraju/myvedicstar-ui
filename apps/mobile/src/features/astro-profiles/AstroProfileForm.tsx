@@ -124,6 +124,7 @@ function ProfileForm({
   const [choosingPlace, setChoosingPlace] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const { mutation } = profiles;
+  const { queryClient } = useServices();
   const busy = mutation.status === 'saving';
   const set = <K extends keyof ProfileDraft>(key: K, value: ProfileDraft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));
@@ -131,14 +132,21 @@ function ProfileForm({
     isDraftComplete(draft) && (draft.relationship !== 'Other' || draft.customRelationship.trim() !== '');
   const leave = () => (router.canGoBack() ? router.back() : router.replace('/astro-profiles'));
 
+  /** Charts are calculated from these details, so none kept from before may be shown again. */
+  const forgetKundalis = () => queryClient.removeQueries({ queryKey: ['kundali'] });
+
   const save = async () => {
     const result = saved
       ? await profiles.update(saved.id, toReplaceRequest(draft, saved.revision))
       : await profiles.create(toRequest(draft));
-    if (result) leave();
+    if (!result) return;
+    forgetKundalis();
+    leave();
   };
   const remove = async () => {
-    if (saved && (await profiles.remove(saved.id))) leave();
+    if (!saved || !(await profiles.remove(saved.id))) return;
+    forgetKundalis();
+    leave();
   };
 
   return (

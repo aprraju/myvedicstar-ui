@@ -1,6 +1,7 @@
+import type { FieldView } from '@myvedicstar/kundali-model/certainty';
+import { reasonKey } from '@myvedicstar/kundali-model/reason-text';
+
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
-import { reasonKey } from '../reasonText';
-import type { FieldView } from './certainty';
 import styles from './Overview.module.css';
 
 /**

@@ -1,9 +1,9 @@
 import type { KundaliFriendship, KundaliGrahaRelation } from '@myvedicstar/contracts';
+import { detailsReason, grahaName, vocabulary } from '@myvedicstar/kundali-model/details-text';
 
 import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
 import { AssessmentSection } from '../assessment/AssessmentSection';
 import styles from './Details.module.css';
-import { detailsReason, grahaName, vocabulary } from './detailsText';
 
 type Kind = 'natural' | 'temporal' | 'compound';
 const KINDS: readonly Kind[] = ['natural', 'temporal', 'compound'];

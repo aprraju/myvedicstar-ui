@@ -1,11 +1,11 @@
 import type { KundaliBasicDetails } from '@myvedicstar/contracts';
+import { conventionLabel } from '@myvedicstar/kundali-model/convention-labels';
+import { detailsReason, dms, hms, signedMinutes, utcOffset } from '@myvedicstar/kundali-model/details-text';
 import { Fragment } from 'react';
 
 import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
 import { AssessmentSection } from '../assessment/AssessmentSection';
-import { conventionLabel } from '../conventionLabels';
 import styles from './Details.module.css';
-import { detailsReason, dms, hms, signedMinutes, utcOffset } from './detailsText';
 
 /** A labelled value list. Each row is a fact the server sent; nothing here is computed beyond formatting. */
 function Facts({ rows }: { rows: [label: string, value: string | null][] }) {

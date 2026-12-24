@@ -1,3 +1,6 @@
+import { ashtakavargaRuleNotImplemented } from '@myvedicstar/testing/kundali/ashtakavarga';
+import { transitsWithAbsences } from '@myvedicstar/testing/kundali/transits';
+import { yogasRuleNotImplemented } from '@myvedicstar/testing/kundali/yogas';
 import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -6,10 +9,7 @@ import { createInMemoryAuthClient } from '../../shared/auth';
 import { TEST_API_BASE_URL } from '../../test/msw/handlers';
 import { server } from '../../test/msw/server';
 import { renderWithProviders } from '../../test/render';
-import { ashtakavargaRuleNotImplemented } from './ashtakavarga/fixtures';
 import { KundaliSections } from './KundaliSections';
-import { transitsWithAbsences } from './transits/fixtures';
-import { yogasRuleNotImplemented } from './yogas/fixtures';
 
 const api = (path: string) => `${TEST_API_BASE_URL}/api/v1${path}`;
 const PROFILE_ID = '11111111-1111-4111-8111-111111111111';

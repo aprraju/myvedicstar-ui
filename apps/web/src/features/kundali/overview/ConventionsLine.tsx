@@ -1,7 +1,7 @@
 import type { KundaliOverview } from '@myvedicstar/contracts';
+import { conventionLabel, ephemerisLabel } from '@myvedicstar/kundali-model/convention-labels';
 
 import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
-import { conventionLabel, ephemerisLabel } from '../conventionLabels';
 import styles from './Overview.module.css';
 
 /** The conventions the overview was calculated with, as readable labels rather than engine codes. */

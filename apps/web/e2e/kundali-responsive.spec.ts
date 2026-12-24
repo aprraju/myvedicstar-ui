@@ -1,8 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
+import { PROFILE } from '@myvedicstar/testing/kundali/backend';
 import type { Page } from '@playwright/test';
 
 import { expect, test, withSavedLocation } from './fixtures';
-import { PROFILE, withKundaliBackend } from './kundali-backend';
+import { withKundaliBackend } from './kundali-backend';
 
 /**
  * The Kundali on phones, tablets and wide windows: one table format on every card, nothing overlapping, the title on the

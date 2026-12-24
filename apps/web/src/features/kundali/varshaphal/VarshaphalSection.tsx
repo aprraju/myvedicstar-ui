@@ -1,10 +1,10 @@
 import { type varshaphalState } from '@myvedicstar/contracts';
+import { reasonKey } from '@myvedicstar/kundali-model/reason-text';
+import { varshaphalPathLabel, varshaphalValueText } from '@myvedicstar/kundali-model/varshaphal-labels';
 import { useId } from 'react';
 
 import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
-import { reasonKey } from '../reasonText';
 import { CardHead } from '../tone/CardHead';
-import { varshaphalPathLabel, varshaphalValueText } from './pathLabels';
 import styles from './VarshaphalSection.module.css';
 
 /**

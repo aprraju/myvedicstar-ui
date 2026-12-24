@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { dashaSpan, dms } from './format';
+import { dashaSpan, dms } from './overview-format';
 
 describe('overview formatting', () => {
   it('prints degrees within a sign as D°M′S″ without rounding up', () => {

@@ -418,6 +418,9 @@ export const en = {
       generating: 'Preparing the {report}. This can take a few seconds…',
       download: 'Download PDF',
       openInTab: 'Open in a new tab',
+      open: 'Open PDF',
+      share: 'Share or save',
+      openFailed: 'The PDF could not be opened on this device.',
       viewerTitle: '{report} for {name}',
       noInlineViewer:
         'This browser cannot show the PDF inside the page. Use Open in a new tab or Download PDF to read it.',
@@ -972,6 +975,9 @@ export const en = {
       title: 'Gochar — transits against your birth chart',
       intro:
         'Where every graha is at the chosen moment, drawn beside the birth chart with the birth Lagna as the first house. Houses are counted from the birth Lagna and from the birth Moon; bindus are the birth Ashtakavarga points of the sign being transited.',
+      date: 'Date',
+      time: 'Time',
+      show: 'Show transits',
       dateLabel: 'Date and time',
       now: 'Now',
       at: 'Positions for {at} ({zone})',

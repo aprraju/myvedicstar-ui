@@ -1,10 +1,16 @@
+import {
+  type MobileViewId,
+  MORE_VIEW,
+  tabletMoreViews,
+  tabOfTabletView,
+} from '@myvedicstar/kundali-model/mobile-tabs';
+import type { KundaliViewId } from '@myvedicstar/kundali-model/views';
+
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { KUNDALI_VIEW_CONTENT, type KundaliViewContext } from '../navigation/KundaliViewContent';
-import type { KundaliViewId } from '../navigation/kundaliViews';
 import { KundaliGlance } from '../overview/dashboard/KundaliGlance';
 import { KundaliTabBar, PANEL_ID, tabId } from './KundaliTabBar';
 import styles from './KundaliTablet.module.css';
-import { type MobileViewId, MORE_VIEW, tabletMoreViews, tabOfTabletView } from './mobileTabs';
 import { MoreBack, MoreList } from './MoreList';
 
 /**

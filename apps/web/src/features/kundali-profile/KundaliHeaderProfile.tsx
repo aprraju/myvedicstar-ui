@@ -1,3 +1,4 @@
+import { primaryProfile } from '@myvedicstar/kundali-model/primary-profile';
 import { useId } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
@@ -5,7 +6,6 @@ import { Icon } from '../../shared/components/Icon';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
 import { routes } from '../../shared/routing/paths';
 import styles from './KundaliHeaderProfile.module.css';
-import { primaryProfile } from './primaryProfile';
 import { PROFILE_PARAM } from './profileParam';
 import { useKundaliProfile } from './useKundaliProfile';
 

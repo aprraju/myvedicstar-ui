@@ -1,4 +1,4 @@
-import { DEFAULT_VIEW, type KundaliViewId } from '../navigation/kundaliViews';
+import { DEFAULT_VIEW, type KundaliViewId } from './views';
 
 /**
  * The phone layout's bottom tabs, and which tab each Kundali page belongs to. The page is still the `view` in the URL

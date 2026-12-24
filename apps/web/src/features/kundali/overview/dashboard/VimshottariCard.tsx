@@ -1,4 +1,5 @@
 import type { KundaliDashaTimeline } from '@myvedicstar/contracts';
+import { dashaSpan } from '@myvedicstar/kundali-model/overview-format';
 import { type ReactNode, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 
@@ -6,7 +7,6 @@ import { useTranslation } from '../../../../shared/i18n/I18nProvider';
 import { useDashaPeriods } from '../../dashas/useDashaPeriods';
 import { CardHead } from '../../tone/CardHead';
 import styles from './Dashboard.module.css';
-import { dashaSpan } from './format';
 
 /** A server instant as a calendar date in the timeline's display zone. */
 function useDate() {
