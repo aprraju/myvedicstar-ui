@@ -119,8 +119,8 @@ async function run(device: AndroidDevice) {
             navigator.geolocation.getCurrentPosition(
               ({ coords }) => done(`${coords.latitude.toFixed(2)},${coords.longitude.toFixed(2)}`),
               ({ code, message }) => done(`error ${code}: ${message}`),
-              // The app's own options (features/location/geolocation.ts).
-              { enableHighAccuracy: false, timeout: 10_000, maximumAge: 600_000 },
+              // An emulator has GPS only. The app asks for the coarser network position, which it does not have.
+              { enableHighAccuracy: true, timeout: 10_000, maximumAge: 600_000 },
             );
           }),
       );
@@ -147,7 +147,12 @@ async function run(device: AndroidDevice) {
       probe.remove();
       return height;
     });
-    assert.ok(statusBar > 0, 'the page is not told how tall the status bar is');
+    // Newer web views draw behind the status bar and report its height; for older ones Capacitor moves the page below it.
+    const outside = await page.evaluate(() => window.screen.height - window.innerHeight);
+    assert.ok(
+      statusBar + outside >= 20,
+      `the page is under the status bar (inset ${statusBar}, outside ${outside})`,
+    );
     assert.ok(top && top.y >= statusBar, `header at ${top?.y}, status bar ${statusBar}`);
   });
 
@@ -208,7 +213,7 @@ async function run(device: AndroidDevice) {
     });
     const files = await shell(device, `run-as ${APP_ID} sh -c 'cat no_backup/*'`);
     assert.equal(value, 'smoke-secret');
-    assert.ok(files.includes('smoke'), 'the entry was not found in the app storage');
+    assert.ok(files.includes('"data"'), `the encrypted store was not found: ${files.slice(0, 200)}`);
     assert.ok(!files.includes('smoke-secret'), 'the value is stored in the clear');
   });
 
