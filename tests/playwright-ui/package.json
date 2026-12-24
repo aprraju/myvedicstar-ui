@@ -1,0 +1,14 @@
+{
+  "name": "@myvedicstar/playwright-ui",
+  "private": true,
+  "type": "module",
+  "description": "Browser journeys for the web app. Not an npm workspace on purpose: see README.md.",
+  "scripts": {
+    "test:ui": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:journeys": "playwright test --project=chromium --project=firefox --project=webkit --project=phone-android --project=phone-ios --project=phone-landscape --project=tablet",
+    "test:existing": "playwright test --project=desktop-chromium --project=mobile-chromium",
+    "report": "playwright show-report",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

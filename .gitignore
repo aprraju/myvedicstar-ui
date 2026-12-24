@@ -33,3 +33,7 @@ infrastructure/web/static-web-apps/environments/*.local.env
 # Local verification artifacts and isolated PostgreSQL test data
 .verification/
 *.module.css.d.ts
+
+# Browser journeys (tests/playwright-ui)
+tests/playwright-ui/playwright-report/
+tests/playwright-ui/test-results/
