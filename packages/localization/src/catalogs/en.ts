@@ -1740,12 +1740,6 @@ export const en = {
     decisions: 'Important decisions should not rely solely on information provided by MyVedicStar.',
     navigation: 'Footer',
     shortNavigation: 'Policies and help',
-    actions: {
-      label: 'Feedback and support',
-      feedback: { label: 'Beta Feedback', short: 'Feedback', hint: 'Help shape MyVedicStar' },
-      issue: { label: 'Report an Issue', short: 'Report issue', hint: 'Something not working?' },
-      contact: { label: 'Contact', short: 'Contact', hint: 'Questions or requests' },
-    },
     columns: {
       company: 'MyVedicStar',
       explore: 'Explore',
@@ -1760,6 +1754,8 @@ export const en = {
       calendar: 'Panchang',
       compatibility: 'Compatibility',
       matrimony: 'Matrimony',
+      feedback: 'Beta Feedback',
+      reportIssue: 'Report an Issue',
       contact: 'Contact Us',
       helpFaq: 'Help / FAQ',
       privacy: 'Privacy Policy',

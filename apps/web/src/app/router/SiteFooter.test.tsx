@@ -33,7 +33,9 @@ describe('Site footer', () => {
   it('hides Explore from signed-out visitors', async () => {
     renderRoute('/about', { auth: createInMemoryAuthClient() });
     await screen.findByRole('heading', { level: 1, name: 'About Us' });
-    expect(within(footer()).queryByRole('group', { name: 'Feedback and support' })).not.toBeInTheDocument();
+    expect(
+      within(footer()).queryByRole('link', { name: /Beta Feedback|Report an Issue/ }),
+    ).not.toBeInTheDocument();
     expect(within(footer()).queryByRole('heading', { name: 'Explore' })).not.toBeInTheDocument();
     expect(within(footer()).queryByRole('link', { name: 'Panchang' })).not.toBeInTheDocument();
   });
@@ -56,25 +58,22 @@ describe('Site footer', () => {
     expect(explore).toHaveTextContent('Matrimony Coming soon');
   });
 
-  it('gives signed-in users Beta Feedback, Report an Issue and Contact buttons that open the matching form', async () => {
+  it('lists feedback, issues and contact under Help as plain links for signed-in users', async () => {
     renderRoute('/about', { auth: createInMemoryAuthClient({ user: { id: 'u1' } }) });
     await screen.findByRole('heading', { level: 1, name: 'About Us' });
-    const actions = within(footer()).getByRole('group', { name: 'Feedback and support' });
-    expect(within(actions).getByRole('link', { name: /^Beta Feedback/ })).toHaveAttribute(
-      'href',
-      '/contact?reason=feedback',
-    );
-    expect(within(actions).getByRole('link', { name: /^Report an Issue/ })).toHaveAttribute(
-      'href',
-      '/contact?reason=technical',
-    );
-    expect(within(actions).getByRole('link', { name: /^Contact/ })).toHaveAttribute('href', '/contact');
-    // Help keeps only Help / FAQ.
     const help = within(footer()).getByRole('region', { name: 'Help' });
     expect(
       within(help)
         .getAllByRole('link')
-        .map((item) => item.textContent),
-    ).toEqual(['Help / FAQ']);
+        .map((item) => [item.textContent, item.getAttribute('href')]),
+    ).toEqual([
+      ['Help / FAQ', '/help'],
+      ['Beta Feedback', '/contact?reason=feedback'],
+      ['Report an Issue', '/contact?reason=technical'],
+      ['Contact Us', '/contact'],
+    ]);
+    // Nothing above the columns any more.
+    expect(within(footer()).queryByRole('group')).not.toBeInTheDocument();
+    expect(within(footer()).getAllByRole('link', { name: /Feedback|Issue|Contact/ })).toHaveLength(3);
   });
 });

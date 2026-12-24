@@ -80,8 +80,18 @@ test('mobile pages share fixed header, bottom navigation and decision notice', a
     ).toBeVisible();
     await page.evaluate(() => scrollTo(0, 500));
     expect((await header.boundingBox())!.y).toBe(0);
-    // The footer's link columns are hidden on phones (signed-out pages keep a short Privacy · Terms · Help row).
-    await expect(page.getByRole('contentinfo').getByRole('navigation', { name: 'Footer' })).toBeHidden();
+    // The footer's link columns are hidden on phones, except Help for signed-in users (feedback and contact).
+    const footer = page.getByRole('contentinfo').getByRole('navigation', { name: 'Footer' });
+    if (route === '/about') await expect(footer).toBeHidden();
+    else {
+      await expect(footer.getByRole('heading')).toHaveText(['Help']);
+      await expect(footer.getByRole('link')).toHaveText([
+        'Help / FAQ',
+        'Beta Feedback',
+        'Report an Issue',
+        'Contact Us',
+      ]);
+    }
     await expect(page.getByRole('contentinfo')).toContainText('Important decisions');
     if (route === '/calendar') {
       const month = page.locator('section[aria-labelledby="calendar-title"]');
