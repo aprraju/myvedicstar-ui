@@ -21,6 +21,56 @@
   color: var(--color-text-secondary);
 }
 
+.input {
+  min-block-size: var(--touch-target-minimum);
+  max-inline-size: 100%;
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-primary);
+  accent-color: var(--color-primary);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.input:is(:hover, :focus-visible) {
+  border-color: var(--color-primary);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+
+/* The chosen part of the date (day, month, hour…) in the theme colour rather than the browser's blue. */
+.input::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+
+.input::-webkit-datetime-edit-day-field:focus,
+.input::-webkit-datetime-edit-month-field:focus,
+.input::-webkit-datetime-edit-year-field:focus,
+.input::-webkit-datetime-edit-hour-field:focus,
+.input::-webkit-datetime-edit-minute-field:focus,
+.input::-webkit-datetime-edit-ampm-field:focus {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.controls .button {
+  min-block-size: var(--touch-target-minimum);
+  padding-inline: var(--space-lg);
+  border-color: var(--color-primary);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
 .button {
   padding: var(--space-xs) var(--space-sm);
   border: 1px solid var(--color-border);
@@ -69,8 +119,6 @@
 
 .tableWrap {
   overflow-x: auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
 }
 
 .table {

@@ -124,37 +124,45 @@
   color: color-mix(in srgb, var(--color-on-primary) 85%, transparent);
 }
 
-/* Phones: three small pills in one row — a small icon and a short one-line label, no hint or chevron. */
+/* Phones and small tablets: three plain links in one row, a small icon and a short label each. */
 .actionShort {
   display: none;
 }
 
 @media (max-width: 839px) {
   .actions {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-xs);
-    margin-block-end: var(--space-md);
-  }
-  .action {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: var(--space-xxs);
-    min-block-size: 40px;
-    padding: var(--space-xxs) var(--space-xs);
-    border-radius: 999px;
-    box-shadow: none;
+    gap: 0 var(--space-md);
+    margin-block-end: var(--space-xs);
   }
-  .actionIcon {
+  .action,
+  .action[data-kind] {
+    display: inline-flex;
+    gap: var(--space-xxs);
+    min-block-size: var(--touch-target-minimum);
+    padding: 0 var(--space-xxs);
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--color-text-secondary);
+  }
+  .action:hover {
+    box-shadow: none;
+    text-decoration: underline;
+    transform: none;
+  }
+  .actionIcon,
+  .action[data-kind='feedback'] .actionIcon {
     inline-size: auto;
     block-size: auto;
     background: none;
+    color: var(--action-tone);
   }
   .actionIcon svg {
-    inline-size: 16px;
-    block-size: 16px;
-  }
-  .action[data-kind='feedback'] .actionIcon {
-    background: none;
+    inline-size: 14px;
+    block-size: 14px;
   }
   .actionLabel,
   .actionHint,
@@ -165,7 +173,7 @@
     display: block;
     overflow: hidden;
     font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
     text-overflow: ellipsis;
     white-space: nowrap;
   }

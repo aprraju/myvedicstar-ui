@@ -9,13 +9,19 @@ import { moreViews } from './mobileTabs';
 import { useViewHref } from './useViewHref';
 
 /** The More tab: the Kundali pages that have no tab of their own, as a list of links. */
-export function MoreList({ available }: { available: readonly KundaliViewId[] }) {
+export function MoreList({
+  available,
+  views = moreViews,
+}: {
+  available: readonly KundaliViewId[];
+  views?: readonly KundaliViewId[];
+}) {
   const { t } = useTranslation();
   const hrefFor = useViewHref();
   return (
     <nav aria-label={t('kundali.mobile.more.label')}>
       <ul className={styles.moreList}>
-        {moreViews
+        {views
           .filter((view) => available.includes(view))
           .map((view) => (
             <li key={view}>

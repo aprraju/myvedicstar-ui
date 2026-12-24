@@ -428,6 +428,10 @@
     margin-inline-start: 0;
     padding-block-start: var(--space-xs);
   }
+  /* The Kundali's Astro Profile chooser is alone on the line. */
+  .todayMobile .context[data-profile] {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .todayMobile .context button,
   .todayMobile .context select {
     min-block-size: 44px;

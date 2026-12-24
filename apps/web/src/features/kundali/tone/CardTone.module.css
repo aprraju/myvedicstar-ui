@@ -2,8 +2,8 @@
  * Kundali card colours (cardTones.ts), the Panchang page's approach: each kind of card on its own light tint of an
  * accent, with the accent on the card's border and heading marker. The accents are the Panchang page's (its card tints
  * and the icon chips of its Panchang rows, dashboard .rowIcon); purple, pink and gold are not theme tokens there either,
- * so they carry their own dark-theme values here. Tables and form controls inside a tinted card stay on the plain card
- * surface so they read as before.
+ * so they carry their own dark-theme values here. Tables sit on the tint; form controls
+ * inside a tinted card stay on the plain card surface.
  */
 
 [data-accent='saffron'] {
@@ -95,8 +95,14 @@
   --card-tint-amount: 12%;
 }
 
-/* Tables and controls stay on the plain surface with plain hairlines, so long tables read as on the plain card. */
-.tone :is(table, select, input, textarea) {
+/* Tables sit on the card's own tint (see the table format in Kundali.module.css). */
+.tone table {
+  background-color: transparent;
+}
+
+/* Controls stay on the plain surface with plain hairlines; so do the tables of the phone's Planets and Divisional pages. */
+.tone :is(select, input, textarea),
+[data-kundali-mobile]:is([data-view='planets'], [data-view='divisional']) .tone table {
   --color-surface: var(--kundali-plain-surface);
   --color-surface-elevated: var(--kundali-plain-surface);
   --color-border: var(--kundali-plain-border);

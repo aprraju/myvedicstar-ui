@@ -801,8 +801,8 @@ export const en = {
       title: 'Lagna and Chandra charts',
       intro:
         'The birth chart counted from the Lagna, and the same chart counted from the Moon’s sign (Chandra lagna).',
-      lagnaTitle: 'Lagna chart',
-      chandraTitle: 'Chandra (Moon) chart',
+      lagnaTitle: 'Lagna chart (D1)',
+      chandraTitle: 'Moon chart',
       chandraMarker: 'Moon',
       chandraCaption: 'Moon in {sign}; houses are counted from it.',
       noMoon: 'The Moon’s position was not calculated, so the Chandra chart cannot be drawn.',

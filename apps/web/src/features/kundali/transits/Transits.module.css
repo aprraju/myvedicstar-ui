@@ -16,6 +16,15 @@
   margin: 0;
 }
 
+/* Sade Sati on a card, like Saturn and Jupiter above it. */
+.subsectionCard {
+  margin: 0;
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
 .subTitle {
   composes: subTitle from '../headings.module.css';
   margin: 0 0 var(--space-sm);

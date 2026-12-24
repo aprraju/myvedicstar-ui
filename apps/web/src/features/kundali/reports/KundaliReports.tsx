@@ -9,6 +9,8 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { useServices } from '../../../shared/services/ServicesContext';
+import { CardTone } from '../tone/CardTone';
+import type { CardTone as Tone } from '../tone/cardTones';
 import styles from './Reports.module.css';
 
 /**
@@ -16,6 +18,9 @@ import styles from './Reports.module.css';
  * variant renders, so the reader picks a report rather than assembling one.
  */
 const REPORT_KINDS: readonly ReportVariant[] = ['detailed', 'short'];
+
+/** Each report's card in a colour of its own (tone/cardTones). */
+const REPORT_TONE: Record<ReportVariant, Tone> = { detailed: 'transits', short: 'remedies' };
 
 /** How long to wait between reads while a report is still being produced. */
 const POLL_INTERVAL_MS = 2000;
@@ -156,20 +161,24 @@ export function KundaliReports({
         {REPORT_KINDS.map((variant) => {
           const current = phase.kind !== 'idle' && phase.variant === variant;
           return (
-            <li key={variant} className={styles.card} data-current={current || undefined}>
-              <h3 className={styles.cardTitle}>{t(`kundali.reports.kind.${variant}.title`)}</h3>
-              <p className={styles.cardBody}>{t(`kundali.reports.kind.${variant}.body`)}</p>
-              <button
-                type="button"
-                className={styles.button}
-                disabled={busy}
-                aria-describedby={current && busy ? `${headingId}-progress` : undefined}
-                onClick={() => void generate(variant)}
-              >
-                {current && phase.kind === 'ready'
-                  ? t('kundali.reports.regenerate')
-                  : t('kundali.reports.generate', { report: t(`kundali.reports.kind.${variant}.title`) })}
-              </button>
+            <li key={variant}>
+              <CardTone tone={REPORT_TONE[variant]}>
+                <div className={styles.card} data-current={current || undefined}>
+                  <h3 className={styles.cardTitle}>{t(`kundali.reports.kind.${variant}.title`)}</h3>
+                  <p className={styles.cardBody}>{t(`kundali.reports.kind.${variant}.body`)}</p>
+                  <button
+                    type="button"
+                    className={styles.button}
+                    disabled={busy}
+                    aria-describedby={current && busy ? `${headingId}-progress` : undefined}
+                    onClick={() => void generate(variant)}
+                  >
+                    {current && phase.kind === 'ready'
+                      ? t('kundali.reports.regenerate')
+                      : t('kundali.reports.generate', { report: t(`kundali.reports.kind.${variant}.title`) })}
+                  </button>
+                </div>
+              </CardTone>
             </li>
           );
         })}

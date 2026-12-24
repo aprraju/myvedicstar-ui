@@ -253,7 +253,7 @@
 }
 
 @media (min-width: 48rem) {
-  .topRow {
+  .topRow:not([data-single]) {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 

@@ -45,6 +45,17 @@ export function ChartsSection({
       .map((varga) => [varga.divisional, varga.ascendantSign]),
   );
 
+  // The names the Divisional charts page uses ("D9 Navamsa"), from the same response.
+  const names: Record<string, string> = Object.fromEntries(
+    (vargas.section?.vargas ?? []).map((varga) => [
+      varga.divisional,
+      varga.method === varga.divisional
+        ? varga.divisional
+        : t('kundali.vargas.chartTitle', { varga: varga.divisional, name: varga.method }),
+    ]),
+  );
+  const title = names[label] ?? label;
+
   return (
     <section className={styles.section} aria-labelledby="kundali-charts-heading">
       <h2 className={styles.sectionTitle} id="kundali-charts-heading">
@@ -53,18 +64,19 @@ export function ChartsSection({
       <DivisionPicker
         capabilities={capabilities}
         labels={divisionalChartValues}
+        names={names}
         lagnaSigns={lagnaSigns}
         selected={label}
         onSelect={setLabel}
       />
       <AssessmentHost
-        title={label}
+        title={title}
         status={chart.status}
         data={chart.section}
         errorKind={chart.errorKind}
         reload={chart.reload}
       >
-        {(data) => <ChartView response={data} style={style} title={label} />}
+        {(data) => <ChartView response={data} style={style} title={title} />}
       </AssessmentHost>
     </section>
   );

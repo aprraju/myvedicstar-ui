@@ -15,11 +15,16 @@
 }
 
 /*
- * Tables in the Panchang page's style (the calendar's weekday row and the Panchang rows): a header row on the subtle
- * surface in small secondary text, and a hairline between rows.
+ * One table format for every Kundali table, the Birth data list's (details/Details.module.css .facts): no box and no
+ * surface of its own, so it sits on its card's tint, small secondary header text and only a hairline between rows.
  */
+.page table tr > * {
+  border-block-start: 0;
+}
+
 .page table thead th {
-  background: var(--color-surface-subtle);
+  border-block-end: 1px solid var(--color-border);
+  background: transparent;
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
@@ -37,21 +42,54 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* A label/value table (no column headers): the label in secondary text and the value in semibold, as in Birth data. */
+.page table:not(:has(thead)) tbody th[scope='row'] {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-regular);
+}
+
+.page table:not(:has(thead)) tbody td {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The page title on the Panchang page's banner image. Nothing overlaps it here, so it needs no extra bottom padding. */
 .header {
-  margin: 0 0 var(--space-lg);
+  composes: hero from '../dashboard/DashboardPage.module.css';
+}
+
+.page .header {
+  margin: 0 0 var(--space-md);
+  /* Repeated from .hero: the build leaves the image path of a rule composed from another page unresolved. */
+  background-image:
+    linear-gradient(90deg, rgb(15 34 55 / 0.78), rgb(15 34 55 / 0.2)),
+    url('../../assets/images/dashboard.jpg');
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-md);
 }
 
 .title {
-  margin: 0 0 var(--space-xs);
+  margin: 0;
+  color: inherit;
   font-family: var(--font-serif);
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-xl);
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .subtitle {
   margin: 0;
-  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
+}
+
+@media (min-width: 600px) {
+  .page .header {
+    margin-block-end: var(--space-lg);
+    padding: var(--space-xl);
+  }
+
+  .title {
+    font-size: var(--font-size-xxl);
+  }
 }
 
 .muted {
@@ -375,7 +413,7 @@
   min-inline-size: 0;
 }
 
-@media (min-width: 60rem) {
+@media (min-width: 1024px) {
   .layout {
     display: grid;
     grid-template-columns: 13rem minmax(0, 1fr);

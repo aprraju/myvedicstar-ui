@@ -174,7 +174,7 @@ export function TransitsSection({
         <GrahaBlock label={t('kundali.transits.jupiter')} graha={section.jupiter} timeZoneId={timeZoneId} />
       </section>
 
-      <section className={styles.subsection} aria-labelledby="kundali-transits-sadesati">
+      <section className={styles.subsectionCard} aria-labelledby="kundali-transits-sadesati">
         <h3 className={styles.subTitle} id="kundali-transits-sadesati">
           {t('kundali.transits.sadeSatiTitle')}
         </h3>

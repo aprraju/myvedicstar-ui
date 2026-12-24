@@ -85,6 +85,7 @@ export function GocharSection({ profileId }: Readonly<{ profileId: string }>) {
           {t('kundali.gochar.dateLabel')}
           <input
             type="datetime-local"
+            className={styles.input}
             value={input === '' ? toLocalInput(new Date()) : input}
             onChange={(event) => setInput(event.target.value)}
             data-testid="gochar-date"

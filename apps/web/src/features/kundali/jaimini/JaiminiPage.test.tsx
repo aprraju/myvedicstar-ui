@@ -32,7 +32,8 @@ describe('Jaimini page', () => {
     });
 
     await waitFor(() => expect(jaiminiSchemes).toContain('bphs-7'));
-    fireEvent.change(await screen.findByLabelText('Scheme'), { target: { value: 'bphs-8' } });
+    fireEvent.click(await screen.findByRole('button', { name: /^Scheme/ }));
+    fireEvent.click(screen.getByRole('option', { name: /Eight karakas/ }));
     await waitFor(() => expect(jaiminiSchemes).toContain('bphs-8'));
   });
 });

@@ -33,6 +33,10 @@ const TAB_OF_VIEW: Record<KundaliViewId, MobileTabId> = {
 export const tabOfView = (view: MobileViewId): MobileTabId =>
   view === MORE_VIEW ? 'more' : TAB_OF_VIEW[view];
 
+/** On a tablet the first tab is the overview, so Charts is a page of its own under More. */
+export const tabOfTabletView = (view: MobileViewId): MobileTabId =>
+  view === 'charts' ? 'more' : tabOfView(view);
+
 /** The page a tab opens. */
 export const VIEW_OF_TAB: Record<MobileTabId, MobileViewId> = {
   chart: DEFAULT_VIEW,
@@ -54,3 +58,6 @@ export const moreViews: readonly KundaliViewId[] = [
   'readings',
   'reports',
 ];
+
+/** The pages listed under More on a tablet. */
+export const tabletMoreViews: readonly KundaliViewId[] = ['charts', ...moreViews];

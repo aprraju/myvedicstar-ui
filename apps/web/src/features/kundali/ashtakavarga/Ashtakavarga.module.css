@@ -89,8 +89,13 @@
 .tableWrap {
   /* The table is the accessible source of truth; it scrolls inside its wrapper so 320px never overflows the page. */
   overflow-x: auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+.tableWrap:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .table {
@@ -101,8 +106,7 @@
 }
 
 .caption {
-  padding: var(--space-xs) var(--space-sm);
-  text-align: start;
+  margin: 0 0 var(--space-xs);
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
 }
@@ -115,6 +119,10 @@
   white-space: nowrap;
 }
 
+.columnHeader {
+  position: relative;
+}
+
 .columnHeader,
 .cornerHeader,
 .totalHeader {
@@ -123,10 +131,34 @@
   font-weight: 600;
 }
 
+/* One name per column: the full sign name where twelve of them fit, the short one below that. */
 .signAbbr {
-  display: block;
-  font-weight: 400;
-  color: var(--color-text-muted);
+  display: none;
+}
+
+@media (max-width: 1279px) {
+  .signAbbr {
+    display: block;
+  }
+
+  .signFull {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The planet column's header stays with the pinned planet names. */
+.table .cornerHeader {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  padding-inline: var(--space-sm);
+  background: var(--color-surface-elevated);
+  text-align: start;
 }
 
 .rowHeader {
@@ -145,7 +177,6 @@
 
 .totalCell {
   font-weight: 600;
-  border-inline-start: 1px solid var(--color-border);
 }
 
 .sarvaRow {
@@ -260,10 +291,6 @@
 .prastaraItem > summary {
   cursor: pointer;
   font-size: var(--font-size-sm);
-}
-
-.tableScroll {
-  overflow-x: auto;
 }
 
 .totalRow {
