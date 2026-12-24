@@ -72,8 +72,20 @@ describe('Site footer', () => {
       ['Report an Issue', '/contact?reason=technical'],
       ['Contact Us', '/contact'],
     ]);
-    // Nothing above the columns any more.
-    expect(within(footer()).queryByRole('group')).not.toBeInTheDocument();
-    expect(within(footer()).getAllByRole('link', { name: /Feedback|Issue|Contact/ })).toHaveLength(3);
+  });
+
+  it('gives signed-in users the same three as a row of icon links for phones and tablets', async () => {
+    renderRoute('/about', { auth: createInMemoryAuthClient({ user: { id: 'u1' } }) });
+    await screen.findByRole('heading', { level: 1, name: 'About Us' });
+    const row = within(footer()).getByRole('list', { name: 'Feedback and support' });
+    expect(
+      within(row)
+        .getAllByRole('link')
+        .map((item) => [item.textContent, item.getAttribute('href')]),
+    ).toEqual([
+      ['Feedback', '/contact?reason=feedback'],
+      ['Report issue', '/contact?reason=technical'],
+      ['Contact', '/contact'],
+    ]);
   });
 });

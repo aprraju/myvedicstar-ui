@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 
 import { useAuth } from '../../shared/auth';
 import { CONTACT_EMAIL } from '../../shared/components/GuestMenu';
+import { Icon, type IconName } from '../../shared/components/Icon';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
 import { routes } from '../../shared/routing/paths';
 import styles from './SiteFooter.module.css';
@@ -71,9 +72,17 @@ const COLUMNS: FooterColumn[] = [
   },
 ];
 
+/** Phones and tablets, signed-in users: the contact form with the matching reason, as small icon links. */
+const ACTIONS: { kind: 'feedback' | 'issue' | 'contact'; to: string; icon: IconName }[] = [
+  { kind: 'feedback', to: `${routes.contact}?reason=feedback`, icon: 'sparkle' },
+  { kind: 'issue', to: `${routes.contact}?reason=technical`, icon: 'alert' },
+  { kind: 'contact', to: routes.contact, icon: 'mail' },
+];
+
 /**
  * Site footer: link columns (Explore for signed-in users only), copyright and the informational-use notice. On phones
- * and tablets the columns are hidden, except Help for signed-in users: feedback, issues and contact are reached there.
+ * and tablets the columns are hidden, and signed-in users get Feedback / Report issue / Contact as one row of links;
+ * on wide windows those three are listed under Help instead.
  */
 export function SiteFooter() {
   const { t } = useTranslation();
@@ -82,18 +91,21 @@ export function SiteFooter() {
 
   return (
     <footer className={styles.footer}>
-      <nav
-        aria-label={t('footer.navigation')}
-        className={styles.columns}
-        data-signed-in={isAuthenticated || undefined}
-      >
+      {isAuthenticated && (
+        <ul className={styles.actions} aria-label={t('footer.actions.label')}>
+          {ACTIONS.map(({ kind, to, icon }) => (
+            <li key={kind}>
+              <Link to={to} className={styles.action} data-kind={kind}>
+                <Icon name={icon} size={14} aria-hidden="true" />
+                {t(`footer.actions.${kind}`)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      <nav aria-label={t('footer.navigation')} className={styles.columns}>
         {columns.map((column) => (
-          <section
-            key={column.id}
-            aria-labelledby={`footer-${column.id}`}
-            className={styles.column}
-            data-column={column.id}
-          >
+          <section key={column.id} aria-labelledby={`footer-${column.id}`} className={styles.column}>
             <h2 id={`footer-${column.id}`} className={styles.heading}>
               {t(column.title)}
             </h2>

@@ -1,4 +1,5 @@
 import type { PlanetDetail } from '@myvedicstar/contracts';
+import { useId, useState } from 'react';
 
 import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
 import { type CellView, reasonFor, resolveCell } from './cells';
@@ -7,17 +8,19 @@ import styles from './Planets.module.css';
 import { aspectTypeLabel, dignityLabel, dignityScale, planetLabel, relationshipLabel } from './vocabulary';
 
 /**
- * One table cell.
+ * One fact: a table cell, or a description (`dd`) in the row's opened details.
  *
  * There are exactly three renderings and no fourth: a value, an explicitly unavailable cell with its reason, or a
  * fact that is not applicable at all (a flag that is simply false). Nothing renders as a dash, a blank or a zero.
  * The reason is always present for an unavailable cell and is announced to assistive technology.
  */
 function Cell<T>({
+  as: Tag = 'td',
   view,
   column,
   children,
 }: {
+  as?: 'td' | 'dd';
   view: CellView<T>;
   column: string;
   children: (value: T) => React.ReactNode;
@@ -26,15 +29,15 @@ function Cell<T>({
 
   if (view.kind === 'unavailable') {
     return (
-      <td className={styles.unavailableCell} data-state="unavailable">
+      <Tag className={styles.unavailableCell} data-state="unavailable">
         <span className={styles.unavailable}>{t('kundali.overview.unavailable')}</span>
         <ReasonText reason={view.reason} />
         <span className="visually-hidden"> — {column}</span>
-      </td>
+      </Tag>
     );
   }
 
-  return <td data-state="value">{children(view.value)}</td>;
+  return <Tag data-state="value">{children(view.value)}</Tag>;
 }
 
 /** Sign, degree and the combined position, all read from the payload — never derived from each other here. */
@@ -134,45 +137,47 @@ function CombustionBasis({ planet }: { planet: PlanetDetail }) {
 }
 
 /**
- * Flags: retrograde and combust.
- *
- * These are two-state facts, and "not retrograde" is a real, computed answer — so false is shown as "Direct" rather
- * than an empty cell. When the engine did not say, the fact is unavailable with its reason, which is different from a
- * computed "no".
+ * Retrograde and combust are two-state facts, and "not retrograde" is a real, computed answer — so false is shown as
+ * "Direct" rather than an empty cell. When the engine did not say, the fact is unavailable with its reason, which is
+ * different from a computed "no".
  */
-function FlagCells({ planet }: { planet: PlanetDetail }) {
+function MotionCell({ planet }: { planet: PlanetDetail }) {
   const { t } = useTranslation();
-
   return (
-    <>
-      <Cell
-        view={resolveCell(planet, 'retrograde', planet.retrograde)}
-        column={t('kundali.planets.column.retrograde')}
-      >
-        {(retrograde) =>
-          retrograde ? (
-            <span className={styles.flag}>{t('kundali.planets.retrograde')}</span>
+    <Cell
+      view={resolveCell(planet, 'retrograde', planet.retrograde)}
+      column={t('kundali.planets.column.retrograde')}
+    >
+      {(retrograde) =>
+        retrograde ? (
+          <span className={styles.flag}>{t('kundali.planets.retrograde')}</span>
+        ) : (
+          <span className={styles.flagNeutral}>{t('kundali.planets.direct')}</span>
+        )
+      }
+    </Cell>
+  );
+}
+
+function CombustionFact({ planet }: { planet: PlanetDetail }) {
+  const { t } = useTranslation();
+  return (
+    <Cell
+      as="dd"
+      view={resolveCell(planet, 'combust', planet.combust)}
+      column={t('kundali.planets.column.combust')}
+    >
+      {(combust) => (
+        <>
+          {combust ? (
+            <span className={styles.flag}>{t('kundali.planets.combust')}</span>
           ) : (
-            <span className={styles.flagNeutral}>{t('kundali.planets.direct')}</span>
-          )
-        }
-      </Cell>
-      <Cell
-        view={resolveCell(planet, 'combust', planet.combust)}
-        column={t('kundali.planets.column.combust')}
-      >
-        {(combust) => (
-          <>
-            {combust ? (
-              <span className={styles.flag}>{t('kundali.planets.combust')}</span>
-            ) : (
-              <span className={styles.flagNeutral}>{t('kundali.planets.notCombust')}</span>
-            )}
-            <CombustionBasis planet={planet} />
-          </>
-        )}
-      </Cell>
-    </>
+            <span className={styles.flagNeutral}>{t('kundali.planets.notCombust')}</span>
+          )}
+          <CombustionBasis planet={planet} />
+        </>
+      )}
+    </Cell>
   );
 }
 
@@ -182,7 +187,7 @@ const isNode = (planet: PlanetDetail['planet']) => planet === 'rahu' || planet =
  * The graha's relationship to the lord of the sign it occupies (natural, temporal and five-fold compound, BPHS 3.55-58)
  * and the grahas it is conjunct with. Older payloads without those facts fall back to the `relationships` codes.
  */
-function RelationshipsCell({ planet }: { planet: PlanetDetail }) {
+function RelationshipsFact({ planet }: { planet: PlanetDetail }) {
   const { t } = useTranslation();
   const translator = useTranslator();
   const hasNewFacts = planet.signLord !== undefined || planet.conjunctions !== undefined;
@@ -205,7 +210,7 @@ function RelationshipsCell({ planet }: { planet: PlanetDetail }) {
     }
     const conjunctions = planet.conjunctions;
     return (
-      <td data-state="value">
+      <dd data-state="value">
         <ul className={styles.aspectList}>
           {lordLine !== undefined && <li className={styles.aspect}>{lordLine}</li>}
           {conjunctions !== undefined && (
@@ -218,7 +223,7 @@ function RelationshipsCell({ planet }: { planet: PlanetDetail }) {
             </li>
           )}
         </ul>
-      </td>
+      </dd>
     );
   }
 
@@ -226,10 +231,11 @@ function RelationshipsCell({ planet }: { planet: PlanetDetail }) {
     // An empty array and an absent array are different: [] means the engine computed the set and it is empty, which is
     // a real answer; undefined means it did not tell us.
     if (planet.relationships !== undefined) {
-      return <td data-state="value">{t('kundali.planets.none')}</td>;
+      return <dd data-state="value">{t('kundali.planets.none')}</dd>;
     }
     return (
       <Cell
+        as="dd"
         view={resolveCell(planet, 'relationships', undefined)}
         column={t('kundali.planets.column.relationships')}
       >
@@ -239,7 +245,7 @@ function RelationshipsCell({ planet }: { planet: PlanetDetail }) {
   }
 
   return (
-    <td data-state="value">
+    <dd data-state="value">
       <ul className={styles.chipList}>
         {planet.relationships.map((code) => (
           <li key={code} className={styles.chip}>
@@ -247,7 +253,7 @@ function RelationshipsCell({ planet }: { planet: PlanetDetail }) {
           </li>
         ))}
       </ul>
-    </td>
+    </dd>
   );
 }
 
@@ -255,7 +261,7 @@ function RelationshipsCell({ planet }: { planet: PlanetDetail }) {
  * Whole-sign drishti: the signs (and houses) this graha aspects, the grahas sitting there, and the grahas aspecting it.
  * Every graha aspects its 7th sign, so a graha with nobody in that sign still shows the sign it aspects.
  */
-function DrishtiCell({ planet }: { planet: PlanetDetail }) {
+function DrishtiFact({ planet }: { planet: PlanetDetail }) {
   const { t } = useTranslation();
   const translator = useTranslator();
   const names = (planets: readonly PlanetDetail['planet'][]) =>
@@ -266,7 +272,7 @@ function DrishtiCell({ planet }: { planet: PlanetDetail }) {
   const grahas = (planet.aspects ?? []).map((aspect) => aspect.to);
 
   return (
-    <td data-state="value">
+    <dd data-state="value">
       <ul className={styles.aspectList}>
         <li className={styles.aspect}>
           {planet.aspectedHouses === undefined
@@ -285,28 +291,32 @@ function DrishtiCell({ planet }: { planet: PlanetDetail }) {
           </li>
         )}
       </ul>
-    </td>
+    </dd>
   );
 }
 
-function AspectsCell({ planet }: { planet: PlanetDetail }) {
+function AspectsFact({ planet }: { planet: PlanetDetail }) {
   const { t } = useTranslation();
   const translator = useTranslator();
 
   if (planet.aspects === undefined) {
     return (
-      <Cell view={resolveCell(planet, 'aspects', undefined)} column={t('kundali.planets.column.aspects')}>
+      <Cell
+        as="dd"
+        view={resolveCell(planet, 'aspects', undefined)}
+        column={t('kundali.planets.column.aspects')}
+      >
         {() => null}
       </Cell>
     );
   }
 
   if (planet.aspects.length === 0) {
-    return <td data-state="value">{t('kundali.planets.noAspects')}</td>;
+    return <dd data-state="value">{t('kundali.planets.noAspects')}</dd>;
   }
 
   return (
-    <td data-state="value">
+    <dd data-state="value">
       <ul className={styles.aspectList}>
         {planet.aspects.map((aspect) => (
           <li key={`${aspect.to}-${aspect.type}`} className={styles.aspect}>
@@ -323,7 +333,32 @@ function AspectsCell({ planet }: { planet: PlanetDetail }) {
           </li>
         ))}
       </ul>
-    </td>
+    </dd>
+  );
+}
+
+/** What a row opens onto: combustion with its basis, relationships and aspects. */
+function PlanetFacts({ planet }: { planet: PlanetDetail }) {
+  const { t } = useTranslation();
+  return (
+    <dl className={styles.details}>
+      <div>
+        <dt>{t('kundali.planets.column.combust')}</dt>
+        <CombustionFact planet={planet} />
+      </div>
+      <div>
+        <dt>{t('kundali.planets.column.relationships')}</dt>
+        <RelationshipsFact planet={planet} />
+      </div>
+      <div>
+        <dt>{t('kundali.planets.column.aspects')}</dt>
+        {planet.aspectedSigns === undefined ? (
+          <AspectsFact planet={planet} />
+        ) : (
+          <DrishtiFact planet={planet} />
+        )}
+      </div>
+    </dl>
   );
 }
 
@@ -331,26 +366,47 @@ function AspectsCell({ planet }: { planet: PlanetDetail }) {
  * One row of the planetary table.
  *
  * The row is always present for a planet the payload lists. Suppressing a planet because its data is incomplete would
- * make the chart look like it has fewer planets than it does, which reads as a fact.
+ * make the chart look like it has fewer planets than it does, which reads as a fact. The row opens onto the planet's
+ * combustion, relationships and aspects, in a second row across the table's `columns`.
  */
-export function PlanetRow({ planet }: { planet: PlanetDetail }) {
+export function PlanetRow({ planet, columns }: { planet: PlanetDetail; columns: number }) {
   const { t } = useTranslation();
   const translator = useTranslator();
 
+  const [open, setOpen] = useState(false);
+  const detailsId = useId();
+
   return (
-    <tr data-testid={`planet-row-${planet.planet}`}>
-      <th scope="row" className={styles.rowHeader}>
-        {planetLabel(translator, planet.planet)}
-      </th>
-      <PositionCells planet={planet} />
-      <NakshatraCell planet={planet} />
-      <Cell view={resolveCell(planet, 'house', planet.house)} column={t('kundali.planets.column.house')}>
-        {(house) => t('kundali.planets.houseValue', { house })}
-      </Cell>
-      <DignityCell planet={planet} />
-      <FlagCells planet={planet} />
-      <RelationshipsCell planet={planet} />
-      {planet.aspectedSigns === undefined ? <AspectsCell planet={planet} /> : <DrishtiCell planet={planet} />}
-    </tr>
+    <>
+      <tr className={styles.row} data-testid={`planet-row-${planet.planet}`} data-open={open || undefined}>
+        <th scope="row" className={styles.rowHeader}>
+          <button
+            type="button"
+            className={styles.toggle}
+            aria-expanded={open}
+            aria-controls={detailsId}
+            onClick={() => setOpen(!open)}
+          >
+            <span className={styles.chevron} aria-hidden="true" />
+            {planetLabel(translator, planet.planet)}
+          </button>
+        </th>
+        <PositionCells planet={planet} />
+        <NakshatraCell planet={planet} />
+        <Cell view={resolveCell(planet, 'house', planet.house)} column={t('kundali.planets.column.house')}>
+          {(house) => t('kundali.planets.houseValue', { house })}
+        </Cell>
+        <DignityCell planet={planet} />
+        <MotionCell planet={planet} />
+      </tr>
+      <tr
+        id={detailsId}
+        className={styles.detailsRow}
+        hidden={!open}
+        data-testid={`planet-details-${planet.planet}`}
+      >
+        <td colSpan={columns}>{open && <PlanetFacts planet={planet} />}</td>
+      </tr>
+    </>
   );
 }

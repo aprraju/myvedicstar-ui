@@ -7,19 +7,8 @@ import { ReasonText } from './MethodNotice';
 import { PlanetRow } from './PlanetRow';
 import styles from './Planets.module.css';
 
-/** The columns of the detail table, in reading order. Kept in one place so the header and rows cannot drift apart. */
-const COLUMNS = [
-  'planet',
-  'sign',
-  'degree',
-  'nakshatra',
-  'house',
-  'dignity',
-  'retrograde',
-  'combust',
-  'relationships',
-  'aspects',
-] as const;
+/** The columns of the detail table, in reading order; combustion, relationships and aspects open under each row. Kept in one place so the header and rows cannot drift apart. */
+const COLUMNS = ['planet', 'sign', 'degree', 'nakshatra', 'house', 'dignity', 'retrograde'] as const;
 
 /**
  * Columns that stay in the scrollable table on a narrow screen. Planet is the row header and always visible; the rest
@@ -55,7 +44,7 @@ function PlanetTable({ section }: { section: KundaliPlanets }) {
         </thead>
         <tbody>
           {section.planets.map((planet) => (
-            <PlanetRow key={planet.planet} planet={planet} />
+            <PlanetRow key={planet.planet} planet={planet} columns={COLUMNS.length} />
           ))}
         </tbody>
       </table>

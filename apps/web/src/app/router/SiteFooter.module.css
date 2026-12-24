@@ -9,6 +9,57 @@
   font-size: var(--font-size-sm);
 }
 
+/* Feedback · Report issue · Contact on phones and tablets: one row of small icon links. Wide windows have them under Help. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--space-md);
+  margin: 0 0 var(--space-xs);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 1024px) {
+  .actions {
+    display: none;
+  }
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  min-block-size: var(--touch-target-minimum);
+  padding-inline: var(--space-xxs);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.action:hover {
+  text-decoration: underline;
+}
+
+.action:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.action svg {
+  color: var(--color-primary);
+}
+
+.action[data-kind='issue'] svg {
+  color: var(--color-caution);
+}
+
+.action[data-kind='contact'] svg {
+  color: var(--color-info);
+}
+
 .columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -16,8 +67,7 @@
 }
 
 @media (max-width: 1023px) {
-  .columns:not([data-signed-in]),
-  .column:not([data-column='help']),
+  .columns,
   .bottom p:not(:last-child) {
     display: none;
   }
@@ -96,25 +146,4 @@
 .bottom p:first-child {
   color: var(--color-text-primary);
   font-size: var(--font-size-sm);
-}
-
-/* Phones and tablets: Help alone, its links in a centred row that wraps. */
-@media (max-width: 1023px) {
-  .columns[data-signed-in] {
-    display: block;
-    margin-block-end: var(--space-sm);
-  }
-  .column[data-column='help'] {
-    justify-items: center;
-    gap: 0;
-  }
-  .column[data-column='help'] .links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0 var(--space-md);
-  }
-  .column[data-column='help'] .link {
-    min-block-size: var(--touch-target-minimum);
-  }
 }

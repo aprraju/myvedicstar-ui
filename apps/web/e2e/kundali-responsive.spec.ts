@@ -311,3 +311,54 @@ for (const theme of ['light', 'dark'] as const) {
     });
   }
 }
+
+for (const width of [390, 820, 1280]) {
+  test(`feedback and contact are in the footer once at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await withKundaliBackend(page);
+    await open(page, 'readings');
+    const footer = page.getByRole('contentinfo');
+    const row = footer.getByRole('list', { name: 'Feedback and support' });
+    const help = footer.getByRole('region', { name: 'Help' });
+    if (width < 1024) {
+      await expect(row.getByRole('link')).toHaveText(['Feedback', 'Report issue', 'Contact']);
+      await expect(help).toBeHidden();
+      const tops = await row
+        .getByRole('link')
+        .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().y));
+      expect(new Set(tops).size).toBe(1);
+    } else {
+      await expect(row).toBeHidden();
+      await expect(help.getByRole('link')).toHaveText([
+        'Help / FAQ',
+        'Beta Feedback',
+        'Report an Issue',
+        'Contact Us',
+      ]);
+    }
+    await footer.scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await shot(page, `footer-${width}`, false);
+  });
+
+  if (width > 600)
+    test(`a planet opens its combustion, relationships and aspects at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await withKundaliBackend(page);
+      await open(page, 'planets');
+      const row = page.getByTestId('planet-row-sun');
+      const details = page.getByTestId('planet-details-sun');
+      await expect(details).toBeHidden();
+      // Anywhere on the row opens it, not only the name.
+      await row.scrollIntoViewIfNeeded();
+      const cell = (await row.getByRole('cell').last().boundingBox())!;
+      await page.mouse.click(cell.x + cell.width / 2, cell.y + cell.height / 2);
+      await expect(details.getByRole('term')).toHaveText(['Combustion', 'Relationships', 'Aspects']);
+      await shot(page, `planet-open-${width}`, false);
+      expect(
+        (await new AxeBuilder({ page }).include('[data-testid="planets-table"]').analyze()).violations,
+      ).toEqual([]);
+      await row.getByRole('button', { name: 'Sun' }).press('Enter');
+      await expect(details).toBeHidden();
+    });
+}

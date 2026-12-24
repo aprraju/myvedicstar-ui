@@ -546,9 +546,11 @@ export const en = {
     },
     planets: {
       title: 'Planetary detail',
-      subtitle: 'Sign, degree, Nakshatra and pada, house, dignity and aspects for each graha.',
+      subtitle:
+        'Sign, degree, Nakshatra and pada, house and dignity for each graha. Open a graha for its combustion, relationships and aspects.',
       tableLabel: 'Planetary detail table, scrollable horizontally',
-      tableCaption: 'Positions, dignity and aspects by graha',
+      tableCaption:
+        'Positions and dignity by graha; each row opens its combustion, relationships and aspects',
       degreeValue: '{degree}°',
       houseValue: 'House {house}',
       nakshatraPada: '{nakshatra}, pada {pada}',
@@ -1740,6 +1742,12 @@ export const en = {
     decisions: 'Important decisions should not rely solely on information provided by MyVedicStar.',
     navigation: 'Footer',
     shortNavigation: 'Policies and help',
+    actions: {
+      label: 'Feedback and support',
+      feedback: 'Feedback',
+      issue: 'Report issue',
+      contact: 'Contact',
+    },
     columns: {
       company: 'MyVedicStar',
       explore: 'Explore',

@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { renderWithProviders } from '../../../test/render';
@@ -25,6 +26,12 @@ function cellsOf(row: HTMLElement): string[] {
   );
 }
 
+/** Opens a graha's row and returns the details under it. */
+async function openRow(name: string): Promise<HTMLElement> {
+  await userEvent.click(screen.getByRole('button', { name }));
+  return screen.getByTestId(`planet-details-${name.toLowerCase()}`);
+}
+
 describe('KUN-08 planetary detail — the unsupported path is first class', () => {
   it('lists all nine grahas even when only the sun and moon computed', () => {
     renderWithProviders(<PlanetsSection section={planetsEnginePartial} />);
@@ -35,12 +42,12 @@ describe('KUN-08 planetary detail — the unsupported path is first class', () =
     }
   });
 
-  it('explains every unavailable cell instead of printing a dash, a zero or a blank', () => {
+  it('explains every unavailable cell instead of printing a dash, a zero or a blank', async () => {
     renderWithProviders(<PlanetsSection section={planetsEnginePartial} />);
 
     const mars = screen.getByTestId('planet-row-mars');
     const cells = cellsOf(mars);
-    expect(cells.length).toBe(10);
+    expect(cells.length).toBe(7);
     // The first entry is the graha name, which is a label rather than a computed fact.
     expect(cells[0]).toBe('Mars');
     for (const text of cells.slice(1)) {
@@ -50,6 +57,10 @@ describe('KUN-08 planetary detail — the unsupported path is first class', () =
       expect(text).toMatch(/Not available/);
       expect(text).toMatch(/not calculated for this chart/);
     }
+
+    const facts = within(await openRow('Mars')).getAllByRole('definition');
+    expect(facts).toHaveLength(3);
+    for (const fact of facts) expect(fact).toHaveTextContent(/Not available.*not calculated for this chart/);
   });
 
   it('never renders a bare 0 in place of an uncomputed degree or house', () => {
@@ -83,26 +94,25 @@ describe('KUN-08 planetary detail — computed facts render as computed', () => 
     expect(within(sun).getByText('Exalted')).toBeInTheDocument();
     // A computed false is a real answer, so it is stated rather than left blank.
     // The sun fixture reports retrograde true; a computed false is covered by the moon row in this same fixture.
-    expect(within(sun).getByText('Not combust')).toBeInTheDocument();
     expect(within(sun).getByText('Retrograde')).toBeInTheDocument();
     expect(within(screen.getByTestId('planet-row-moon')).getByText('Direct')).toBeInTheDocument();
   });
 
-  it('renders aspects with an orb when the engine measured one, and without inventing 0° when it did not', () => {
+  it('renders aspects with an orb when the engine measured one, and without inventing 0° when it did not', async () => {
     renderWithProviders(<PlanetsSection section={planetsEnginePartial} />);
 
-    const sun = screen.getByTestId('planet-row-sun');
+    const sun = await openRow('Sun');
     expect(within(sun).getByText('Full aspect to Moon (orb 4.2°)')).toBeInTheDocument();
     expect(within(sun).getByText('Opposition aspect to Saturn')).toBeInTheDocument();
     expect(within(sun).queryByText(/Saturn \(orb 0/)).not.toBeInTheDocument();
   });
 
-  it('distinguishes a computed empty relationship set from a relationship set the engine did not return', () => {
+  it('distinguishes a computed empty relationship set from a relationship set the engine did not return', async () => {
     renderWithProviders(<PlanetsSection section={planetsEnginePartial} />);
 
     // Sun has relationships, Moon has one, and Mars has none returned at all: the Mars cell is unavailable, not "None".
-    expect(within(screen.getByTestId('planet-row-sun')).getByText('Friendly')).toBeInTheDocument();
-    expect(within(screen.getByTestId('planet-row-mars')).queryByText('None')).not.toBeInTheDocument();
+    expect(within(await openRow('Sun')).getByText('Friendly')).toBeInTheDocument();
+    expect(within(await openRow('Mars')).queryByText('None')).not.toBeInTheDocument();
   });
 });
 
@@ -195,40 +205,58 @@ describe('KUN-08 planetary detail — structure and accessibility', () => {
 });
 
 describe('planet table: drishti, combustion basis and relationships', () => {
-  it('shows the sign every graha aspects, even with nobody in it, plus who it aspects and who aspects it', () => {
+  it('keeps them out of the row until it is opened, and hides them again when it is closed', async () => {
     renderWithProviders(<PlanetsSection section={planetsWithDrishti} />);
 
-    const sun = screen.getByTestId('planet-row-sun');
+    for (const name of ['Combustion', 'Relationships', 'Aspects'])
+      expect(screen.queryByRole('columnheader', { name })).not.toBeInTheDocument();
+    const button = screen.getByRole('button', { name: 'Sun' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText(/never combust/)).not.toBeInTheDocument();
+
+    const details = await openRow('Sun');
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(
+      within(details)
+        .getAllByRole('term')
+        .map((term) => term.textContent),
+    ).toEqual(['Combustion', 'Relationships', 'Aspects']);
+    expect(screen.getByRole('button', { name: 'Mercury' })).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.click(button);
+    expect(details).not.toBeVisible();
+  });
+
+  it('shows the sign every graha aspects, even with nobody in it, plus who it aspects and who aspects it', async () => {
+    renderWithProviders(<PlanetsSection section={planetsWithDrishti} />);
+
+    const sun = await openRow('Sun');
     expect(sun).toHaveTextContent('Aspects Capricorn (house 10)');
     expect(sun).toHaveTextContent('Grahas aspected: Saturn');
     expect(sun).toHaveTextContent('Aspected by: Saturn');
     expect(sun).not.toHaveTextContent('No aspects');
 
-    const rahu = screen.getByTestId('planet-row-rahu');
+    const rahu = await openRow('Rahu');
     expect(rahu).toHaveTextContent('Aspects Scorpio (house 8)');
     expect(rahu).toHaveTextContent('Grahas aspected: None');
   });
 
-  it('explains combustion with the distance from the Sun and the limit used', () => {
+  it('explains combustion with the distance from the Sun and the limit used', async () => {
     renderWithProviders(<PlanetsSection section={planetsWithDrishti} />);
 
-    expect(screen.getByTestId('planet-row-mercury')).toHaveTextContent(
-      'Combust — 10.0° from the Sun; limit 14°',
-    );
-    expect(screen.getByTestId('planet-row-sun')).toHaveTextContent('never combust');
-    expect(screen.getByTestId('planet-row-rahu')).toHaveTextContent('no combustion limit');
+    expect(await openRow('Mercury')).toHaveTextContent('Combust — 10.0° from the Sun; limit 14°');
+    expect(await openRow('Sun')).toHaveTextContent('never combust');
+    expect(await openRow('Rahu')).toHaveTextContent('no combustion limit');
   });
 
-  it('states the relationship to the sign lord and the conjunctions instead of "Not available"', () => {
+  it('states the relationship to the sign lord and the conjunctions instead of "Not available"', async () => {
     renderWithProviders(<PlanetsSection section={planetsWithDrishti} />);
 
-    const sun = screen.getByTestId('planet-row-sun');
+    const sun = await openRow('Sun');
     expect(sun).toHaveTextContent('Sign lord Moon: Neutral (natural Friend, temporal Enemy)');
     expect(sun).toHaveTextContent('With Mercury');
     expect(sun).not.toHaveTextContent('Not available');
-    expect(screen.getByTestId('planet-row-saturn')).toHaveTextContent('In its own sign');
-    expect(screen.getByTestId('planet-row-rahu')).toHaveTextContent(
-      'friendship is not defined for Rahu and Ketu',
-    );
+    expect(await openRow('Saturn')).toHaveTextContent('In its own sign');
+    expect(await openRow('Rahu')).toHaveTextContent('friendship is not defined for Rahu and Ketu');
   });
 });
