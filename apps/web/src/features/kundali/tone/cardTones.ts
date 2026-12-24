@@ -1,8 +1,10 @@
+import { createContext } from 'react';
+
 import type { IconName } from '../../../shared/components/Icon';
 import type { KundaliViewId } from '../navigation/kundaliViews';
 
 /**
- * Card colours for the Kundali, in the Panchang page's approach: each kind of card has its own light tint and accent,
+ * Card colours for the Kundali, in the Panchang page's approach: each kind of card has its own accent and icon in its header,
  * so neighbouring cards are easy to tell apart. The accents are the Panchang page's own (its card tints and the icon
  * chips of its Panchang rows): saffron and teal (the primary and secondary colours), blue, green, gold, orange, red,
  * purple and pink.
@@ -59,6 +61,34 @@ export const CARD_ACCENT: Record<CardTone, CardAccent> = {
   readings: 'green',
   reports: 'saffron',
 };
+
+/** The icon in the header of each kind of card. */
+export const CARD_ICON: Record<CardTone, IconName> = {
+  keyFacts: 'star',
+  charts: 'chartGrid',
+  houses: 'home',
+  details: 'calendar',
+  avakhada: 'star',
+  favourable: 'check',
+  ghatak: 'alert',
+  planets: 'sun',
+  friendship: 'rings',
+  avasthas: 'moon',
+  dasha: 'clock',
+  strength: 'bars',
+  ashtakavarga: 'grid',
+  transits: 'globe',
+  varshaphal: 'calendar',
+  kp: 'compass',
+  jaimini: 'sparkle',
+  yogas: 'lamp',
+  remedies: 'flower',
+  readings: 'book',
+  reports: 'document',
+};
+
+/** The kind of the card being rendered, set by CardTone and read by its header. */
+export const CardToneContext = createContext<CardTone | null>(null);
 
 /** Each Kundali page's menu icon, and the card kind whose colour it takes. */
 export const VIEW_ICON: Record<KundaliViewId, { icon: IconName; tone: CardTone }> = {

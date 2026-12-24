@@ -1,15 +1,10 @@
 /* KUN-13 transits: tokens only, no literal colours or sizes. */
 
 .body {
+  composes: card from '../tone/Card.module.css';
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
-}
-
-.freshness {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  gap: var(--space-md);
 }
 
 .subsection {

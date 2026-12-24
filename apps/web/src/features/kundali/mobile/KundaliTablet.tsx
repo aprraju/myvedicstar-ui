@@ -1,12 +1,7 @@
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
-import { AssessmentHost } from '../assessment/AssessmentHost';
-import { useDashas } from '../dashas/useDashas';
 import { KUNDALI_VIEW_CONTENT, type KundaliViewContext } from '../navigation/KundaliViewContent';
 import type { KundaliViewId } from '../navigation/kundaliViews';
-import { GlanceCard } from '../overview/dashboard/GlanceCard';
-import { KundaliDashboard } from '../overview/dashboard/KundaliDashboard';
-import { usePlanets } from '../planets/usePlanets';
-import { CardTone } from '../tone/CardTone';
+import { KundaliGlance } from '../overview/dashboard/KundaliGlance';
 import { KundaliTabBar, PANEL_ID, tabId } from './KundaliTabBar';
 import styles from './KundaliTablet.module.css';
 import { type MobileViewId, MORE_VIEW, tabletMoreViews, tabOfTabletView } from './mobileTabs';
@@ -27,26 +22,13 @@ export function KundaliTablet({
   available: readonly KundaliViewId[];
 }) {
   const { t } = useTranslation();
-  const planets = usePlanets(ctx.profileId);
-  const dashas = useDashas(ctx.profileId, { system: 'vimshottari', at: null });
   const tab = tabOfTabletView(view);
 
   return (
     <div data-kundali-tablet="">
-      <div className={styles.pinned}>
-        <CardTone tone="keyFacts">
-          <AssessmentHost
-            title={t('kundali.dashboard.glance.title')}
-            status={planets.status}
-            data={planets.section}
-            errorKind={planets.errorKind}
-            reload={planets.reload}
-          >
-            {(data) => <GlanceCard planets={data} dashas={dashas.timeline} />}
-          </AssessmentHost>
-        </CardTone>
+      <KundaliGlance profileId={ctx.profileId}>
         <KundaliTabBar active={tab} chartLabel={t('kundali.nav.view.overview')} />
-      </div>
+      </KundaliGlance>
       <div
         role="tabpanel"
         id={PANEL_ID}
@@ -59,8 +41,6 @@ export function KundaliTablet({
         {tab === 'more' && view !== MORE_VIEW && <MoreBack />}
         {view === MORE_VIEW ? (
           <MoreList available={available} views={tabletMoreViews} />
-        ) : view === 'overview' ? (
-          <KundaliDashboard profileId={ctx.profileId} glance={false} />
         ) : (
           KUNDALI_VIEW_CONTENT[view]?.(ctx)
         )}

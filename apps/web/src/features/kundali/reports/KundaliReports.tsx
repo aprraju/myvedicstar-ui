@@ -9,6 +9,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { useServices } from '../../../shared/services/ServicesContext';
+import { CardHead } from '../tone/CardHead';
 import { CardTone } from '../tone/CardTone';
 import type { CardTone as Tone } from '../tone/cardTones';
 import styles from './Reports.module.css';
@@ -150,12 +151,11 @@ export function KundaliReports({
 
   return (
     <section className={styles.page} aria-labelledby={headingId}>
-      <h2 className={styles.title} id={headingId}>
-        {t('kundali.reports.title')}
-      </h2>
-      <p className={styles.subtitle}>
-        {t(phone ? 'kundali.reports.subtitlePhone' : 'kundali.reports.subtitle', { name: profileName })}
-      </p>
+      <CardHead
+        id={headingId}
+        title={t('kundali.reports.title')}
+        intro={t(phone ? 'kundali.reports.subtitlePhone' : 'kundali.reports.subtitle', { name: profileName })}
+      />
 
       <ul className={styles.list} aria-label={t('kundali.reports.listLabel')}>
         {REPORT_KINDS.map((variant) => {

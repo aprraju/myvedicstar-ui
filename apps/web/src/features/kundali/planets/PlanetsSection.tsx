@@ -2,6 +2,7 @@ import type { KundaliPlanets } from '@myvedicstar/contracts';
 import type { MessageKey } from '@myvedicstar/localization';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
+import { CardHead } from '../tone/CardHead';
 import { ReasonText } from './MethodNotice';
 import { PlanetRow } from './PlanetRow';
 import styles from './Planets.module.css';
@@ -78,10 +79,11 @@ export function PlanetsSection({ section }: { section: KundaliPlanets }) {
 
   return (
     <section className={styles.section} aria-labelledby="kundali-planets-heading">
-      <h2 className={styles.sectionTitle} id="kundali-planets-heading">
-        {t('kundali.planets.title')}
-      </h2>
-      <p className={styles.lede}>{t('kundali.planets.subtitle')}</p>
+      <CardHead
+        id="kundali-planets-heading"
+        title={t('kundali.planets.title')}
+        intro={t('kundali.planets.subtitle')}
+      />
 
       <PlanetTable section={section} />
     </section>

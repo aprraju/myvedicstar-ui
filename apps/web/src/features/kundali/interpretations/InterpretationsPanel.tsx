@@ -2,6 +2,7 @@ import type { InterpretationReason } from '@myvedicstar/contracts';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import kundaliStyles from '../Kundali.module.css';
+import { CardHead } from '../tone/CardHead';
 import styles from './Interpretations.module.css';
 import { type DomainRequest, type DomainView, narratorIsOff, toDomainView } from './sections';
 
@@ -37,10 +38,11 @@ export function InterpretationsPanel({
 
   return (
     <section className={styles.section} aria-labelledby="kundali-interpretations-heading">
-      <h2 className={styles.sectionTitle} id="kundali-interpretations-heading">
-        {t('kundali.interpretations.title')}
-      </h2>
-      <p className={styles.subtitle}>{t('kundali.interpretations.subtitle', { name: profileName })}</p>
+      <CardHead
+        id="kundali-interpretations-heading"
+        title={t('kundali.interpretations.title')}
+        intro={t('kundali.interpretations.subtitle', { name: profileName })}
+      />
 
       {/* The label is part of the section, not per-interpretation: it applies to every reading below it. */}
       <p className={styles.label}>{t('kundali.interpretations.traditionalLabel')}</p>

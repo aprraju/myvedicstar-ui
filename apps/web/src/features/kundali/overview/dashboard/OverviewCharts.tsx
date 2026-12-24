@@ -6,6 +6,7 @@ import { AssessmentHost } from '../../assessment/AssessmentHost';
 import { type ChartMarkers, ChartView } from '../../charts/ChartView';
 import { useChart } from '../../charts/useChart';
 import { useChartStyle } from '../../charts/useChartStyle';
+import { CardHead } from '../../tone/CardHead';
 import styles from './Dashboard.module.css';
 
 /**
@@ -40,11 +41,7 @@ export function OverviewCharts({
 
   return (
     <section className={styles.charts} aria-labelledby="kundali-overview-charts-heading">
-      <div className={styles.chartsHeader}>
-        <h2 className={styles.cardTitle} id="kundali-overview-charts-heading">
-          {t('kundali.dashboard.charts.title')}
-        </h2>
-      </div>
+      <CardHead id="kundali-overview-charts-heading" title={t('kundali.dashboard.charts.title')} />
       <div className={styles.chartPair}>
         <AssessmentHost
           title={rashiTitle}

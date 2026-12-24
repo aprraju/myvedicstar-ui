@@ -2,6 +2,7 @@ import type { AssessmentAvailability, AssessmentReason } from '@myvedicstar/cont
 import { useState } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
+import { CardHead } from '../tone/CardHead';
 import styles from './Assessment.module.css';
 import { startsOpen, useSectionDisclosure } from './sectionDisclosure';
 
@@ -77,7 +78,6 @@ export function AssessmentSection({
   const [open, setOpen] = useState(() => startsOpen(disclosure, titleId));
   const body = () => (
     <>
-      {intro && <p className={styles.intro}>{intro}</p>}
       {state.availability === 'computed' ? children() : <AssessmentUnavailable reason={state.reason} />}
       {footer}
     </>
@@ -86,9 +86,7 @@ export function AssessmentSection({
   if (!disclosure.collapsible) {
     return (
       <section className={styles.section} aria-labelledby={titleId} data-availability={state.availability}>
-        <h2 className={styles.sectionTitle} id={titleId}>
-          {title}
-        </h2>
+        <CardHead id={titleId} title={title} intro={intro} />
         {body()}
       </section>
     );
@@ -103,18 +101,22 @@ export function AssessmentSection({
       data-availability={state.availability}
       data-collapsed={open ? undefined : 'true'}
     >
-      <h2 className={styles.sectionTitle} id={titleId}>
-        <button
-          type="button"
-          className={styles.toggle}
-          aria-expanded={open}
-          aria-controls={bodyId}
-          onClick={() => setOpen(!open)}
-        >
-          <span>{title}</span>
-          <span className={styles.chevron} aria-hidden="true" data-open={open || undefined} />
-        </button>
-      </h2>
+      <CardHead
+        id={titleId}
+        intro={open && intro}
+        title={
+          <button
+            type="button"
+            className={styles.toggle}
+            aria-expanded={open}
+            aria-controls={bodyId}
+            onClick={() => setOpen(!open)}
+          >
+            <span>{title}</span>
+            <span className={styles.chevron} aria-hidden="true" data-open={open || undefined} />
+          </button>
+        }
+      />
       <div id={bodyId} hidden={!open}>
         {open && body()}
       </div>

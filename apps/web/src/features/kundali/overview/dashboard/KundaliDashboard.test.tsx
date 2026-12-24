@@ -9,7 +9,9 @@ import { axeViolations } from '../../../../test/axe';
 import { TEST_API_BASE_URL } from '../../../../test/msw/handlers';
 import { server } from '../../../../test/msw/server';
 import { renderWithProviders } from '../../../../test/render';
+import { basicDetails } from '../../details/fixtures';
 import { KundaliDashboard } from './KundaliDashboard';
+import { KundaliGlance } from './KundaliGlance';
 
 const api = (path: string) => `${TEST_API_BASE_URL}/api/v1${path}`;
 const signedIn = () => createInMemoryAuthClient({ user: { id: 'u1', displayName: 'Asha' } });
@@ -159,15 +161,40 @@ const renderDashboard = () =>
   renderWithProviders(<KundaliDashboard profileId={PROFILE_ID} />, { auth: signedIn() });
 
 describe('Kundali overview page', () => {
-  it('shows Lagna, Rashi, nakshatra and the running dasha at a glance', async () => {
-    renderDashboard();
+  it('shows the key facts and the birth data at a glance', async () => {
+    server.use(
+      http.get(api('/kundali/:profileId/sections/basic-details'), () => HttpResponse.json(basicDetails)),
+    );
+    renderWithProviders(<KundaliGlance profileId={PROFILE_ID} />, { auth: signedIn() });
     // The region exists while loading too; wait for its content.
     await screen.findByText('Pushya, pada 4');
     const card = screen.getByRole('region', { name: 'Kundali at a glance' });
+    for (const [term, value] of [
+      ['Date of birth', '2000-03-21'],
+      ['Time of birth', '10:30:00'],
+      ['Weekday', 'Tuesday'],
+      ['Place', 'Synthetic place'],
+    ] as const)
+      await waitFor(() => expect(within(card).getByText(term).nextElementSibling).toHaveTextContent(value));
     // Cancer Lagna and Cancer Moon: both lorded by the Moon.
     expect(within(card).getAllByText('Lord: Moon')).toHaveLength(2);
     expect(within(card).getByText('Lord: Saturn')).toBeInTheDocument();
     expect(await within(card).findByText('Ketu / Venus')).toBeInTheDocument();
+  });
+
+  it('says what is not available at a glance when a request fails, and offers a retry', async () => {
+    let fail = true;
+    server.use(
+      http.get(api('/kundali/:profileId/sections/basic-details'), () =>
+        fail ? new HttpResponse(null, { status: 404 }) : HttpResponse.json(basicDetails),
+      ),
+    );
+    renderWithProviders(<KundaliGlance profileId={PROFILE_ID} />, { auth: signedIn() });
+    const retry = await screen.findByRole('button', { name: 'Try again' });
+    expect(screen.getByText('Date of birth').nextElementSibling).toHaveTextContent('n/a');
+    fail = false;
+    await userEvent.click(retry);
+    expect(await screen.findByText('2000-03-21')).toBeInTheDocument();
   });
 
   it('draws the Lagna and Navamsa charts with degree and retrograde markers', async () => {

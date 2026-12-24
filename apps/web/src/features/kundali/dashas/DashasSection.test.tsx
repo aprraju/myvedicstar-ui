@@ -141,7 +141,7 @@ describe('DashasSection — KUN-09 timeline', () => {
     expect(current[0]).toHaveTextContent('Venus');
   });
 
-  it("reads the dasha system saved in Settings, names it, and never requests another system's dates", async () => {
+  it('reads the dasha system saved in Settings, names it, and never the one an old link asks for', async () => {
     const requested: string[] = [];
     server.use(
       profileHandler(),
@@ -157,7 +157,8 @@ describe('DashasSection — KUN-09 timeline', () => {
     const { router } = renderDashas(`/kundali?profile=${PROFILE_ID}&view=dashas&system=chara`);
     const section = await screen.findByRole('region', { name: 'Yogini dasha' });
     await within(section).findByTestId('dasha-timeline');
-    expect([...new Set(requested)]).toEqual(['yogini']);
+    // Kundali at a glance, above every page, always names the running Vimshottari period.
+    expect([...new Set(requested)].sort()).toEqual(['vimshottari', 'yogini']);
     // The system is chosen in Settings only: the Dasha page has no switch of its own.
     expect(screen.queryByRole('radio')).not.toBeInTheDocument();
     await waitFor(() => expect(router.state.location.search).not.toContain('system='));
@@ -206,7 +207,7 @@ describe('DashasSection — KUN-09 timeline', () => {
     renderDashas();
 
     const section = await screen.findByRole('region', { name: 'Chara dasha' });
-    await waitFor(() => expect([...new Set(requested)]).toEqual(['chara']));
+    await waitFor(() => expect([...new Set(requested)]).toContain('chara'));
     const withheld = await within(section).findByTestId('dashas-withheld');
     // The claim is "computed but not yet proven", which is distinct from "not built" and from "cannot know".
     expect(withheld).toHaveTextContent(/no independent reference yet/i);

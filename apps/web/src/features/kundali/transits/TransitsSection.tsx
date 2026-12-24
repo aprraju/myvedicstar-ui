@@ -2,6 +2,7 @@ import type { KundaliTransitsSection } from '@myvedicstar/contracts';
 import type { Translator } from '@myvedicstar/localization';
 
 import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
+import { CardHead } from '../tone/CardHead';
 import styles from './Transits.module.css';
 
 /**
@@ -159,12 +160,14 @@ export function TransitsSection({
   );
 
   return (
-    <div className={styles.body} data-testid="transits-body">
-      <p className={styles.freshness}>
-        {t('kundali.transits.freshness', {
+    <section className={styles.body} aria-labelledby="kundali-transits-heading" data-testid="transits-body">
+      <CardHead
+        id="kundali-transits-heading"
+        title={t('kundali.transits.title')}
+        intro={t('kundali.transits.freshness', {
           reference: formatInstant(section.referenceInstant, timeZoneId, locale),
         })}
-      </p>
+      />
 
       <section className={styles.subsection} aria-labelledby="kundali-transits-grahas">
         <h3 className={styles.subTitle} id="kundali-transits-grahas">
@@ -331,6 +334,6 @@ export function TransitsSection({
           </ul>
         </section>
       )}
-    </div>
+    </section>
   );
 }

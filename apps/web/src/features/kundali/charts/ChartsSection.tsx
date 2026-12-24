@@ -8,6 +8,7 @@ import { useState } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { AssessmentHost } from '../assessment/AssessmentHost';
+import { CardHead } from '../tone/CardHead';
 import { useVargas } from '../vargas/useVargas';
 import styles from './Charts.module.css';
 import { ChartView } from './ChartView';
@@ -58,9 +59,7 @@ export function ChartsSection({
 
   return (
     <section className={styles.section} aria-labelledby="kundali-charts-heading">
-      <h2 className={styles.sectionTitle} id="kundali-charts-heading">
-        {t('kundali.charts.title')}
-      </h2>
+      <CardHead id="kundali-charts-heading" title={t('kundali.charts.title')} />
       <DivisionPicker
         capabilities={capabilities}
         labels={divisionalChartValues}

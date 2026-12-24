@@ -1,0 +1,83 @@
+/*
+ * The Kundali's one card, the Panchang page's (dashboard .panel and .sectionTitle): the plain card surface with a soft
+ * shadow, and a header band with an icon, the title in the card's accent (CardTone) and a line under it. Sections
+ * compose .card, and set only their own layout.
+ */
+
+.card {
+  --card-pad: var(--space-lg);
+
+  min-inline-size: 0;
+  padding: 0 var(--card-pad) var(--card-pad);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface) 96%, transparent);
+  box-shadow: var(--shadow-low);
+}
+
+@media (max-width: 30rem) {
+  .card {
+    --card-pad: var(--space-md);
+  }
+}
+
+.head {
+  --head-accent: var(--card-accent, var(--color-primary));
+  --head-tint: color-mix(in srgb, var(--head-accent) 12%, var(--color-surface));
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0 calc(-1 * var(--card-pad)) var(--space-md);
+  padding: var(--space-md) var(--card-pad);
+  border-block-end: 1px solid var(--color-border);
+  border-start-start-radius: calc(var(--radius-md) - 1px);
+  border-start-end-radius: calc(var(--radius-md) - 1px);
+  background: linear-gradient(
+    90deg,
+    var(--head-tint),
+    color-mix(in srgb, var(--head-tint) 40%, var(--color-surface))
+  );
+}
+
+.icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--head-accent);
+}
+
+.text {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--head-accent);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+}
+
+.intro {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+/* A folded card is just its header band. */
+.card[data-collapsed] {
+  padding-block-end: 0;
+}
+
+.card[data-collapsed] .head {
+  margin-block-end: 0;
+  border-block-end: 0;
+  border-radius: calc(var(--radius-md) - 1px);
+}

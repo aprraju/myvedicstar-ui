@@ -7,6 +7,7 @@ import {
 import { useId, useState } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
+import { CardHead } from '../tone/CardHead';
 import styles from './Remedies.module.css';
 
 /**
@@ -48,10 +49,7 @@ export function RemediesSection({ section }: { section: KundaliRemediesSection }
 
   return (
     <section className={styles.section} aria-labelledby={titleId} data-testid="remedies-section">
-      <h2 className={styles.title} id={titleId}>
-        {t('kundali.remedies.title')}
-      </h2>
-      <p className={styles.intro}>{t('kundali.remedies.intro')}</p>
+      <CardHead id={titleId} title={t('kundali.remedies.title')} intro={t('kundali.remedies.intro')} />
 
       <button
         type="button"

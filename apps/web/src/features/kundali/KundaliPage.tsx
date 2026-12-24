@@ -13,6 +13,7 @@ import { usePhoneLayout, useTabletLayout } from './mobile/usePhoneLayout';
 import { KundaliNav } from './navigation/KundaliNav';
 import { availableKundaliViews, KUNDALI_VIEW_CONTENT } from './navigation/KundaliViewContent';
 import { resolveView, VIEW_PARAM } from './navigation/kundaliViews';
+import { KundaliGlance } from './overview/dashboard/KundaliGlance';
 
 /** Retired: the dasha system is now an account setting. Old links carrying it open the saved system. */
 const RETIRED_SYSTEM_PARAM = 'system';
@@ -88,7 +89,11 @@ export function KundaliPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
+      <header
+        className={styles.header}
+        // Kundali at a glance overlaps the banner on tablets and wide windows, so the banner leaves it room.
+        data-overlapped={(status === 'ready' && selected !== null && !phone) || undefined}
+      >
         {/* Whose Kundali this is, once a profile is chosen: the page's one title (the menu has no second one). */}
         <h1 className={styles.title} id="kundali-selected-title">
           {status === 'ready' && selected
@@ -173,7 +178,8 @@ export function KundaliPage() {
         // A grouping wrapper, not a section: its heading sat at the same level as the section headings it contains,
         // which flattened the outline into a list of unrelated h2s and made "Kundali for Asha" indistinguishable
         // from a real section in a screen-reader heading list.
-        <div className={styles.selected}>
+        <div>
+          <KundaliGlance profileId={selected.id} />
           {/*
             The sub-navigation picks one page of the Kundali; the page is held in the URL (`view`) so every page is
             deep-linkable. Each section on a page still loads on its own, and nothing claims a section is unreleased

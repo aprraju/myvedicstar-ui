@@ -1,9 +1,7 @@
 /*
- * Kundali card colours (cardTones.ts), the Panchang page's approach: each kind of card on its own light tint of an
- * accent, with the accent on the card's border and heading marker. The accents are the Panchang page's (its card tints
- * and the icon chips of its Panchang rows, dashboard .rowIcon); purple, pink and gold are not theme tokens there either,
- * so they carry their own dark-theme values here. Tables sit on the tint; form controls
- * inside a tinted card stay on the plain card surface.
+ * Kundali card colours (cardTones.ts): the accent of each kind of card, used by its header band and its page's menu
+ * icon. The accents are the Panchang page's (its card tints and the icon chips of its Panchang rows, dashboard
+ * .rowIcon); purple, pink and gold are not theme tokens there either, so they carry their own dark-theme values here.
  */
 
 [data-accent='saffron'] {
@@ -68,53 +66,15 @@
   --card-accent: #f29ab6;
 }
 
-/* No box of its own: the cards inside keep their layout and pick up the tint from the surface tokens they already use. */
+/* No box of its own: the cards inside keep their layout and take the accent in their header (Card.module.css). */
 .tone,
 .mark {
   display: contents;
 }
 
-.tone {
-  --card-tint-amount: 7%;
-  --color-surface: color-mix(
-    in srgb,
-    var(--card-accent) var(--card-tint-amount),
-    var(--kundali-plain-surface)
-  );
-  --color-surface-elevated: var(--color-surface);
-  --color-border: color-mix(in srgb, var(--card-accent) 24%, var(--kundali-plain-border));
-}
-
-@media (prefers-color-scheme: dark) {
-  :global(:root:not([data-theme='light'])) .tone {
-    --card-tint-amount: 12%;
-  }
-}
-
-:global(:root[data-theme='dark']) .tone {
-  --card-tint-amount: 12%;
-}
-
-/* Tables sit on the card's own tint (see the table format in Kundali.module.css). */
-.tone table {
-  background-color: transparent;
-}
-
-/* Controls stay on the plain surface with plain hairlines; so do the tables of the phone's Planets and Divisional pages. */
-.tone :is(select, input, textarea),
-[data-kundali-mobile]:is([data-view='planets'], [data-view='divisional']) .tone table {
-  --color-surface: var(--kundali-plain-surface);
-  --color-surface-elevated: var(--kundali-plain-surface);
-  --color-border: var(--kundali-plain-border);
-
-  background-color: var(--kundali-plain-surface);
-}
-
-/* The card's heading marker: a bar in the accent before the card's title (a sub-section's, for markOnly). */
-.tone h2,
+/* A sub-section of another kind inside a card: its heading in its own accent. */
 .mark h3 {
-  padding-inline-start: var(--space-sm);
-  border-inline-start: 4px solid var(--card-accent);
+  color: var(--card-accent);
 }
 
 /* A menu icon in its page's card accent: the icon on a light disc of the same tint. */
