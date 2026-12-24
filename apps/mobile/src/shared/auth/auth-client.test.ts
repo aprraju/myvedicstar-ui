@@ -122,6 +122,35 @@ describe('Entra sign-in in the system browser (simulated tenant)', () => {
     expect(await auth.getAccessToken()).toBe('access');
   });
 
+  it.each([
+    ['error=access_denied&error_description=AADSTS65001%3A%20not%20consented', 'AADSTS65001'],
+    ['error=server_error', 'server_error'],
+    ['error=%3Cb%3E', 'unknown'],
+  ])('names the reason when the provider sends back %s', async (query, reason) => {
+    jest.mocked(WebBrowser.openAuthSessionAsync).mockImplementation(async (url, redirect) => ({
+      type: 'success',
+      url: `${redirect}?${query}&state=${new URLSearchParams(url.split('?')[1]).get('state')}`,
+    }));
+    await expect(client().signIn({ intent: 'login' })).rejects.toMatchObject({
+      name: 'SignInFailed',
+      reason,
+    });
+    expect(token).not.toHaveBeenCalled();
+  });
+
+  it('names the reason when the code is refused, or the step when there is no answer', async () => {
+    jest.mocked(WebBrowser.openAuthSessionAsync).mockImplementation(async (url, redirect) => ({
+      type: 'success',
+      url: `${redirect}?code=c&state=${new URLSearchParams(url.split('?')[1]).get('state')}`,
+    }));
+    token.mockResolvedValueOnce(
+      json({ error: 'invalid_client', error_description: 'AADSTS7000218: secret required' }, 401),
+    );
+    await expect(client().signIn({ intent: 'login' })).rejects.toMatchObject({ reason: 'AADSTS7000218' });
+    token.mockRejectedValueOnce(new TypeError('Network request failed'));
+    await expect(client().signIn({ intent: 'login' })).rejects.toMatchObject({ reason: 'token' });
+  });
+
   const restored = async () => {
     jest
       .mocked(SecureStore.getItemAsync)

@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
-import { createInMemoryAuthClient, SignInCancelled } from '../../shared/auth';
+import { createInMemoryAuthClient, SignInCancelled, SignInFailed } from '../../shared/auth';
 import {
   apiRequests,
   atInstant,
@@ -256,5 +256,14 @@ describe('sign-in (mobile)', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Continue with Google' }));
     const alert = await screen.findByRole('alert');
     expect(within(alert).getByText(/Sign-in was cancelled/)).toBeTruthy();
+  });
+
+  it('shows the reason code when sign-in fails', async () => {
+    const auth = createInMemoryAuthClient({ providers: ['google'] });
+    auth.signIn = jest.fn().mockRejectedValue(new SignInFailed('AADSTS65001'));
+    await renderApp(routes, { initialUrl: '/login', auth });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Continue with Google' }));
+    const alert = await screen.findByRole('alert');
+    expect(within(alert).getByText(/couldn't sign you in.*\(AADSTS65001\)/)).toBeTruthy();
   });
 });

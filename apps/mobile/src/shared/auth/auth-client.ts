@@ -25,6 +25,31 @@ export class SignInCancelled extends Error {
   }
 }
 
+/** Sign-in did not complete. `reason` is a short code that is safe to show, never the provider's text or a token. */
+export class SignInFailed extends Error {
+  constructor(readonly reason: string) {
+    super(`Sign-in failed: ${reason}`);
+    this.name = 'SignInFailed';
+  }
+}
+
+/** Entra's own code (AADSTS…) when its description has one, else the OAuth error name, e.g. `access_denied`. */
+function reasonOf(error: string | undefined, description: string | undefined): string {
+  const code = /AADSTS\d+/.exec(description ?? '')?.[0];
+  return code ?? (/^[a-z_]{1,40}$/.test(error ?? '') ? (error as string) : 'unknown');
+}
+
+/** Runs one step of sign-in; a failure says which step it was, or the provider's code when the provider refused. */
+async function step<T>(name: 'discovery' | 'token' | 'storage', run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    throw new SignInFailed(
+      error instanceof AuthSession.TokenError ? reasonOf(error.code, error.description) : name,
+    );
+  }
+}
+
 /**
  * Mobile authentication boundary. The OIDC implementation uses the system browser (authorization code + PKCE via
  * expo-auth-session) and keeps tokens only in expo-secure-store (iOS Keychain / Android Keystore) — never in
@@ -200,19 +225,26 @@ export function createExpoOidcAuthClient(config: OidcConfig): AuthClient {
           ...(loginHint ? { login_hint: loginHint } : {}),
         },
       });
-      const result = await request.promptAsync(await getDiscovery());
+      const result = await request.promptAsync(await step('discovery', getDiscovery));
       if (result.type === 'cancel' || result.type === 'dismiss') throw new SignInCancelled();
-      if (result.type !== 'success' || !request.codeVerifier) throw new Error('Sign-in failed');
-      const exchanged = await AuthSession.exchangeCodeAsync(
-        {
-          clientId: config.clientId,
-          code: result.params.code ?? '',
-          redirectUri,
-          extraParams: { code_verifier: request.codeVerifier },
-        },
-        await getDiscovery(),
+      if (result.type === 'error')
+        throw new SignInFailed(
+          reasonOf(result.params.error ?? result.error?.code, result.params.error_description),
+        );
+      const verifier = request.codeVerifier;
+      if (result.type !== 'success' || !verifier) throw new SignInFailed(result.type);
+      const exchanged = await step('token', async () =>
+        AuthSession.exchangeCodeAsync(
+          {
+            clientId: config.clientId,
+            code: result.params.code ?? '',
+            redirectUri,
+            extraParams: { code_verifier: verifier },
+          },
+          await getDiscovery(),
+        ),
       );
-      await save(exchanged);
+      await step('storage', () => save(exchanged));
     },
     async signOut() {
       const current = tokens;

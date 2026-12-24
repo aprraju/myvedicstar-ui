@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useAuth } from '../../shared/auth';
-import { SignInCancelled } from '../../shared/auth/auth-client';
+import { SignInCancelled, SignInFailed } from '../../shared/auth/auth-client';
 import { AppText, Button, Notice, Screen, TextField } from '../../shared/components';
 import { useTranslation } from '../../shared/i18n';
 import { useTheme } from '../../shared/theme';
@@ -32,6 +32,7 @@ export function AuthScreen({ intent }: { intent: 'login' | 'register' }) {
   const [emailError, setEmailError] = useState<string | undefined>();
   const [pending, setPending] = useState<IdentityProvider | null>(null);
   const [failure, setFailure] = useState<'cancelled' | 'failed' | null>(null);
+  const [reason, setReason] = useState<string | null>(null);
 
   useEffect(() => {
     if (isAuthenticated) router.replace(returnTo as Href);
@@ -44,6 +45,7 @@ export function AuthScreen({ intent }: { intent: 'login' | 'register' }) {
       await signIn({ intent, provider, loginHint });
     } catch (error) {
       setFailure(error instanceof SignInCancelled ? 'cancelled' : 'failed');
+      setReason(error instanceof SignInFailed ? error.reason : null);
     } finally {
       setPending(null);
     }
@@ -71,7 +73,10 @@ export function AuthScreen({ intent }: { intent: 'login' | 'register' }) {
 
       {failure && (
         <Notice tone="error">
-          {failure === 'cancelled' ? t('auth.signInCancelled') : t('auth.signInFailed')}
+          {failure === 'cancelled'
+            ? t('auth.signInCancelled')
+            : // A code, not a sentence: what support or the Entra admin needs to find the cause.
+              `${t('auth.signInFailed')}${reason ? ` (${reason})` : ''}`}
         </Notice>
       )}
 
