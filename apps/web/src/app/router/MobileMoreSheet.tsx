@@ -74,7 +74,7 @@ export function MobileMoreSheet({ onClose }: { onClose: () => void }) {
         <ul className={styles.links}>
           {MORE_LINKS.map(({ to, label, icon }) => (
             <li key={label}>
-              <NavLink to={to} className={styles.link} onClick={onClose}>
+              <NavLink to={to} className={() => styles.link} onClick={onClose}>
                 <Icon name={icon} size={20} />
                 <span>{t(label)}</span>
               </NavLink>
