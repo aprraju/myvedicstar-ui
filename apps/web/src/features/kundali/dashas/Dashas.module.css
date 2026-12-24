@@ -8,6 +8,14 @@
   background: var(--color-surface-elevated);
 }
 
+/* The timeline inside the Dasha card has no second box around it. */
+.timeline .timeline {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
 .meta {
   margin: 0 0 var(--space-md);
   color: var(--color-text-muted);
@@ -53,6 +61,11 @@
 
 .period {
   border-block-start: 1px solid var(--color-border);
+}
+
+.pathItem:first-child,
+.period:first-child {
+  border-block-start: 0;
 }
 
 .periodHead {

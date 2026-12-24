@@ -39,11 +39,16 @@ export function PrastaraTables({
             <summary>
               {t('kundali.ashtakavarga.prastaraSummary', { planet, total: values.perPlanet[matrix.planet] })}
             </summary>
-            <div className={styles.tableScroll}>
-              <table className={styles.table}>
-                <caption className={styles.heatCaption}>
-                  {t('kundali.ashtakavarga.prastaraCaption', { planet })}
-                </caption>
+            <p id={`prastara-caption-${matrix.planet}`} className={styles.caption}>
+              {t('kundali.ashtakavarga.prastaraCaption', { planet })}
+            </p>
+            <div
+              className={styles.tableWrap}
+              tabIndex={0}
+              role="region"
+              aria-labelledby={`prastara-caption-${matrix.planet}`}
+            >
+              <table className={styles.table} aria-labelledby={`prastara-caption-${matrix.planet}`}>
                 <thead>
                   <tr>
                     <th scope="col">{t('kundali.ashtakavarga.contributor')}</th>

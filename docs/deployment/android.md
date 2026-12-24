@@ -41,6 +41,7 @@ Profiles are in `apps/mobile/eas.json`; see [environments.md](environments.md) f
 | `preview`        | AAB, signed for Play | QA through Play internal testing             |
 | `preview-device` | APK                  | QA by direct install, without a Play account |
 | `production`     | AAB, signed for Play | Tester tracks and production                 |
+| `production-apk` | APK, production API  | Direct install on a phone, without Play      |
 
 Normally built by the pipeline below. From a terminal, for example
 `npx eas-cli build --platform android --profile preview-device`. A manual `eas submit` always targets internal testing.
@@ -67,11 +68,11 @@ Phase 2; run on Android phone, tablet and foldable AVDs in CI where emulators ar
 
 Actions → **Mobile Android** → Run workflow. It runs separately from iOS and from the web pipeline.
 
-| Input     | Values                                                             |
-| --------- | ------------------------------------------------------------------ |
-| `profile` | `development`, `preview` (default), `preview-device`, `production` |
-| `submit`  | `none` (default), `internal`, `closed`, `open`, `production`       |
-| `rollout` | Percentage of users, production track only (default 10)            |
+| Input     | Values                                                                               |
+| --------- | ------------------------------------------------------------------------------------ |
+| `profile` | `development`, `preview` (default), `preview-device`, `production`, `production-apk` |
+| `submit`  | `none` (default), `internal`, `closed`, `open`, `production`                         |
+| `rollout` | Percentage of users, production track only (default 10)                              |
 
 1. **check** validates the request before any EAS quota is used: allowed profile and track, and that
    the production approval gate really exists.
@@ -88,7 +89,10 @@ Actions → **Mobile Android** → Run workflow. It runs separately from iOS and
 | `open`       | Open testing (`beta`)    | `production`            | no                         |
 | `production` | Production, staged       | `production`            | yes                        |
 
-Every `production` profile build also needs approval before it is built, and must run from `main`.
+Every `production` and `production-apk` build also needs approval before it is built, and must run from `main`.
+
+To install `production-apk` on a phone, first remove any other My Vedic Star build: they share the `myvedicstar://` link that
+returns from sign-in, and a copy from Google Play has a different signature.
 
 **Automatic previews:** set the repository variable `MOBILE_AUTO_PREVIEW` to `true` to send a preview build to internal
 testing on every relevant push to `main`. It is off by default because each one uses EAS build quota.

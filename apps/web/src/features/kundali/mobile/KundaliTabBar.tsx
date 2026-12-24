@@ -17,7 +17,14 @@ export const PANEL_ID = 'kundali-tabpanel';
  * scrolls (the site's bottom bar stays as on every page). Each tab is a real link (the page lives in the URL), with tab
  * semantics: one tab stop, arrow keys move between tabs, and the page below is their tab panel.
  */
-export function KundaliTabBar({ active }: { active: MobileTabId }) {
+export function KundaliTabBar({
+  active,
+  chartLabel,
+}: {
+  active: MobileTabId;
+  /** The first tab's name where it opens the overview page rather than the phone's chart (tablets). */
+  chartLabel?: string;
+}) {
   const { t } = useTranslation();
   const hrefFor = useViewHref();
   const navigate = useNavigate();
@@ -79,7 +86,7 @@ export function KundaliTabBar({ active }: { active: MobileTabId }) {
               ) : (
                 <ViewIcon view={VIEW_OF_TAB[tab] as KundaliViewId} size={20} />
               )}
-              <span>{t(`kundali.mobile.tabs.${tab}`)}</span>
+              <span>{tab === 'chart' && chartLabel ? chartLabel : t(`kundali.mobile.tabs.${tab}`)}</span>
             </Link>
           );
         })}

@@ -121,6 +121,8 @@ export function createAuthClient(config: AuthConfig): AuthClient {
   }
 }
 
+/** Registered in Entra, which accepts only this exact address; `scheme` in app.config.ts brings it back to the app. */
+const REDIRECT_URI = 'myvedicstar://auth/callback';
 const TOKEN_KEY = 'mvs.auth.tokens';
 const BASE_SCOPES = ['openid', 'profile', 'offline_access'];
 
@@ -129,7 +131,7 @@ type OidcConfig = Extract<AuthConfig, { mode: 'oidc' }>;
 /** OIDC (authorization code + PKCE) with the system browser; tokens in secure storage; refresh-token renewal. */
 export function createExpoOidcAuthClient(config: OidcConfig): AuthClient {
   const store = createStore({ status: 'loading', user: null });
-  const redirectUri = AuthSession.makeRedirectUri({ scheme: 'myvedicstar', path: 'auth/callback' });
+  const redirectUri = REDIRECT_URI;
   const scopes = [...new Set([...BASE_SCOPES, ...config.scopes])];
   let discovery: AuthSession.DiscoveryDocument | null = null;
   let tokens: AuthSession.TokenResponse | null = null;
@@ -178,7 +180,9 @@ export function createExpoOidcAuthClient(config: OidcConfig): AuthClient {
         );
         await save(refreshed);
         return refreshed.accessToken;
-      } catch {
+      } catch (error) {
+        // Only the identity provider's refusal ends the session. Offline or a timeout keeps it for the next try.
+        if (!(error instanceof AuthSession.TokenError)) return tokens?.accessToken ?? null;
         await save(null);
         return null;
       }

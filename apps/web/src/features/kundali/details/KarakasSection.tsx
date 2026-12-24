@@ -1,5 +1,6 @@
 import { type KarakaScheme, karakaSchemeValues, type KundaliKarakas } from '@myvedicstar/contracts';
 
+import { DropdownSelect } from '../../../shared/components/DropdownSelect';
 import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
 import { AssessmentSection } from '../assessment/AssessmentSection';
 import styles from './Details.module.css';
@@ -32,21 +33,19 @@ export function KarakasSection({
       {() => (
         <>
           <div className={styles.controls}>
-            <label htmlFor="kundali-karaka-scheme">{t('kundali.details.karakas.scheme')}</label>
-            <select
-              id="kundali-karaka-scheme"
-              value={scheme}
-              onChange={(event) => {
-                const next = karakaSchemeValues.find((value) => value === event.target.value);
-                if (next) onSchemeChange(next);
-              }}
-            >
-              {karakaSchemeValues.map((value) => (
-                <option key={value} value={value}>
-                  {vocabulary(translator, 'karakas.schemeOption', value)}
-                </option>
-              ))}
-            </select>
+            <span id="kundali-karaka-scheme">{t('kundali.details.karakas.scheme')}</span>
+            {/* The site's own dropdown: its list opens under the field, inside the page, in the theme's colours. */}
+            <div className={styles.controlField}>
+              <DropdownSelect
+                labelledBy="kundali-karaka-scheme"
+                value={scheme}
+                options={karakaSchemeValues.map((value) => ({
+                  value,
+                  label: vocabulary(translator, 'karakas.schemeOption', value),
+                }))}
+                onChange={onSchemeChange}
+              />
+            </div>
           </div>
 
           <h3 className={styles.groupTitle} id="kundali-karakas-chara">

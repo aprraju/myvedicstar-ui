@@ -13,8 +13,8 @@ import styles from './Charts.module.css';
  * division the boundary omits is not computed at all. Offering all of them equally presented an unimplemented or
  * provisional result as definitive, which is the failure this boundary exists to prevent.
  *
- * Every option carries the three-way state as data (for ordering and styling); the visible label is the division with
- * the sign of its Lagna, e.g. "D1 Virgo". A division whose Lagna is not known is labelled with its name alone. Nothing
+ * Every option carries the three-way state as data (for ordering and styling); the visible label is the division's
+ * name with the sign of its Lagna, e.g. "D9 Navamsa" and "Virgo". A division whose Lagna is not known is labelled with its name alone. Nothing
  * here derives support from absence: a division missing from both lists is offered as `absent`.
  *
  * Note what this component does NOT do: it takes the boundary as a prop rather than fetching it. That keeps the
@@ -61,12 +61,15 @@ function divisionOptions(capabilities: KundaliCapabilities, labels: readonly str
 export function DivisionPicker({
   capabilities,
   labels,
+  names = {},
   lagnaSigns = {},
   selected,
   onSelect,
 }: {
   capabilities: KundaliCapabilities;
   labels: readonly string[];
+  /** The name of each division by label (`D9` -> `D9 Navamsa`); a division with no entry shows its label. */
+  names?: Readonly<Record<string, string>>;
   /** The Lagna sign of each division by label (`D9` -> `Pisces`); a division with no entry shows its name alone. */
   lagnaSigns?: Readonly<Record<string, string | undefined>>;
   selected: string | null;
@@ -97,7 +100,7 @@ export function DivisionPicker({
               aria-pressed={selected === option.label}
               onClick={() => onSelect(option.label)}
             >
-              <span className={styles.pickerLabel}>{option.label}</span>
+              <span className={styles.pickerLabel}>{names[option.label] ?? option.label}</span>
               {lagnaOf(option.label) && <span className={styles.pickerState}>{lagnaOf(option.label)}</span>}
             </button>
           </li>

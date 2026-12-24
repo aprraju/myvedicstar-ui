@@ -135,7 +135,8 @@ describe('Karakas', () => {
     renderWithProviders(<KarakasSection section={karakas} scheme="bphs-7" onSchemeChange={onSchemeChange} />);
     expect(screen.getByText('Atmakaraka')).toBeInTheDocument();
     expect(screen.queryByText('27° 35′ 46″')).not.toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('Scheme'), { target: { value: 'bphs-8' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Scheme/ }));
+    fireEvent.click(screen.getByRole('option', { name: /Eight karakas/ }));
     expect(onSchemeChange).toHaveBeenCalledWith('bphs-8');
   });
 });

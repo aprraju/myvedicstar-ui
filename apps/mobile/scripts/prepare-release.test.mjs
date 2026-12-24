@@ -15,6 +15,30 @@ const request = (overrides = {}) =>
     ...overrides,
   });
 
+const authConfig = (overrides = {}) =>
+  JSON.stringify({
+    mode: 'entra-external-id',
+    authority: 'https://tenant.ciamlogin.com/',
+    tenantId: '00000000-0000-4000-8000-000000000001',
+    clientId: '00000000-0000-4000-8000-000000000002',
+    apiScopes: ['api://api/access_as_user'],
+    redirectUri: 'myvedicstar://auth/callback',
+    ...overrides,
+  });
+
+test('an installable production APK has sign-in and the production API', () => {
+  const apk = request({
+    RELEASE_PROFILE: 'production-apk',
+    RELEASE_SUBMIT: 'none',
+    MOBILE_AUTH_CONFIG: authConfig(),
+  });
+  assert.deepEqual(validateRequest(apk), []);
+  const profile = applyRequest(easJson, apk, '0.1.5').build['production-apk'];
+  assert.equal(profile.env.EXPO_PUBLIC_AUTH, authConfig());
+  assert.equal(profile.extends, 'production');
+  assert.equal(profile.android.buildType, 'apk');
+});
+
 test('accepts a production release from main', () => {
   assert.deepEqual(validateRequest(request()), []);
 });
@@ -29,7 +53,17 @@ test('rejects unsafe or impossible requests', () => {
     [{ RELEASE_ROLLOUT: '0' }, /rollout/],
     [{ RELEASE_ROLLOUT: '101' }, /rollout/],
     [{ RELEASE_ROLLOUT: '10; rm -rf /' }, /rollout/],
+    [{ RELEASE_PROFILE: 'production-apk', RELEASE_SUBMIT: 'internal' }, /not signed for the stores/],
+    [
+      { RELEASE_PROFILE: 'production-apk', RELEASE_SUBMIT: 'none', GITHUB_REF: 'refs/heads/feature' },
+      /must run from main/,
+    ],
     [{ MOBILE_AUTH_CONFIG: '{' }, /MOBILE_AUTH_CONFIG/],
+    [{ MOBILE_AUTH_CONFIG: authConfig({ clientId: 'YOUR_MOBILE_CLIENT_ID' }) }, /clientId/],
+    [
+      { MOBILE_AUTH_CONFIG: authConfig({ redirectUri: 'https://www.example.com/auth/callback' }) },
+      /redirectUri/,
+    ],
   ]) {
     assert.match(validateRequest(request(overrides)).join('\n'), expected, JSON.stringify(overrides));
   }

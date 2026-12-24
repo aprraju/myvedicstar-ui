@@ -193,7 +193,7 @@ describe('Kundali on a phone', () => {
     expect(within(tabs).getByRole('tab', { name: 'Chart' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'kundali-tab-chart');
 
-    // A labelled profile chooser in place of the title, subtitle and "Kundali for …"; the desktop menu is gone.
+    // The title on its banner, then a labelled profile chooser; the desktop menu is gone.
     const chooser = await screen.findByRole('combobox', { name: 'Astro Profile' });
     expect(chooser).toHaveValue(PROFILE_ID);
     // Adding a profile is an icon link beside the chooser, named for screen readers and with a tooltip.
@@ -201,7 +201,7 @@ describe('Kundali on a phone', () => {
     expect(add).toHaveAttribute('href', '/astro-profiles');
     expect(add).toHaveAttribute('title', 'Add Astro Profile');
     expect(add).toHaveTextContent('');
-    expect(screen.queryByRole('heading', { name: 'Kundali for Asha' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Kundali for Asha' })).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Kundali pages' })).not.toBeInTheDocument();
 
     const facts = screen.getByTestId('kundali-key-facts');

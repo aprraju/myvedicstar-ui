@@ -143,7 +143,7 @@ export function SiteHeader({ todayMobile = false }: { todayMobile?: boolean }) {
         </nav>
 
         {showContext && (
-          <div className={styles.context}>
+          <div className={styles.context} data-profile={onKundali || undefined}>
             {onKundali ? <KundaliHeaderProfile /> : <LocationSelector />}
             {showTradition && <TraditionSelector />}
           </div>

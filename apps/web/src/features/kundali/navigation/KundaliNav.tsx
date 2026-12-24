@@ -6,8 +6,7 @@ import styles from './KundaliNav.module.css';
 import { DEFAULT_VIEW, type KundaliViewId, VIEW_PARAM } from './kundaliViews';
 
 /**
- * The Kundali sub-navigation: a vertical menu beside the page on wide screens, a horizontally scrolling row of tabs
- * above it on narrow ones. Same links in both layouts, so there is one list in the accessibility tree; each link is a
+ * The Kundali sub-navigation: a vertical menu beside the page on wide screens (phones and tablets have the tab strip, KundaliTabBar). Each link is a
  * real URL (profile and other choices kept), so a page can be opened in a new tab, bookmarked or shared.
  */
 export function KundaliNav({ views, current }: { views: readonly KundaliViewId[]; current: KundaliViewId }) {
@@ -27,7 +26,7 @@ export function KundaliNav({ views, current }: { views: readonly KundaliViewId[]
     <nav className={styles.nav} aria-label={t('kundali.nav.label')}>
       <ul className={styles.list}>
         {views.map((view) => (
-          <li key={view} className={styles.item}>
+          <li key={view}>
             <Link
               to={hrefFor(view)}
               replace

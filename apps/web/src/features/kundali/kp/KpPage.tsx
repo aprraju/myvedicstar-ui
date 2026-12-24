@@ -1,15 +1,19 @@
 import type { KpPlanet, KpPoint } from '@myvedicstar/contracts';
-import { useId, useState } from 'react';
+import { type SelectedLocation } from '@myvedicstar/domain-models';
+import { toAccountLocation, useAccountSettings } from '@myvedicstar/query-cache';
+import { useEffect, useId, useState } from 'react';
 
+import { useAuth } from '../../../shared/auth';
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { useFormatters } from '../../../shared/i18n/useFormatters';
+import { useServices } from '../../../shared/services/ServicesContext';
 import { useLocationState } from '../../location/LocationStateProvider';
 import { AssessmentHost } from '../assessment/AssessmentHost';
 import styles from './Kp.module.css';
 import { KpSection } from './KpSection';
 import { useKp, useKpRulingPlanets } from './useKp';
 
-/** The KP page: the natal chart (loads on its own) and the ruling planets for the reader's selected location. */
+/** The KP page: the natal chart (loads on its own) and the ruling planets for the reader's default location. */
 export function KpPage({ profileId }: { profileId: string }) {
   const { t } = useTranslation();
   const kp = useKp(profileId);
@@ -30,29 +34,58 @@ export function KpPage({ profileId }: { profileId: string }) {
 }
 
 /**
- * KP ruling planets at the moment the reader asks, for the location chosen in the app header. The instant is fixed
+ * The place the ruling planets are read for: the default location in Settings, else the app's current location. A place
+ * picked here applies to this panel only, so the rest of the app keeps its own; when the app has no location at all, the
+ * pick becomes the app's too.
+ */
+function useRulingLocation() {
+  const { api } = useServices();
+  const { user } = useAuth();
+  const { query: settings } = useAccountSettings(api, user?.id);
+  const { location: appLocation, select, openDialog, overrideSelect } = useLocationState();
+  const [picked, setPicked] = useState<SelectedLocation | null>(null);
+
+  const saved = settings.data?.defaultLocation;
+  const fallback = saved ? toAccountLocation(saved) : appLocation;
+  const hasFallback = fallback !== null;
+  useEffect(() => {
+    overrideSelect((next) => {
+      setPicked(next);
+      if (!hasFallback) select(next);
+    });
+    return () => overrideSelect(null);
+  }, [overrideSelect, select, hasFallback]);
+
+  return { location: picked ?? fallback, pending: picked === null && settings.isLoading, openDialog };
+}
+
+/**
+ * KP ruling planets at the moment the reader asks, for the reader's default location. The instant is fixed
  * when the panel opens and moves only on "Update", so the time shown always matches the lords shown.
  */
 function RulingPlanets() {
   const { t } = useTranslation();
   const format = useFormatters();
   const titleId = useId();
-  const { location, openDialog } = useLocationState();
+  const { location, pending, openDialog } = useRulingLocation();
   const [at, setAt] = useState(() => new Date().toISOString());
-  const place = location
-    ? { latitude: location.latitude, longitude: location.longitude, timeZone: location.timeZone }
-    : null;
+  const place =
+    location && !pending
+      ? { latitude: location.latitude, longitude: location.longitude, timeZone: location.timeZone }
+      : null;
   const query = useKpRulingPlanets(place, at);
   const lord = (planet: KpPlanet) => t(`kundali.kp.lord.${planet}`);
   const lords = (point: KpPoint) =>
     [point.signLord, point.starLord, point.subLord].map((planet) => lord(planet)).join(' · ');
 
   return (
-    <section className={styles.block} aria-labelledby={titleId} data-testid="kp-ruling">
+    <section className={styles.rulingCard} aria-labelledby={titleId} data-testid="kp-ruling">
       <h2 className={styles.sectionTitle} id={titleId}>
         {t('kundali.kp.rulingTitle')}
       </h2>
-      {!location ? (
+      {pending ? (
+        <p className={styles.note}>{t('kundali.kp.rulingLoading')}</p>
+      ) : !location ? (
         <div className={styles.actions}>
           <p className={styles.note}>{t('kundali.kp.rulingNoLocation')}</p>
           <button type="button" className={styles.button} onClick={openDialog}>

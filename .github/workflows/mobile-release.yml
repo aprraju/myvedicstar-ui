@@ -28,7 +28,7 @@ env:
   MOBILE_PREVIEW_API_BASE_URL: ${{ vars.MOBILE_PREVIEW_API_BASE_URL }}
   MOBILE_AUTH_CONFIG: ${{ vars.MOBILE_AUTH_CONFIG }}
   # Preview builds have their own bundle ID, hence their own App Store Connect app.
-  ASC_APP_ID: ${{ inputs.profile == 'production' && vars.ASC_APP_ID || vars.ASC_APP_ID_PREVIEW }}
+  ASC_APP_ID: ${{ startsWith(inputs.profile, 'production') && vars.ASC_APP_ID || vars.ASC_APP_ID_PREVIEW }}
 
 jobs:
   # Fails fast, before any build quota is used.
@@ -46,7 +46,7 @@ jobs:
         run: node apps/mobile/scripts/prepare-release.mjs --check
       # GitHub silently creates a missing environment without protection, which would skip the approval.
       - name: Require an approval gate for production
-        if: inputs.profile == 'production'
+        if: startsWith(inputs.profile, 'production')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -69,7 +69,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 300 # includes the EAS queue
     # Owner decision 2026-12-23: production EAS builds are gated by mobile-production (required reviewer).
-    environment: ${{ inputs.profile == 'production' && 'mobile-production' || 'mobile-preview' }}
+    environment: ${{ startsWith(inputs.profile, 'production') && 'mobile-production' || 'mobile-preview' }}
     outputs:
       id: ${{ steps.eas.outputs.id }}
       version: ${{ steps.eas.outputs.version }}
@@ -116,7 +116,7 @@ jobs:
         with:
           name: mobile-${{ inputs.platform }}-${{ inputs.profile }}-${{ steps.eas.outputs.version }}-${{ steps.eas.outputs.number }}
           path: ${{ runner.temp }}/artifact
-          retention-days: ${{ inputs.profile == 'production' && 90 || 30 }}
+          retention-days: ${{ startsWith(inputs.profile, 'production') && 90 || 30 }}
           if-no-files-found: error
 
   submit:

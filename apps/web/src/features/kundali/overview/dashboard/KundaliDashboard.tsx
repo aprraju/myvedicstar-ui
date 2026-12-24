@@ -16,25 +16,34 @@ import { VimshottariCard } from './VimshottariCard';
  * Vimshottari summary. Each block reads its own section and renders as it arrives; one failing never blanks another.
  * Pure presentation: every value is the server's, and an absent value is shown as unavailable, never guessed.
  */
-export function KundaliDashboard({ profileId }: { profileId: string }) {
+export function KundaliDashboard({
+  profileId,
+  glance = true,
+}: {
+  profileId: string;
+  /** Tablets show the at-a-glance card above the menu instead (KundaliTablet). */
+  glance?: boolean;
+}) {
   const { t } = useTranslation();
   const planets = usePlanets(profileId);
   const dashas = useDashas(profileId, { system: 'vimshottari', at: null });
 
   return (
     <div className={styles.dashboard}>
-      <div className={styles.topRow}>
-        <CardTone tone="keyFacts">
-          <AssessmentHost
-            title={t('kundali.dashboard.glance.title')}
-            status={planets.status}
-            data={planets.section}
-            errorKind={planets.errorKind}
-            reload={planets.reload}
-          >
-            {(data: KundaliPlanets) => <GlanceCard planets={data} dashas={dashas.timeline} />}
-          </AssessmentHost>
-        </CardTone>
+      <div className={styles.topRow} data-single={glance ? undefined : 'true'}>
+        {glance && (
+          <CardTone tone="keyFacts">
+            <AssessmentHost
+              title={t('kundali.dashboard.glance.title')}
+              status={planets.status}
+              data={planets.section}
+              errorKind={planets.errorKind}
+              reload={planets.reload}
+            >
+              {(data: KundaliPlanets) => <GlanceCard planets={data} dashas={dashas.timeline} />}
+            </AssessmentHost>
+          </CardTone>
+        )}
         <CardTone tone="dasha">
           <AssessmentHost
             title={t('kundali.dashboard.vimshottari.title')}

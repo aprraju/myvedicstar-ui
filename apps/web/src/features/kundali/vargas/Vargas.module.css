@@ -46,6 +46,8 @@
 
 .tableScroll {
   overflow-x: auto;
+  /* Clear of the chart card under it (Bhava Chalit). */
+  margin-block-end: var(--space-md);
 }
 
 .table {
@@ -58,13 +60,8 @@
 .table th,
 .table td {
   padding: var(--space-xxs) var(--space-xs);
-  border: 1px solid var(--color-border);
-  text-align: center;
-  white-space: nowrap;
-}
-
-.table th[scope='row'] {
   text-align: start;
+  white-space: nowrap;
 }
 
 .caption {

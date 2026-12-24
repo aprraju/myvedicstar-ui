@@ -5,8 +5,6 @@
   flex-direction: column;
   gap: var(--space-md);
   min-inline-size: 0;
-  /* The page's own top padding is sized for a title; the profile line needs less. */
-  margin-block-start: calc(-1 * var(--space-md));
 }
 
 .muted {
@@ -489,10 +487,8 @@
   overscroll-behavior-x: contain;
 }
 
-/* A wrapper that holds only the table (not a chart card with a table under it) gets the frame and the edge shadows. */
+/* A wrapper that holds only the table (not a chart card with a table under it) gets the edge shadows. */
 .stacked :is(div, [role='region']):has(> table[data-phone-table='grid']):not(:has(> :not(table))) {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
   background:
     linear-gradient(to right, var(--color-surface-elevated) 30%, transparent) left / 2rem 100% no-repeat local,
     linear-gradient(to left, var(--color-surface-elevated) 30%, transparent) right / 2rem 100% no-repeat local,
@@ -501,6 +497,14 @@
     radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 22%), transparent) right / 0.75rem 100% no-repeat
       scroll;
   background-color: var(--color-surface-elevated);
+}
+
+/* The Planets and Divisional pages keep their framed tables. */
+.mobile:is([data-view='planets'], [data-view='divisional'])
+  .stacked
+  :is(div, [role='region']):has(> table[data-phone-table='grid']):not(:has(> :not(table))) {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
 }
 
 .stacked table[data-phone-table='grid'] {
@@ -556,8 +560,16 @@
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
-  border-inline-end: 1px solid var(--color-border);
   background: var(--color-surface-elevated);
+}
+
+/* The Planets and Divisional pages keep their framed tables, with a rule after the pinned column. */
+.mobile:is([data-view='planets'], [data-view='divisional'])
+  .stacked
+  table[data-phone-table='grid']
+  tr
+  > :first-child {
+  border-inline-end: 1px solid var(--color-border);
 }
 
 /* ---- Strength grids: scroll sideways, first column pinned ---- */
