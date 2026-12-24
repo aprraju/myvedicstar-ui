@@ -209,7 +209,7 @@ describe('DashasSection — KUN-09 timeline', () => {
     await waitFor(() => expect([...new Set(requested)]).toEqual(['chara']));
     const withheld = await within(section).findByTestId('dashas-withheld');
     // The claim is "computed but not yet proven", which is distinct from "not built" and from "cannot know".
-    expect(withheld).toHaveTextContent(/no independent reference yet/i);
+    expect(withheld).toHaveTextContent(/has not been independently checked yet/i);
     expect(screen.queryByTestId('dasha-timeline')).not.toBeInTheDocument();
   });
 

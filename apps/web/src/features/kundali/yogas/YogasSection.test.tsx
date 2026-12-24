@@ -23,9 +23,7 @@ describe('KUN-10 yogas — unsupported states are rendered, not omitted', () => 
 
     expect(screen.getByText('Not available yet')).toBeInTheDocument();
     // The section-level explanation carries the reason; coverage repeats it per family, so scope to the panel.
-    expect(screen.getAllByText(/the rule set for this is not implemented yet/).length).toBeGreaterThanOrEqual(
-      1,
-    );
+    expect(screen.getAllByText(/this is not calculated yet/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/rule-not-implemented/)).toBeInTheDocument();
     // No fabricated rows: no disclosure (an assessment row) and no table may exist. Family names appear only in the
     // coverage list, which states they are unavailable.
@@ -153,7 +151,7 @@ describe('KUN-10 yogas — coverage', () => {
     // Raja has no rule set yet in this payload.
     const coverage = screen.getByText('Assessment coverage').parentElement as HTMLElement;
     expect(
-      within(coverage).getAllByText(/Not available: the rule set for this is not implemented yet/).length,
+      within(coverage).getAllByText(/Not available: this is not calculated yet/).length,
     ).toBeGreaterThanOrEqual(4);
     expect(within(coverage).getAllByText('Available').length).toBe(2);
   });

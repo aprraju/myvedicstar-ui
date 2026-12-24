@@ -95,10 +95,6 @@ export function RemediesSection({ section }: { section: KundaliRemediesSection }
                           <dt>{t('kundali.remedies.tradition')}</dt>
                           <dd>{remedy.tradition}</dd>
                         </div>
-                        <div className={styles.fact}>
-                          <dt>{t('kundali.remedies.reference')}</dt>
-                          <dd>{remedy.reference}</dd>
-                        </div>
                       </dl>
                     </li>
                   ))}

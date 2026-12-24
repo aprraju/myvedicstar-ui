@@ -49,9 +49,9 @@ export function parseRemedyFindingStatus(text: string): KundaliRemedyFindingStat
 /**
  * One remedy, bound to the finding it addresses.
  *
- * `findingCode` is a stable namespaced key (for example `yoga:gaja-kesari`), never a display label. `tradition` and
- * `reference` are required per item, not per section: a remedy with no attributed tradition or source is an assertion
- * the product cannot stand behind.
+ * `findingCode` is a stable namespaced key (for example `yoga:gaja-kesari`), never a display label. `tradition` is
+ * required per item, not per section. Content only: the API no longer sends a source, and an older payload's
+ * `reference` is dropped on parse, so nothing here can show one.
  */
 export const kundaliRemedySchema = z.object({
   findingCode: z.string().min(1),
@@ -60,7 +60,6 @@ export const kundaliRemedySchema = z.object({
   category: z.string().min(1),
   suggestion: z.string().min(1),
   tradition: z.string().min(1),
-  reference: z.string().min(1),
 });
 export type KundaliRemedy = z.infer<typeof kundaliRemedySchema>;
 

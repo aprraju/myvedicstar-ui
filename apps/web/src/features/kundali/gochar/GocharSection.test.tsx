@@ -17,7 +17,7 @@ const signedIn = () => createInMemoryAuthClient({ user: { id: 'u1', displayName:
 const gochar = {
   at: '2026-12-22T06:00:00+00:00',
   displayTimezone: 'Asia/Kolkata',
-  rulesVersion: 'gochar-raman-1',
+  rulesVersion: 'gochar-2',
   natalLagnaSign: 'Pisces',
   natalMoonSign: 'Libra',
   grahas: [

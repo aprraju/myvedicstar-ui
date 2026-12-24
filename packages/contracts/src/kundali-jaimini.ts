@@ -104,7 +104,7 @@ export type UpagrahaName = (typeof upagrahaValues)[number];
 
 export const upagrahaSchema = z.object({
   name: z.enum(upagrahaValues),
-  /** `sun`: derived from the Sun (BPHS 3.61-65); `time`: from the birth day's frame (Gulika, Mandi). */
+  /** `sun`: derived from the Sun; `time`: from the birth day's frame (Gulika, Mandi). */
   basis: z.enum(['sun', 'time']),
   longitude: z.number().min(0).lt(360),
   sign: z.string().min(1),

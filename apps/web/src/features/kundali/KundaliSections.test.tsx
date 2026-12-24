@@ -85,7 +85,7 @@ describe('KundaliSections — day one wiring', () => {
     );
     // ...while the other still explains its own state.
     expect(screen.getByRole('region', { name: 'Ashtakavarga' })).toBeInTheDocument();
-    expect(screen.getByText(/the rule set for this is not implemented yet/)).toBeInTheDocument();
+    expect(screen.getByText(/this is not calculated yet/)).toBeInTheDocument();
   });
 
   /*

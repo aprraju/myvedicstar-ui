@@ -348,7 +348,7 @@ export const en = {
       'birth-time-unknown': 'no birth time was recorded',
       'birth-time-approximate': 'the birth time is only approximate',
       'requires-exact-birth-time': 'an exact birth time is required',
-      'unvalidated-reference': 'the calculation exists but has no independent reference yet',
+      'unvalidated-reference': 'the calculation exists but has not been independently checked yet',
       unknown: 'the reason was not reported',
     },
     birthTime: {
@@ -492,7 +492,7 @@ export const en = {
         'east-indian': 'East Indian',
       },
       notDrawn: 'This chart cannot be drawn yet, because its planetary positions have not been calculated.',
-      unvalidated: 'These positions come from an unverified reference and have not been validated yet.',
+      unvalidated: 'These positions have not been validated yet.',
       lagna: 'Lagna',
       lagnaMarker: 'Asc',
       lagnaCaption: 'Lagna (ascendant) in {sign}; houses are counted from it.',
@@ -586,7 +586,7 @@ export const en = {
       relation: {
         toLord: 'Sign lord {lord}: {compound} (natural {natural}, temporal {temporal})',
         ownSign: 'In its own sign',
-        node: 'Sign lord {lord}; the classical friendship tables do not cover Rahu and Ketu',
+        node: 'Sign lord {lord}; friendship is not defined for Rahu and Ketu',
         lordOnly: 'Sign lord {lord}',
         conjunct: 'With {planets}',
         alone: 'No graha in the same sign',
@@ -704,8 +704,8 @@ export const en = {
       reasonCode: 'Reason code: {code}',
       reason: {
         'engine-unavailable': 'temporarily unavailable',
-        'rule-not-implemented': 'the rule set for this is not implemented yet',
-        'rule-set-version-missing': 'the rule set version could not be established',
+        'rule-not-implemented': 'this is not calculated yet',
+        'rule-set-version-missing': 'this could not be calculated',
         postponed: 'this section is scheduled for a later release',
         'not-in-scope': 'this section is not part of the current release',
         'storage-disabled': 'stored results are not enabled for this environment',
@@ -957,7 +957,7 @@ export const en = {
        * being read aloud without the surrounding table for context.
        */
       partialTotal:
-        'Partial total — {components} is not calculated, so this is not a classical required-rupas verdict.',
+        'Partial total — {components} is not calculated, so this is not a required-rupas verdict.',
       componentUnknown: 'Unnamed component',
       noPlanets: 'No planetary strength was returned.',
       noHouses: 'No house strength was returned.',
@@ -1161,13 +1161,12 @@ export const en = {
     remedies: {
       title: 'Optional traditional remedies',
       intro:
-        'Traditional practices associated with the findings above, where the calculation evaluated them. These are customary observances with a cited source, not medical advice and not a prediction of outcome.',
+        'Traditional practices associated with the findings above, where the calculation evaluated them. These are customary observances, not medical advice and not a prediction of outcome.',
       show: 'Show remedies',
       hide: 'Hide remedies',
       finding: 'Linked finding',
       category: 'Category',
       tradition: 'Tradition',
-      reference: 'Source',
       noneApply: 'No traditional remedy applies to the findings in this profile.',
       noneForFindings:
         'No remedy is available for the findings in this profile. The calculation evaluated them, but the catalogue carries nothing for those codes.',
@@ -1322,8 +1321,7 @@ export const en = {
     details: {
       notAvailable: 'Not available',
       reason: {
-        'no-cited-source':
-          'Not shown: the classical tables for this disagree and no cited source is checked in yet.',
+        'no-cited-source': 'Not available.',
         'no-sunrise': 'The Sun does not rise or set here on this day, so sunrise-based values do not exist.',
       },
       basic: {

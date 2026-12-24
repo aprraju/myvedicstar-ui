@@ -18,7 +18,6 @@ export const remediesEvaluated: KundaliRemediesSection = {
       category: 'observance',
       suggestion: 'Offer sesame during the Shani observances on Saturdays.',
       tradition: 'Smarta',
-      reference: 'Common practice; cited in the temple observance notes, not a scriptural prescription.',
     },
     {
       findingCode: 'dosha:mangal',
@@ -26,7 +25,6 @@ export const remediesEvaluated: KundaliRemediesSection = {
       category: 'fasting',
       suggestion: 'Observe a Tuesday fast during the period reported above.',
       tradition: 'Vaishnava',
-      reference: 'Regional practice recorded in the family tradition notes.',
     },
   ],
   unsupported: [],
@@ -49,7 +47,6 @@ export const remediesMixed: KundaliRemediesSection = {
       category: 'observance',
       suggestion: 'Offer sesame during the Shani observances on Saturdays.',
       tradition: 'Smarta',
-      reference: 'Common practice; cited in the temple observance notes, not a scriptural prescription.',
     },
     {
       findingCode: 'dosha:mangal',
@@ -57,7 +54,6 @@ export const remediesMixed: KundaliRemediesSection = {
       category: 'fasting',
       suggestion: 'Observe a Tuesday fast.',
       tradition: 'Vaishnava',
-      reference: 'Regional practice recorded in the family tradition notes.',
     },
     {
       findingCode: 'dosha:kaal-sarp',
@@ -65,7 +61,6 @@ export const remediesMixed: KundaliRemediesSection = {
       category: 'donation',
       suggestion: 'Donate black gram on the new moon.',
       tradition: 'Smarta',
-      reference: 'Common practice in the temple observance notes.',
     },
     {
       findingCode: 'yoga:future-vocabulary',
@@ -73,7 +68,6 @@ export const remediesMixed: KundaliRemediesSection = {
       category: 'mantra',
       suggestion: 'Recite the Gayatri at dawn.',
       tradition: 'Smarta',
-      reference: 'Common practice.',
     },
   ],
   unsupported: [
@@ -93,7 +87,6 @@ export const remediesAllSuppressed: KundaliRemediesSection = {
       category: 'fasting',
       suggestion: 'Observe a Tuesday fast.',
       tradition: 'Vaishnava',
-      reference: 'Regional practice recorded in the family tradition notes.',
     },
   ],
   unsupported: [],

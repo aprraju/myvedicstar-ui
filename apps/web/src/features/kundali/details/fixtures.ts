@@ -70,7 +70,7 @@ export const basicDetailsWithoutTime: KundaliBasicDetails = {
 };
 
 export const avakhada: KundaliAvakhada = {
-  rulesVersion: 'avakhada-bphs-3',
+  rulesVersion: 'avakhada-4',
   avakhada: {
     varna: 'Brahmin',
     vashya: 'Keeta',
@@ -123,7 +123,7 @@ export const avakhada: KundaliAvakhada = {
 const grahas = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
 
 export const friendship: KundaliFriendship = {
-  rulesVersion: 'friendship-bphs-3',
+  rulesVersion: 'friendship-4',
   grahas,
   relations: grahas.flatMap((graha) =>
     grahas
@@ -150,19 +150,21 @@ export const friendship: KundaliFriendship = {
 };
 
 export const karakas: KundaliKarakas = {
-  rulesVersion: 'karakas-bphs-32-1',
+  rulesVersion: 'karakas-2',
   scheme: 'bphs-7',
   schemes: ['bphs-7', 'bphs-8'],
   chara: [
     { role: 'atma', graha: 'Moon', degreesInSign: 27.596111, tiedWithPrevious: false },
     { role: 'amatya', graha: 'Venus', degreesInSign: 27.297222, tiedWithPrevious: false },
   ],
-  sthira: [{ graha: 'Sun', signifies: 'father', note: 'BPHS 32.18-21: the stronger of the Sun and Venus.' }],
+  sthira: [
+    { graha: 'Sun', signifies: 'father', note: 'The stronger of the Sun and Venus signifies the father.' },
+  ],
   unsupported: [],
 };
 
 export const avasthas: KundaliAvasthas = {
-  rulesVersion: 'avasthas-bphs-45-1',
+  rulesVersion: 'avasthas-2',
   grahas: [
     { graha: 'Sun', baladi: 'bala', jagradadi: 'jagrat', deeptadi: 'deepta', deeptadiOverlays: [] },
     {
