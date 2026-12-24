@@ -60,10 +60,18 @@ function serveFixtures() {
   }).listen(API_PORT);
 }
 
+const failures: string[] = [];
+
+/** Runs one check. A failure is recorded and the next check still runs, so one run shows everything that is wrong. */
 async function step(name: string, run: () => Promise<void>) {
   const started = Date.now();
-  await run();
-  console.log(`✔ ${name} (${Date.now() - started} ms)`);
+  try {
+    await run();
+    console.log(`✔ ${name} (${Date.now() - started} ms)`);
+  } catch (error) {
+    failures.push(name);
+    console.log(`✘ ${name}\n${(error instanceof Error ? error.message : String(error)).slice(0, 1500)}`);
+  }
 }
 
 const shell = async (device: AndroidDevice, command: string) => (await device.shell(command)).toString();
@@ -84,6 +92,19 @@ async function run(device: AndroidDevice) {
   await shell(device, `pm uninstall ${APP_ID}`);
   await device.installApk(readFileSync(APK));
   await shell(device, 'logcat -c');
+  // Android's own permission dialog cannot be answered from the web view. Granting it is the reader's "Allow".
+  await shell(device, `pm grant ${APP_ID} android.permission.ACCESS_COARSE_LOCATION`);
+  await shell(device, `pm grant ${APP_ID} android.permission.ACCESS_FINE_LOCATION`);
+  await shell(device, 'cmd location set-location-enabled true');
+  await shell(device, 'appops set com.android.shell android:mock_location allow');
+  for (const provider of ['gps', 'network', 'fused']) {
+    await shell(device, `cmd location providers add-test-provider ${provider}`);
+    await shell(device, `cmd location providers set-test-provider-enabled ${provider} true`);
+    await shell(
+      device,
+      `cmd location providers set-test-provider-location ${provider} --location 30.27,-97.74`,
+    );
+  }
   await shell(device, `am start -W -n ${APP_ID}/.MainActivity`);
   const page = await (await device.webView({ pkg: APP_ID })).page();
   page.setDefaultTimeout(30_000);
@@ -97,11 +118,28 @@ async function run(device: AndroidDevice) {
       window.location.assign(target);
     }, path);
 
+  await step('finds the place through the phone location', async () => {
+    const read = () =>
+      page.evaluate(
+        () =>
+          new Promise<string>((done) => {
+            navigator.geolocation.getCurrentPosition(
+              ({ coords }) => done(`${coords.latitude.toFixed(2)},${coords.longitude.toFixed(2)}`),
+              ({ code, message }) => done(`error ${code}: ${message}`),
+              { timeout: 10_000, maximumAge: 600_000 },
+            );
+          }),
+      );
+    await expect.poll(read, { timeout: 40_000 }).toBe('30.27,-97.74');
+  });
+
   await step('starts on the public home page', async () => {
     await page.evaluate(
       (place) => localStorage.setItem('mvs.location.selected', JSON.stringify(place)),
       SAVED_LOCATION,
     );
+    await open('/');
+    await expect(page.getByRole('banner').getByText('Austin, Texas').first()).toBeVisible();
     await checkPage(device, page, 'home');
   });
 
@@ -194,7 +232,10 @@ async function run(device: AndroidDevice) {
     await shell(device, 'cmd uimode night no');
   });
 
-  assert.deepEqual(problems, [], 'page errors or blocked resources');
+  await step('has no page errors or blocked resources', () => {
+    assert.deepEqual(problems, []);
+    return Promise.resolve();
+  });
 }
 
 const server = serveFixtures();
@@ -203,10 +244,14 @@ const [device] = await android.devices();
 if (!device) throw new Error('No Android emulator or phone is connected (adb devices).');
 try {
   await run(device);
-} catch (error) {
-  await device.screenshot({ path: resolve(OUTPUT, 'failure.png') });
-  console.error((await shell(device, 'logcat -d -t 300')).slice(-12_000));
-  throw error;
+  if (failures.length > 0) {
+    await device.screenshot({ path: resolve(OUTPUT, 'failure.png') });
+    console.error(
+      (await shell(device, 'logcat -d -t 200 Capacitor:V chromium:V AndroidRuntime:E *:S')).slice(-8000),
+    );
+    console.error(`Failed: ${failures.join(' · ')}`);
+    process.exitCode = 1;
+  }
 } finally {
   await device.close();
   server.close();
