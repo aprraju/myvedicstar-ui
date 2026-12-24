@@ -7,6 +7,7 @@ import { renderWithProviders } from '../../../test/render';
 import {
   yogasComputed,
   yogasEngineUnavailable,
+  yogasFromRuleEngine,
   yogasPartiallyImplemented,
   yogasRuleNotImplemented,
   yogasUnknownBirthTime,
@@ -241,5 +242,67 @@ describe('KUN-10 yogas — accessibility', () => {
   it('renders one section heading with an accessible name', () => {
     renderWithProviders(<YogasSection yogas={yogasRuleNotImplemented} timeZoneId={zone} />);
     expect(screen.getByRole('region', { name: 'Yogas and doshas' })).toBeInTheDocument();
+  });
+});
+
+describe('Rule Engine results — source label and citation under each yoga or dosha', () => {
+  // The yoga's own card: the name inside a summary (a family of the same name also appears in the coverage list).
+  const card = (name: string) =>
+    (
+      screen
+        .getAllByText(name)
+        .find((el) => el.closest('summary'))!
+        .closest('details') as HTMLElement
+    ).parentElement as HTMLElement;
+
+  it('shows the interpretation, the classical label and the citation without expanding the row', () => {
+    renderWithProviders(<YogasSection yogas={yogasFromRuleEngine} timeZoneId={zone} />);
+
+    const kemadruma = card('Kemadruma Yoga');
+    expect(within(kemadruma).getByText(/neither the second nor the twelfth sign/)).toBeVisible();
+    expect(within(kemadruma).getByText('From the classical texts')).toBeVisible();
+    expect(within(kemadruma).getByText(/^Source:/)).toHaveTextContent(
+      'Source: The Brihat jataka of Varaha Mihira, chapter 13, verse 5-6, page 140',
+    );
+  });
+
+  it('gives the reason for a rule that cannot be determined', () => {
+    renderWithProviders(<YogasSection yogas={yogasFromRuleEngine} timeZoneId={zone} />);
+
+    const hamsa = card('Hamsa Yoga');
+    expect(within(hamsa).getAllByText('Cannot be determined').length).toBeGreaterThanOrEqual(1);
+    expect(within(hamsa).getByText(/^Why:/)).toHaveTextContent(
+      'Why: The birth time is not known exactly, so the houses cannot be fixed.',
+    );
+  });
+
+  it('labels the modern Kaal Sarp definition as not from the classical texts', () => {
+    renderWithProviders(<YogasSection yogas={yogasFromRuleEngine} timeZoneId={zone} />);
+
+    const kaalSarp = card('Kaal Sarp Yoga');
+    expect(within(kaalSarp).getByText('Modern (not from classical texts)')).toBeInTheDocument();
+    expect(within(kaalSarp).queryByText('From the classical texts')).not.toBeInTheDocument();
+    expect(within(kaalSarp).getByText(/^Source:/)).toHaveTextContent(
+      'Source: MyVedicStar Kaal Sarp specification',
+    );
+  });
+
+  it("labels Star's own rules and shows no citation for them", () => {
+    renderWithProviders(<YogasSection yogas={yogasFromRuleEngine} timeZoneId={zone} />);
+
+    const gaja = card('Gaja Kesari Yoga');
+    expect(within(gaja).getByText('MyVedicStar calculation')).toBeInTheDocument();
+    expect(within(gaja).queryByText(/^Source:/)).not.toBeInTheDocument();
+  });
+
+  it('renders a row without a source exactly as before', () => {
+    renderWithProviders(<YogasSection yogas={yogasComputed} timeZoneId={zone} />);
+    expect(screen.queryByText(/^Source:/)).not.toBeInTheDocument();
+    expect(screen.queryByText('From the classical texts')).not.toBeInTheDocument();
+  });
+
+  it('has no axe violations with source notes', async () => {
+    const { container } = renderWithProviders(<YogasSection yogas={yogasFromRuleEngine} timeZoneId={zone} />);
+    expect(await axeViolations(container)).toEqual([]);
   });
 });

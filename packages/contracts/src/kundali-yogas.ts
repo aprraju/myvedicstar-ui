@@ -123,6 +123,45 @@ export const assessmentFactorSchema = z.object({
 export type AssessmentFactor = z.infer<typeof assessmentFactorSchema>;
 
 /**
+ * One text a rule is taken from: the book's title and, when the knowledge release records it, the chapter, verse and
+ * page (for example "chapter 13, verse 5-6, page 140").
+ */
+export const yogaCitationSchema = z.object({
+  title: z.string().min(1),
+  locator: z.string().min(1).optional(),
+});
+export type YogaCitation = z.infer<typeof yogaCitationSchema>;
+
+/**
+ * Known `source.basis` values: `classical` (taken from a cited classical text), `modern` (a modern definition adopted
+ * by MyVedicStar, not from the classical texts, e.g. Kaal Sarp) and `calculation` (Star's own built-in rules). `kind`
+ * and `basis` are open strings on the wire so a new value can never blank the section; the UI words only these.
+ */
+export const yogaSourceBasisValues = ['classical', 'modern', 'calculation'] as const;
+export type YogaSourceBasis = (typeof yogaSourceBasisValues)[number];
+
+/**
+ * Where an assessment's verdict came from (api: MyVedicStar Rule Engine integration). Optional and additive: an older
+ * payload has no `source`, and the row renders exactly as before.
+ *
+ *  - `kind: 'rule-engine'` (or `'star'` for Star's own rules) — decided by the Rule Engine from a reviewed knowledge release (`release`, `ruleId`). Where
+ *    the engine and Star's own rules both decide a yoga, the engine's verdict is the one sent.
+ *  - `interpretation` — the plain-language text rendered from the release's approved template (present rules only).
+ *  - `reason` — why an `indeterminate` rule could not be decided, in plain words.
+ *  - `citations` — the texts the rule is taken from; empty for Star's own rules.
+ */
+export const yogaSourceSchema = z.object({
+  kind: z.string().min(1),
+  basis: z.string().min(1),
+  release: z.string().min(1).optional(),
+  ruleId: z.string().min(1).optional(),
+  interpretation: z.string().min(1).optional(),
+  reason: z.string().min(1).optional(),
+  citations: z.array(yogaCitationSchema),
+});
+export type YogaSource = z.infer<typeof yogaSourceSchema>;
+
+/**
  * One assessment. `key` is unique inside the response so an expandable row can be identified and a test can name it.
  *
  * `ruleSetVersion` is part of the assessment, not of the page, so a mixed payload (two rule families at different
@@ -158,6 +197,8 @@ export const yogaAssessmentSchema = z.object({
    * profile's zone. A natal assessment must not carry one, and a transit assessment must not omit one.
    */
   referenceInstant: z.string().datetime({ offset: true }).optional(),
+  /** Where the verdict came from, with its interpretation and citations. See {@link yogaSourceSchema}. */
+  source: yogaSourceSchema.optional(),
 });
 export type YogaAssessment = z.infer<typeof yogaAssessmentSchema>;
 
