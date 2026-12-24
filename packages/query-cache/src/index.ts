@@ -38,3 +38,4 @@ export {
   useSavedLocations,
 } from './settings';
 export { seedUserInfo, useLoginUserInfo } from './user-info';
+export { useVedicProfiles, type VedicProfilesState } from './vedic-profiles';

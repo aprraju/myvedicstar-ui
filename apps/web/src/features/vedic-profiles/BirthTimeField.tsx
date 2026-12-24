@@ -1,17 +1,14 @@
+import { type BirthTimeValue, birthTimeWindowError, changeBirthTimeMode } from '@myvedicstar/domain-models';
+
 import { useTranslation } from '../../shared/i18n/I18nProvider';
-import { crossesMidnight, isStrictRange } from '../kundali/birth-time-window';
 import styles from './BirthTimeField.module.css';
 
-/** How the birth time was supplied. Chosen before the time itself, because it decides what the field means. */
-export type BirthTimeMode = 'known' | 'approximate' | 'unknown';
-
-export interface BirthTimeValue {
-  mode: BirthTimeMode;
-  /** HH:MM:SS, 24-hour. Empty when the mode does not use it. */
-  from: string;
-  /** Optional end of the window for an approximate time. Empty when unused. */
-  to: string;
-}
+export {
+  type BirthTimeMode,
+  type BirthTimeValue,
+  birthTimeWindowError,
+  changeBirthTimeMode,
+} from '@myvedicstar/domain-models';
 
 export const EMPTY_BIRTH_TIME: BirthTimeValue = { mode: 'known', from: '', to: '' };
 
@@ -32,18 +29,6 @@ export function isDraftSavable(draft: SavableDraft): boolean {
   return nameOk && occupationOk && relationshipOk;
 }
 
-/**
- * Switching mode discards anything the new mode cannot represent. Keeping the old value would silently save a time the
- * user has just said they do not know — the reason this is pure state logic rather than inline JSX.
- */
-export function changeBirthTimeMode(current: BirthTimeValue, mode: BirthTimeMode): BirthTimeValue {
-  if (mode === current.mode) return current;
-  if (mode === 'known') return { mode, from: '', to: '' };
-  if (mode === 'approximate') return { mode, from: current.from, to: '' };
-  // unknown: the user has just told us there is no time to record.
-  return { mode, from: '', to: '' };
-}
-
 interface BirthTimeFieldProps {
   value: BirthTimeValue;
   onChange: (next: BirthTimeValue) => void;
@@ -56,23 +41,6 @@ interface BirthTimeFieldProps {
  * Birth Time as three explicit states. Presentational only: no persistence, no API calls — the save contract for this
  * field is still being agreed (see issue #28).
  */
-/**
- * Why an approximate window cannot be saved, if it cannot.
- *
- * Reused from the KUN-06 rules rather than duplicated, so the editor and the Kundali input cannot disagree about what
- * counts as valid. A window crossing midnight is reported separately from a mis-ordered one: "must not cross midnight"
- * is a different instruction to the user than "end must be after start".
- */
-export function birthTimeWindowError(
-  value: BirthTimeValue,
-): 'crosses-midnight' | 'not-ascending' | 'incomplete' | null {
-  if (value.mode !== 'approximate') return null;
-  if (!value.from || !value.to) return 'incomplete';
-  if (crossesMidnight(value.from, value.to)) return 'crosses-midnight';
-  if (!isStrictRange(value.from, value.to)) return 'not-ascending';
-  return null;
-}
-
 export function BirthTimeField({ value, onChange, disabled = false, hintId }: BirthTimeFieldProps) {
   const { t } = useTranslation();
   const windowError = birthTimeWindowError(value);

@@ -55,5 +55,5 @@ Traditionally Avoided · What does this mean? · View Full Panchang_. Never: "Ba
 ## Components (Phase 1)
 
 Button (primary / secondary / ghost, loading), LoadingState + Skeleton, EmptyState, ErrorState, OfflineBanner,
-SkipLink, RouteAnnouncer; mobile Screen, AppText, ComingSoon. Feature components (PanchangCard, PeriodList,
+SkipLink, RouteAnnouncer; mobile Screen, AppText, Card, ChoiceChips. Feature components (PanchangCard, PeriodList,
 DayTimeline, CalendarGrid, InfoSheet, LocationSelector…) are added with their features.

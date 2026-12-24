@@ -48,12 +48,7 @@ export function LocationSheet() {
         {t(config.locationSearch.enabled ? 'locationSearch.privacy' : 'location.privacy')}
       </AppText>
       <CurrentLocation onDone={close} />
-      {config.locationSearch.enabled ? (
-        sheetOpen && <LocationAutocomplete onChoose={choose} onSearchChange={setHasSearch} />
-      ) : (
-        <Search onChoose={choose} />
-      )}
-      {sheetOpen && <Coordinates onChoose={choose} />}
+      {sheetOpen && <LocationSearch onChoose={choose} onSearchChange={setHasSearch} />}
       {!hasSearch && <Recent onChoose={choose} />}
       {savingError && (
         <>
@@ -64,6 +59,27 @@ export function LocationSheet() {
         </>
       )}
     </Sheet>
+  );
+}
+
+/** Search by place or coordinates. The pick goes to `onChoose` only; the app's selected location is not touched. */
+export function LocationSearch({
+  onChoose,
+  onSearchChange,
+}: {
+  onChoose: (location: SelectedLocation) => void;
+  onSearchChange?: (hasText: boolean) => void;
+}) {
+  const { config } = useServices();
+  return (
+    <>
+      {config.locationSearch.enabled ? (
+        <LocationAutocomplete onChoose={onChoose} onSearchChange={onSearchChange ?? (() => undefined)} />
+      ) : (
+        <Search onChoose={onChoose} />
+      )}
+      <Coordinates onChoose={onChoose} />
+    </>
   );
 }
 

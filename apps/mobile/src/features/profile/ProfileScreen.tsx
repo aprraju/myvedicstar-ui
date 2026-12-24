@@ -1,9 +1,11 @@
 import { type ProfileField, profileFields } from '@myvedicstar/contracts';
 import { useProfileEditor, useProfileGeography } from '@myvedicstar/query-cache';
+import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
 import { useAuth } from '../../shared/auth';
 import { AppText, Button, Notice, Screen, TextField } from '../../shared/components';
+import { useTranslation } from '../../shared/i18n';
 import { useServices } from '../../shared/services';
 
 export function ProfileScreen() {
@@ -18,6 +20,8 @@ export function ProfileScreen() {
 }
 function ProfileForm({ userId }: { userId: string }) {
   const { api, config } = useServices();
+  const { t } = useTranslation();
+  const router = useRouter();
   const editor = useProfileEditor(api, userId);
   const { query, values, busy } = editor;
   const geo = useProfileGeography(
@@ -31,6 +35,12 @@ function ProfileForm({ userId }: { userId: string }) {
   return (
     <Screen>
       <AppText variant="title">Profile</AppText>
+      <Button
+        icon="people-outline"
+        variant="secondary"
+        label={t('nav.vedicProfiles')}
+        onPress={() => router.push('/astro-profiles')}
+      />
       {query.isPending && <AppText accessibilityLiveRegion="polite">Loading your profile…</AppText>}
       {query.isError && (
         <>

@@ -44,6 +44,14 @@ function ThemedStack() {
       >
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="profile" options={{ headerShown: true, title: t('nav.profile') }} />
+        <Stack.Screen
+          name="astro-profiles/index"
+          options={{ headerShown: true, title: t('nav.vedicProfiles') }}
+        />
+        <Stack.Screen
+          name="astro-profiles/[id]"
+          options={{ headerShown: true, title: t('vedicProfiles.formTitle') }}
+        />
         <Stack.Screen name="settings" options={{ headerShown: true, title: t('nav.settings') }} />
         <Stack.Screen
           name="login"

@@ -1,4 +1,26 @@
 export {
+  accountDisplayName,
+  birthTimeBody,
+  birthTimeFromProfile,
+  type BirthTimeMode,
+  type BirthTimeValue,
+  birthTimeWindowError,
+  changeBirthTimeMode,
+  DEFAULT_GENDER,
+  EMPTY_DRAFT,
+  GENDER_LABEL_KEYS,
+  GENDER_VALUES,
+  type GenderValue,
+  isDraftComplete,
+  type ProfileDraft,
+  RELATIONSHIP_VALUES,
+  type RelationshipValue,
+  toDraft,
+  toReplaceRequest,
+  toRequest,
+} from './astro-profile';
+export { crossesMidnight, isStrictRange, WALL_CLOCK_PATTERN } from './birth-time-window';
+export {
   addMonths,
   buildCalendarMonth,
   type CalendarDay,
@@ -43,6 +65,12 @@ export {
   type WindowStatus,
   windowStatus,
 } from './day-summary';
+export {
+  type FestivalMonth,
+  type FestivalsByDate,
+  groupFestivalsByMonth,
+  indexFestivalsByDate,
+} from './festivals';
 export {
   GeolocationError,
   type GeolocationErrorKind,

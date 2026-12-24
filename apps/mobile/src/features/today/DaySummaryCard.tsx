@@ -52,7 +52,7 @@ export function DaySummaryCard({
     );
   } else {
     body = (
-      <Content
+      <DaySummaryContent
         summary={summary}
         locationLabel={location.label}
         glossary={glossary}
@@ -90,7 +90,8 @@ export function DaySummaryCard({
   );
 }
 
-function Content({
+/** The day's rating with its good and caution windows; also shown for the day picked in the Panchang calendar. */
+export function DaySummaryContent({
   summary,
   locationLabel,
   glossary,
@@ -197,7 +198,8 @@ function GoodTime({
     status.status === 'unavailable'
       ? t(compact && !loading ? 'dashboard.goodTimeUnavailable' : 'summary.goodTimeChecking')
       : status.status === 'none'
-        ? (summary.noGoodTimeMessage ?? t('summary.noGoodTime'))
+        ? (summary.noGoodTimeMessage ??
+          t(summary.isToday ? 'summary.noGoodTime' : 'goodTime.monthNoGoodTimeShort'))
         : status.status === 'now'
           ? t('summary.goodTimeUntil', { time: formatTime(status.window.end, options) })
           : formatRangeForDay(
