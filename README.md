@@ -86,11 +86,11 @@ npm run check            # all of the above + tests
 
 ## Building
 
-| Target                 | Command                                         | Output                                               |
-| ---------------------- | ----------------------------------------------- | ---------------------------------------------------- |
-| Web                    | `npm run web:build`                             | `apps/web/dist` (static)                             |
+| Target                 | Command                                         | Output                                                 |
+| ---------------------- | ----------------------------------------------- | ------------------------------------------------------ |
+| Web                    | `npm run web:build`                             | `apps/web/dist` (static)                               |
 | App web files          | `npm run mobile:build`                          | `apps/mobile/www`, copied into `android/` and `apple/` |
-| Android / iOS binaries | `npx eas build --profile <preview\|production>` | AAB / IPA via EAS                                    |
+| Android / iOS binaries | `npx eas build --profile <preview\|production>` | AAB / IPA via EAS                                      |
 
 ## Environment configuration
 

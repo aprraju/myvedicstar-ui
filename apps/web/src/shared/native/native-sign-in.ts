@@ -2,7 +2,7 @@ import { KeychainAccess, SecureStorage } from '@aparajita/capacitor-secure-stora
 import { Browser } from '@capacitor/browser';
 import type { INavigator, StateStore } from 'oidc-client-ts';
 
-import { SignInCancelled,type SignInHost } from '../auth/auth-client';
+import { SignInCancelled, type SignInHost } from '../auth/auth-client';
 import { replacePage } from '../auth/page-navigation';
 import { routes } from '../routing/paths';
 
