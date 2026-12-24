@@ -1,4 +1,4 @@
-import { type YogaAssessment, type YogaSourceBasis, yogaSourceBasisValues } from '@myvedicstar/contracts';
+import type { YogaAssessment } from '@myvedicstar/contracts';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { useFormatters } from '../../../shared/i18n/useFormatters';
@@ -92,39 +92,32 @@ export function YogaAssessmentItem({
           />
         </div>
       </details>
-      {assessment.source && <YogaSourceNote source={assessment.source} />}
+      {(assessment.interpretation || assessment.reason) && (
+        <YogaExplanation interpretation={assessment.interpretation} reason={assessment.reason} />
+      )}
     </div>
   );
 }
 
 /**
- * Where the verdict came from, shown under the yoga whether or not it is expanded: the plain-language interpretation
- * (present rules), the reason an undecided rule could not be decided, the source label and the citation line.
- *
- * The label is worded from `basis`, never from free text: a modern definition (Kaal Sarp) always reads "Modern (not
- * from classical texts)", so it can never be presented as classical. A basis this build does not know shows no label
- * rather than a guessed one.
+ * The yoga's explanation, shown under it whether or not it is expanded: the plain-language interpretation (present
+ * rules) and the reason an undecided rule could not be decided. Content only; no source or citation is shown.
  */
-function YogaSourceNote({ source }: { source: NonNullable<YogaAssessment['source']> }) {
+function YogaExplanation({
+  interpretation,
+  reason,
+}: {
+  interpretation: string | undefined;
+  reason: string | undefined;
+}) {
   const { t } = useTranslation();
-  const basis =
-    yogaSourceBasisValues.find((known): known is YogaSourceBasis => known === source.basis) ?? null;
 
   return (
-    <div className={styles.source} data-source-kind={source.kind} data-source-basis={source.basis}>
-      {source.interpretation && <p className={styles.interpretation}>{source.interpretation}</p>}
-      {source.reason && (
-        <p className={styles.sourceReason}>
-          {t('kundali.yogas.source.reasonLabel')}: {source.reason}
-        </p>
-      )}
-      {basis && <p className={styles.sourceLabel}>{t(`kundali.yogas.source.basis.${basis}`)}</p>}
-      {source.citations.length > 0 && (
-        <p className={styles.citation}>
-          {t('kundali.yogas.source.citationLabel')}:{' '}
-          {source.citations
-            .map((citation) => (citation.locator ? `${citation.title}, ${citation.locator}` : citation.title))
-            .join('; ')}
+    <div className={styles.explanation}>
+      {interpretation && <p className={styles.interpretation}>{interpretation}</p>}
+      {reason && (
+        <p className={styles.reason}>
+          {t('kundali.yogas.reasonLabel')}: {reason}
         </p>
       )}
     </div>

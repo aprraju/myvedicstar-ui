@@ -155,8 +155,8 @@ export const yogasPartiallyImplemented: KundaliYogas = {
 };
 
 /**
- * Rule Engine rows (synthetic chart): a classical yoga with its interpretation and citation, an undecided one with its
- * reason, the modern Kaal Sarp definition, and one of Star's own rules (no citation).
+ * Rule Engine rows (synthetic chart): a yoga with its interpretation, an undecided one with its reason, and one of
+ * Star's own rules (no explanation). Content only, as Star sends it: no source, citation or release.
  */
 export const yogasFromRuleEngine: KundaliYogas = {
   availability: 'computed',
@@ -173,18 +173,9 @@ export const yogasFromRuleEngine: KundaliYogas = {
       opposing: [],
       exceptions: [],
       cancellations: [],
-      ruleSetVersion: 'MVS-KB-0001',
-      source: {
-        kind: 'rule-engine',
-        basis: 'classical',
-        release: 'MVS-KB-0001',
-        ruleId: 'YOGA_KEMADRUMA/BJ1885',
-        interpretation:
-          'Kemadruma yoga (Present): neither the second nor the twelfth sign from the Moon holds a planet.',
-        citations: [
-          { title: 'The Brihat jataka of Varaha Mihira', locator: 'chapter 13, verse 5-6, page 140' },
-        ],
-      },
+      ruleSetVersion: 'yogas-classical-3',
+      interpretation:
+        'Kemadruma yoga (Present): neither the second nor the twelfth sign from the Moon holds a planet.',
     },
     {
       key: 'hamsa',
@@ -200,14 +191,8 @@ export const yogasFromRuleEngine: KundaliYogas = {
       opposing: [],
       exceptions: [],
       cancellations: [],
-      ruleSetVersion: 'MVS-KB-0001',
-      source: {
-        kind: 'rule-engine',
-        basis: 'classical',
-        release: 'MVS-KB-0001',
-        reason: 'The birth time is not known exactly, so the houses cannot be fixed.',
-        citations: [{ title: 'The Brihat samhita of Varaha Mihira', locator: 'chapter 69, verse 1' }],
-      },
+      ruleSetVersion: 'yogas-classical-3',
+      reason: 'The birth time is not known exactly, so the houses cannot be fixed.',
     },
     {
       key: 'kaal-sarp',
@@ -221,14 +206,8 @@ export const yogasFromRuleEngine: KundaliYogas = {
       opposing: [],
       exceptions: [],
       cancellations: [],
-      ruleSetVersion: 'MVS-KB-0002',
-      source: {
-        kind: 'rule-engine',
-        basis: 'modern',
-        release: 'MVS-KB-0002',
-        interpretation: 'Kaal Sarp, Modern (not from classical texts) (Present): a modern definition.',
-        citations: [{ title: 'MyVedicStar Kaal Sarp specification' }],
-      },
+      ruleSetVersion: 'yogas-classical-3',
+      interpretation: 'Kaal Sarp yoga (Present): all seven planets lie on one side of the nodes.',
     },
     {
       key: 'gaja-kesari',
@@ -243,7 +222,6 @@ export const yogasFromRuleEngine: KundaliYogas = {
       exceptions: [],
       cancellations: [],
       ruleSetVersion: 'yogas-classical-3',
-      source: { kind: 'star', basis: 'calculation', citations: [] },
     },
   ],
   families: [
@@ -252,5 +230,5 @@ export const yogasFromRuleEngine: KundaliYogas = {
     { family: 'kaal-sarp', available: true },
     { family: 'gaja-kesari', available: true },
   ],
-  ruleSetVersions: ['yogas-classical-3', 'MVS-KB-0001'],
+  ruleSetVersions: ['yogas-classical-3'],
 };
