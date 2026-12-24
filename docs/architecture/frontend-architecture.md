@@ -35,7 +35,7 @@ apps/
     src/shared/        cross-feature UI: components, accessibility, i18n, theme, services, auth interface
     security/          CSP/security headers (single source of truth)
     e2e/               Playwright tests against the production build
-  mobile/              Capacitor projects (android/, ios/), packaging and release scripts; no screens
+  mobile/              Capacitor projects (android/, apple/), packaging and release scripts; no screens
 packages/              framework-agnostic TypeScript, consumed as source (no build step)
 docs/                  architecture, security, UX, deployment
 infrastructure/web/    deploy script and example runtime configs

@@ -17,7 +17,7 @@ export default tseslint.config(
       '**/test-results/**',
       'apps/mobile/www/**',
       'apps/mobile/android/**',
-      'apps/mobile/ios/**',
+      'apps/mobile/apple/**',
       '**/mockServiceWorker.js',
     ],
   },

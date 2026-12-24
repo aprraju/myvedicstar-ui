@@ -15,7 +15,7 @@ apps/web/src/shared/native/   app-only code, loaded on demand when Capacitor is 
   native-files.ts             open and share PDF reports
 apps/mobile/
   capacitor.config.ts         app ID, name, launch screen
-  android/  ios/              native projects (committed)
+  android/  apple/            native projects (committed); ios is a link to apple/App, where EAS looks
   app.json  eas.json          EAS project and build profiles
   scripts/build-app.ts        builds the web app, writes its configuration, copies it into the native projects
   scripts/prepare-release.mjs release rules, versions and app identity

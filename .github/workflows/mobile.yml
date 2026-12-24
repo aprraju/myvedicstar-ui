@@ -110,7 +110,7 @@ jobs:
         with:
           platform: ios
       - name: Build for the simulator
-        working-directory: apps/mobile/ios/App
+        working-directory: apps/mobile/apple/App
         run: |
           xcodebuild build -project App.xcodeproj -scheme App -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/ios" \

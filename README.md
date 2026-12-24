@@ -89,7 +89,7 @@ npm run check            # all of the above + tests
 | Target                 | Command                                         | Output                                               |
 | ---------------------- | ----------------------------------------------- | ---------------------------------------------------- |
 | Web                    | `npm run web:build`                             | `apps/web/dist` (static)                             |
-| App web files          | `npm run mobile:build`                          | `apps/mobile/www`, copied into `android/` and `ios/` |
+| App web files          | `npm run mobile:build`                          | `apps/mobile/www`, copied into `android/` and `apple/` |
 | Android / iOS binaries | `npx eas build --profile <preview\|production>` | AAB / IPA via EAS                                    |
 
 ## Environment configuration
@@ -137,7 +137,7 @@ UX: [design system](docs/ux/design-system.md) · [responsive & foldables](docs/u
 ```text
 apps/
   web/            React + Vite SPA (src/app, src/features, src/shared, security/, e2e/)
-  mobile/         Capacitor projects (android/, ios/), packaging and release scripts
+  mobile/         Capacitor projects (android/, apple/), packaging and release scripts
 packages/
   analytics/      provider-independent analytics & telemetry, redaction
   api-client/     typed HTTP client, errors, retry policy, query keys

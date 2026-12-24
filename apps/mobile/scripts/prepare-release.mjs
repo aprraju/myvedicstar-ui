@@ -115,13 +115,13 @@ const NATIVE_FILES = {
     ),
   'android/app/src/main/res/values/strings.xml': (text, { label }) =>
     replace(text, /(name="app_name">[^<]*)/, `$1${label}`),
-  'ios/App/App.xcodeproj/project.pbxproj': (text, { version, suffix }) =>
+  'apple/App/App.xcodeproj/project.pbxproj': (text, { version, suffix }) =>
     replace(
       replace(text, /MARKETING_VERSION = .*;/g, `MARKETING_VERSION = ${version};`),
       /(PRODUCT_BUNDLE_IDENTIFIER = [\w.]+);/g,
       `$1${suffix};`,
     ),
-  'ios/App/App/Info.plist': (text, { label }) =>
+  'apple/App/App/Info.plist': (text, { label }) =>
     replace(text, /(<key>CFBundleDisplayName<\/key>\s*<string>[^<]*)/, `$1${label}`),
 };
 
