@@ -1,14 +1,14 @@
+import {
+  ashtakavargaComputed,
+  ashtakavargaEngineUnavailable,
+  ashtakavargaRuleNotImplemented,
+} from '@myvedicstar/testing/kundali/ashtakavarga';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { axeViolations } from '../../../test/axe';
 import { renderWithProviders } from '../../../test/render';
 import { AshtakavargaSection } from './AshtakavargaSection';
-import {
-  ashtakavargaComputed,
-  ashtakavargaEngineUnavailable,
-  ashtakavargaRuleNotImplemented,
-} from './fixtures';
 
 describe('KUN-11 ashtakavarga — unsupported states', () => {
   it('states the reason code and renders no table at all', () => {

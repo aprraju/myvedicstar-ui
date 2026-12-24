@@ -1,8 +1,8 @@
 import { chartStyleValues } from '@myvedicstar/contracts';
+import { chartComputed, chartWithLagna } from '@myvedicstar/testing/kundali/charts';
 import { describe, expect, it } from 'vitest';
 
-import { cellsWithHouses, housesFromLagna, layoutFor } from './chartLayout';
-import { chartComputed, chartWithLagna } from './fixtures';
+import { cellsWithHouses, housesFromLagna, layoutFor } from './chart-layout';
 
 describe('KUN-07 chart geometry', () => {
   it('gives every style twelve cells covering houses 1..12 exactly once', () => {

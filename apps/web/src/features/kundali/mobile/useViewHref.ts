@@ -1,7 +1,6 @@
+import type { MobileViewId } from '@myvedicstar/kundali-model/mobile-tabs';
+import { DEFAULT_VIEW, VIEW_PARAM } from '@myvedicstar/kundali-model/views';
 import { useLocation } from 'react-router';
-
-import { DEFAULT_VIEW, VIEW_PARAM } from '../navigation/kundaliViews';
-import type { MobileViewId } from './mobileTabs';
 
 /** A link to another Kundali page that keeps the profile and the other choices in the URL. */
 export function useViewHref() {

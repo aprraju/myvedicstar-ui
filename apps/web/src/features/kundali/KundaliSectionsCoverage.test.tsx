@@ -1,3 +1,8 @@
+import { balaComplete } from '@myvedicstar/testing/kundali/bala';
+import { capabilitiesFixture } from '@myvedicstar/testing/kundali/capabilities';
+import { chartComputed } from '@myvedicstar/testing/kundali/charts';
+import { overviewComplete } from '@myvedicstar/testing/kundali/overview';
+import { planetsEnginePartial } from '@myvedicstar/testing/kundali/planets';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -7,12 +12,7 @@ import { createInMemoryAuthClient } from '../../shared/auth';
 import { TEST_API_BASE_URL } from '../../test/msw/handlers';
 import { server } from '../../test/msw/server';
 import { renderWithProviders } from '../../test/render';
-import { balaComplete } from './bala/fixtures';
-import { capabilitiesFixture } from './capabilities/fixtures';
-import { chartComputed } from './charts/fixtures';
 import { KundaliSections } from './KundaliSections';
-import { overviewComplete } from './overview/fixtures';
-import { planetsEnginePartial } from './planets/fixtures';
 
 const api = (path: string) => `${TEST_API_BASE_URL}/api/v1${path}`;
 const PROFILE_ID = '11111111-1111-4111-8111-111111111111';

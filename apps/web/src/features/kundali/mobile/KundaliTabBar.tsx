@@ -1,12 +1,12 @@
+import { type MobileTabId, mobileTabIds, VIEW_OF_TAB } from '@myvedicstar/kundali-model/mobile-tabs';
+import type { KundaliViewId } from '@myvedicstar/kundali-model/views';
 import { type KeyboardEvent, useRef } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { Icon } from '../../../shared/components/Icon';
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
-import type { KundaliViewId } from '../navigation/kundaliViews';
 import { ViewIcon } from '../tone/CardTone';
 import styles from './KundaliMobile.module.css';
-import { type MobileTabId, mobileTabIds, VIEW_OF_TAB } from './mobileTabs';
 import { useViewHref } from './useViewHref';
 
 export const tabId = (tab: MobileTabId) => `kundali-tab-${tab}`;

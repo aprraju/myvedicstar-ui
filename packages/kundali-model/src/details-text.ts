@@ -1,6 +1,6 @@
 import type { Translator } from '@myvedicstar/localization';
 
-import { reasonKey } from '../reasonText';
+import { reasonKey } from './reason-text';
 
 /**
  * Wording for a server code that names a value (a relationship, a karaka role, an avastha). A code without wording is

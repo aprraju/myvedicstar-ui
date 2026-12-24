@@ -1,3 +1,5 @@
+import { MORE_VIEW } from '@myvedicstar/kundali-model/mobile-tabs';
+import { resolveView, VIEW_PARAM } from '@myvedicstar/kundali-model/views';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -8,11 +10,9 @@ import styles from './Kundali.module.css';
 import { KundaliPrefetch } from './KundaliPrefetch';
 import { KundaliMobile } from './mobile/KundaliMobile';
 import { KundaliTablet } from './mobile/KundaliTablet';
-import { MORE_VIEW } from './mobile/mobileTabs';
 import { usePhoneLayout, useTabletLayout } from './mobile/usePhoneLayout';
 import { KundaliNav } from './navigation/KundaliNav';
 import { availableKundaliViews, KUNDALI_VIEW_CONTENT } from './navigation/KundaliViewContent';
-import { resolveView, VIEW_PARAM } from './navigation/kundaliViews';
 import { KundaliGlance } from './overview/dashboard/KundaliGlance';
 
 /** Retired: the dasha system is now an account setting. Old links carrying it open the saved system. */

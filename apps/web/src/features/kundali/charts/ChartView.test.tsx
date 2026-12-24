@@ -1,3 +1,10 @@
+import {
+  chartComputed,
+  chartNotComputed,
+  chartProvisional,
+  chartUnvalidated,
+  chartWithLagna,
+} from '@myvedicstar/testing/kundali/charts';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -5,13 +12,6 @@ import { describe, expect, it } from 'vitest';
 
 import { renderWithProviders } from '../../../test/render';
 import { ChartView } from './ChartView';
-import {
-  chartComputed,
-  chartNotComputed,
-  chartProvisional,
-  chartUnvalidated,
-  chartWithLagna,
-} from './fixtures';
 
 describe('KUN-07 charts — never a placeholder', () => {
   it('renders NO svg at all when the chart was not computed', () => {

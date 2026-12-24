@@ -1,16 +1,19 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { formatLocalDate, formatRangeForDay, type LocalDate } from '@myvedicstar/date-time';
 import { buildBestGoodTimes } from '@myvedicstar/domain-models';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Notice } from '../../shared/components';
+import { AppText, Button, ChoiceChips, Notice } from '../../shared/components';
 import { errorMessageKey } from '../../shared/errors';
 import { useTranslation } from '../../shared/i18n';
 import { STATUS_ICON, statusToneColors } from '../../shared/statusTone';
 import { useTheme, weight } from '../../shared/theme';
 import { useNow } from '../today/usePanchangToday';
 import { useBestGoodTimes } from './useGoodTimes';
+
+/** Days searched from today, same as web on phones. */
+const RANGES = ['30', '60', '90'] as const;
 
 /** Reasons shown per option; the day view has the full list. */
 const REASONS_SHOWN = 2;
@@ -22,13 +25,22 @@ const REASONS_SHOWN = 2;
 export function BestGoodTimes({
   activity,
   otherText,
+  nakshatra,
   onSelectDay,
-}: Readonly<{ activity: string; otherText: string | undefined; onSelectDay: (date: LocalDate) => void }>) {
+}: Readonly<{
+  activity: string;
+  otherText: string | undefined;
+  nakshatra: string | undefined;
+  onSelectDay: (date: LocalDate) => void;
+}>) {
   const { t, locale } = useTranslation();
   const now = useNow();
   const theme = useTheme();
+  const [days, setDays] = useState<(typeof RANGES)[number]>('30');
   const awaitingDescription = activity === 'other' && !otherText?.trim();
-  const query = useBestGoodTimes(awaitingDescription ? null : { activity, otherText });
+  const query = useBestGoodTimes(
+    awaitingDescription ? null : { activity, otherText, nakshatra, days: Number(days) },
+  );
   const response = query.data;
   const items = useMemo(
     () => buildBestGoodTimes(response).filter((item) => Date.parse(item.segment.end) > now),
@@ -133,6 +145,15 @@ export function BestGoodTimes({
         <Ionicons name="sparkles-outline" size={20} color={theme.colors.primary} />
         <AppText variant="heading">{t('goodTime.bestTitle')}</AppText>
       </View>
+      <ChoiceChips
+        label={t('goodTime.mobile.range')}
+        value={days}
+        options={RANGES.map((value) => ({
+          value,
+          label: t('goodTime.mobile.nextBestRange', { count: Number(value) }),
+        }))}
+        onChange={setDays}
+      />
       {body}
     </View>
   );

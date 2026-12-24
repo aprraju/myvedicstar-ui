@@ -1,9 +1,3 @@
-import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-
-import { axeViolations } from '../../../test/axe';
-import { renderWithProviders } from '../../../test/render';
-import { BalaSection } from './BalaSection';
 import {
   balaAllWithheld,
   balaComplete,
@@ -12,7 +6,13 @@ import {
   balaWithBreakdown,
   balaWithChestaWithheld,
   balaWithoutThreshold,
-} from './fixtures';
+} from '@myvedicstar/testing/kundali/bala';
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import { axeViolations } from '../../../test/axe';
+import { renderWithProviders } from '../../../test/render';
+import { BalaSection } from './BalaSection';
 
 describe('KUN-12 Shadbala — a partial total is never printed as a complete one', () => {
   it('names the withheld component on the same row as the total', () => {

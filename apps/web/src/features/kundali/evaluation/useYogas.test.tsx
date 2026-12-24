@@ -1,3 +1,5 @@
+import { ashtakavargaComputed } from '@myvedicstar/testing/kundali/ashtakavarga';
+import { yogasComputed, yogasRuleNotImplemented } from '@myvedicstar/testing/kundali/yogas';
 import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -6,9 +8,7 @@ import { createInMemoryAuthClient } from '../../../shared/auth';
 import { TEST_API_BASE_URL } from '../../../test/msw/handlers';
 import { server } from '../../../test/msw/server';
 import { renderWithProviders } from '../../../test/render';
-import { ashtakavargaComputed } from '../ashtakavarga/fixtures';
 import { useAshtakavarga } from '../ashtakavarga/useAshtakavarga';
-import { yogasComputed, yogasRuleNotImplemented } from '../yogas/fixtures';
 import { useYogas } from '../yogas/useYogas';
 
 const api = (path: string) => `${TEST_API_BASE_URL}/api/v1${path}`;

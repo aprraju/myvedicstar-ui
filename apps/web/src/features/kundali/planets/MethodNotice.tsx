@@ -1,7 +1,7 @@
 import type { UnsupportedReason } from '@myvedicstar/contracts';
+import { reasonKey } from '@myvedicstar/kundali-model/reason-text';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
-import { reasonKey } from '../reasonText';
 import styles from './Planets.module.css';
 
 /**

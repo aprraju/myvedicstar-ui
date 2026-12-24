@@ -1,8 +1,8 @@
 import type { AshtakavargaContributor, Prastara } from '@myvedicstar/contracts';
+import type { AshtakavargaValues } from '@myvedicstar/kundali-model/ashtakavarga-values';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import styles from './Ashtakavarga.module.css';
-import type { AshtakavargaValues } from './values';
 
 /**
  * Prastharashtakavarga: for each planet, which contributor (the seven grahas and the Lagna) gives it a bindu in which

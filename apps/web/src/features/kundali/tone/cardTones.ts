@@ -1,7 +1,7 @@
+import type { KundaliViewId } from '@myvedicstar/kundali-model/views';
 import { createContext } from 'react';
 
 import type { IconName } from '../../../shared/components/Icon';
-import type { KundaliViewId } from '../navigation/kundaliViews';
 
 /**
  * Card colours for the Kundali, in the Panchang page's approach: each kind of card has its own accent and icon in its header,

@@ -1,6 +1,7 @@
 import { useLoginUserInfo } from '@myvedicstar/query-cache';
 import { useRouter } from 'expo-router';
 
+import { InfoLinks } from '../../src/features/content/InfoLinks';
 import { useAuth } from '../../src/shared/auth';
 import { AppText, Button, Screen } from '../../src/shared/components';
 import { useTranslation } from '../../src/shared/i18n';
@@ -14,17 +15,11 @@ export default function MoreScreen() {
   return (
     <Screen>
       <AppText variant="title">{t('nav.more')}</AppText>
-      <Button label="Contact Us" variant="secondary" onPress={() => router.push('/contact')} />
-      <Button label="Feedback" variant="secondary" onPress={() => router.push('/contact?reason=feedback')} />
-      <Button
-        label="Report an Issue"
-        variant="secondary"
-        onPress={() => router.push('/contact?reason=technical')}
-      />
       {isAuthenticated ? (
         <>
           {userInfo?.name && <AppText variant="heading">{userInfo.name}</AppText>}
           {userInfo?.email && <AppText>{userInfo.email}</AppText>}
+          <Button label={t('kundali.title')} variant="secondary" onPress={() => router.push('/kundali')} />
           <Button
             label={t('nav.vedicProfiles')}
             variant="secondary"
@@ -37,6 +32,7 @@ export default function MoreScreen() {
       ) : (
         <Button label="Sign in" onPress={() => router.push('/login')} />
       )}
+      <InfoLinks />
     </Screen>
   );
 }

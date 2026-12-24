@@ -1,10 +1,10 @@
 import { type KarakaScheme, karakaSchemeValues, type KundaliKarakas } from '@myvedicstar/contracts';
+import { detailsReason, grahaName, vocabulary } from '@myvedicstar/kundali-model/details-text';
 
 import { DropdownSelect } from '../../../shared/components/DropdownSelect';
 import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
 import { AssessmentSection } from '../assessment/AssessmentSection';
 import styles from './Details.module.css';
-import { detailsReason, grahaName, vocabulary } from './detailsText';
 
 /**
  * Jaimini karakas: the Chara karakas under the chosen scheme (seven or eight, BPHS 32) and the fixed Sthira karakas.

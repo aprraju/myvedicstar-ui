@@ -1,9 +1,9 @@
 import type { ChartHouse, ChartPlacement } from '@myvedicstar/contracts';
+import { housesFromLagna } from '@myvedicstar/kundali-model/chart-layout';
+import { planetLabel } from '@myvedicstar/kundali-model/planet-labels';
 import { useEffect, useRef } from 'react';
 
 import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
-import { planetLabel } from '../planets/vocabulary';
-import { housesFromLagna } from './chartLayout';
 import styles from './Charts.module.css';
 
 const CHART_PLANETS = [

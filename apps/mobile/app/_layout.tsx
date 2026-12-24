@@ -52,6 +52,8 @@ function ThemedStack() {
           name="astro-profiles/[id]"
           options={{ headerShown: true, title: t('vedicProfiles.formTitle') }}
         />
+        <Stack.Screen name="kundali" options={{ headerShown: true, title: t('kundali.title') }} />
+        <Stack.Screen name="info/[page]" options={{ headerShown: true, title: '' }} />
         <Stack.Screen name="settings" options={{ headerShown: true, title: t('nav.settings') }} />
         <Stack.Screen
           name="login"

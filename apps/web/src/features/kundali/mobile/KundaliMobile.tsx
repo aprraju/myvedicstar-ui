@@ -1,3 +1,5 @@
+import { type MobileViewId, MORE_VIEW, tabOfView } from '@myvedicstar/kundali-model/mobile-tabs';
+import type { KundaliViewId } from '@myvedicstar/kundali-model/views';
 import type { ReactNode } from 'react';
 
 import { KundaliPhoneProfile } from '../../kundali-profile';
@@ -6,7 +8,6 @@ import { DashasSection } from '../dashas/DashasSection';
 import { KundaliDetailsSections } from '../details/KundaliDetailsSections';
 import { KundaliSections } from '../KundaliSections';
 import { KUNDALI_VIEW_CONTENT, type KundaliViewContext } from '../navigation/KundaliViewContent';
-import type { KundaliViewId } from '../navigation/kundaliViews';
 import { KundaliReports } from '../reports/KundaliReports';
 import { CardTone } from '../tone/CardTone';
 import { LazyMount } from '../vargas/LazyMount';
@@ -15,7 +16,6 @@ import { KeyFactsStrip } from './KeyFactsStrip';
 import styles from './KundaliMobile.module.css';
 import { KundaliTabBar, PANEL_ID, tabId } from './KundaliTabBar';
 import { MobileChartPanel } from './MobileChartPanel';
-import { type MobileViewId, MORE_VIEW, tabOfView } from './mobileTabs';
 import { MoreBack, MoreList } from './MoreList';
 import { PlanetCards } from './PlanetCards';
 import { StackedTables } from './StackedTables';

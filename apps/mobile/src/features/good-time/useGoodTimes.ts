@@ -4,15 +4,29 @@ import {
   type PanchangParams,
   queryKeys,
 } from '@myvedicstar/api-client';
-import { monthRange, panchangLocationParams, type YearMonth } from '@myvedicstar/domain-models';
-import { scopedKey, useGoodTime, useLocalDate, useRefreshAtWindowEnd } from '@myvedicstar/query-cache';
-import { useQuery } from '@tanstack/react-query';
+import type { LocalDate } from '@myvedicstar/date-time';
+import {
+  buildDayDashboardForDay,
+  monthRange,
+  panchangLocationParams,
+  type YearMonth,
+  yearMonthOf,
+} from '@myvedicstar/domain-models';
+import {
+  panchangMonthOptions,
+  scopedKey,
+  useGoodTime,
+  useLocalDate,
+  useRefreshAtWindowEnd,
+} from '@myvedicstar/query-cache';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 
 import { useAuth } from '../../shared/auth';
 import { useTranslation } from '../../shared/i18n';
 import { useServices } from '../../shared/services';
 import { useLocationState } from '../location/LocationProvider';
+import { useNow } from '../today/usePanchangToday';
 import { useTradition } from '../tradition/TraditionProvider';
 
 /** Pause after the last change before requesting, so rapid repeated taps send one request. */
@@ -52,6 +66,17 @@ export function useMuhurtaActivities() {
   });
 }
 
+/** The 27 birth stars (`/muhurta/nakshatras`), same as web. */
+export function useMuhurtaNakshatras() {
+  const { api, config } = useServices();
+  const { user, isAuthenticated, loading } = useAuth();
+  return useQuery({
+    queryKey: scopedKey(queryKeys.muhurta.nakshatras, user?.id ?? null, config.cache),
+    queryFn: ({ signal }) => api.muhurta.nakshatras({ signal }),
+    enabled: isAuthenticated && !loading,
+  });
+}
+
 /**
  * The backend evaluation of a day for an activity (`/muhurta/good-times`), keyed by location, tradition, language,
  * date, activity and Other text; the previous result stays visible while a new selection loads.
@@ -87,6 +112,55 @@ export function useGoodTimes(selection: GoodTimeSelection | null) {
   return { query, params };
 }
 
+/** The "In brief" narrative for the same evaluation (`/muhurta/good-times/explanation`). Optional: never blocks. */
+export function useGoodTimeExplanation(params: GoodTimesParams | null, enabled: boolean) {
+  const { api, config } = useServices();
+  const { user, isAuthenticated, loading } = useAuth();
+  const today = useLocalDate(params?.location.timeZone);
+  const resolved = params ? { ...params, date: params.date ?? today } : null;
+  return useQuery({
+    queryKey: scopedKey(
+      resolved ? queryKeys.muhurta.explanation(resolved) : ['muhurta', 'explanation', 'idle'],
+      user?.id ?? null,
+      config.cache,
+    ),
+    queryFn: ({ signal }) => api.muhurta.explanation(params as GoodTimesParams, { signal }),
+    enabled: enabled && params !== null && isAuthenticated && !loading,
+    retry: false,
+  });
+}
+
+/** One day's Panchang for "Day at a glance", from the calendar's month; nothing is requested until `enabled`. */
+export function useDayPanchang(date: LocalDate, enabled: boolean) {
+  const { api, config } = useServices();
+  const { user, isAuthenticated, loading } = useAuth();
+  const client = useQueryClient();
+  const base = useBaseParams();
+  const now = useNow();
+  const { year, month } = yearMonthOf(date);
+  const query = useQuery(
+    panchangMonthOptions(
+      {
+        api,
+        params: base,
+        userId: user?.id ?? null,
+        enabled: enabled && isAuthenticated && !loading,
+        settings: config.cache,
+      },
+      client,
+      year,
+      month,
+    ),
+  );
+  const day = query.data?.days.find((item) => item.date === date);
+  const timeZone = base?.location.timeZone;
+  const dashboard = useMemo(
+    () => (day && timeZone ? buildDayDashboardForDay(day, timeZone, now) : undefined),
+    [day, timeZone, now],
+  );
+  return { query, dashboard, glossary: query.data?.glossary };
+}
+
 /** How many options the "Next best times" tile shows. */
 export const BEST_COUNT = 3;
 
@@ -107,7 +181,12 @@ const isComplete = (activity: string, otherText: string | undefined) =>
 
 /** The backend's status of every day of a month for an activity (`/muhurta/day-summaries`), same as web. */
 export function useGoodTimeMonth(
-  selection: { yearMonth: YearMonth; activity: string; otherText?: string | undefined } | null,
+  selection: {
+    yearMonth: YearMonth;
+    activity: string;
+    otherText?: string | undefined;
+    nakshatra?: string | undefined;
+  } | null,
 ) {
   const { api, config } = useServices();
   const { user, isAuthenticated, loading } = useAuth();
@@ -116,7 +195,8 @@ export function useGoodTimeMonth(
   const request = useMemo(() => {
     if (!base || !selection || !isComplete(selection.activity, selection.otherText)) return null;
     const { start, days } = monthRange(selection.yearMonth);
-    return { start, days, params: { ...base, activity: selection.activity, otherText: selection.otherText } };
+    const { activity, otherText, nakshatra } = selection;
+    return { start, days, params: { ...base, activity, otherText, nakshatra } };
   }, [base, selection]);
 
   return useQuery({
@@ -140,7 +220,15 @@ export function useGoodTimeMonth(
 }
 
 /** The next best Good Times for an activity (`/muhurta/good-times/best`), same as web. */
-export function useBestGoodTimes(selection: { activity: string; otherText?: string | undefined } | null) {
+export function useBestGoodTimes(
+  selection: {
+    activity: string;
+    otherText?: string | undefined;
+    nakshatra?: string | undefined;
+    /** Days searched from today. */
+    days: number;
+  } | null,
+) {
   const { api, config } = useServices();
   const { user, isAuthenticated, loading } = useAuth();
   const base = useBaseParams();
@@ -148,7 +236,8 @@ export function useBestGoodTimes(selection: { activity: string; otherText?: stri
   const settled = useDebouncedValue(selection, SELECTION_SETTLE_MS);
   const params: BestGoodTimesParams | null = useMemo(() => {
     if (!base || !selection || !isComplete(selection.activity, selection.otherText)) return null;
-    return { ...base, activity: selection.activity, otherText: selection.otherText, count: BEST_COUNT };
+    const { activity, otherText, nakshatra, days } = selection;
+    return { ...base, activity, otherText, nakshatra, days, count: BEST_COUNT };
   }, [base, selection]);
 
   const query = useQuery({

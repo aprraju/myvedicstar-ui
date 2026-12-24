@@ -1,12 +1,12 @@
 import type { KpPlanet, KpPoint, KundaliKp } from '@myvedicstar/contracts';
+import { layoutFor } from '@myvedicstar/kundali-model/chart-layout';
+import { dms, inSign } from '@myvedicstar/kundali-model/kp-format';
+import { signKey } from '@myvedicstar/kundali-model/signs';
 import { useId } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { AssessmentSection, type SectionState } from '../assessment/AssessmentSection';
-import { layoutFor } from '../charts/chartLayout';
 import { usePhoneLayout } from '../mobile/usePhoneLayout';
-import { signKey } from '../vargas/signs';
-import { dms, inSign } from './format';
 import styles from './Kp.module.css';
 
 function sectionState(section: KundaliKp): SectionState {

@@ -1,7 +1,7 @@
 import { type DivisionalChartResponse, isChartDrawable } from '@myvedicstar/contracts';
+import { signKey } from '@myvedicstar/kundali-model/signs';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
-import { signKey } from './signs';
 import styles from './Vargas.module.css';
 
 /** Publication order of the grahas; a graha the engine withheld simply has no row. */

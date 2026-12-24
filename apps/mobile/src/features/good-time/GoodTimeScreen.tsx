@@ -18,20 +18,28 @@ import {
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Button, type IconName, Notice, TextField } from '../../shared/components';
+import { AppText, Button, Card, type IconName, Notice, Sheet, TextField } from '../../shared/components';
 import { errorMessageKey } from '../../shared/errors';
 import { useTranslation } from '../../shared/i18n';
 import { STATUS_ICON, statusToneColors } from '../../shared/statusTone';
 import { useTheme, weight } from '../../shared/theme';
+import { DayDetails } from '../dashboard/DayDetails';
 import { useLocationState } from '../location/LocationProvider';
 import { useNow } from '../today/usePanchangToday';
 import { BestGoodTimes } from './BestGoodTimes';
 import { GoodTimeMonth } from './GoodTimeMonth';
-import { useGoodTimes, useMuhurtaActivities } from './useGoodTimes';
+import {
+  useDayPanchang,
+  useGoodTimeExplanation,
+  useGoodTimes,
+  useMuhurtaActivities,
+  useMuhurtaNakshatras,
+} from './useGoodTimes';
 
 const OTHER = 'other';
 
 type PlanningView = 'day' | 'month';
+type Explanation = { source: string; summary: string } | undefined;
 
 /** Backend icon keys → Ionicons; unknown keys get a generic icon so new activities need no release. */
 const ACTIVITY_ICONS: Record<string, IconName> = {
@@ -61,6 +69,7 @@ export function GoodTimeScreen({ initialActivity }: Readonly<{ initialActivity?:
   const [date, setDate] = useState<string | undefined>(undefined);
   const [otherDraft, setOtherDraft] = useState('');
   const [otherText, setOtherText] = useState('');
+  const [nakshatra, setNakshatra] = useState<string | undefined>(undefined);
   const [view, setView] = useState<PlanningView>('day');
   const [month, setMonth] = useState<YearMonth | undefined>(undefined);
 
@@ -69,9 +78,10 @@ export function GoodTimeScreen({ initialActivity }: Readonly<{ initialActivity?:
     ? defaultActivityKey(list, activities.data.defaultActivity, requested)
     : 'general';
   const activityText = activity === OTHER ? otherText : undefined;
-  const { query } = useGoodTimes(
-    location && view === 'day' ? { date, activity, otherText: activityText } : null,
+  const { query, params } = useGoodTimes(
+    location && view === 'day' ? { date, activity, otherText: activityText, nakshatra } : null,
   );
+  const explanation = useGoodTimeExplanation(params, query.data !== undefined && !query.isPlaceholderData);
   const today = location ? todayIn(location.timeZone) : undefined;
   const shownDate = (view === 'day' ? query.data?.date : undefined) ?? date ?? today;
   const shownMonth = month ?? (shownDate ? yearMonthOf(shownDate) : undefined);
@@ -116,9 +126,18 @@ export function GoodTimeScreen({ initialActivity }: Readonly<{ initialActivity?:
         </View>
       )}
 
+      <BirthStar value={nakshatra} onChange={setNakshatra} />
+
       <ViewToggle view={view} onChange={setView} />
 
-      {location && <BestGoodTimes activity={activity} otherText={activityText} onSelectDay={selectDay} />}
+      {location && (
+        <BestGoodTimes
+          activity={activity}
+          otherText={activityText}
+          nakshatra={nakshatra}
+          onSelectDay={selectDay}
+        />
+      )}
 
       {view === 'month' ? (
         shownMonth && (
@@ -127,6 +146,7 @@ export function GoodTimeScreen({ initialActivity }: Readonly<{ initialActivity?:
             thisMonth={today ? yearMonthOf(today) : undefined}
             activity={activity}
             otherText={activityText}
+            nakshatra={nakshatra}
             onMonthChange={setMonth}
             onSelectDay={selectDay}
           />
@@ -137,6 +157,7 @@ export function GoodTimeScreen({ initialActivity }: Readonly<{ initialActivity?:
           today={today}
           awaitingDescription={activity === OTHER && !otherText}
           query={query}
+          explanation={query.isPlaceholderData ? undefined : explanation.data}
           onDateChange={setDate}
         />
       )}
@@ -202,12 +223,14 @@ function DayResults({
   today,
   awaitingDescription,
   query,
+  explanation,
   onDateChange,
 }: Readonly<{
   shownDate: LocalDate | undefined;
   today: LocalDate | undefined;
   awaitingDescription: boolean;
   query: ReturnType<typeof useGoodTimes>['query'];
+  explanation: Explanation;
   onDateChange: (date: LocalDate | undefined) => void;
 }>) {
   const { t, locale } = useTranslation();
@@ -255,6 +278,7 @@ function DayResults({
       ) : (
         <Results
           response={query.data}
+          explanation={explanation}
           updating={query.isFetching && query.isPlaceholderData}
           onNextDate={(d) => setDate(addDays(d, 1))}
         />
@@ -294,7 +318,12 @@ function ActivityCards({
               size={26}
               color={theme.colors.primary}
             />
-            <AppText style={[styles.cardLabel, checked && { fontWeight: weight(theme.fontWeight.bold) }]}>
+            <AppText
+              // One word stays on one line and shrinks to fit; several may wrap.
+              numberOfLines={activity.name.includes(' ') ? 2 : 1}
+              adjustsFontSizeToFit
+              style={[styles.cardLabel, checked && { fontWeight: weight(theme.fontWeight.bold) }]}
+            >
               {activity.name}
             </AppText>
             {checked && (
@@ -309,10 +338,12 @@ function ActivityCards({
 
 function Results({
   response,
+  explanation,
   updating,
   onNextDate,
 }: Readonly<{
   response: NonNullable<ReturnType<typeof useGoodTimes>['query']['data']>;
+  explanation: Explanation;
   updating: boolean;
   onNextDate: (date: string) => void;
 }>) {
@@ -347,6 +378,13 @@ function Results({
             <SegmentCard
               key={item.segment.id}
               item={item}
+              badge={
+                item.segment.id === view.now?.segment.id
+                  ? t('goodTime.goodTimeNow')
+                  : item.segment.id === view.next?.segment.id
+                    ? t('goodTime.nextGoodTime')
+                    : undefined
+              }
               timeZone={response.location.timeZone}
               date={response.date}
             />
@@ -361,6 +399,18 @@ function Results({
             onPress={() => onNextDate(response.date)}
           />
         </View>
+      )}
+
+      {explanation && (
+        <Card>
+          <AppText variant="heading" accessibilityRole="header">
+            {t('goodTime.inBrief')}
+          </AppText>
+          <AppText>{explanation.summary}</AppText>
+          {explanation.source === 'ai' && (
+            <AppText variant="secondary">{t('goodTime.writtenWithAi')}</AppText>
+          )}
+        </Card>
       )}
 
       {view.notRecommended.length > 0 && (
@@ -380,6 +430,8 @@ function Results({
         </View>
       )}
 
+      <DayAtGlance key={response.date} date={response.date} timeZone={response.location.timeZone} />
+
       <AppText variant="secondary" style={styles.disclaimer}>
         {response.disclaimer}
       </AppText>
@@ -387,11 +439,89 @@ function Results({
   );
 }
 
+/** The whole day's timeline, periods and Panchang; read when opened. */
+function DayAtGlance({ date, timeZone }: Readonly<{ date: LocalDate; timeZone: string }>) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const { query, dashboard, glossary } = useDayPanchang(date, open);
+  return (
+    <Card>
+      <Button
+        variant="ghost"
+        icon={open ? 'chevron-up' : 'chevron-down'}
+        label={t('goodTime.mobile.dayAtGlance')}
+        expanded={open}
+        onPress={() => setOpen(!open)}
+      />
+      {!open ? (
+        <AppText variant="secondary">{t('goodTime.mobile.dayAtGlanceHint')}</AppText>
+      ) : query.isError ? (
+        <>
+          <Notice tone="error">{t('goodTime.mobile.dayAtGlanceError')}</Notice>
+          <Button variant="secondary" label={t('states.retry')} onPress={() => void query.refetch()} />
+        </>
+      ) : !dashboard ? (
+        <ActivityIndicator accessibilityLabel={t('goodTime.mobile.dayAtGlanceLoading')} />
+      ) : (
+        <DayDetails dashboard={dashboard} timeZone={timeZone} glossary={glossary} />
+      )}
+    </Card>
+  );
+}
+
+/** Optional birth star, which the backend uses to make the results more personal. */
+function BirthStar({
+  value,
+  onChange,
+}: Readonly<{ value: string | undefined; onChange: (value: string | undefined) => void }>) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const stars = useMuhurtaNakshatras();
+  const none = t('goodTime.mobile.noBirthStar');
+  const label = `${t('goodTime.mobile.birthStar')} ${t('goodTime.mobile.optional')}`;
+  const choose = (next: string | undefined) => {
+    onChange(next);
+    setOpen(false);
+  };
+  return (
+    <View style={styles.gapSmall}>
+      <AppText variant="label">{label}</AppText>
+      <AppText variant="secondary">{t('goodTime.birthStar')}</AppText>
+      <Button
+        variant="secondary"
+        icon="star-outline"
+        label={value ?? none}
+        accessibilityLabel={`${label}: ${value ?? none}`}
+        onPress={() => setOpen(true)}
+      />
+      <Sheet visible={open} title={t('goodTime.mobile.birthStar')} onClose={() => setOpen(false)}>
+        {stars.isPending && <ActivityIndicator accessibilityLabel={t('states.loading')} />}
+        {stars.isError && (
+          <>
+            <Notice tone="error">{t(errorMessageKey(stars.error))}</Notice>
+            <Button variant="secondary" label={t('states.retry')} onPress={() => void stars.refetch()} />
+          </>
+        )}
+        {[undefined, ...(stars.data ?? []).map((star) => star.name)].map((name) => (
+          <Button
+            key={name ?? ''}
+            variant={name === value ? 'primary' : 'secondary'}
+            label={name ?? none}
+            accessibilityState={{ selected: name === value }}
+            onPress={() => choose(name)}
+          />
+        ))}
+      </Sheet>
+    </View>
+  );
+}
+
 function SegmentCard({
   item,
+  badge,
   timeZone,
   date,
-}: Readonly<{ item: ExplainedSegment; timeZone: string; date: string }>) {
+}: Readonly<{ item: ExplainedSegment; badge?: string | undefined; timeZone: string; date: string }>) {
   const { t, locale } = useTranslation();
   const theme = useTheme();
   const colors = statusToneColors(theme, item.tone);
@@ -415,10 +545,11 @@ function SegmentCard({
   return (
     <View
       accessible
-      accessibilityLabel={`${range}. ${segment.headline}. ${lines.join('. ')}`}
+      accessibilityLabel={[range, badge, segment.headline, ...lines].filter(Boolean).join('. ')}
       style={[styles.segment, { borderLeftColor: colors.fg, backgroundColor: theme.colors.surface }]}
     >
       <AppText style={{ fontWeight: weight(theme.fontWeight.bold) }}>{range}</AppText>
+      {badge && <AppText style={{ color: theme.colors.primary }}>{badge}</AppText>}
       <View style={styles.row}>
         <Ionicons name={STATUS_ICON[item.tone]} size={18} color={colors.fg} />
         <AppText style={{ color: colors.fg, fontWeight: weight(theme.fontWeight.bold) }}>
@@ -455,10 +586,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    padding: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 4,
     borderRadius: 12,
   },
-  cardLabel: { textAlign: 'center' },
+  cardLabel: { textAlign: 'center', fontSize: 15 },
   check: { position: 'absolute', top: 6, right: 6 },
   pill: {
     flexDirection: 'row',

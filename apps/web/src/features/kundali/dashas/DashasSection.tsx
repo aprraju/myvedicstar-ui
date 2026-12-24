@@ -1,3 +1,4 @@
+import { reasonKey } from '@myvedicstar/kundali-model/reason-text';
 import type { MessageKey } from '@myvedicstar/localization';
 import { useId } from 'react';
 
@@ -5,7 +6,6 @@ import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { CardHead } from '../tone/CardHead';
 import styles from './Dashas.module.css';
 import { DashaTimeline } from './DashaTimeline';
-import { reasonKey } from './reasonKey';
 import { useDashas } from './useDashas';
 import { useDashaSystem } from './useDashaSystem';
 

@@ -1,4 +1,7 @@
 import type { DivisionalChartResponse, KundaliPlanets, VedicProfileSummary } from '@myvedicstar/contracts';
+import { moreViews, tabOfView, VIEW_OF_TAB } from '@myvedicstar/kundali-model/mobile-tabs';
+import { chartWithLagna } from '@myvedicstar/testing/kundali/charts';
+import { planetsWithDrishti } from '@myvedicstar/testing/kundali/planets';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -9,9 +12,6 @@ import { axeViolations } from '../../../test/axe';
 import { TEST_API_BASE_URL } from '../../../test/msw/handlers';
 import { server } from '../../../test/msw/server';
 import { renderRoute } from '../../../test/render';
-import { chartWithLagna } from '../charts/fixtures';
-import { planetsWithDrishti } from '../planets/fixtures';
-import { moreViews, tabOfView, VIEW_OF_TAB } from './mobileTabs';
 
 const api = (path: string) => `${TEST_API_BASE_URL}/api/v1${path}`;
 const signedIn = () => createInMemoryAuthClient({ user: { id: 'u1', displayName: 'Asha' } });

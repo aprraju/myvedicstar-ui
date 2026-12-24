@@ -1,15 +1,15 @@
 import type { DivisionalChartResponse, KundaliPlanets } from '@myvedicstar/contracts';
+import { chalitChart } from '@myvedicstar/kundali-model/chalit-chart';
+import { chandraChart } from '@myvedicstar/kundali-model/derived-charts';
 import { useId, useMemo, useState } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { AssessmentHost } from '../assessment/AssessmentHost';
-import { chalitChart } from '../bhavas/chalitChart';
 import { useBhavas } from '../bhavas/useBhavas';
 import { type ChartMarkers, ChartView } from '../charts/ChartView';
 import { useChart } from '../charts/useChart';
 import { useChartStyle } from '../charts/useChartStyle';
 import { usePlanets } from '../planets/usePlanets';
-import { chandraChart } from '../vargas/LagnaChandraCharts';
 import styles from './KundaliMobile.module.css';
 
 const CHART_KINDS = ['d1', 'd9', 'moon', 'chalit'] as const;

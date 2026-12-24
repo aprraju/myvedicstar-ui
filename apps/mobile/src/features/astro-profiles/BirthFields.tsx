@@ -23,23 +23,29 @@ export function BirthDateField({
   value,
   timeZone,
   onChange,
+  label,
+  latest,
 }: {
   value: LocalDate;
+  /** Another use of the field: its own label, and a latest date other than today. */
+  label?: string;
+  latest?: LocalDate;
   /** The birth place's zone, whose today is the latest valid date. */
   timeZone: string;
   onChange: (value: LocalDate) => void;
 }) {
   const { t } = useTranslation();
   const [parts, setParts] = useState<DateParts>(() => dateToParts(value));
+  const last = latest ?? todayIn(timeZone);
   const change = (patch: Partial<DateParts>) => {
     const next = { ...parts, ...patch };
     setParts(next);
-    onChange(dateFromParts(next, todayIn(timeZone)) ?? '');
+    onChange(dateFromParts(next, last) ?? '');
   };
   const complete = parts.day !== '' && parts.month !== '' && parts.year.length === 4;
   return (
     <View style={styles.field}>
-      <AppText variant="label">{t('vedicProfiles.form.birthDate')}</AppText>
+      <AppText variant="label">{label ?? t('vedicProfiles.form.birthDate')}</AppText>
       <View style={styles.row}>
         {(['day', 'month', 'year'] as const).map((part) => (
           <View key={part} style={styles.part}>
@@ -53,9 +59,7 @@ export function BirthDateField({
           </View>
         ))}
       </View>
-      {complete && !dateFromParts(parts, todayIn(timeZone)) && (
-        <FieldError text={t('vedicProfiles.form.dateInvalid')} />
-      )}
+      {complete && !dateFromParts(parts, last) && <FieldError text={t('vedicProfiles.form.dateInvalid')} />}
     </View>
   );
 }
@@ -124,7 +128,7 @@ export function BirthTimeField({
   );
 }
 
-function TimeInput({
+export function TimeInput({
   label,
   value,
   onChange,

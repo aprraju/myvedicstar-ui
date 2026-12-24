@@ -1,3 +1,4 @@
+import { DEFAULT_VIEW, type KundaliViewId, kundaliViewIds } from '@myvedicstar/kundali-model/views';
 import type { ReactNode } from 'react';
 
 import { BhavasPage } from '../bhavas/BhavasPage';
@@ -12,7 +13,6 @@ import { KundaliReports } from '../reports/KundaliReports';
 import { CardTone } from '../tone/CardTone';
 import { DivisionalPage } from '../vargas/DivisionalPage';
 import { LagnaChandraCharts } from '../vargas/LagnaChandraCharts';
-import { DEFAULT_VIEW, type KundaliViewId, kundaliViewIds } from './kundaliViews';
 
 /** What a Kundali page is given to render: the selected profile. */
 export interface KundaliViewContext {

@@ -1,3 +1,7 @@
+import { ashtakavargaRuleNotImplemented } from '@myvedicstar/testing/kundali/ashtakavarga';
+import { transitsWithAbsences } from '@myvedicstar/testing/kundali/transits';
+import { varshaphalCapabilityGap, varshaphalComputed } from '@myvedicstar/testing/kundali/varshaphal';
+import { yogasRuleNotImplemented } from '@myvedicstar/testing/kundali/yogas';
 import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -6,11 +10,7 @@ import { createInMemoryAuthClient } from '../../../shared/auth';
 import { TEST_API_BASE_URL } from '../../../test/msw/handlers';
 import { server } from '../../../test/msw/server';
 import { renderWithProviders } from '../../../test/render';
-import { ashtakavargaRuleNotImplemented } from '../ashtakavarga/fixtures';
 import { KundaliSections } from '../KundaliSections';
-import { transitsWithAbsences } from '../transits/fixtures';
-import { yogasRuleNotImplemented } from '../yogas/fixtures';
-import { varshaphalCapabilityGap, varshaphalComputed } from './fixtures';
 
 /**
  * ui#123 acceptance: **the Varshaphal shell must never fabricate a chart when the capability is absent.**

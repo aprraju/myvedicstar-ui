@@ -1,9 +1,9 @@
 import type { Sign } from '@myvedicstar/contracts';
+import type { AshtakavargaValues } from '@myvedicstar/kundali-model/ashtakavarga-values';
+import { layoutFor } from '@myvedicstar/kundali-model/chart-layout';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
-import { layoutFor } from '../charts/chartLayout';
 import styles from './Ashtakavarga.module.css';
-import type { AshtakavargaValues } from './values';
 
 /**
  * Sarvashtakavarga drawn on a sign-fixed (South Indian) chart: each sign carries its bindu total in a badge. A badge

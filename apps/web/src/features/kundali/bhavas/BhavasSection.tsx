@@ -1,4 +1,5 @@
 import type { KundaliBhavas } from '@myvedicstar/contracts';
+import { chalitChart } from '@myvedicstar/kundali-model/chalit-chart';
 import { useId } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
@@ -6,7 +7,6 @@ import { AssessmentSection, type SectionState } from '../assessment/AssessmentSe
 import { ChartView } from '../charts/ChartView';
 import { useChartStyle } from '../charts/useChartStyle';
 import styles from '../vargas/Vargas.module.css';
-import { chalitChart } from './chalitChart';
 
 function sectionState(payload: KundaliBhavas): SectionState {
   if (payload.availability === 'computed') return { availability: 'computed' };

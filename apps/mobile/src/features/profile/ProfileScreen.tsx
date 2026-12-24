@@ -7,6 +7,7 @@ import { useAuth } from '../../shared/auth';
 import { AppText, Button, Notice, Screen, TextField } from '../../shared/components';
 import { useTranslation } from '../../shared/i18n';
 import { useServices } from '../../shared/services';
+import { InfoLinks } from '../content/InfoLinks';
 
 export function ProfileScreen() {
   const { user } = useAuth();
@@ -35,6 +36,12 @@ function ProfileForm({ userId }: { userId: string }) {
   return (
     <Screen>
       <AppText variant="title">Profile</AppText>
+      <Button
+        icon="star-outline"
+        variant="secondary"
+        label={t('kundali.title')}
+        onPress={() => router.push('/kundali')}
+      />
       <Button
         icon="people-outline"
         variant="secondary"
@@ -124,6 +131,7 @@ function ProfileForm({ userId }: { userId: string }) {
         loading={editor.save.isPending}
         onPress={editor.submit}
       />
+      <InfoLinks />
     </Screen>
   );
 }

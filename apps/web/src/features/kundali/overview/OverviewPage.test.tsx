@@ -1,13 +1,13 @@
-import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-
-import { renderWithProviders } from '../../../test/render';
 import {
   overviewApproximateTime,
   overviewComplete,
   overviewEngineUnavailable,
   overviewUnknownTime,
-} from './fixtures';
+} from '@myvedicstar/testing/kundali/overview';
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import { renderWithProviders } from '../../../test/render';
 import { OverviewPage } from './OverviewPage';
 
 describe('KUN-05 overview — birth time modes', () => {

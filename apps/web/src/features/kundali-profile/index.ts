@@ -4,6 +4,6 @@
  * without pulling the lazily loaded Kundali page into the main bundle.
  */
 export { KundaliHeaderProfile, KundaliPhoneProfile } from './KundaliHeaderProfile';
-export { primaryProfile } from './primaryProfile';
 export { PROFILE_PARAM } from './profileParam';
 export { useKundaliProfile } from './useKundaliProfile';
+export { primaryProfile } from '@myvedicstar/kundali-model/primary-profile';

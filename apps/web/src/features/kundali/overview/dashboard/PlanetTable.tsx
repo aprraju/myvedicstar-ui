@@ -1,12 +1,12 @@
 import type { KundaliPlanets, Planet, PlanetDetail } from '@myvedicstar/contracts';
+import { lordName } from '@myvedicstar/kundali-model/lords';
+import { dms } from '@myvedicstar/kundali-model/overview-format';
+import { dignityLabel, planetLabel, relationshipLabel } from '@myvedicstar/kundali-model/planet-labels';
 import { Fragment, useId, useState } from 'react';
 
 import { useTranslation, useTranslator } from '../../../../shared/i18n/I18nProvider';
-import { dignityLabel, planetLabel, relationshipLabel } from '../../planets/vocabulary';
 import { CardHead } from '../../tone/CardHead';
 import styles from './Dashboard.module.css';
-import { dms } from './format';
-import { lordName } from './lords';
 
 const COLUMN_COUNT = 11;
 

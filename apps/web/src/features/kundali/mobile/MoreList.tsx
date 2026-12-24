@@ -1,11 +1,11 @@
+import { moreViews } from '@myvedicstar/kundali-model/mobile-tabs';
+import type { KundaliViewId } from '@myvedicstar/kundali-model/views';
 import { Link } from 'react-router';
 
 import { Icon } from '../../../shared/components/Icon';
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
-import type { KundaliViewId } from '../navigation/kundaliViews';
 import { ViewIcon } from '../tone/CardTone';
 import styles from './KundaliMobile.module.css';
-import { moreViews } from './mobileTabs';
 import { useViewHref } from './useViewHref';
 
 /** The More tab: the Kundali pages that have no tab of their own, as a list of links. */

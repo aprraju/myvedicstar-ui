@@ -1,12 +1,12 @@
 import type { KundaliBhavas } from '@myvedicstar/contracts';
 import { kundaliBhavasSchema } from '@myvedicstar/contracts';
+import { chalitChart } from '@myvedicstar/kundali-model/chalit-chart';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { axeViolations } from '../../../test/axe';
 import { renderWithProviders } from '../../../test/render';
 import { BhavasSection } from './BhavasSection';
-import { chalitChart } from './chalitChart';
 
 const signs = [
   'Aries',

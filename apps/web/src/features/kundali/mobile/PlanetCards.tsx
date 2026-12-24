@@ -1,11 +1,11 @@
 import type { Dignity, KundaliPlanets, LagnaDetail, Planet, PlanetDetail } from '@myvedicstar/contracts';
+import { dms } from '@myvedicstar/kundali-model/overview-format';
+import { dignityLabel, planetLabel } from '@myvedicstar/kundali-model/planet-labels';
 import { type ReactNode, useId, useState } from 'react';
 
 import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
 import { AssessmentHost } from '../assessment/AssessmentHost';
-import { dms } from '../overview/dashboard/format';
 import { usePlanets } from '../planets/usePlanets';
-import { dignityLabel, planetLabel } from '../planets/vocabulary';
 import { CardHead } from '../tone/CardHead';
 import styles from './KundaliMobile.module.css';
 

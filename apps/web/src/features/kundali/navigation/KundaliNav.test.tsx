@@ -1,3 +1,4 @@
+import { DEFAULT_VIEW, resolveView } from '@myvedicstar/kundali-model/views';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -8,7 +9,6 @@ import { TEST_API_BASE_URL } from '../../../test/msw/handlers';
 import { server } from '../../../test/msw/server';
 import { renderRoute } from '../../../test/render';
 import { availableKundaliViews, KUNDALI_VIEW_CONTENT } from './KundaliViewContent';
-import { DEFAULT_VIEW, resolveView } from './kundaliViews';
 
 const api = (path: string) => `${TEST_API_BASE_URL}/api/v1${path}`;
 const signedIn = () => createInMemoryAuthClient({ user: { id: 'u1', displayName: 'Asha' } });

@@ -1,11 +1,11 @@
 import type { ChartHouse, ChartPrecision, ChartStyle } from '@myvedicstar/contracts';
 import { type DivisionalChartResponse, isChartDrawable } from '@myvedicstar/contracts';
+import { cellsWithHouses, housesFromLagna } from '@myvedicstar/kundali-model/chart-layout';
 import { useId, useState } from 'react';
 
 import { useWindowClass } from '../../../shared/hooks/useWindowClass';
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { ChartHouseDetail, ChartHousesTable } from './ChartHouseDetails';
-import { cellsWithHouses, housesFromLagna } from './chartLayout';
 import styles from './Charts.module.css';
 
 /**

@@ -1,9 +1,9 @@
 import type { KundaliAvasthas } from '@myvedicstar/contracts';
+import { detailsReason, grahaName, vocabulary } from '@myvedicstar/kundali-model/details-text';
 
 import { useTranslation, useTranslator } from '../../../shared/i18n/I18nProvider';
 import { AssessmentSection } from '../assessment/AssessmentSection';
 import styles from './Details.module.css';
-import { detailsReason, grahaName, vocabulary } from './detailsText';
 
 /** Baladi, Jagradadi and Deeptadi avasthas per planet (BPHS 45); Vikala and Kopa are shown beside the sign state. */
 export function AvasthasSection({ section }: { section: KundaliAvasthas }) {

@@ -1,10 +1,10 @@
 import { divisionalState, shadbalaState } from '@myvedicstar/contracts';
+import { capabilitiesEmpty, capabilitiesFixture } from '@myvedicstar/testing/kundali/capabilities';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { renderWithProviders } from '../../../test/render';
 import { CapabilitiesPanel } from './CapabilitiesPanel';
-import { capabilitiesEmpty, capabilitiesFixture } from './fixtures';
 
 /**
  * ui#111. The property under test is the THREE-way distinction, not "the list renders".

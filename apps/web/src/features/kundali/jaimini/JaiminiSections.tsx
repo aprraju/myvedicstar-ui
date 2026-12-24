@@ -1,11 +1,11 @@
 import type { ChartStyle, KundaliJaimini, KundaliUpagrahas, SignChart } from '@myvedicstar/contracts';
+import { dms } from '@myvedicstar/kundali-model/kp-format';
 import { useId } from 'react';
 
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { AssessmentSection, type SectionState } from '../assessment/AssessmentSection';
 import { ChartView } from '../charts/ChartView';
 import { useChartStyle } from '../charts/useChartStyle';
-import { dms } from '../kp/format';
 import styles from '../kp/Kp.module.css';
 
 function sectionState(section: KundaliJaimini | KundaliUpagrahas): SectionState {

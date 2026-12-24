@@ -1,4 +1,11 @@
-import { ayanamsaSchema, ayanamsaValues, chartStyleSchema, chartStyleValues } from '@myvedicstar/contracts';
+import {
+  ayanamsaSchema,
+  ayanamsaValues,
+  chartStyleSchema,
+  chartStyleValues,
+  dashaSystemSchema,
+  dashaSystemValues,
+} from '@myvedicstar/contracts';
 import { toAccountLocation, useAccountSettings, useSavedLocations } from '@myvedicstar/query-cache';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -21,7 +28,7 @@ export function SettingsScreen() {
   );
 }
 function SettingsForm({ userId }: { userId: string }) {
-  const { api, config } = useServices();
+  const { api, config, queryClient } = useServices();
   const { t } = useTranslation();
   const { query, save } = useAccountSettings(api, userId);
   const locations = useSavedLocations(api, userId);
@@ -33,6 +40,7 @@ function SettingsForm({ userId }: { userId: string }) {
     location?: string;
     chartStyle?: string;
     ayanamsa?: string;
+    dashaSystem?: string;
   }>({});
   const data = query.data;
   const selectedLocation = edits.location ?? data?.defaultLocationId ?? '';
@@ -128,6 +136,28 @@ function SettingsForm({ userId }: { userId: string }) {
               );
             })}
           </View>
+          <AppText variant="heading">{t('settingsPreferences.dashaSystem.label')}</AppText>
+          <View
+            accessibilityRole="radiogroup"
+            accessibilityLabel={t('settingsPreferences.dashaSystem.label')}
+          >
+            {dashaSystemValues.map((value) => {
+              const checked = (edits.dashaSystem ?? data.dashaSystem) === value;
+              return (
+                <Button
+                  key={value}
+                  label={t(`settingsPreferences.dashaSystem.options.${value}`)}
+                  variant={checked ? 'primary' : 'secondary'}
+                  disabled={busy}
+                  accessibilityState={{ checked, disabled: busy }}
+                  onPress={() => {
+                    save.reset();
+                    setEdits((current) => ({ ...current, dashaSystem: value }));
+                  }}
+                />
+              );
+            })}
+          </View>
         </>
       )}
       {save.isError && (
@@ -147,10 +177,13 @@ function SettingsForm({ userId }: { userId: string }) {
               revision: data.revision,
               chartStyle: chartStyleSchema.parse(edits.chartStyle ?? data.chartStyle),
               ayanamsa: ayanamsaSchema.parse(edits.ayanamsa ?? data.ayanamsa),
+              dashaSystem: dashaSystemSchema.parse(edits.dashaSystem ?? data.dashaSystem),
             },
             {
               onSuccess: (result) => {
                 setEdits({});
+                // Charts are calculated with these preferences.
+                queryClient.removeQueries({ queryKey: ['kundali'] });
                 applyTradition(result.defaultTradition ?? config.defaultTradition);
                 applyLocation(result.defaultLocation ? toAccountLocation(result.defaultLocation) : null);
               },

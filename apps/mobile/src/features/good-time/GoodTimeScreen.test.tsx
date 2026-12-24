@@ -12,6 +12,19 @@ const renderApp = (
 
 const NO_GOOD_TIME =
   'No strongly favorable time was found for this activity today. Please choose another date.';
+const explanation = {
+  activity: fixtures.muhurta.goodTimes.austinBusiness.activity,
+  date: fixtures.muhurta.goodTimes.austinBusiness.date,
+  language: 'en',
+  rulesVersion: '1',
+  source: 'ai',
+  notes: [],
+  provider: null,
+  model: null,
+  promptVersion: '1',
+  fallbackReason: null,
+  disclaimer: '',
+};
 const goodTimeRequests = () => apiRequests.filter((url) => url.pathname.endsWith('/muhurta/good-times'));
 
 /** Fixtures: real API responses for Austin, Telugu tradition (see packages/testing). */
@@ -20,8 +33,8 @@ describe('Find a Good Time (mobile)', () => {
     await storeLocation();
     await renderApp({ index: () => <GoodTimeScreen /> });
 
-    // Eleven activities, plus the Day / Month view switch.
-    await waitFor(() => expect(screen.getAllByRole('radio')).toHaveLength(13));
+    // Eleven activities, the Day / Month view switch, and the 30 / 60 / 90 day range.
+    await waitFor(() => expect(screen.getAllByRole('radio')).toHaveLength(16));
     expect(screen.getByRole('radio', { name: 'General' }).props.accessibilityState).toMatchObject({
       checked: true,
     });
@@ -43,6 +56,46 @@ describe('Find a Good Time (mobile)', () => {
     expect(screen.getByText('Not recommended times')).toBeTruthy();
     expect(screen.getAllByText(/⚠ Overlaps Rahu Kalam/).length).toBeGreaterThan(0);
     expect(screen.getByText(fixtures.muhurta.goodTimes.austinBusiness.disclaimer)).toBeTruthy();
+  });
+
+  it('sends the chosen birth star and range, explains the day in brief and opens it at a glance', async () => {
+    await storeLocation();
+    await renderApp(
+      { index: () => <GoodTimeScreen initialActivity="business" /> },
+      {
+        fetchOverride: (url) =>
+          url.pathname.endsWith('/muhurta/nakshatras')
+            ? {
+                status: 200,
+                body: { language: 'en', nakshatras: [{ key: 'ashwini', name: 'Ashwini', order: 1 }] },
+              }
+            : url.pathname.endsWith('/good-times/explanation')
+              ? {
+                  status: 200,
+                  body: {
+                    ...explanation,
+                    summary: 'A calm morning for business.',
+                  },
+                }
+              : undefined,
+      },
+    );
+    expect(await screen.findByText('A calm morning for business.')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: /^Birth star/ }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Ashwini' }));
+    await waitFor(() => expect(goodTimeRequests().at(-1)!.searchParams.get('nakshatra')).toBe('Ashwini'));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Next 60 days' }));
+    await waitFor(() => {
+      const best = apiRequests.filter((url) => url.pathname.endsWith('/good-times/best')).at(-1)!;
+      expect(best.searchParams.get('days')).toBe('60');
+      expect(best.searchParams.get('nakshatra')).toBe('Ashwini');
+    });
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Day at a glance' }));
+    await waitFor(() =>
+      expect(apiRequests.some((url) => url.pathname.includes('/panchang/month/'))).toBe(true),
+    );
   });
 
   it('asks for a description for Other before evaluating it', async () => {
