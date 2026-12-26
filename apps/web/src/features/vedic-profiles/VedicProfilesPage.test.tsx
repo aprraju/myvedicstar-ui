@@ -179,7 +179,7 @@ describe('VedicProfilesPage — create', () => {
 
     await user.type(screen.getByLabelText('Name'), 'Asha');
     await user.type(screen.getByLabelText('Date of birth'), '1990-04-12');
-    await user.type(screen.getByLabelText('Occupation'), 'Teacher');
+    await user.type(screen.getByLabelText('Occupation (optional)'), 'Teacher');
     await user.click(screen.getByRole('radio', { name: 'Unknown' }));
 
     // Everything the user can type here is present; the shared location dialog still has to supply the place.

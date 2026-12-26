@@ -85,14 +85,10 @@ describe('BirthTimeField', () => {
 });
 
 describe('isDraftSavable', () => {
-  const base = { name: 'Ada', occupation: 'Engineer', relationship: 'self', customRelationship: '' };
+  const base = { name: 'Ada', relationship: 'self', customRelationship: '' };
 
-  it('allows saving when name and occupation are filled', () => {
+  it('allows saving without an occupation', () => {
     expect(isDraftSavable(base)).toBe(true);
-  });
-
-  it('blocks saving while occupation is blank', () => {
-    expect(isDraftSavable({ ...base, occupation: '   ' })).toBe(false);
   });
 
   it('blocks saving while the name is blank', () => {
