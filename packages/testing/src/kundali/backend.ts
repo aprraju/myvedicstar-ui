@@ -256,6 +256,24 @@ const rulingPlanets = {
 export function kundaliResponse(url: URL): unknown {
   const path = url.pathname;
   if (path.endsWith('/capabilities')) return capabilitiesFixture;
+  if (path.endsWith('/sections')) {
+    const option: Record<string, string> = {
+      charts: 'divisional',
+      dashas: 'system',
+      karakas: 'scheme',
+      jaimini: 'scheme',
+    };
+    const names = (url.searchParams.get('include') ?? '').split(',');
+    const sections = names.map((name) => {
+      const [section = '', value = ''] = name.split(':');
+      const own = section === 'overview' ? '/overview' : `/sections/${section}`;
+      return [
+        name,
+        kundaliResponse(new URL(`${path.replace(/\/sections$/, own)}?${option[section]}=${value}`, url)),
+      ];
+    });
+    return { sections: Object.fromEntries(sections) as unknown, failed: [] };
+  }
   if (path.endsWith('/sections/charts')) {
     const divisions = Number(url.searchParams.get('divisional') ?? 1);
     return chart(`D${divisions}`, divisions === 9 ? 'Cancer' : 'Virgo');

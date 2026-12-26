@@ -2,7 +2,8 @@ import { type ApiErrorKind, isApiError } from './errors';
 import type { HttpMethod } from './transport';
 
 /**
- * The single retry policy for the app. The transport never retries on its own; TanStack Query (or another caller)
+ * The single retry policy for the app. The transport never repeats a failed request (it only sends a
+ * read without an answer a second time, see `transport.ts`); TanStack Query (or another caller)
  * applies this policy to idempotent reads only. Mutations must not be retried automatically.
  */
 export const MAX_RETRIES = 2;
