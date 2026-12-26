@@ -122,11 +122,10 @@
   background: linear-gradient(transparent 50%, currentColor 50%);
 }
 
-.heroCard {
-  justify-self: center;
-  inline-size: 100%;
+/* The two Panchang tiles. The height is held while they load, so the features below do not jump. */
+.heroTiles {
   min-inline-size: 0;
-  max-inline-size: 30rem;
+  min-block-size: 32rem;
 }
 
 /* Tablet portrait: more breathing room around the stacked hero. */
@@ -136,9 +135,11 @@
   }
 }
 
-@media (min-width: 840px) {
-  .heroCard {
-    justify-self: end;
+/* Text | tiles. */
+@media (min-width: 1200px) {
+  .hero {
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    padding-inline: var(--space-xxl);
   }
 }
 

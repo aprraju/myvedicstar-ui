@@ -1,0 +1,25 @@
+name: Home Panchang data
+
+# Fails 45 days before the data behind the home page's Panchang tiles ends, because a failed run is what GitHub tells
+# people about. How to renew it: infrastructure/web/static-web-apps/README.md, "Panchang on the home page".
+on:
+  schedule:
+    - cron: '23 15 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Days left
+        run: |
+          set -euo pipefail
+          last=$(for city in apps/web/src/features/home/panchang-data/*.*.json; do jq -r '.days[-1].date' "$city"; done | sort | tail -1)
+          left=$(( ($(date -u -d "$last" +%s) - $(date -u +%s)) / 86400 ))
+          echo "The data reaches $last ($left days left)."
+          (( left >= 45 )) || { echo "::error::Export the home page's Panchang data again before $last (see the README)."; exit 1; }
