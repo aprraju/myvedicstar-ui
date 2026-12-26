@@ -6,24 +6,42 @@
   text-align: start;
 }
 
+/* The city and the note lie on the banner photo, so each has a solid background of its own. */
+.city,
+.note {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-low);
+  color: var(--color-text-primary);
+}
+
 .city {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-self: end;
   gap: var(--space-sm);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-primary);
+  max-inline-size: 100%;
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
 }
 
 .city select {
   min-block-size: 2.75rem;
-  max-inline-size: 100%;
+  min-inline-size: 0;
   padding-inline: var(--space-md);
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text-primary);
   font: inherit;
+}
+
+/* The open list does not take the field's colors in every browser. */
+.city :is(option, optgroup) {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
 }
 
 /* Side by side where both fit, otherwise the auspicious times above the Panchang. */
@@ -36,11 +54,8 @@
 
 .note {
   justify-self: end;
-  padding: var(--space-xxs) var(--space-sm);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-background) 85%, transparent);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--font-size-md);
 }
 
 .failed {
