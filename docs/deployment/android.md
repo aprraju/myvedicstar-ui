@@ -76,7 +76,7 @@ Actions → **Mobile Android** → Run workflow. It runs separately from iOS and
 
 Every `production` and `production-apk` build also needs approval before it is built, and must run from `main`.
 
-To install `production-apk` on a phone, first remove any other My Vedic Star build: they share the `myvedicstar://` link that
+To install `production-apk` on a phone, first remove any other MyVedicStar build: they share the `myvedicstar://` link that
 returns from sign-in, and a copy from Google Play has a different signature.
 
 **Automatic previews:** set the repository variable `MOBILE_AUTO_PREVIEW` to `true` to send a preview build to internal
@@ -125,7 +125,7 @@ Installed apps cannot be downgraded.
 
 1. Create a Google Play Console developer account. Personal accounts created after November 2023 must run a closed test
    with at least 12 testers for 14 days before Google allows production.
-2. Create the app **My Vedic Star** (`com.myvedicstar.app`), and a second one for QA (`com.myvedicstar.app.staging`) if
+2. Create the app **MyVedicStar** (`com.myvedicstar.app`), and a second one for QA (`com.myvedicstar.app.staging`) if
    preview builds go through Play. Complete the store listing, content rating, data safety form (the app uses location)
    and privacy policy.
 3. Create the upload keystore in EAS. Pipelines cannot do this: `cd apps/mobile && npx eas-cli credentials -p android`.

@@ -123,12 +123,12 @@ test('writes the version and identity into the native projects', () => {
   assert.match(production, /versionName "0\.1\.207"/);
   assert.equal(production.match(/MARKETING_VERSION = 0\.1\.207;/g).length, 2);
   assert.match(production, /applicationId "com\.myvedicstar\.app"/);
-  assert.match(production, /name="app_name">My Vedic Star</);
+  assert.match(production, /name="app_name">MyVedicStar</);
 
   const preview = files('preview');
   assert.match(preview, /applicationId "com\.myvedicstar\.app\.staging"/);
   assert.equal(preview.match(/PRODUCT_BUNDLE_IDENTIFIER = com\.myvedicstar\.app\.staging;/g).length, 2);
-  assert.equal(preview.match(/>My Vedic Star \(staging\)</g).length, 2);
+  assert.equal(preview.match(/>MyVedicStar \(staging\)</g).length, 2);
   assert.throws(() => applyIdentity(() => '', request(), '0.1.207'), /native project/);
 });
 

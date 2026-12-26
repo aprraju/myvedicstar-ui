@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.myvedicstar.app',
-  appName: 'My Vedic Star',
+  appName: 'MyVedicStar',
   /** The web app, packaged by scripts/build-app.ts. */
   webDir: 'www',
   /** Plugin calls carry API responses and tokens, so release builds never log them. */
