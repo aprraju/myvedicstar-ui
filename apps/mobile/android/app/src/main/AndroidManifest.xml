@@ -37,6 +37,8 @@
     </application>
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Without it the web view always reports a connection (navigator.onLine). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 </manifest>

@@ -3,6 +3,7 @@ import type { DashaSystem, KundaliDashaPeriods } from '@myvedicstar/contracts';
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '../../../shared/auth/useAuth';
+import { hasBlockingError } from '../../../shared/errors/query-error';
 import { useServices } from '../../../shared/services/ServicesContext';
 
 export interface DashaPeriodsState {
@@ -33,7 +34,7 @@ export function useDashaPeriods(
   });
 
   const reload = () => void query.refetch();
-  if (query.isError) return { status: 'error', data: null, reload };
+  if (hasBlockingError(query)) return { status: 'error', data: null, reload };
   if (query.isPending || !query.data) return { status: 'loading', data: null, reload };
   return { status: 'ready', data: query.data, reload };
 }

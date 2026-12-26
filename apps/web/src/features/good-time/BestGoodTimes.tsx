@@ -5,6 +5,7 @@ import { useId, useMemo, useState } from 'react';
 import { Button } from '../../shared/components/Button';
 import { Icon } from '../../shared/components/Icon';
 import { ErrorState, Skeleton } from '../../shared/components/states';
+import { hasBlockingError } from '../../shared/errors/query-error';
 import { useNow } from '../../shared/hooks/useNow';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
 import { useFormatters } from '../../shared/i18n/useFormatters';
@@ -90,7 +91,7 @@ export function BestGoodTimes({
   let body;
   if (awaitingDescription) {
     body = <p className={styles.hint}>{t('goodTime.bestOtherRequired')}</p>;
-  } else if (query.isError) {
+  } else if (hasBlockingError(query)) {
     body = (
       <div className={styles.state}>
         <p className={styles.stateTitle}>{t('goodTime.bestError')}</p>

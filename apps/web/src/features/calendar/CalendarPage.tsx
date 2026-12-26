@@ -16,7 +16,8 @@ import { useSearchParams } from 'react-router';
 
 import { Button } from '../../shared/components/Button';
 import { Icon } from '../../shared/components/Icon';
-import { EmptyState, ErrorState, Skeleton } from '../../shared/components/states';
+import { EmptyState, ErrorState, SavedResultsNotice, Skeleton } from '../../shared/components/states';
+import { hasBlockingError } from '../../shared/errors/query-error';
 import { useNow } from '../../shared/hooks/useNow';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
 import { useFormatters } from '../../shared/i18n/useFormatters';
@@ -95,153 +96,162 @@ export function CalendarPage() {
   );
 
   return (
-    <div
-      className={`${styles.layout} ${fullCalendar || !location || query.isError ? styles.monthMode : styles.dayMode}`}
-    >
-      <div className={styles.mobileDateNavigation}>
-        <div className={styles.dayToolbar}>
-          <Button
-            variant="secondary"
-            aria-label={t('calendar.previousDay')}
-            onClick={() => {
-              const date = addDays(selected?.date ?? today, -1);
-              go(yearMonthOf(date), date);
-            }}
-          >
-            ‹
-          </Button>
-          <div>
-            <h1 id="mobile-calendar-date" tabIndex={-1}>
-              {format.date(selected?.date ?? today)}
-            </h1>
-            <p>{t('calendar.selectedDate')}</p>
-          </div>
-          <Button
-            variant="secondary"
-            aria-label={t('calendar.nextDay')}
-            onClick={() => {
-              const date = addDays(selected?.date ?? today, 1);
-              go(yearMonthOf(date), date);
-            }}
-          >
-            ›
-          </Button>
-        </div>
-        <Button variant="secondary" onClick={() => setFullCalendar(true)}>
-          <Icon name="calendar" />
-          {t('calendar.backToCalendar')}
-        </Button>
-      </div>
-      {selectedDashboard && location && !query.isError && (
-        <div className={styles.banner}>
-          <DayBanner summary={selectedDashboard.summary} location={location} />
-        </div>
+    <>
+      {location && !hasBlockingError(query) && (
+        <SavedResultsNotice query={query} timeZone={location.timeZone} />
       )}
-      {location && !query.isError && (
-        <aside className={styles.side} aria-live="polite">
-          {query.isPending || !selected ? (
-            <div className={styles.panel} role="status">
-              <span className="visually-hidden">{t('calendar.loadingMonth')}</span>
-              <div className={styles.panelBody}>
-                <Skeleton height="1.5rem" width="60%" />
-                <Skeleton height="4rem" />
-                <Skeleton height="10rem" />
+      <div
+        className={`${styles.layout} ${fullCalendar || !location || hasBlockingError(query) ? styles.monthMode : styles.dayMode}`}
+      >
+        <div className={styles.mobileDateNavigation}>
+          <div className={styles.dayToolbar}>
+            <Button
+              variant="secondary"
+              aria-label={t('calendar.previousDay')}
+              onClick={() => {
+                const date = addDays(selected?.date ?? today, -1);
+                go(yearMonthOf(date), date);
+              }}
+            >
+              ‹
+            </Button>
+            <div>
+              <h1 id="mobile-calendar-date" tabIndex={-1}>
+                {format.date(selected?.date ?? today)}
+              </h1>
+              <p>{t('calendar.selectedDate')}</p>
+            </div>
+            <Button
+              variant="secondary"
+              aria-label={t('calendar.nextDay')}
+              onClick={() => {
+                const date = addDays(selected?.date ?? today, 1);
+                go(yearMonthOf(date), date);
+              }}
+            >
+              ›
+            </Button>
+          </div>
+          <Button variant="secondary" onClick={() => setFullCalendar(true)}>
+            <Icon name="calendar" />
+            {t('calendar.backToCalendar')}
+          </Button>
+        </div>
+        {selectedDashboard && location && !hasBlockingError(query) && (
+          <div className={styles.banner}>
+            <DayBanner summary={selectedDashboard.summary} location={location} />
+          </div>
+        )}
+        {location && !hasBlockingError(query) && (
+          <aside className={styles.side} aria-live="polite">
+            {query.isPending || !selected ? (
+              <div className={styles.panel} role="status">
+                <span className="visually-hidden">{t('calendar.loadingMonth')}</span>
+                <div className={styles.panelBody}>
+                  <Skeleton height="1.5rem" width="60%" />
+                  <Skeleton height="4rem" />
+                  <Skeleton height="10rem" />
+                </div>
+              </div>
+            ) : (
+              <SelectedDay
+                day={selected}
+                goodTimes={goodTimes}
+                festivals={festivals.festivalsOn(selected.date)}
+                dashboard={selectedDashboard}
+                glossary={glossary}
+                timeZone={location.timeZone}
+              />
+            )}
+          </aside>
+        )}
+        <div className={styles.main}>
+          <section className={styles.card} aria-labelledby="calendar-title">
+            <div className={styles.toolbar}>
+              <h1 id="calendar-title" className={styles.title}>
+                {monthTitle}
+              </h1>
+              <div className={styles.toolbarActions}>
+                <Button
+                  variant="secondary"
+                  onClick={() => go(addMonths(shown, -1))}
+                  aria-label={t('calendar.previousMonth')}
+                >
+                  <span aria-hidden="true">‹</span>
+                </Button>
+                <Button variant="secondary" onClick={() => go(yearMonthOf(today), today)}>
+                  {t('calendar.today')}
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => go(addMonths(shown, 1))}
+                  aria-label={t('calendar.nextMonth')}
+                >
+                  <span aria-hidden="true">›</span>
+                </Button>
               </div>
             </div>
-          ) : (
-            <SelectedDay
-              day={selected}
-              goodTimes={goodTimes}
-              festivals={festivals.festivalsOn(selected.date)}
-              dashboard={selectedDashboard}
-              glossary={glossary}
-              timeZone={location.timeZone}
-            />
-          )}
-        </aside>
-      )}
-      <div className={styles.main}>
-        <section className={styles.card} aria-labelledby="calendar-title">
-          <div className={styles.toolbar}>
-            <h1 id="calendar-title" className={styles.title}>
-              {monthTitle}
-            </h1>
-            <div className={styles.toolbarActions}>
-              <Button
-                variant="secondary"
-                onClick={() => go(addMonths(shown, -1))}
-                aria-label={t('calendar.previousMonth')}
-              >
-                <span aria-hidden="true">‹</span>
-              </Button>
-              <Button variant="secondary" onClick={() => go(yearMonthOf(today), today)}>
-                {t('calendar.today')}
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={() => go(addMonths(shown, 1))}
-                aria-label={t('calendar.nextMonth')}
-              >
-                <span aria-hidden="true">›</span>
-              </Button>
-            </div>
-          </div>
 
-          {!location ? (
-            <EmptyState
-              title={t('summary.chooseLocationTitle')}
-              body={t('summary.chooseLocationBody')}
-              action={
-                <Button onClick={openDialog}>
-                  <Icon name="search" />
-                  {t('location.choose')}
-                </Button>
-              }
-            />
-          ) : query.isError ? (
-            <div className={styles.state}>
-              <p className={styles.stateTitle}>{t('calendar.errorTitle')}</p>
-              <ErrorState
-                error={query.error}
-                onRetry={() => void query.refetch()}
-                retrying={query.isFetching}
+            {!location ? (
+              <EmptyState
+                title={t('summary.chooseLocationTitle')}
+                body={t('summary.chooseLocationBody')}
+                action={
+                  <Button onClick={openDialog}>
+                    <Icon name="search" />
+                    {t('location.choose')}
+                  </Button>
+                }
               />
-            </div>
-          ) : (
-            <MonthGrid
-              weeks={calendar.weeks}
-              monthTitle={monthTitle}
-              selected={selected?.date}
-              loading={query.isPending}
-              festivals={festivals}
-              onSelect={(day) => {
-                go(shown, day);
-                setFullCalendar(false);
-                if (window.innerWidth < 1024)
-                  requestAnimationFrame(() => {
-                    document.getElementById('mobile-calendar-date')?.focus({ preventScroll: true });
-                    window.scrollTo({ top: 0 });
-                  });
-              }}
+            ) : hasBlockingError(query) ? (
+              <div className={styles.state}>
+                <p className={styles.stateTitle}>{t('calendar.errorTitle')}</p>
+                <ErrorState
+                  error={query.error}
+                  onRetry={() => void query.refetch()}
+                  retrying={query.isFetching}
+                />
+              </div>
+            ) : (
+              <MonthGrid
+                weeks={calendar.weeks}
+                monthTitle={monthTitle}
+                selected={selected?.date}
+                loading={query.isPending}
+                festivals={festivals}
+                onSelect={(day) => {
+                  go(shown, day);
+                  setFullCalendar(false);
+                  if (window.innerWidth < 1024)
+                    requestAnimationFrame(() => {
+                      document.getElementById('mobile-calendar-date')?.focus({ preventScroll: true });
+                      window.scrollTo({ top: 0 });
+                    });
+                }}
+              />
+            )}
+
+            <Legend />
+          </section>
+
+          {selected && selectedDashboard && location && !hasBlockingError(query) && (
+            <DayTimeline
+              timeline={selectedDashboard.timeline}
+              timeZone={location.timeZone}
+              date={selected.date}
+              locationLabel={location.label}
             />
           )}
-
-          <Legend />
-        </section>
-
-        {selected && selectedDashboard && location && !query.isError && (
-          <DayTimeline
-            timeline={selectedDashboard.timeline}
+        </div>
+        {selectedDashboard && location && !hasBlockingError(query) && (
+          <SelectedDayDetails
+            dashboard={selectedDashboard}
+            glossary={glossary}
             timeZone={location.timeZone}
-            date={selected.date}
-            locationLabel={location.label}
           />
         )}
       </div>
-      {selectedDashboard && location && !query.isError && (
-        <SelectedDayDetails dashboard={selectedDashboard} glossary={glossary} timeZone={location.timeZone} />
-      )}
-    </div>
+    </>
   );
 }
 

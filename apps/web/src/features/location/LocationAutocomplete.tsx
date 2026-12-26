@@ -187,11 +187,6 @@ export function LocationAutocomplete({
           {t('location.locating')}
         </p>
       )}
-      {(search.isPaused || resolve.isPaused) && (
-        <p role="status" className={styles.hint}>
-          {t('states.offline')}
-        </p>
-      )}
       {search.isSuccess && suggestions.length === 0 && text.trim() && (
         <p role="status" className={styles.hint}>
           {t('locationSearch.noResults')}

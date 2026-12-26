@@ -124,12 +124,23 @@ background (stale-while-revalidate). Vedic profiles, birth details, Kundali resu
 snapshot is limited to 3 MiB (page entries up to 1.5 MiB each, dropped largest first) and 12 hours
 (`apps/web/src/shared/services/session-query-snapshot.ts`).
 
+**Offline copy (Android and iOS apps, signed in).** Closing an app ends its session storage, so the apps keep the same
+snapshot in `localStorage`, which is private to the app and excluded from Android backup. It is limited to what the
+product owner approved for use without a connection: the last Panchang (month, day, Today) and the tradition list, for at
+most 7 days. Settings, saved locations, names, email, festivals, Good Time, birth details and Kundali are not in it. It is
+scoped, validated, marked stale and cleared on sign-out or account change exactly as above. This is the only query data in
+`localStorage`; the website does not use it. It can be read after access was withdrawn until the next connection.
+
+**Without a connection.** Queries and mutations use `networkMode: 'always'`: a request made offline fails at once, so a
+page shows its error with "Try again" rather than loading for ever, and reconnecting refetches it. A failed refresh keeps
+the loaded result (`hasBlockingError`), except after a definite answer such as 403 or 404. Panchang and Festivals then say
+when the result was saved. The Android app needs `ACCESS_NETWORK_STATE` for the web view to report `navigator.onLine`.
+
 Persistence is bounded to 512 KiB per response and 2 MiB total, with a 24-hour max age. Oversized entries are not
 persisted; oversized total storage is removed. Browser preferences and recent locations keep their existing small
-preference storage. Query datasets never use localStorage. Tokens remain in their existing auth storage.
+preference storage. Apart from the apps' offline copy above, query datasets never use localStorage. Tokens remain in their existing auth storage.
 
-Today cards show an offline saved-data notice with the last fetch time. An uncached current date/location shows
-an unavailable message. Cached data remains visible during background refresh failures, with the existing retry/error
+Cached data remains visible during background refresh failures, with the existing retry/error
 UI. An offline date rollover does not relabel yesterday as Today.
 
 ## Invalidation, retries and diagnostics

@@ -34,7 +34,12 @@ export function startNativeApp(): NativeApp {
   followTheme();
 
   return {
-    services: { platform: Capacitor.getPlatform(), signInHost: createNativeSignInHost(), files: nativeFiles },
+    services: {
+      platform: Capacitor.getPlatform(),
+      signInHost: createNativeSignInHost(),
+      files: nativeFiles,
+      offlineStorage: window.localStorage,
+    },
     ready: () => requestAnimationFrame(() => void SplashScreen.hide()),
   };
 }

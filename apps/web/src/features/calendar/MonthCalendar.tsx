@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 
 import { Button } from '../../shared/components/Button';
 import { ErrorState } from '../../shared/components/states';
+import { hasBlockingError } from '../../shared/errors/query-error';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
 import { useFormatters } from '../../shared/i18n/useFormatters';
 import { type FestivalsByDate, useFestivalsByDate } from '../festivals';
@@ -66,7 +67,7 @@ export function MonthCalendarCard({
           </Button>
         </div>
       </div>
-      {query.isError ? (
+      {hasBlockingError(query) ? (
         <div className={styles.state}>
           <p className={styles.stateTitle}>{t('calendar.errorTitle')}</p>
           <ErrorState error={query.error} onRetry={() => void query.refetch()} retrying={query.isFetching} />
