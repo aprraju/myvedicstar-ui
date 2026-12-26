@@ -12,8 +12,8 @@ function publicRouterPaths(): string[] {
 }
 
 describe('page metadata', () => {
-  it('covers exactly the ten public content pages', () => {
-    expect(publicPageMetadata).toHaveLength(10);
+  it('covers exactly the public content pages', () => {
+    expect(publicPageMetadata).toHaveLength(21);
     expect(publicPageMetadata.map((page) => page.path).sort()).toEqual([...PUBLIC_PAGE_PATHS].sort());
   });
 
@@ -32,8 +32,8 @@ describe('page metadata', () => {
   });
 
   it('gives every page unique copy', () => {
-    expect(new Set(publicPageMetadata.map((page) => page.title)).size).toBe(10);
-    expect(new Set(publicPageMetadata.map((page) => page.description)).size).toBe(10);
+    expect(new Set(publicPageMetadata.map((page) => page.title)).size).toBe(21);
+    expect(new Set(publicPageMetadata.map((page) => page.description)).size).toBe(21);
   });
 
   it('resolves metadata by path and ignores trailing slashes', () => {

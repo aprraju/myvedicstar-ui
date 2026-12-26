@@ -1,7 +1,7 @@
 /**
  * Renders `/sitemap.xml` per deployment, from the same registry the SPA uses for canonical URLs.
  *
- * Exactly the ten public content pages are listed: gated routes, the sign-in callback and the `/dashboard` alias never
+ * Exactly the public content pages are listed: gated routes, the sign-in callback and the `/dashboard` alias never
  * appear, because they are not part of the indexable site. Absolute URLs use the environment's public origin, so the
  * development and test deployments describe themselves rather than production.
  */
@@ -29,7 +29,7 @@ ${urls}
 /**
  * `llms.txt`: a plain-text summary of the site and its public pages for AI crawlers and assistants.
  *
- * Scope is stated honestly: the ten public pages are here, and today's Panchang — the product itself — is behind an
+ * Scope is stated honestly: the public pages are here, and today's Panchang — the product itself — is behind an
  * account, so a reader is told it is gated rather than left to conclude the content does not exist (SEO-8 AC4).
  */
 export function renderLlmsTxt(siteUrl: string): string {

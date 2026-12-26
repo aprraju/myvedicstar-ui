@@ -46,7 +46,7 @@ describe('served routes', () => {
     expect(isAppPath('')).toBe(false);
   });
 
-  it('keeps exactly the ten public pages', () => {
-    expect(PUBLIC_PAGE_PATHS).toHaveLength(10);
+  it('keeps exactly the public pages', () => {
+    expect(PUBLIC_PAGE_PATHS).toHaveLength(21);
   });
 });

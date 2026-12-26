@@ -60,7 +60,7 @@ test('desktop: the header link opens Kundali and the page renders with a selecte
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/calendar');
 
-  await page.getByRole('link', { name: 'Kundali' }).first().click();
+  await page.getByRole('link', { name: 'Kundali', exact: true }).first().click();
   await expect(page).toHaveURL(/\/kundali/);
 
   await expect(page.getByRole('heading', { level: 1, name: `Kundali for ${PROFILE.name}` })).toBeVisible();

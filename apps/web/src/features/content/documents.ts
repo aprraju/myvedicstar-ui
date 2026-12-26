@@ -20,4 +20,11 @@ export const documents = {
   accessibility,
 } as const;
 
+/** The pages of `src/content/learn/`, by file name. */
+export const learnDocuments = import.meta.glob<string>('../../content/learn/*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
 export type DocumentId = keyof typeof documents;

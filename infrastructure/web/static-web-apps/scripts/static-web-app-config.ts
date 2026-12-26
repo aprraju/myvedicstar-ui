@@ -31,7 +31,7 @@ const IMMUTABLE = 'public, max-age=31536000, immutable';
 
 /**
  * Gated routes are reachable but must never be indexed: they carry `X-Robots-Tag: noindex, nofollow` and no canonical,
- * so they cannot compete with the ten public pages.
+ * so they cannot compete with the public pages.
  */
 const NOINDEX = 'noindex, nofollow';
 const REVALIDATE = 'no-cache';
@@ -81,7 +81,7 @@ export function buildStaticWebAppConfig(config: AppConfig): Record<string, unkno
         rewrite: '/index.html',
         headers: { 'Cache-Control': REVALIDATE },
       })),
-      // The ten public pages are served from their pre-rendered files at the same path. Only revalidate them, never
+      // The public pages are served from their pre-rendered files at the same path. Only revalidate them, never
       // rewrite them to /index.html.
       ...PUBLIC_PAGE_PATHS.map((route) => ({
         route,

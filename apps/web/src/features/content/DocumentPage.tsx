@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 
+import { LEARN_PAGES, type LearnPath } from '../../shared/routing/served-routes';
 import styles from './ContentPages.module.css';
-import { type DocumentId, documents } from './documents';
+import { type DocumentId, documents, learnDocuments } from './documents';
 import { MarkdownDocument, parseMarkdown } from './markdown';
 
 /** A content page rendered from its Markdown file (About Us, How It Works, Privacy Policy, Terms of Use, …). */
-function DocumentPage({ id }: Readonly<{ id: DocumentId }>) {
-  const blocks = useMemo(() => parseMarkdown(documents[id]), [id]);
+function DocumentPage({ id, text = documents[id as DocumentId] }: Readonly<{ id: string; text?: string }>) {
+  const blocks = useMemo(() => parseMarkdown(text), [text]);
   const titleId = `document-${id}`;
   return (
     <article className={`${styles.article} ${styles.document}`} aria-labelledby={titleId}>
@@ -31,3 +32,11 @@ export const TermsPage = () => <DocumentPage id="terms" />;
 export const DisclaimerPage = () => <DocumentPage id="disclaimer" />;
 export const CookiePolicyPage = () => <DocumentPage id="cookies" />;
 export const AccessibilityPage = () => <DocumentPage id="accessibility" />;
+
+/** A page of `src/content/learn/`. */
+export const LearnPage = ({ path }: Readonly<{ path: LearnPath }>) => {
+  const file = LEARN_PAGES[path];
+  return (
+    <DocumentPage id={file.replace('.md', '')} text={learnDocuments[`../../content/learn/${file}`] ?? ''} />
+  );
+};

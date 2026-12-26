@@ -28,7 +28,7 @@ describe('routing', () => {
       '#main-content',
     );
     await waitFor(() =>
-      expect(document.title).toBe('Hindu Panchang for Your Location — Daily Timings · My Vedic Star'),
+      expect(document.title).toBe('Hindu Panchang Today — Tithi, Rahu Kalam · My Vedic Star'),
     );
     expect(await axeViolations(container)).toEqual([]);
   });

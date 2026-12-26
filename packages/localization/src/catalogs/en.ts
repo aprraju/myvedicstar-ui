@@ -1788,6 +1788,8 @@ export const en = {
     links: {
       about: 'About Us',
       howItWorks: 'How It Works',
+      learn: 'Learn About the Panchang',
+      freeKundali: 'Free Kundali',
       todaysPanchang: "Today's Panchang",
       findGoodTime: 'Find a Good Time',
       calendar: 'Panchang',
@@ -1898,11 +1900,27 @@ export const en = {
       cautionQ: 'What are “caution” periods?',
       cautionA:
         'Periods such as Rahu Kalam are traditionally avoided for starting important new activities. They are not “bad” times for everyday tasks.',
+      rahuQ: 'What is Rahu Kalam today in my city?',
+      rahuA:
+        'Rahu Kalam is about an hour and a half between your sunrise and sunset, at a different time each weekday. Sign in with a free account to see today’s time for your own location.',
+      localQ: 'Should I follow India time or local time for the Panchang in America?',
+      localA:
+        'Most Panchang makers calculate for the place where you live, because sunrise is part of the rule. Some families and temples keep the date used in India. If you are not sure, ask your temple and then keep to one method.',
+      datesQ: 'Why is Ekadashi or Diwali sometimes on a different day in the USA?',
+      datesA:
+        'A Hindu date depends on the Tithi at a local moment, such as your sunrise or sunset. That moment comes about 9 to 14 hours later in the USA than in India, and by then the Tithi may have changed.',
+      tithiQ: 'What is the difference between a Tithi and a calendar date?',
+      tithiA:
+        'A calendar date runs from midnight to midnight. A Tithi is a lunar day that can begin at any time and lasts about 19 to 26 hours. A day is named after the Tithi at sunrise.',
+      starQ: 'What is my Nakshatra if I know my date of birth?',
+      starA:
+        'It is the star group the Moon was in when you were born. The Moon changes Nakshatra about once a day, so you also need the time and place of birth. A free Kundali shows it for you.',
     },
     login: { title: 'Login' },
     register: { title: 'Register' },
     authCallback: { title: 'Signing in' },
     howItWorks: { title: 'How It Works' },
+    learn: { title: 'Learn' },
     contact: { title: 'Contact Us' },
     privacy: { title: 'Privacy Policy' },
     terms: { title: 'Terms of Use' },
