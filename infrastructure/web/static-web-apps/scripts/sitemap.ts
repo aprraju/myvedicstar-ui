@@ -10,10 +10,14 @@ import { publicPageMetadata } from '../../../../apps/web/src/shared/seo/page-met
 const escapeXml = (value: string): string =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-export function renderSitemap(siteUrl: string): string {
+/** `lastmod` is the day a page's text last changed; the home page, whose Panchang changes daily, has today's. */
+export function renderSitemap(siteUrl: string, now: number = Date.now()): string {
   const origin = siteUrl.replace(/\/+$/, '');
   const urls = publicPageMetadata
-    .map((page) => `  <url><loc>${escapeXml(new URL(page.path, origin).href)}</loc></url>`)
+    .map((page) => {
+      const lastmod = page.updated ?? new Date(now).toISOString().slice(0, 10);
+      return `  <url><loc>${escapeXml(new URL(page.path, origin).href)}</loc><lastmod>${lastmod}</lastmod></url>`;
+    })
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

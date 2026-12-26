@@ -18,6 +18,8 @@ export interface PageMetadata {
   readonly title: string;
   /** Meta description and `og:description`. 110–160 characters. */
   readonly description: string;
+  /** The day the page's text last changed, for the sitemap. Omitted for the home page, which changes every day. */
+  readonly updated?: string;
 }
 
 /** The ten public content pages, in navigation order. */
@@ -33,54 +35,63 @@ export const publicPageMetadata: readonly PageMetadata[] = [
     title: 'About Us — Why We Build the Panchang',
     description:
       'My Vedic Star makes the Hindu Panchang easy to understand: simple daily guidance for beginners, every detail available for experienced users.',
+    updated: '2026-12-25',
   },
   {
     path: '/how-it-works',
     title: 'How the Panchang Is Calculated',
     description:
       'How the daily Panchang is computed: the five Panchanga limbs, sunrise and sunset, Rahu Kalam, Yamagandam, Gulika, Varjyam and Durmuhurtam explained.',
+    updated: '2026-12-25',
   },
   {
     path: '/privacy',
     title: 'Privacy Policy — How We Handle Your Data',
     description:
       'What My Vedic Star collects, how your saved locations and account settings are used, and the choices you have over your data.',
+    updated: '2026-10-08',
   },
   {
     path: '/terms',
     title: 'Terms of Use',
     description:
       'The terms that apply when you use My Vedic Star, including acceptable use, accounts, the nature of Panchang guidance, and limitations of liability.',
+    updated: '2026-10-08',
   },
   {
     path: '/disclaimer',
     title: 'Disclaimer — What the Panchang Can Tell You',
     description:
       'Panchang timings are astronomical calculations, not personal astrological advice. What My Vedic Star can and cannot tell you about a day.',
+    updated: '2026-10-08',
   },
   {
     path: '/cookies',
     title: 'Cookie Policy',
     description:
       'Which cookies and local storage My Vedic Star uses for sign-in, saved locations and settings, and how to control them in your browser.',
+    updated: '2026-10-08',
   },
   {
     path: '/accessibility',
     title: 'Accessibility',
     description:
       'How My Vedic Star is built to be keyboard accessible, screen-reader friendly and readable on phones, tablets and desktop, and how to report a barrier.',
+    updated: '2026-10-08',
   },
   {
     path: '/contact',
     title: 'Contact Us — Feedback and Support',
     description:
       'Send feedback, report a problem with a Panchang calculation, or ask a question about your account — we read every message.',
+    updated: '2026-11-15',
   },
   {
     path: '/help',
     title: 'Help and Frequently Asked Questions',
     description:
       'Answers about changing your location, choosing a tradition, reading the timeline, and understanding Rahu Kalam and the other Panchang periods.',
+    updated: '2026-10-08',
   },
 ] as const;
 

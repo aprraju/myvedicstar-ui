@@ -162,6 +162,9 @@ swa_deploy() {
   return "${PIPESTATUS[0]}"
 }
 DEPLOY_LOG="$(mktemp)"
+# The sitemap that is live now, to tell search engines afterwards which pages changed (indexnow.ts).
+PREVIOUS_SITEMAP="$(mktemp)"
+curl -fsS --max-time 20 "${MVS_SITE_URL%/}/sitemap.xml" -o "$PREVIOUS_SITEMAP" || echo "The live sitemap could not be read."
 attempt=1
 until swa_deploy; do
   # A rejected token never succeeds on retry.
@@ -187,6 +190,14 @@ if [[ "$SMOKE_TEST" == "true" ]]; then
   # Keep only verification output: deployment credentials never enter this diagnostic artifact.
   SMOKE_LOG="${WEB_SMOKE_LOG_PATH:-$(mktemp)}"
   npx --no-install tsx "$SCRIPT_DIR/smoke-test.ts" "${smoke_args[@]}" 2>&1 | tee "$SMOKE_LOG"
+  end_step
+fi
+
+# Only after the smoke test, so no search engine is sent to a broken release. It cannot fail the deployment.
+if [[ "$ENVIRONMENT" == "production" && "$SMOKE_TEST" == "true" ]]; then
+  step "Tell search engines about changed pages (IndexNow)"
+  npx --no-install tsx "$SCRIPT_DIR/indexnow.ts" --site-url "$MVS_SITE_URL" \
+    --previous "$PREVIOUS_SITEMAP" --current "$STAGE/sitemap.xml" || true
   end_step
 fi
 

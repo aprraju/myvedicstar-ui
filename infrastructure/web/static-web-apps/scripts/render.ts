@@ -6,6 +6,7 @@
  *   <route>/index.html        the ten public pages pre-rendered as real static HTML (SEO-3A)
  *   sitemap.xml               the ten public pages
  *   robots.txt                the same policy, pointing at this deployment's sitemap
+ *   <key>.txt                 production only: the public IndexNow key (indexnow.ts)
  *   llms.txt                  plain-text summary for AI crawlers
  *   data/panchang/            daily Panchang files for social media posts (daily-panchang.ts)
  *
@@ -19,6 +20,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { writeDailyPanchang } from './daily-panchang.ts';
+import { INDEXNOW_KEY } from './indexnow.ts';
 import { NOT_FOUND_FILE, renderNotFoundPage } from './not-found-page.ts';
 import { prerenderPublicPages } from './prerender.ts';
 import { renderRuntimeConfig } from './runtime-config.ts';
@@ -69,6 +71,8 @@ console.log(`  Daily Panchang   ${writeDailyPanchang(values.out)} dates per coun
 writeFileSync(join(values.out, 'sitemap.xml'), renderSitemap(result.siteUrl));
 writeFileSync(join(values.out, 'robots.txt'), renderRobots(result.siteUrl));
 writeFileSync(join(values.out, 'llms.txt'), renderLlmsTxt(result.siteUrl));
+if (result.config.environment === 'production')
+  writeFileSync(join(values.out, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY);
 writeFileSync(
   join(values.out, NOT_FOUND_FILE),
   renderNotFoundPage({ stylesheetHref: findNotFoundStylesheet(values.out) }),
