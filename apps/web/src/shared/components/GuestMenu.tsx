@@ -1,24 +1,25 @@
 import { Link, useLocation } from 'react-router';
 
 import { useAuth, useStartSignIn } from '../auth';
+import { CONTACT_EMAIL } from '../contact-email';
 import { useTranslation } from '../i18n/I18nProvider';
 import { routes } from '../routing/paths';
 import styles from './GuestMenu.module.css';
 import { Icon, type IconName } from './Icon';
 
 /** Where signed-out visitors can write to us (`mailto:` opens the device's own mail app on phones). */
-export const CONTACT_EMAIL = 'contact@myvedicstar.com';
 
-/** The three things the app offers, each opening its page after sign-in. */
-const FEATURES: { id: 'panchang' | 'goodTimes' | 'festivals'; to: string; icon: IconName }[] = [
+/** The four things the app offers, each opening its page after sign-in. */
+const FEATURES: { id: 'panchang' | 'goodTimes' | 'festivals' | 'kundali'; to: string; icon: IconName }[] = [
   { id: 'panchang', to: routes.calendar, icon: 'calendar' },
   { id: 'goodTimes', to: routes.goodTime, icon: 'clock' },
   { id: 'festivals', to: routes.festivals, icon: 'flower' },
+  { id: 'kundali', to: routes.kundali, icon: 'chartGrid' },
 ];
 
 /**
- * Signed-out visitors on phones: Home · Daily Panchang · Good Times · Festivals (each signs in like Login / Sign Up, then opens
- * its page) and Privacy · Terms · Help · Contact. On the home page it is part of the page; on other public pages it is
+ * Signed-out visitors on phones: Home · Daily Panchang · Good Times · Festivals · Kundali (each signs in like Login /
+ * Sign Up, then opens its page) and About · Features · Privacy · Terms · Help · Contact. On the home page it is part of the page; on other public pages it is
  * the fixed bottom bar.
  */
 export function GuestMenu() {
@@ -61,6 +62,8 @@ export function GuestMenu() {
         ))}
       </ul>
       <nav className={styles.links} aria-label={t('footer.shortNavigation')}>
+        <Link to={routes.about}>{t('home.mobile.links.about')}</Link>
+        <Link to={`${routes.home}#features`}>{t('home.mobile.links.features')}</Link>
         <Link to={routes.privacy}>{t('home.mobile.links.privacy')}</Link>
         <Link to={routes.terms}>{t('home.mobile.links.terms')}</Link>
         <Link to={routes.help}>{t('home.mobile.links.help')}</Link>

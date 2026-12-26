@@ -5,6 +5,8 @@
  * colours here.
  */
 
+@import '@myvedicstar/design-tokens/tokens.css';
+
 body {
   margin: 0;
   background: var(--color-surface);
@@ -24,7 +26,7 @@ body {
 .not-found-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: var(--font-size-title);
+  font-size: var(--font-size-xxl);
 }
 
 .not-found-body {

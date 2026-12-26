@@ -3,6 +3,7 @@ import type { KundaliBhavas } from '@myvedicstar/contracts';
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '../../../shared/auth/useAuth';
+import { hasBlockingError } from '../../../shared/errors/query-error';
 import { useServices } from '../../../shared/services/ServicesContext';
 
 export interface BhavasState {
@@ -30,7 +31,7 @@ export function useBhavas(profileId: string | null): BhavasState {
     return { status: 'loading', section: null, errorKind: null, reload: () => undefined };
   }
   if (query.isPending) return { status: 'loading', section: null, errorKind: null, reload };
-  if (query.isError) {
+  if (hasBlockingError(query)) {
     return {
       status: 'error',
       section: null,

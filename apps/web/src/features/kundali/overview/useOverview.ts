@@ -3,6 +3,7 @@ import type { KundaliOverview } from '@myvedicstar/contracts';
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '../../../shared/auth/useAuth';
+import { hasBlockingError } from '../../../shared/errors/query-error';
 import { useServices } from '../../../shared/services/ServicesContext';
 
 type OverviewStatus = 'loading' | 'ready' | 'error';
@@ -44,7 +45,7 @@ export function useOverview(profileId: string | null): OverviewState {
     return { status: 'loading', overview: null, errorKind: null, reload: () => void query.refetch() };
   }
 
-  if (query.isError) {
+  if (hasBlockingError(query)) {
     return {
       status: 'error',
       overview: null,

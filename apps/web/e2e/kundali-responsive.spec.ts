@@ -266,6 +266,7 @@ test('label and value lists on one card share their columns', async ({ page }) =
   await withKundaliBackend(page);
   await open(page, 'basic');
   const card = page.getByRole('region', { name: 'Avakhada chakra' });
+  await expect(card.locator('tbody td').first()).toBeVisible();
   // Where the text starts, inside any cell padding.
   const starts = (selector: string) =>
     card

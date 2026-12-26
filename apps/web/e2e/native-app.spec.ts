@@ -224,6 +224,55 @@ test.describe('the Android and iOS app', () => {
     await phone.browser(2);
   });
 
+  test('opens without a connection on the last Panchang, and recovers by itself', async ({
+    page,
+    baseURL,
+  }) => {
+    const phone = await installPhone(page);
+    const entra = await simulateEntra(page, baseURL!, { redirectUri: REDIRECT });
+    await withSavedLocation(page);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Login / Sign Up' }).click();
+    const authorize = await phone.browser(1);
+    entra.authorize.push(authorize);
+    await phone.emit('App.appUrlOpen', {
+      url: `${REDIRECT}?code=auth-code-1&state=${authorize.get('state')}`,
+    });
+    const summary = page.getByRole('heading', { name: "Today's summary" });
+    await expect(summary).toBeVisible();
+    await page.clock.runFor(2_000);
+    const kept = () => page.evaluate(() => localStorage.getItem('mvs.query.session') ?? '');
+    await expect.poll(kept).toContain('panchang');
+
+    // The app is closed (its session storage goes with it) and opened again in flight mode.
+    const elsewhere = (url: URL) => url.origin !== new URL(baseURL!).origin;
+    await page.route(elsewhere, (route) => route.abort('internetdisconnected'));
+    await page.addInitScript(() => {
+      const state = window as unknown as { connected?: boolean };
+      Object.defineProperty(navigator, 'onLine', { get: () => state.connected ?? false });
+    });
+    await page.evaluate(() => sessionStorage.clear());
+    await page.goto('/calendar');
+    await expect(page.getByText("You're offline.")).toBeVisible();
+    await expect(summary).toBeVisible();
+    await expect(page.getByText(/^Offline — showing saved results, updated /)).toBeVisible();
+
+    // Nothing was kept for this page: it says so, rather than loading for ever.
+    await page.locator('nav a[href^="/festivals"]').filter({ visible: true }).last().click();
+    await expect(async () => {
+      await page.clock.runFor(2_000);
+      await expect(page.getByRole('alert')).toContainText('Check your connection', { timeout: 500 });
+    }).toPass();
+
+    await page.unroute(elsewhere);
+    await page.evaluate(() => {
+      (window as unknown as { connected: boolean }).connected = true;
+      window.dispatchEvent(new Event('online'));
+    });
+    await expect(page.getByText('Coming up next')).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });
+
   test('stays signed in without a connection, and ends only a session the provider refuses', async ({
     page,
     baseURL,

@@ -2,6 +2,7 @@ import { isApiError } from '@myvedicstar/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { hasBlockingError } from '../../../shared/errors/query-error';
 import {
   freshnessOf,
   type FreshnessOutcome,
@@ -98,7 +99,7 @@ export function useRevisionAwareQuery<T>(options: RevisionAwareOptions<T>): Revi
     return { status: 'idle', outcome: { kind: 'absent' }, errorKind: null, reload };
   }
 
-  if (query.isError) {
+  if (hasBlockingError(query)) {
     return {
       status: 'error',
       outcome: { kind: 'absent' as const },

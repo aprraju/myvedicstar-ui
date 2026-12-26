@@ -12,6 +12,7 @@ import { useSearchParams } from 'react-router';
 import { Button } from '../../shared/components/Button';
 import { Icon } from '../../shared/components/Icon';
 import { EmptyState, ErrorState, Skeleton } from '../../shared/components/states';
+import { hasBlockingError } from '../../shared/errors/query-error';
 import { useNow } from '../../shared/hooks/useNow';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
 import { useFormatters } from '../../shared/i18n/useFormatters';
@@ -111,7 +112,9 @@ export function GoodTimePage() {
   // going out is that signal) and is skipped once the evaluation itself failed.
   const explanation = useGoodTimeExplanation(
     params,
-    matchesSelection && !query.isError && (query.isFetching || (query.isSuccess && !query.isPlaceholderData)),
+    matchesSelection &&
+      !hasBlockingError(query) &&
+      (query.isFetching || (query.isSuccess && !query.isPlaceholderData)),
   );
 
   const prefetchDay = usePrefetchGoodTimeDay(params);
@@ -164,7 +167,7 @@ export function GoodTimePage() {
           at={searchParams.get('at') ?? undefined}
           response={response}
           pending={query.isPending && params !== null}
-          error={query.isError ? query.error : undefined}
+          error={hasBlockingError(query) ? query.error : undefined}
           onRetry={() => void query.refetch()}
           retrying={query.isFetching}
           explanation={explanation.data}
@@ -314,7 +317,7 @@ export function GoodTimePage() {
                 pending={query.isPending && params !== null}
                 updating={query.isFetching && query.isPlaceholderData}
                 awaitingDescription={activity === OTHER && !otherText?.trim()}
-                error={query.isError ? query.error : undefined}
+                error={hasBlockingError(query) ? query.error : undefined}
                 onRetry={() => void query.refetch()}
                 retrying={query.isFetching}
                 explanation={explanation.data}
@@ -627,7 +630,7 @@ function DayPanchangCards({ date, timeZone }: Readonly<{ date: LocalDate; timeZo
   const { t } = useTranslation();
   const format = useFormatters();
   const day = useDayPanchang(date, true);
-  if (day.query.isError) return null; // optional context; the evaluation above stands on its own
+  if (hasBlockingError(day.query)) return null; // optional context; the evaluation above stands on its own
   if (!day.dashboard) {
     return (
       <div role="status" className={styles.results}>

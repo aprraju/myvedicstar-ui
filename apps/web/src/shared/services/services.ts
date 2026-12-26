@@ -57,6 +57,8 @@ export interface ServiceOverrides {
   platform?: string;
   signInHost?: SignInHost;
   files?: DeviceFiles;
+  /** Storage that survives closing the app, for the last Panchang. */
+  offlineStorage?: Storage;
 }
 
 /**
@@ -135,7 +137,13 @@ export function createServices(config: AppConfig, overrides: ServiceOverrides = 
     overrides.auth ? undefined : createAuditedSessions(),
   );
   // A reload draws from the account's reference data at once and revalidates it in the background.
-  if (auth.enabled && !overrides.auth) installSessionQuerySnapshot(queryClient, auditedAuth);
+  if (auth.enabled && !overrides.auth) {
+    const { offlineStorage } = overrides;
+    installSessionQuerySnapshot(queryClient, auditedAuth, {
+      storage: offlineStorage,
+      offline: offlineStorage !== undefined,
+    });
+  }
   return {
     config,
     api,

@@ -26,9 +26,10 @@ export function createCachingClient(
         retryDelay: retryDelayMs,
         refetchOnWindowFocus: true,
         refetchOnReconnect: true,
-        networkMode: 'online',
+        // Offline requests fail at once instead of waiting without an answer: pages say so, and reconnecting reloads.
+        networkMode: 'always',
       },
-      mutations: { retry: false },
+      mutations: { retry: false, networkMode: 'always' },
     },
   });
   if (settings.enabled) {

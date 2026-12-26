@@ -8,6 +8,12 @@ import { SignInCancelled } from './auth-client';
 
 export type SignInIntent = 'login' | 'register';
 
+function signInErrorReason(error: unknown) {
+  if (error instanceof SignInCancelled) return 'cancelled';
+  // A request that got no answer rejects with a TypeError.
+  return !navigator.onLine || error instanceof TypeError ? 'network' : 'failed';
+}
+
 /**
  * Starts sign-in (or sign-up) at the identity provider — the only way into authentication; there are no in-app
  * login/register pages. Redirecting clients (Entra External ID, OIDC) leave the page; in-process clients (mock) are
@@ -32,7 +38,7 @@ export function useStartSignIn() {
         // Otherwise the browser is navigating to the provider; stay busy until it does.
       } catch (error) {
         setPending(null);
-        const reason = error instanceof SignInCancelled ? 'cancelled' : 'failed';
+        const reason = signInErrorReason(error);
         navigate(paths.signInError(reason, destination), { replace: true });
       }
     },

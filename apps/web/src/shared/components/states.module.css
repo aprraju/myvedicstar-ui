@@ -66,3 +66,10 @@
   font-size: var(--font-size-sm);
   text-align: center;
 }
+
+.saved {
+  margin: 0 0 var(--space-md);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}

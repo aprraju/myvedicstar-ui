@@ -3,6 +3,7 @@ import type { KundaliKp, KundaliKpRulingPlanets } from '@myvedicstar/contracts';
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '../../../shared/auth/useAuth';
+import { hasBlockingError } from '../../../shared/errors/query-error';
 import { useServices } from '../../../shared/services/ServicesContext';
 
 type Status = 'loading' | 'ready' | 'error';
@@ -30,7 +31,7 @@ export function useKp(profileId: string | null): KpState {
   if (profileId === null || userId === null || query.isPending) {
     return { status: 'loading', section: null, errorKind: null, reload };
   }
-  if (query.isError) {
+  if (hasBlockingError(query)) {
     return {
       status: 'error',
       section: null,

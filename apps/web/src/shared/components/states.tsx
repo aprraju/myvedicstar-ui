@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { toUserFacingError } from '../errors/error-message';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useTranslation } from '../i18n/I18nProvider';
+import { useFormatters } from '../i18n/useFormatters';
 import { Button } from './Button';
 import styles from './states.module.css';
 
@@ -78,5 +79,25 @@ export function OfflineBanner() {
     <div role="status" className={styles.offline}>
       {t('states.offline')}
     </div>
+  );
+}
+
+/** Says that a result on screen is an earlier one, and how old, while it cannot be refreshed. */
+export function SavedResultsNotice({
+  query,
+  timeZone,
+}: {
+  query: { data: unknown; isError: boolean; dataUpdatedAt: number };
+  timeZone: string;
+}) {
+  const { t } = useTranslation();
+  const format = useFormatters();
+  const online = useOnlineStatus();
+  if (query.data === undefined || (online && !query.isError)) return null;
+  const time = format.dateTime(new Date(query.dataUpdatedAt).toISOString(), timeZone);
+  return (
+    <p role="status" className={styles.saved}>
+      {t(online ? 'cache.stale' : 'cache.offline', { time })}
+    </p>
   );
 }

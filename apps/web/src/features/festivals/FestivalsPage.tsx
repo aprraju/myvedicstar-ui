@@ -4,7 +4,8 @@ import { useSearchParams } from 'react-router';
 
 import { Button } from '../../shared/components/Button';
 import { Icon } from '../../shared/components/Icon';
-import { EmptyState, ErrorState, Skeleton } from '../../shared/components/states';
+import { EmptyState, ErrorState, SavedResultsNotice, Skeleton } from '../../shared/components/states';
+import { hasBlockingError } from '../../shared/errors/query-error';
 import { useNow } from '../../shared/hooks/useNow';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
 import { DayBanner } from '../dashboard/DayBanner';
@@ -69,40 +70,43 @@ export function FestivalsPage() {
 
   if (mobile && location) {
     return (
-      <MobileFestivals
-        locationLabel={location.label}
-        traditionName={query.data?.tradition.name}
-        timeZone={location.timeZone}
-        filters={FILTERS}
-        show={show}
-        onShow={(filter) => update({ show: filter })}
-        ranges={RANGES}
-        days={days}
-        onDays={(next) => update({ days: next })}
-        festivals={query.data ? festivals : undefined}
-        months={months}
-        state={
-          query.isPending ? (
-            <div className={styles.list} role="status" aria-live="polite">
-              <span className="visually-hidden">{t('states.loading')}</span>
-              {Array.from({ length: 4 }, (_, i) => (
-                <Skeleton key={i} height="7rem" />
-              ))}
-            </div>
-          ) : query.isError ? (
-            <div className={styles.state}>
-              <p className={styles.stateTitle}>{t('festivals.errorTitle')}</p>
-              <ErrorState
-                error={query.error}
-                onRetry={() => void query.refetch()}
-                retrying={query.isFetching}
-              />
-            </div>
-          ) : festivals.length === 0 ? (
-            <EmptyState title={t('festivals.none')} />
-          ) : undefined
-        }
-      />
+      <>
+        {!hasBlockingError(query) && <SavedResultsNotice query={query} timeZone={location.timeZone} />}
+        <MobileFestivals
+          locationLabel={location.label}
+          traditionName={query.data?.tradition.name}
+          timeZone={location.timeZone}
+          filters={FILTERS}
+          show={show}
+          onShow={(filter) => update({ show: filter })}
+          ranges={RANGES}
+          days={days}
+          onDays={(next) => update({ days: next })}
+          festivals={query.data ? festivals : undefined}
+          months={months}
+          state={
+            query.isPending ? (
+              <div className={styles.list} role="status" aria-live="polite">
+                <span className="visually-hidden">{t('states.loading')}</span>
+                {Array.from({ length: 4 }, (_, i) => (
+                  <Skeleton key={i} height="7rem" />
+                ))}
+              </div>
+            ) : hasBlockingError(query) ? (
+              <div className={styles.state}>
+                <p className={styles.stateTitle}>{t('festivals.errorTitle')}</p>
+                <ErrorState
+                  error={query.error}
+                  onRetry={() => void query.refetch()}
+                  retrying={query.isFetching}
+                />
+              </div>
+            ) : festivals.length === 0 ? (
+              <EmptyState title={t('festivals.none')} />
+            ) : undefined
+          }
+        />
+      </>
     );
   }
 
@@ -123,6 +127,9 @@ export function FestivalsPage() {
           </p>
         )}
       </header>
+      {location && !hasBlockingError(query) && (
+        <SavedResultsNotice query={query} timeZone={location.timeZone} />
+      )}
 
       {location && (
         <div className={styles.controls}>
@@ -170,7 +177,7 @@ export function FestivalsPage() {
             <Skeleton key={i} height="7rem" />
           ))}
         </div>
-      ) : query.isError ? (
+      ) : hasBlockingError(query) ? (
         <div className={styles.state}>
           <p className={styles.stateTitle}>{t('festivals.errorTitle')}</p>
           <ErrorState error={query.error} onRetry={() => void query.refetch()} retrying={query.isFetching} />

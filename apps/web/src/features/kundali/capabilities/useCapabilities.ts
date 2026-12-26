@@ -3,6 +3,7 @@ import type { KundaliCapabilities } from '@myvedicstar/contracts';
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '../../../shared/auth/useAuth';
+import { hasBlockingError } from '../../../shared/errors/query-error';
 import { useServices } from '../../../shared/services/ServicesContext';
 
 export interface CapabilitiesState {
@@ -43,7 +44,7 @@ export function useCapabilities(): CapabilitiesState {
   const reload = () => void query.refetch();
 
   if (query.isPending) return { status: 'loading', capabilities: null, errorKind: null, reload };
-  if (query.isError) {
+  if (hasBlockingError(query)) {
     return {
       status: 'error',
       capabilities: null,

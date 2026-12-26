@@ -3,6 +3,7 @@ import type { VarshaphalResponse } from '@myvedicstar/contracts';
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '../../../shared/auth/useAuth';
+import { hasBlockingError } from '../../../shared/errors/query-error';
 import { useServices } from '../../../shared/services/ServicesContext';
 
 type VarshaphalStatus = 'loading' | 'ready' | 'error';
@@ -44,7 +45,7 @@ export function useVarshaphal(profileId: string | null): VarshaphalStateResult {
     return { status: 'loading', response: null, errorKind: null, reload: () => void query.refetch() };
   }
 
-  if (query.isError) {
+  if (hasBlockingError(query)) {
     return {
       status: 'error',
       response: null,

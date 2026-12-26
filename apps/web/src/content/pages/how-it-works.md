@@ -27,4 +27,11 @@ The calendar shows every day of the month with its Tithi, rating, festivals and 
 
 ## How the calculations are made
 
-Panchang elements are calculated astronomically for your location and date. Festivals and observances follow the rules of your selected tradition. Different traditions, Panchang publications or calculation methods may produce different results — see our **Disclaimer**.
+Panchang elements are calculated astronomically (the Drik method) for your location and date:
+
+- **Sun and Moon:** their positions come from the VSOP87 and ELP-2000/82 astronomical theories.
+- **Zodiac:** sidereal, with the Lahiri ayanamsa.
+- **Sunrise and sunset:** the moment the upper edge of the Sun meets the horizon at your location, including the bending of light by the air.
+- **The Panchang day:** runs from sunrise to the next sunrise, so the Tithi and Nakshatra named for a day are those at sunrise.
+- **Rahu Kalam, Yamagandam and Gulika:** parts of the time between your sunrise and sunset, chosen by the weekday.
+  Festivals and observances follow the rules of your selected tradition. Different traditions, Panchang publications or calculation methods may produce different results — see our **Disclaimer**.

@@ -17,8 +17,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { parseMarkdown } from '../../../../apps/web/src/features/content/markdown-parser.ts';
+import { CONTACT_EMAIL } from '../../../../apps/web/src/shared/contact-email.ts';
 import { PUBLIC_PAGE_PATHS } from '../../../../apps/web/src/shared/routing/served-routes.ts';
 import { publicPageMetadata } from '../../../../apps/web/src/shared/seo/page-metadata.ts';
+import { en } from '../../../../packages/localization/src/catalogs/en.ts';
 
 const SITE_NAME = 'My Vedic Star';
 const CONTENT_DIR = 'apps/web/src/content/pages';
@@ -37,11 +39,48 @@ const CONTENT_SOURCES: Record<string, string> = {
   '/accessibility': 'accessibility.md',
 };
 
+/** Questions of the help page, in page order (features/help shows the same catalog entries). */
+export const HELP_ENTRIES = [
+  { question: en.pages.help.locationQ, answer: en.pages.help.locationA },
+  { question: en.pages.help.traditionQ, answer: en.pages.help.traditionA },
+  { question: en.pages.help.timesQ, answer: en.pages.help.timesA },
+  { question: en.pages.help.cautionQ, answer: en.pages.help.cautionA },
+];
+
 /**
- * Pages with no Markdown source. Their body is the page description from the registry — factual copy already reviewed
- * for that page — rather than invented marketing text (design OQ-1/OQ-3).
+ * Pages with no Markdown source. Their text comes from the catalog the app itself shows, so the HTML and the app say the
+ * same thing.
  */
-const LEAD_ONLY_PATHS = new Set(['/', '/contact', '/help']);
+const CATALOG_BODIES: Record<string, (description: string) => PageBody> = {
+  '/': (description) => ({
+    h1: en.home.heroTitle,
+    html: [
+      `<p>${escapeHtml(en.home.heroBody)}</p>`,
+      `<p>${escapeHtml(description)}</p>`,
+      `<ul>${Object.values(en.home.heroPoints)
+        .map((point) => `<li>${escapeHtml(point)}</li>`)
+        .join('')}</ul>`,
+      `<h2>${escapeHtml(en.home.featuresTitle)}</h2>`,
+      ...Object.values(en.home.features).map(
+        (feature) => `<h3>${escapeHtml(feature.title)}</h3><p>${escapeHtml(feature.body)}</p>`,
+      ),
+    ].join('\n        '),
+  }),
+  '/help': (description) => ({
+    h1: '',
+    html: [
+      `<p>${escapeHtml(description)}</p>`,
+      ...HELP_ENTRIES.map(
+        ({ question, answer }) => `<h2>${escapeHtml(question)}</h2><p>${escapeHtml(answer)}</p>`,
+      ),
+    ].join('\n        '),
+  }),
+  '/contact': (description) => ({
+    h1: '',
+    html: `<p>${escapeHtml(description)}</p>
+        <p>Email: <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>`,
+  }),
+};
 
 class PrerenderError extends Error {}
 
@@ -75,8 +114,9 @@ interface PageBody {
 function pageBody(path: string, description: string): PageBody {
   const file = CONTENT_SOURCES[path];
   if (!file) {
-    if (!LEAD_ONLY_PATHS.has(path)) throw new PrerenderError(`No body source for public page ${path}`);
-    return { h1: '', html: `<p>${escapeHtml(description)}</p>` };
+    const body = CATALOG_BODIES[path];
+    if (!body) throw new PrerenderError(`No body source for public page ${path}`);
+    return body(description);
   }
 
   const sourcePath = join(CONTENT_DIR, file);
@@ -201,7 +241,29 @@ function pageStructuredData(options: {
             description,
             inLanguage: 'en',
             isPartOf: { '@id': `${origin}/#website` },
+            breadcrumb: { '@id': `${canonical}#breadcrumb` },
           },
+          {
+            '@type': 'BreadcrumbList',
+            '@id': `${canonical}#breadcrumb`,
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
+              { '@type': 'ListItem', position: 2, name: title, item: canonical },
+            ],
+          },
+          ...(path === '/help'
+            ? [
+                {
+                  '@type': 'FAQPage',
+                  '@id': `${canonical}#faq`,
+                  mainEntity: HELP_ENTRIES.map(({ question, answer }) => ({
+                    '@type': 'Question',
+                    name: question,
+                    acceptedAnswer: { '@type': 'Answer', text: answer },
+                  })),
+                },
+              ]
+            : []),
         ];
   // '<' must not appear raw inside a <script> block.
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
@@ -245,6 +307,10 @@ export function renderPage(options: {
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
     <meta property="og:url" content="${escapeHtml(canonical)}" />
+    <meta property="og:image" content="${escapeHtml(new URL('/og-image.jpg', siteUrl).href)}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#FBFAF7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#13151A" media="(prefers-color-scheme: dark)" />

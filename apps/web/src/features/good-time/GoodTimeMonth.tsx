@@ -11,6 +11,7 @@ import { useMemo } from 'react';
 import { Button } from '../../shared/components/Button';
 import { Icon } from '../../shared/components/Icon';
 import { ErrorState } from '../../shared/components/states';
+import { hasBlockingError } from '../../shared/errors/query-error';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
 import { useFormatters } from '../../shared/i18n/useFormatters';
 import { STATUS_ICON } from './activityIcons';
@@ -95,7 +96,7 @@ export function GoodTimeMonth({
 
       {awaitingDescription ? (
         <p className={styles.hint}>{t('goodTime.otherRequired')}</p>
-      ) : query.isError ? (
+      ) : hasBlockingError(query) ? (
         <div className={styles.state}>
           <p className={styles.stateTitle}>{t('goodTime.monthError')}</p>
           <ErrorState error={query.error} onRetry={() => void query.refetch()} retrying={query.isFetching} />

@@ -3,6 +3,7 @@ import type { KarakaScheme, KundaliJaimini, KundaliUpagrahas } from '@myvedicsta
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '../../../shared/auth/useAuth';
+import { hasBlockingError } from '../../../shared/errors/query-error';
 import { useServices } from '../../../shared/services/ServicesContext';
 
 export interface SectionQueryState<T> {
@@ -24,7 +25,7 @@ function toState<T>(
 ): SectionQueryState<T> {
   const reload = () => void query.refetch();
   if (!ready || query.isPending) return { status: 'loading', section: null, errorKind: null, reload };
-  if (query.isError) {
+  if (hasBlockingError(query)) {
     return {
       status: 'error',
       section: null,
