@@ -5,7 +5,7 @@ export const US_CITIES = HOME_CITIES.filter((city) => 'zone' in city);
 
 interface Day {
   readonly date: string;
-  readonly inauspiciousPeriods?: readonly { kind: string; start: string; end: string }[];
+  readonly inauspiciousPeriods: readonly { kind: string; start: string; end: string }[];
 }
 
 /**
@@ -16,9 +16,8 @@ export function rahuKalamRows(byCity: readonly (readonly Day[])[], dates: readon
   return dates.flatMap((date) => {
     const periods = byCity.flatMap(
       (days) =>
-        days
-          .find((day) => day.date === date)
-          ?.inauspiciousPeriods?.find(({ kind }) => kind === 'RahuKalam') ?? [],
+        days.find((day) => day.date === date)?.inauspiciousPeriods.find(({ kind }) => kind === 'RahuKalam') ??
+        [],
     );
     return periods.length === byCity.length ? [{ date, periods }] : [];
   });

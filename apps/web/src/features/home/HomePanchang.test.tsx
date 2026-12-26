@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { CITY_NAMES } from '../../shared/routing/served-routes';
 import { atInstant } from '../../test/location-fixtures';
 import { server } from '../../test/msw/server';
 import { renderRoute } from '../../test/render';
@@ -63,6 +64,28 @@ describe('the data files', () => {
       }),
     );
     expect(new Set(lengths).size).toBe(1);
+  });
+});
+
+describe('a city page', () => {
+  it('exists for every city, under its own name', () => {
+    expect(Object.entries(CITY_NAMES)).toEqual(HOME_CITIES.map(({ id, name }) => [id, name]));
+  });
+
+  it('shows the times to avoid, the good times and the Panchang of its own city', async () => {
+    await atInstant('2026-12-26T18:00:00Z');
+    window.localStorage.setItem('mvs.home-city', '"mumbai"');
+    renderRoute('/panchang-today/dallas');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Panchang Today in Dallas' }),
+    ).toBeInTheDocument();
+    const avoid = await screen.findByRole('region', { name: 'Times to avoid on December 26' });
+    expect(within(avoid).getByText('Rahu Kalam')).toBeInTheDocument();
+    expect(within(avoid).getByText(/09:57 AM – 11:12 AM/)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Auspicious times on December 26' })).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'City' })).not.toBeInTheDocument();
+    const others = screen.getByRole('navigation', { name: 'Panchang in other cities' });
+    expect(within(others).getAllByRole('link')).toHaveLength(7);
   });
 });
 

@@ -48,7 +48,7 @@ describe('prerender', () => {
   it('writes one document per public page', () => {
     const out = fakeBuild();
     const { files } = prerenderPublicPages(out, site);
-    expect(files).toHaveLength(23);
+    expect(files).toHaveLength(31);
     expect(readFileSync(join(out, 'index.html'), 'utf8')).toContain('<h1>');
     expect(readFileSync(join(out, 'about', 'index.html'), 'utf8')).toContain('<h1>About Us</h1>');
   });

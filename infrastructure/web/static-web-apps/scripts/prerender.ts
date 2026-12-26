@@ -17,8 +17,13 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { parseMarkdown } from '../../../../apps/web/src/features/content/markdown-parser.ts';
+import { HOME_CITIES } from '../../../../apps/web/src/features/home/cities.ts';
 import { CONTACT_EMAIL } from '../../../../apps/web/src/shared/contact-email.ts';
-import { LEARN_PAGES, PUBLIC_PAGE_PATHS } from '../../../../apps/web/src/shared/routing/served-routes.ts';
+import {
+  cityPath,
+  LEARN_PAGES,
+  PUBLIC_PAGE_PATHS,
+} from '../../../../apps/web/src/shared/routing/served-routes.ts';
 import { publicPageMetadata } from '../../../../apps/web/src/shared/seo/page-metadata.ts';
 import { en } from '../../../../packages/localization/src/catalogs/en.ts';
 import { homeValuesHtml, rahuKalamWeekHtml } from './home-values.ts';
@@ -117,6 +122,19 @@ export function guideQuestions(path: string): { question: string; answer: string
   }
   return questions;
 }
+
+for (const { id, name } of HOME_CITIES)
+  CATALOG_BODIES[cityPath(id)] = (_description, now) => ({
+    h1: en.pages.city.heading.replace('{city}', name),
+    html: [
+      `<p>${escapeHtml(en.pages.city.intro.replace('{city}', name))}</p>`,
+      homeValuesHtml(now, id),
+      `<h2>${escapeHtml(en.pages.city.others)}</h2><ul>${HOME_CITIES.filter((other) => other.id !== id)
+        .map((other) => `<li><a href="${cityPath(other.id)}">${escapeHtml(other.name)}</a></li>`)
+        .join('')}</ul>`,
+      `<p><a href="/learn">${escapeHtml(en.footer.links.learn)}</a></p>`,
+    ].join('\n        '),
+  });
 
 class PrerenderError extends Error {}
 

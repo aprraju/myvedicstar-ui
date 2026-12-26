@@ -49,8 +49,8 @@ ${pages}
 
 ## Not public
 
-- The home page shows today's Panchang and auspicious times for eight cities in the United States and India. The Panchang
-  for any other place, the calendar, festivals, "Find a Good Time" and the Kundali require a free account. They are
+- The home page shows today's Panchang and auspicious times for eight cities in the United States and India, and each of
+  them has a public page listed above. The Panchang for any other place, the calendar, festivals, "Find a Good Time" and the Kundali require a free account. They are
   intentionally behind sign-in and are not indexed, so their absence from this list does not mean the content is missing.
 - Panchang calculations are astronomical and location-specific; the day rating is a summary of the five Panchanga
   limbs, not personal astrological advice.

@@ -22,9 +22,9 @@ const cityOf = (id: string | undefined) => HOME_CITIES.find((city) => city.id ==
 /**
  * Today's auspicious times and Panchang for signed-out visitors, as the signed-in app shows them. The city is the one
  * chosen here before, else the closest to the location saved in this browser, else to the browser's time zone (which
- * needs no permission). The values are files of this website, so no API is open to the public.
+ * needs no permission). A city's own page (`fixedCity`) shows that city, with its times to avoid too. The values are files of this website, so no API is open to the public.
  */
-export default function HomePanchang() {
+export default function HomePanchang({ fixedCity }: Readonly<{ fixedCity?: HomeCity }>) {
   const { t } = useTranslation();
   const format = useFormatters();
   const now = useNow();
@@ -32,7 +32,9 @@ export default function HomePanchang() {
   const { location } = useLocationState();
   const [chosen, setChosen] = useState(() => cityOf(preferenceStorage.read(CITY_KEY, cityIdSchema)));
   const city =
-    chosen ?? cityFor(location ?? { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }, now);
+    fixedCity ??
+    chosen ??
+    cityFor(location ?? { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }, now);
   const date = todayIn(city.timeZone, now);
   const { loaded, retry } = useHomeDay(city.id, date);
 
@@ -47,25 +49,27 @@ export default function HomePanchang() {
   );
   return (
     <section className={styles.panchang} aria-label={t('home.panchang.label')}>
-      <div className={styles.city}>
-        <label htmlFor={selectId}>{t('home.panchang.city')}</label>
-        <select
-          id={selectId}
-          value={city.id}
-          onChange={(event) => {
-            const next = cityOf(event.target.value);
-            setChosen(next);
-            if (next) preferenceStorage.write(CITY_KEY, next.id);
-          }}
-        >
-          <optgroup label={t('home.panchang.unitedStates')}>
-            {HOME_CITIES.filter((item) => 'zone' in item).map(option)}
-          </optgroup>
-          <optgroup label={t('home.panchang.india')}>
-            {HOME_CITIES.filter((item) => !('zone' in item)).map(option)}
-          </optgroup>
-        </select>
-      </div>
+      {!fixedCity && (
+        <div className={styles.city}>
+          <label htmlFor={selectId}>{t('home.panchang.city')}</label>
+          <select
+            id={selectId}
+            value={city.id}
+            onChange={(event) => {
+              const next = cityOf(event.target.value);
+              setChosen(next);
+              if (next) preferenceStorage.write(CITY_KEY, next.id);
+            }}
+          >
+            <optgroup label={t('home.panchang.unitedStates')}>
+              {HOME_CITIES.filter((item) => 'zone' in item).map(option)}
+            </optgroup>
+            <optgroup label={t('home.panchang.india')}>
+              {HOME_CITIES.filter((item) => !('zone' in item)).map(option)}
+            </optgroup>
+          </select>
+        </div>
+      )}
       <div className={styles.tiles} aria-busy={loaded === undefined}>
         {loaded === null ? (
           <div className={styles.failed} role="alert">
@@ -86,6 +90,18 @@ export default function HomePanchang() {
               timeZone={city.timeZone}
               date={date}
             />
+            {fixedCity && (
+              <PeriodList
+                id="city-avoid"
+                tone="caution"
+                title={t('dashboard.avoidTitle', { day: format.day(date) })}
+                subtitle={t('dashboard.avoidSubtitle')}
+                items={overview.avoid}
+                glossary={loaded.glossary}
+                timeZone={city.timeZone}
+                date={date}
+              />
+            )}
             <PanchangPanel dashboard={overview} glossary={loaded.glossary} timeZone={city.timeZone} />
           </>
         ) : (
