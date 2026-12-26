@@ -38,11 +38,11 @@ on:
         'infrastructure/web/**',
       ]
   # Publishes the live build again with the public Panchang pages of the new day, soon after midnight in India (18:30 UTC),
-  # London, and the Eastern, Central and Pacific time zones. The data is in the repository: no API is called.
+  # London, and the Eastern, Central and Pacific time zones, in winter and in summer. The data is in the repository: no API is called.
   # GitHub switches schedules off after 60 days without a commit; Actions → Web → Enable workflow turns it on again.
   schedule:
     - cron: '37 18 * * *'
-    - cron: '7 0,5,6,8 * * *'
+    - cron: '7 0,4,5,6,7,8,23 * * *'
   workflow_dispatch:
     inputs:
       artifact-run-id:
@@ -56,7 +56,7 @@ permissions:
 concurrency:
   # A refresh never cancels the verification of a change, or the other way round.
   group: web-${{ github.event_name == 'schedule' && 'refresh' || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
   verify:
@@ -168,35 +168,16 @@ jobs:
       MVS_TELEMETRY_ENABLED: ${{ vars.MVS_TELEMETRY_ENABLED }}
       MVS_TELEMETRY_SAMPLE_RATE: ${{ vars.MVS_TELEMETRY_SAMPLE_RATE }}
     steps:
-      # Inside this job, so no other deployment can finish between the search and the refresh. The live build is the one
-      # of the newest run that deployed and kept its artifact (a rollback keeps the older build it deployed).
+      # Inside this job, so no other deployment can finish between the search and the refresh. A rollback keeps the older
+      # build it deployed (below), so it is found here too.
+      - uses: actions/checkout@v5
+        if: github.event_name == 'schedule'
       - name: Find the live build
         id: live
         if: github.event_name == 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          runs="repos/$GITHUB_REPOSITORY/actions/workflows/web.yml/runs?branch=main&per_page=100"
-          for event in push workflow_dispatch; do
-            gh api "$runs&event=$event" --jq '.workflow_runs[] | [.run_number, .id, .head_sha] | @tsv'
-          done | sort -rn > runs.tsv
-          while IFS=$'\t' read -r _ id sha; do
-            deployed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" \
-              --jq '[.jobs[] | select(.name == "Deploy to production" and .conclusion == "success")] | length')
-            [[ "$deployed" == 1 ]] || continue
-            kept=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts?name=web-dist" \
-              --jq '[.artifacts[] | select(.expired | not)] | length')
-            if [[ "$kept" == 0 ]]; then
-              echo "::error title=Refresh::The build of run $id is no longer kept. Run the Web workflow once to build again."
-              exit 1
-            fi
-            echo "run-id=$id" >> "$GITHUB_OUTPUT"
-            echo "sha=$sha" >> "$GITHUB_OUTPUT"
-            echo "Refreshing the build of run $id ($sha)"
-            exit 0
-          done < runs.tsv
-          echo "::error title=Refresh::No deployed build found."
-          exit 1
+        run: bash infrastructure/web/static-web-apps/scripts/find-live-build.sh
 
       - uses: actions/checkout@v5
         with:
@@ -288,6 +269,20 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      # A failed scheduled run is what GitHub tells people about; a warning in a green run is not. The pages were still
+      # refreshed above.
+      - name: Public Panchang data must be renewed
+        if: github.event_name == 'schedule'
+        run: |
+          set -euo pipefail
+          last=$(gzip -dc infrastructure/web/static-web-apps/public-pages/data.json.gz | jq -r '[.cities[].days[-1].date] | min')
+          left=$(( ($(date -u -d "$last" +%s) - $(date -u +%s)) / 86400 ))
+          echo "The data reaches $last ($left days left)."
+          if (( left < 30 )); then
+            echo "::error title=Public Panchang data::Export it again before $last, or every web deployment stops (README.md, Public Panchang pages)."
+            exit 1
+          fi
+
       - name: Rollback instructions
         if: failure()
         run: |
@@ -296,4 +291,6 @@ jobs:
             echo "See the 'Validate, deploy and smoke test' log for the failing step."
             echo "To restore the last good release: Actions → **Web** → Run workflow (main) →"
             echo "artifact run ID of the last successful **Web** run."
+            echo "If the rollback run itself is red, run it again until it is green: the scheduled refresh returns to the"
+            echo "last deployment that succeeded. To stop refreshes meanwhile: Actions → **Web** → Disable workflow."
           } >> "$GITHUB_STEP_SUMMARY"

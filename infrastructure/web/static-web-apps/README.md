@@ -102,9 +102,11 @@ script and call no API; `scripts/public-pages.ts` makes them during each deploym
 
 - **On / off:** `PUBLIC_PAGES_DATA` in `environments/production.env`. Remove the line and deploy to switch them off.
 - **Daily refresh:** the scheduled runs of the Web workflow deploy the live build again after midnight in each region, so
-  "today" moves on. Nothing is rebuilt or verified again. A release whose deployment job failed does not count as live:
-  the next refresh returns to the last release that succeeded.
-- **New data:** needed before the data ends (deployments warn 60 days ahead), for a new festival year, and after a change
+  "today" moves on. Nothing is rebuilt or verified again. A release whose deployment job
+  failed does not count as live: the next refresh returns to the last one that succeeded. So run a rollback again until
+  it is green, or disable the workflow meanwhile. A changed GitHub variable also goes live with the next refresh.
+- **New data:** needed before the data ends (deployments warn 60 days ahead, scheduled runs fail 30 days
+  ahead, and after the last day every web deployment stops), for a new festival year, and after a change
   to the calculation. In a checkout of `myvedicday`, in `tests/playwright-api`:
 
   ```bash
