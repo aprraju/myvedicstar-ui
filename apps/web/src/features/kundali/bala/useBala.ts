@@ -3,6 +3,7 @@ import type { KundaliBala } from '@myvedicstar/contracts';
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '../../../shared/auth/useAuth';
+import { hasBlockingError } from '../../../shared/errors/query-error';
 import { useServices } from '../../../shared/services/ServicesContext';
 
 type BalaStatus = 'loading' | 'ready' | 'error';
@@ -39,7 +40,7 @@ export function useBala(profileId: string | null): BalaState {
   if (query.isPending) {
     return { status: 'loading', section: null, errorKind: null, reload: () => void query.refetch() };
   }
-  if (query.isError) {
+  if (hasBlockingError(query)) {
     return {
       status: 'error',
       section: null,

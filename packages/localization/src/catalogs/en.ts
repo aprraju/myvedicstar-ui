@@ -7,6 +7,7 @@
 export const en = {
   cache: {
     offline: 'Offline — showing saved results, updated {time}.',
+    stale: "We couldn't refresh this — showing saved results, updated {time}.",
     unavailable: 'Offline — no saved results for this date and location.',
   },
   locationSearch: {

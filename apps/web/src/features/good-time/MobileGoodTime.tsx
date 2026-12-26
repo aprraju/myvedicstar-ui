@@ -14,6 +14,7 @@ import { DropdownSelect } from '../../shared/components/DropdownSelect';
 import { Icon } from '../../shared/components/Icon';
 import { SheetSelect } from '../../shared/components/SheetSelect';
 import { ErrorState, Skeleton } from '../../shared/components/states';
+import { hasBlockingError } from '../../shared/errors/query-error';
 import { useNow } from '../../shared/hooks/useNow';
 import { useShrinkToFit } from '../../shared/hooks/useShrinkToFit';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
@@ -907,7 +908,7 @@ function NextBestTimes({
     items.find((item) => item.date === selectedDate);
 
   let body;
-  if (query.isError) {
+  if (hasBlockingError(query)) {
     body = (
       <>
         <p className={styles.strong}>{t('goodTime.bestError')}</p>
@@ -1045,7 +1046,7 @@ function DayAtGlance({
       {!open && <p className={styles.muted}>{t('goodTime.mobile.dayAtGlanceHint')}</p>}
       <div id={panelId} hidden={!open} className={styles.glanceBody}>
         {open &&
-          (day.query.isError ? (
+          (hasBlockingError(day.query) ? (
             <>
               <p className={styles.strong}>{t('goodTime.mobile.dayAtGlanceError')}</p>
               <ErrorState

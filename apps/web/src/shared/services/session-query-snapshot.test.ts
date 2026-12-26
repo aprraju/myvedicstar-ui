@@ -42,7 +42,7 @@ describe('session query snapshot', () => {
   });
 
   function install(client: QueryClient, auth: AuthClient) {
-    stops.push(installSessionQuerySnapshot(client, auth, window.sessionStorage));
+    stops.push(installSessionQuerySnapshot(client, auth, { storage: window.sessionStorage }));
   }
 
   it("writes only the signed-in account's reference data, to sessionStorage", async () => {
@@ -179,5 +179,52 @@ describe('session query snapshot', () => {
     const expired = new QueryClient();
     install(expired, signedIn());
     expect(window.sessionStorage.getItem(KEY)).toBeNull();
+  });
+
+  it('keeps only the Panchang and traditions for the apps, for a week', async () => {
+    const storage = window.localStorage;
+    const options = { storage, offline: true };
+    const params = {
+      location: { latitude: 30.27, longitude: -97.74, timeZone: 'America/Chicago' },
+      tradition: 'telugu',
+      language: 'en',
+    };
+    const monthKey = scopedKey(queryKeys.panchang.month(2026, 9, params), 'user-a');
+    const traditionsKey = scopedKey(queryKeys.traditions.list('en'), 'user-a');
+    const festivalsKey = scopedKey(queryKeys.festivals.upcoming(params, 60), 'user-a');
+    const first = new QueryClient();
+    const stop = installSessionQuerySnapshot(first, signedIn(), options);
+    first.setQueryData(monthKey, buildPanchangMonth(fixtures.panchang.austinTelugu, 2026, 9));
+    first.setQueryData(traditionsKey, traditions);
+    first.setQueryData(festivalsKey, fixtures.festivals);
+    first.setQueryData(['auth', 'settings', 'user-a'], settings);
+    first.setQueryData(['auth', 'userinfo', 'user-a'], { id: 'user-a', name: 'A', email: 'a@example.com' });
+    await vi.advanceTimersByTimeAsync(1000);
+    stop();
+
+    const DAY = 24 * 60 * 60_000;
+    const saved = storage.getItem(KEY)!;
+    expect(saved).not.toContain('example.com');
+    const reopen = (days: number, auth = signedIn()) => {
+      const client = new QueryClient();
+      stops.push(
+        installSessionQuerySnapshot(client, auth, { ...options, now: () => Date.now() + days * DAY }),
+      );
+      return client;
+    };
+    const later = reopen(6);
+    expect(later.getQueryData(monthKey)).toBeDefined();
+    expect(later.getQueryCache().getAll()).toHaveLength(2);
+    stops.splice(0).forEach((end) => end());
+
+    storage.setItem(KEY, saved);
+    expect(reopen(8).getQueryData(monthKey)).toBeUndefined();
+    stops.splice(0).forEach((end) => end());
+
+    storage.setItem(KEY, saved);
+    const signedOut = reopen(0, createInMemoryAuthClient());
+    await vi.advanceTimersByTimeAsync(0);
+    expect(signedOut.getQueryData(monthKey)).toBeUndefined();
+    expect(storage.getItem(KEY)).toBeNull();
   });
 });

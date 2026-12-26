@@ -29,7 +29,7 @@ describe('sign-in entry points (no login/register pages)', () => {
   it('shows a sign-in error if the redirect cannot start', async () => {
     const auth: AuthClient = {
       ...createInMemoryAuthClient(),
-      signIn: vi.fn().mockRejectedValue(new Error('offline')),
+      signIn: vi.fn().mockRejectedValue(new Error('crypto unavailable')),
     };
     const { router } = renderRoute('/about', { auth });
     await userEvent.click(
@@ -37,6 +37,15 @@ describe('sign-in entry points (no login/register pages)', () => {
     );
     expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't sign you in");
     expect(router.state.location.pathname).toBe('/auth/callback');
+  });
+
+  it('names the connection when the sign-in service cannot be reached', async () => {
+    const signIn = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+    renderRoute('/about', { auth: { ...createInMemoryAuthClient(), signIn } });
+    await userEvent.click(
+      within(await screen.findByRole('banner')).getAllByRole('button', { name: 'Login' })[0]!,
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('Check your connection and try again.');
   });
 });
 

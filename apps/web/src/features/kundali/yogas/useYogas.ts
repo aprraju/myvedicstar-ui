@@ -3,6 +3,7 @@ import type { KundaliYogas } from '@myvedicstar/contracts';
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '../../../shared/auth/useAuth';
+import { hasBlockingError } from '../../../shared/errors/query-error';
 import { useServices } from '../../../shared/services/ServicesContext';
 
 type YogasStatus = 'loading' | 'ready' | 'error';
@@ -44,7 +45,7 @@ export function useYogas(profileId: string | null): YogasState {
     return { status: 'loading', yogas: null, errorKind: null, reload: () => void query.refetch() };
   }
 
-  if (query.isError) {
+  if (hasBlockingError(query)) {
     return {
       status: 'error',
       yogas: null,
