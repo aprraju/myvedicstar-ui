@@ -177,6 +177,7 @@ describe('staticwebapp.config.json', () => {
     const routes = swa.routes.map((route) => route.route);
     expect(routes.indexOf('/assets/*')).toBeLessThan(routes.indexOf('/*'));
     expect(routes.indexOf('/config.json')).toBeLessThan(routes.indexOf('/*'));
+    expect(routes.indexOf('/data/*')).toBeLessThan(routes.indexOf('/*'));
     expect(swa.routes.find((route) => route.route === '/.auth/login/github')?.statusCode).toBe(404);
     // The former public Panchang pages lead to the home page, which shows today's Panchang now.
     expect(swa.routes).toContainEqual({ route: '/panchang/*', redirect: '/', statusCode: 301 });

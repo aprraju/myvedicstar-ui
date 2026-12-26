@@ -7,6 +7,7 @@
  *   sitemap.xml               the ten public pages
  *   robots.txt                the same policy, pointing at this deployment's sitemap
  *   llms.txt                  plain-text summary for AI crawlers
+ *   data/panchang/            daily Panchang files for social media posts (daily-panchang.ts)
  *
  *   tsx render.ts --out <staged-dist-dir> [--expect-environment production]
  *
@@ -17,6 +18,7 @@ import { readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { writeDailyPanchang } from './daily-panchang.ts';
 import { NOT_FOUND_FILE, renderNotFoundPage } from './not-found-page.ts';
 import { prerenderPublicPages } from './prerender.ts';
 import { renderRuntimeConfig } from './runtime-config.ts';
@@ -63,6 +65,7 @@ if (!values['skip-prerender']) {
   const { files } = prerenderPublicPages(values.out, result.siteUrl);
   console.log(`  Pre-rendered     ${files.length} public pages`);
 }
+console.log(`  Daily Panchang   ${writeDailyPanchang(values.out)} dates per country`);
 writeFileSync(join(values.out, 'sitemap.xml'), renderSitemap(result.siteUrl));
 writeFileSync(join(values.out, 'robots.txt'), renderRobots(result.siteUrl));
 writeFileSync(join(values.out, 'llms.txt'), renderLlmsTxt(result.siteUrl));
