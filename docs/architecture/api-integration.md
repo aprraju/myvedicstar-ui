@@ -52,18 +52,21 @@ precision than the calculation uses.
 
 ## Transport responsibilities (centralized)
 
-| Concern          | Behaviour                                                                                                                                                                         |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Base URL         | From runtime config; trailing slashes normalized                                                                                                                                  |
-| Headers          | `Accept: application/json`, `X-Correlation-ID` (backend echoes/uses it), `Authorization: Bearer` only for `auth: 'optional' / 'required'` requests                                |
-| Credentials      | `credentials: 'omit'` (bearer tokens, no cookies); `redirect: 'error'`                                                                                                            |
-| Timeout          | Default 15 s (configurable); timeout vs. caller cancellation distinguished                                                                                                        |
-| Cancellation     | Caller `AbortSignal` (TanStack Query passes one) linked without `AbortSignal.any` (not on every runtime)                                                                          |
-| Response parsing | JSON → Zod schema; contract mismatch → `ApiError(kind: 'unknown')`, never rendered                                                                                                |
-| Errors           | RFC 7807 Problem Details → `ApiError` with `kind`, `status`, `correlationId`, `fieldErrors`; 422 `detail` kept (consumer-facing by backend design); all other server text dropped |
-| 401              | `onUnauthorized` hook (auth client refresh/sign-in, Phase 2)                                                                                                                      |
-| Retry            | Not in the transport. `shouldRetryQuery`/`retryDelayMs` used by TanStack Query for reads only                                                                                     |
-| Telemetry        | `onRequestComplete` → operation name, status, duration, outcome, correlation ID. No URL, query string, headers or body                                                            |
+| Concern          | Behaviour                                                                                                                                                                                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Base URL         | From runtime config; trailing slashes normalized                                                                                                                                                                                                     |
+| Headers          | `Accept: application/json`, `X-Correlation-ID` (backend echoes/uses it), `Authorization: Bearer` only for `auth: 'optional' / 'required'` requests                                                                                                   |
+| Credentials      | `credentials: 'omit'` (bearer tokens, no cookies); `redirect: 'error'`                                                                                                                                                                               |
+| Timeout          | Default 15 s (configurable); timeout vs. caller cancellation distinguished                                                                                                                                                                           |
+| Cancellation     | Caller `AbortSignal` (TanStack Query passes one) linked without `AbortSignal.any` (not on every runtime)                                                                                                                                             |
+| Stuck reads      | A GET without an answer after 4 s is sent once more and the first good answer wins; not for reads with their own timeout or `resend: false`                                                                                                          |
+| Browser cache    | Off (`cache: 'no-store'`) for the second send and for requests that are never resent: Chrome holds a request back for 20 s while another one for the same address is stuck. On for the first send, because turning it off repeats the CORS preflight |
+| Kundali sections | Sections asked for in the same moment go out as one `GET /kundali/{id}/sections?include=…` (`section-bundle.ts`); a missing one is requested alone                                                                                                   |
+| Response parsing | JSON → Zod schema; contract mismatch → `ApiError(kind: 'unknown')`, never rendered                                                                                                                                                                   |
+| Errors           | RFC 7807 Problem Details → `ApiError` with `kind`, `status`, `correlationId`, `fieldErrors`; 422 `detail` kept (consumer-facing by backend design); all other server text dropped                                                                    |
+| 401              | `onUnauthorized` hook (auth client refresh/sign-in, Phase 2)                                                                                                                                                                                         |
+| Retry            | Not in the transport. `shouldRetryQuery`/`retryDelayMs` used by TanStack Query for reads only                                                                                                                                                        |
+| Telemetry        | `onRequestComplete` → operation name, status, duration, outcome, correlation ID. No URL, query string, headers or body                                                                                                                               |
 
 ## Error kinds → UI
 

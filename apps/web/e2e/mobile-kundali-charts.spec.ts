@@ -96,6 +96,10 @@ for (const scheme of ['light', 'dark'] as const) {
           if (view === 'jaimini') {
             await expect(panel.getByRole('heading', { name: 'Jaimini', exact: true })).toBeVisible();
             await expect(panel.getByRole('heading', { name: 'Upagrahas', exact: true })).toBeVisible();
+            // A section can only be opened once it has loaded.
+            for (const name of ['Jaimini', 'Upagrahas']) {
+              await expect(panel.getByRole('button', { name, exact: true })).toBeVisible();
+            }
           }
           // Open every folded section so all charts are drawn.
           const folded = panel.locator('h2 button[aria-expanded="false"]');

@@ -304,7 +304,7 @@ describe('Kundali on a phone', () => {
     const { container } = renderKundali();
 
     expect(await screen.findByRole('heading', { name: 'Lagna chart (D1)' })).toBeInTheDocument();
-    expect(container.querySelectorAll('svg[data-testid^="chart-svg"]')).toHaveLength(1);
+    await waitFor(() => expect(container.querySelectorAll('svg[data-testid^="chart-svg"]')).toHaveLength(1));
 
     const leo = container.querySelector('svg[data-selectable] g[data-sign="Leo"] polygon') as Element;
     await user.click(leo);

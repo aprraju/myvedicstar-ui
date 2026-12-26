@@ -70,6 +70,8 @@ export const defaultApiEndpoints = {
    * response is order-independent, so a caller may request either way round.
    */
   kundaliComparison: '/kundali/comparisons/{profileA}/{profileB}',
+  /** Several sections of one owned Astro Profile in one answer; `include` names them. */
+  kundaliSections: '/kundali/{profileId}/sections',
   /** KUN-08: planetary detail, dignity and aspects for one owned Astro Profile. Read-only. */
   kundaliPlanets: '/kundali/{profileId}/sections/planets',
   /** KUN-07: one divisional chart for one owned Astro Profile. Read-only; `divisional` (1, 9, ...) is a query parameter. */
@@ -186,6 +188,7 @@ export const endpointPlaceholders: Record<ApiEndpointName, readonly string[]> = 
   vedicProfile: ['id'],
   kundaliOverview: ['profileId'],
   kundaliComparison: ['profileA', 'profileB'],
+  kundaliSections: ['profileId'],
   kundaliPlanets: ['profileId'],
   kundaliCharts: ['profileId'],
   kundaliDashas: ['profileId'],

@@ -50,6 +50,8 @@ export interface RequestOptions<T> {
   schema: ZodType<T>;
   signal?: AbortSignal | undefined;
   timeoutMs?: number;
+  /** Set to false for a read that must not be sent twice, e.g. because it pays for a language model. */
+  resend?: boolean;
   /** `optional` attaches a token when one is available; `required` fails fast without one. */
   auth?: 'none' | 'optional' | 'required';
 }
@@ -64,12 +66,67 @@ export interface HttpTransport {
 }
 
 const DEFAULT_TIMEOUT_MS = 15_000;
+/** A read without an answer after this long is probably stuck on a lost connection. */
+const RESEND_AFTER_MS = 4_000;
 
 export function createHttpTransport(options: HttpTransportOptions): HttpTransport {
   const baseUrl = options.baseUrl.replace(/\/+$/, '');
   const fetchImpl = options.fetchImpl ?? ((input, init) => fetch(input, init));
   const createCorrelationId = options.createCorrelationId ?? defaultCorrelationId;
   const now = options.now ?? (() => Date.now());
+
+  /**
+   * Sends the request once more when no answer has started after a while, and takes the first good answer. The first
+   * request keeps running, so an API that is only slow is not made slower, and a refusal of the second one (it counts
+   * towards the request limit too) does not take the first one's place.
+   */
+  function fetchWithResend(url: string, init: RequestInit & { signal: AbortSignal }): Promise<Response> {
+    return new Promise((resolve, reject) => {
+      const attempts: AbortController[] = [];
+      let running = 0;
+      let done = false;
+      let refusal: { response: Response; attempt: AbortController } | undefined;
+      const finish = (settle: () => void, winner?: AbortController) => {
+        // The request that lost ends with an error when it is cancelled here; the winner must not notice.
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        attempts.filter((attempt) => attempt !== winner).forEach((attempt) => attempt.abort());
+        settle();
+      };
+      const start = (cache: RequestCache) => {
+        const attempt = new AbortController();
+        attempts.push(attempt);
+        running++;
+        fetchImpl(url, { ...init, cache, signal: attempt.signal }).then(
+          (response) => {
+            running--;
+            if (response.ok || running === 0 || attempt === attempts[0])
+              finish(() => resolve(response), attempt);
+            else refusal = { response, attempt };
+          },
+          (error: unknown) => {
+            if (--running > 0) return;
+            if (refusal && !init.signal.aborted) {
+              const { response, attempt: refused } = refusal;
+              finish(() => resolve(response), refused);
+            } else {
+              finish(() => reject(error as Error));
+            }
+          },
+        );
+      };
+      // Without the browser's cache: Chrome would hold this one back for 20 seconds, as it does with every request
+      // for an address that another request is stuck on. The first one uses it, because turning it off also makes the
+      // browser ask for permission (CORS preflight) every time.
+      const timer = setTimeout(() => start('no-store'), RESEND_AFTER_MS);
+      start('default');
+      // Stays after the answer has started, so that cancelling also stops the reading of its body.
+      init.signal.addEventListener('abort', () => attempts.forEach((attempt) => attempt.abort()), {
+        once: true,
+      });
+    });
+  }
 
   async function request<T>(req: RequestOptions<T>): Promise<T> {
     return send(req, async (response, status, responseCorrelationId) => {
@@ -170,12 +227,17 @@ export function createHttpTransport(options: HttpTransportOptions): HttpTranspor
           options.splitLocalDevHosts === true &&
           /^http:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2):5275\/api\/v1$/.test(baseUrl);
         const origin = localDay && isStarRoute(req.path) ? baseUrl.replace(':5275/', ':5289/') : baseUrl;
-        response = await fetchImpl(buildUrl(origin, req.path, req.query), {
+        // A read with its own time limit is expected to be slow.
+        const mayResend = method === 'GET' && req.resend !== false && req.timeoutMs === undefined;
+        const send = mayResend ? fetchWithResend : fetchImpl;
+        response = await send(buildUrl(origin, req.path, req.query), {
           method,
           headers,
           ...(req.body === undefined ? {} : { body: JSON.stringify(req.body) }),
           signal,
           credentials: 'omit',
+          // A request that is not sent again must not wait behind a stuck one (see `fetchWithResend`).
+          cache: 'no-store',
           redirect: 'error',
         });
       } catch (cause) {

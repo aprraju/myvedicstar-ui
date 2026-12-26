@@ -103,6 +103,7 @@ import {
   validateEndpointTemplate,
 } from './endpoints';
 import { ApiError } from './errors';
+import { createSectionBundle } from './section-bundle';
 import {
   createHttpTransport,
   type HttpTransport,
@@ -197,6 +198,7 @@ export function createApiClient(options: ApiClientOptions) {
   const endpoints = resolveEndpoints(options.endpoints);
   const path = (name: ApiEndpointName, values?: Record<string, string | number>) =>
     expandEndpoint(endpoints[name], values);
+  const sections = createSectionBundle(transport, (profileId) => path('kundaliSections', { profileId }));
 
   const panchangQuery = ({ location, tradition, language }: PanchangParams): Record<string, QueryValue> => ({
     ...locationQuery(location, decimals),
@@ -398,6 +400,7 @@ export function createApiClient(options: ApiClientOptions) {
       explanation: (params: GoodTimesParams, call?: CallOptions) =>
         transport.request({
           operation: 'muhurta.explanation',
+          resend: false,
           path: path('muhurtaExplanation'),
           query: goodTimesQuery(params),
           schema: goodTimeExplanationResponseSchema,
@@ -594,7 +597,9 @@ export function createApiClient(options: ApiClientOptions) {
      */
     kundali: {
       overview: (profileId: string, call?: CallOptions) =>
-        transport.request<KundaliOverview>({
+        sections.request<KundaliOverview>({
+          profileId,
+          section: 'overview',
           operation: 'kundali.overview',
           path: path('kundaliOverview', { profileId }),
           schema: kundaliOverviewSchema,
@@ -626,7 +631,9 @@ export function createApiClient(options: ApiClientOptions) {
           auth: 'required',
         }),
       planets: (profileId: string, call?: CallOptions) =>
-        transport.request<KundaliPlanets>({
+        sections.request<KundaliPlanets>({
+          profileId,
+          section: 'planets',
           operation: 'kundali.planets',
           path: path('kundaliPlanets', { profileId }),
           schema: kundaliPlanetsSchema,
@@ -640,7 +647,9 @@ export function createApiClient(options: ApiClientOptions) {
        */
       /** Gochar at `at` (the server's now when omitted; the response echoes the instant used). */
       gochar: (profileId: string, at: string | undefined, call?: CallOptions) =>
-        transport.request<KundaliGochar>({
+        sections.request<KundaliGochar>({
+          profileId,
+          section: at === undefined ? 'gochar' : undefined,
           operation: 'kundali.gochar',
           path: path('kundaliGochar', { profileId }),
           query: { at },
@@ -649,7 +658,9 @@ export function createApiClient(options: ApiClientOptions) {
           auth: 'required',
         }),
       chart: (profileId: string, divisions: number, call?: CallOptions) =>
-        transport.request<DivisionalChartResponse>({
+        sections.request<DivisionalChartResponse>({
+          profileId,
+          section: `charts:${divisions}`,
           operation: 'kundali.chart',
           path: path('kundaliCharts', { profileId }),
           query: { divisional: String(divisions) },
@@ -662,7 +673,9 @@ export function createApiClient(options: ApiClientOptions) {
        * provisional division (D60) is flagged on its own chart rather than on the whole set.
        */
       vargas: (profileId: string, call?: CallOptions) =>
-        transport.request<KundaliVargas>({
+        sections.request<KundaliVargas>({
+          profileId,
+          section: 'vargas',
           operation: 'kundali.vargas',
           path: path('kundaliVargas', { profileId }),
           schema: kundaliVargasSchema,
@@ -671,7 +684,9 @@ export function createApiClient(options: ApiClientOptions) {
         }),
       /** Bhava (Chalit): twelve bhavas with sandhi and madhya in the server's named house frame, and drishti on each madhya. */
       bhavas: (profileId: string, call?: CallOptions) =>
-        transport.request<KundaliBhavas>({
+        sections.request<KundaliBhavas>({
+          profileId,
+          section: 'bhavas',
           operation: 'kundali.bhavas',
           path: path('kundaliBhavas', { profileId }),
           schema: kundaliBhavasSchema,
@@ -692,7 +707,9 @@ export function createApiClient(options: ApiClientOptions) {
         options: { system: DashaSystem; at?: string | undefined },
         call?: CallOptions,
       ) =>
-        transport.request<KundaliDashaTimeline>({
+        sections.request<KundaliDashaTimeline>({
+          profileId,
+          section: options.at === undefined ? `dashas:${options.system}` : undefined,
           operation: 'kundali.dashas',
           path: path('kundaliDashas', { profileId }),
           query: { system: options.system, at: options.at },
@@ -727,7 +744,9 @@ export function createApiClient(options: ApiClientOptions) {
        * reach the renderer even if a server sent one.
        */
       varshaphal: (profileId: string, call?: CallOptions) =>
-        transport.request<VarshaphalResponse>({
+        sections.request<VarshaphalResponse>({
+          profileId,
+          section: 'varshaphal',
           operation: 'kundali.varshaphal',
           path: path('kundaliVarshaphal', { profileId }),
           schema: varshaphalResponseSchema,
@@ -735,7 +754,9 @@ export function createApiClient(options: ApiClientOptions) {
           auth: 'required',
         }),
       yogas: (profileId: string, call?: CallOptions) =>
-        transport.request<KundaliYogas>({
+        sections.request<KundaliYogas>({
+          profileId,
+          section: 'yogas',
           operation: 'kundali.yogas',
           path: path('kundaliYogas', { profileId }),
           schema: kundaliYogasSchema,
@@ -748,7 +769,9 @@ export function createApiClient(options: ApiClientOptions) {
        */
       /** KP natal chart. The schema rejects a computed chart missing a cusp, a planet or a significator row. */
       kp: (profileId: string, call?: CallOptions) =>
-        transport.request<KundaliKp>({
+        sections.request<KundaliKp>({
+          profileId,
+          section: 'kp',
           operation: 'kundali.kp',
           path: path('kundaliKp', { profileId }),
           schema: kundaliKpSchema,
@@ -757,7 +780,9 @@ export function createApiClient(options: ApiClientOptions) {
         }),
       /** Jaimini points. The schema rejects a computed section missing a karaka, a pada or a chart. */
       jaimini: (profileId: string, scheme: KarakaScheme, call?: CallOptions) =>
-        transport.request<KundaliJaimini>({
+        sections.request<KundaliJaimini>({
+          profileId,
+          section: `jaimini:${scheme}`,
           operation: 'kundali.jaimini',
           path: path('kundaliJaimini', { profileId }),
           query: { scheme },
@@ -767,7 +792,9 @@ export function createApiClient(options: ApiClientOptions) {
         }),
       /** Upagrahas. Gulika and Mandi may be absent, but only with the reason. */
       upagrahas: (profileId: string, call?: CallOptions) =>
-        transport.request<KundaliUpagrahas>({
+        sections.request<KundaliUpagrahas>({
+          profileId,
+          section: 'upagrahas',
           operation: 'kundali.upagrahas',
           path: path('kundaliUpagrahas', { profileId }),
           schema: kundaliUpagrahasSchema,
@@ -793,7 +820,9 @@ export function createApiClient(options: ApiClientOptions) {
           auth: 'required',
         }),
       ashtakavarga: (profileId: string, call?: CallOptions) =>
-        transport.request<KundaliAshtakavarga>({
+        sections.request<KundaliAshtakavarga>({
+          profileId,
+          section: 'ashtakavarga',
           operation: 'kundali.ashtakavarga',
           path: path('kundaliAshtakavarga', { profileId }),
           schema: kundaliAshtakavargaSchema,
@@ -805,7 +834,9 @@ export function createApiClient(options: ApiClientOptions) {
        * component is missing, so a silently-partial Shadbala cannot reach the UI as a complete reading.
        */
       bala: (profileId: string, call?: CallOptions) =>
-        transport.request<KundaliBala>({
+        sections.request<KundaliBala>({
+          profileId,
+          section: 'bala',
           operation: 'kundali.bala',
           path: path('kundaliBala', { profileId }),
           schema: kundaliBalaSchema,
@@ -829,7 +860,9 @@ export function createApiClient(options: ApiClientOptions) {
        * graha stays absent instead of arriving as a fabricated zero.
        */
       transits: (profileId: string, call?: CallOptions) =>
-        transport.request<KundaliTransitsSection>({
+        sections.request<KundaliTransitsSection>({
+          profileId,
+          section: 'transits',
           operation: 'kundali.transits',
           path: path('kundaliTransits', { profileId }),
           schema: kundaliTransitsSectionSchema,
@@ -844,7 +877,9 @@ export function createApiClient(options: ApiClientOptions) {
        * `remediesThatMayRender`.
        */
       remedies: (profileId: string, call?: CallOptions) =>
-        transport.request<KundaliRemediesSection>({
+        sections.request<KundaliRemediesSection>({
+          profileId,
+          section: 'remedies',
           operation: 'kundali.remedies',
           path: path('kundaliRemedies', { profileId }),
           schema: kundaliRemediesSectionSchema,
@@ -853,7 +888,9 @@ export function createApiClient(options: ApiClientOptions) {
         }),
       /** Birth data, the Panchang at birth and the astronomical constants. */
       basicDetails: (profileId: string, call?: CallOptions) =>
-        transport.request<KundaliBasicDetails>({
+        sections.request<KundaliBasicDetails>({
+          profileId,
+          section: 'basic-details',
           operation: 'kundali.basicDetails',
           path: path('kundaliBasicDetails', { profileId }),
           schema: kundaliBasicDetailsSchema,
@@ -862,7 +899,9 @@ export function createApiClient(options: ApiClientOptions) {
         }),
       /** The Avakhada chakra. Attributes with no cited source arrive in `unsupported`, never as blank cells. */
       avakhada: (profileId: string, call?: CallOptions) =>
-        transport.request<KundaliAvakhada>({
+        sections.request<KundaliAvakhada>({
+          profileId,
+          section: 'avakhada',
           operation: 'kundali.avakhada',
           path: path('kundaliAvakhada', { profileId }),
           schema: kundaliAvakhadaSchema,
@@ -871,7 +910,9 @@ export function createApiClient(options: ApiClientOptions) {
         }),
       /** Natural, temporal and five-fold friendship among the seven grahas. */
       friendship: (profileId: string, call?: CallOptions) =>
-        transport.request<KundaliFriendship>({
+        sections.request<KundaliFriendship>({
+          profileId,
+          section: 'friendship',
           operation: 'kundali.friendship',
           path: path('kundaliFriendship', { profileId }),
           schema: kundaliFriendshipSchema,
@@ -880,7 +921,9 @@ export function createApiClient(options: ApiClientOptions) {
         }),
       /** Jaimini Chara karakas under a scheme, and the Sthira karakas. */
       karakas: (profileId: string, scheme: KarakaScheme, call?: CallOptions) =>
-        transport.request<KundaliKarakas>({
+        sections.request<KundaliKarakas>({
+          profileId,
+          section: `karakas:${scheme}`,
           operation: 'kundali.karakas',
           path: path('kundaliKarakas', { profileId }),
           query: { scheme },
@@ -890,7 +933,9 @@ export function createApiClient(options: ApiClientOptions) {
         }),
       /** Baladi, Jagradadi and Deeptadi avasthas of the seven grahas. */
       avasthas: (profileId: string, call?: CallOptions) =>
-        transport.request<KundaliAvasthas>({
+        sections.request<KundaliAvasthas>({
+          profileId,
+          section: 'avasthas',
           operation: 'kundali.avasthas',
           path: path('kundaliAvasthas', { profileId }),
           schema: kundaliAvasthasSchema,
@@ -913,6 +958,7 @@ export function createApiClient(options: ApiClientOptions) {
       interpretations: (profileId: string, domain: InterpretationDomain, call?: CallOptions) =>
         transport.request<KundaliInterpretations>({
           operation: 'kundali.interpretations',
+          resend: false,
           path: path('kundaliInterpretations', { profileId }),
           query: { domain },
           schema: kundaliInterpretationsSchema,

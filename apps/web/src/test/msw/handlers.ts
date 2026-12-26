@@ -146,6 +146,8 @@ export const handlers = [
     apiRequests.push(new URL(request.url));
     return new HttpResponse(null, { status: 202 });
   }),
+  // Like an API without combined requests, so a test only has to answer the sections it is about.
+  http.get(api('/kundali/:profileId/sections'), () => HttpResponse.json(null, { status: 404 })),
   http.get(api('/traditions'), ({ request }) => {
     apiRequests.push(new URL(request.url));
     return HttpResponse.json(fixtures.traditions);
