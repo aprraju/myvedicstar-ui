@@ -145,9 +145,10 @@ export function buildDayOverview(
   previous?: DayOverviewSource,
 ): DayOverview {
   const isToday = todayIn(timeZone, now) === day.date;
-  // A day's limbs start with the one in force at sunrise; before that, the day before still holds.
-  const source = isToday && previous && now < toEpochMs(day.sunrise) ? joinLimbs(previous, day) : day;
-  const limbs = limbsAt(source, isToday ? now : toEpochMs(day.sunrise));
+  const limbs = limbsAt(
+    withLimbsInForce(day, timeZone, now, previous),
+    isToday ? now : toEpochMs(day.sunrise),
+  );
   return {
     summary: { date: day.date, paksha: pakshaOf(limbs.tithi?.current) },
     weekdayName: day.weekdayName,
@@ -159,19 +160,41 @@ export function buildDayOverview(
   };
 }
 
-/** Two days' limbs as one list each; the limb in force at the sunrise between them is in both days. */
-function joinLimbs(previous: DayOverviewSource, day: DayOverviewSource) {
-  const join = (before: Limb[], after: Limb[]) => {
+/** Whether it is this day at the location but its sun has not risen yet, so the day before still holds. */
+export function isBeforeSunrise(
+  day: Pick<DailyPanchang, 'date' | 'sunrise'>,
+  timeZone: string,
+  now: number,
+): boolean {
+  return todayIn(timeZone, now) === day.date && now < toEpochMs(day.sunrise);
+}
+
+/**
+ * The day with the limbs that hold now. A day's limbs start with the one in force at its sunrise, so before sunrise
+ * the day before's are put in front of them. Without that day (`previous`), a limb that has not started yet is left
+ * out rather than shown as the current one. At any other time the day is returned as it is.
+ */
+export function withLimbsInForce<T extends DayOverviewSource>(
+  day: T,
+  timeZone: string,
+  now: number,
+  previous?: T,
+): T {
+  if (!isBeforeSunrise(day, timeZone, now)) return day;
+  const join = <L extends Limb>(before: readonly L[] = [], after: readonly L[]): L[] => {
     const last = before.at(-1);
-    return last
+    // The limb in force at the sunrise between the two days is in both of them.
+    const joined = last
       ? [...before, ...after.filter(({ start }) => toEpochMs(start) > toEpochMs(last.start))]
-      : after;
+      : [...after];
+    return joined.some(({ start, end }) => isWithin(now, start, end)) ? joined : [];
   };
   return {
-    tithis: join(previous.tithis, day.tithis),
-    nakshatras: join(previous.nakshatras, day.nakshatras),
-    yogas: join(previous.yogas, day.yogas),
-    karanas: join(previous.karanas, day.karanas),
+    ...day,
+    tithis: join(previous?.tithis, day.tithis),
+    nakshatras: join(previous?.nakshatras, day.nakshatras),
+    yogas: join(previous?.yogas, day.yogas),
+    karanas: join(previous?.karanas, day.karanas),
   };
 }
 

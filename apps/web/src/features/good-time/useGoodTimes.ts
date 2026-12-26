@@ -17,6 +17,7 @@ import {
   panchangMonthOptions,
   scopedKey,
   useGoodTime,
+  useLimbsInForce,
   useLocalDate,
   useRefreshAtWindowEnd,
 } from '@myvedicstar/query-cache';
@@ -332,21 +333,19 @@ export function useDayPanchang(date: LocalDate | undefined, enabled: boolean) {
   const base = useBaseParams();
   const now = useNow();
   const { year, month } = yearMonthOf(date ?? '1970-01-01');
-  const query = useQuery(
-    panchangMonthOptions(
-      {
-        api,
-        params: base,
-        userId: user?.id ?? null,
-        enabled: enabled && date !== undefined && isAuthenticated && !loading,
-        settings: config.cache,
-      },
-      client,
-      year,
-      month,
-    ),
+  const context = {
+    api,
+    params: base,
+    userId: user?.id ?? null,
+    enabled: enabled && date !== undefined && isAuthenticated && !loading,
+    settings: config.cache,
+  };
+  const query = useQuery(panchangMonthOptions(context, client, year, month));
+  const day = useLimbsInForce(
+    context,
+    query.data?.days.find((item) => item.date === date),
+    now,
   );
-  const day = query.data?.days.find((item) => item.date === date);
   const timeZone = base?.location.timeZone;
   const dashboard = useMemo(
     () => (day && timeZone ? buildDayDashboardForDay(day, timeZone, now) : undefined),

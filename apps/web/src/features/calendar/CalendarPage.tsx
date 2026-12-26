@@ -1,4 +1,4 @@
-import type { Festival, Glossary } from '@myvedicstar/contracts';
+import type { DailyPanchang, Festival, Glossary } from '@myvedicstar/contracts';
 import { addDays, type LocalDate, todayIn } from '@myvedicstar/date-time';
 import {
   addMonths,
@@ -11,6 +11,7 @@ import {
   type YearMonth,
   yearMonthOf,
 } from '@myvedicstar/domain-models';
+import { useLimbsInForce } from '@myvedicstar/query-cache';
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -56,7 +57,7 @@ export function CalendarPage() {
 
   const today = todayIn(location?.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone, now);
   const shown: YearMonth = parseYearMonth(searchParams.get('month')) ?? yearMonthOf(today);
-  const { query, calendar, glossary } = useCalendarMonth(shown);
+  const { query, context, calendar, glossary } = useCalendarMonth(shown);
   const festivals = useFestivalsByDate();
 
   const requestedDay = searchParams.get('day');
@@ -75,7 +76,7 @@ export function CalendarPage() {
     calendar.days[0];
 
   // The selected day's view model, shared by its timeline (under the calendar) and its details panel.
-  const selectedPanchang = selected?.panchang;
+  const selectedPanchang = useLimbsInForce(context, selected?.panchang, now);
   const timeZone = location?.timeZone;
   const selectedDashboard = useMemo(
     () =>
@@ -156,6 +157,7 @@ export function CalendarPage() {
             ) : (
               <SelectedDay
                 day={selected}
+                panchang={selectedPanchang}
                 goodTimes={goodTimes}
                 festivals={festivals.festivalsOn(selected.date)}
                 dashboard={selectedDashboard}
@@ -258,6 +260,7 @@ export function CalendarPage() {
 /** The selected day's status, auspicious times, times to avoid and Panchang (limbs at sunrise), in that order. */
 function SelectedDay({
   day,
+  panchang,
   goodTimes,
   festivals,
   dashboard,
@@ -265,6 +268,8 @@ function SelectedDay({
   timeZone,
 }: Readonly<{
   day: CalendarDay;
+  /** The day's Panchang with the limbs in force now, as in `dashboard`. */
+  panchang: DailyPanchang | undefined;
   /** Today's Good Time, requested by the page alongside the month; read only when this day is today. */
   goodTimes: ReturnType<typeof useGoodTimes>['query'];
   festivals: readonly Festival[];
@@ -279,9 +284,7 @@ function SelectedDay({
   const isToday = Boolean(dashboard?.summary.isToday);
   // The page requests it only for today, keyed by today's date, so it is read only while this day is today.
   const goodTime = isToday ? goodTimes.data : undefined;
-  const summary = day.panchang
-    ? buildDaySummaryForDay(day.panchang, timeZone, now, goodTime)
-    : dashboard?.summary;
+  const summary = panchang ? buildDaySummaryForDay(panchang, timeZone, now, goodTime) : dashboard?.summary;
   const mobile = useSyncExternalStore(
     subscribeWidth,
     () => window.innerWidth < 1024,

@@ -43,6 +43,7 @@ export {
   type DayOverview,
   type DayOverviewSource,
   type DayTimeline,
+  isBeforeSunrise,
   type LimbKey,
   type PeriodItem,
   type PeriodOverlap,
@@ -51,6 +52,7 @@ export {
   type PeriodTone,
   type TimelineEntry,
   toneForClassification,
+  withLimbsInForce,
 } from './day-dashboard';
 export {
   buildDaySummary,
