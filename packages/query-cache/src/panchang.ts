@@ -1,7 +1,7 @@
 import { type ApiClient, ApiError, type PanchangParams, queryKeys } from '@myvedicstar/api-client';
 import type { DailyPanchang, PanchangResponse } from '@myvedicstar/contracts';
 import { addDays, startOfLocalDate } from '@myvedicstar/date-time';
-import { isBeforeSunrise, withLimbsInForce } from '@myvedicstar/domain-models';
+import { isBeforeSunrise, withNightBefore } from '@myvedicstar/domain-models';
 import { type QueryClient, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 
@@ -60,10 +60,10 @@ export function useTomorrow(context: CalculationContext) {
 }
 
 /**
- * `day` with the Tithi, Nakshatra, Yoga and Karana that hold at `now`. Before today's sunrise those are still the day
- * before's, which is read from the shared day cache (a month response fills it) and requested only when it is missing.
+ * `day` with the Tithi, Nakshatra, Yoga and Karana that hold at `now` and the times to avoid of the night before that
+ * are not over. Before today's sunrise those come from the day before, which is read from the shared day cache (a month response fills it) and requested only when it is missing.
  */
-export function useLimbsInForce(
+export function useDayInForce(
   context: CalculationContext,
   day: DailyPanchang | undefined,
   now: number,
@@ -73,7 +73,7 @@ export function useLimbsInForce(
   const { data } = usePanchangDate(context, before);
   const previous = before ? data?.days.find(({ date }) => date === before) : undefined;
   return useMemo(
-    () => (day && timeZone ? withLimbsInForce(day, timeZone, now, previous) : day),
+    () => (day && timeZone ? withNightBefore(day, timeZone, now, previous) : day),
     [day, timeZone, now, previous],
   );
 }

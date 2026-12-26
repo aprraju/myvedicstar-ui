@@ -16,8 +16,8 @@ import {
   goodTimeOptions,
   panchangMonthOptions,
   scopedKey,
+  useDayInForce,
   useGoodTime,
-  useLimbsInForce,
   useLocalDate,
   useRefreshAtWindowEnd,
 } from '@myvedicstar/query-cache';
@@ -341,7 +341,7 @@ export function useDayPanchang(date: LocalDate | undefined, enabled: boolean) {
     settings: config.cache,
   };
   const query = useQuery(panchangMonthOptions(context, client, year, month));
-  const day = useLimbsInForce(
+  const day = useDayInForce(
     context,
     query.data?.days.find((item) => item.date === date),
     now,

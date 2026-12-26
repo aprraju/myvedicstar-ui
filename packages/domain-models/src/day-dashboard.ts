@@ -198,6 +198,37 @@ export function withLimbsInForce<T extends DayOverviewSource>(
   };
 }
 
+/**
+ * The day as it stands now. Before sunrise it has the limbs in force (`withLimbsInForce`) and also the day before's
+ * times to avoid that are still running or still to come that night. One that lasts past sunrise is in both days.
+ */
+export function withNightBefore(
+  day: DailyPanchang,
+  timeZone: string,
+  now: number,
+  previous?: DailyPanchang,
+): DailyPanchang {
+  const current = withLimbsInForce(day, timeZone, now, previous);
+  if (!previous || !isBeforeSunrise(day, timeZone, now)) return current;
+  const join = (before: readonly TimePeriod[], after: readonly TimePeriod[]): TimePeriod[] => [
+    ...before.filter(
+      ({ kind, start, end }) =>
+        toEpochMs(end) > now &&
+        !after.some((other) => other.kind === kind && toEpochMs(other.start) === toEpochMs(start)),
+    ),
+    ...after,
+  ];
+  return {
+    ...current,
+    inauspiciousPeriods: join(previous.inauspiciousPeriods, day.inauspiciousPeriods),
+    guidance: {
+      ...day.guidance,
+      avoidWindows: join(previous.guidance.avoidWindows, day.guidance.avoidWindows),
+      cautionWindows: join(previous.guidance.cautionWindows, day.guidance.cautionWindows),
+    },
+  };
+}
+
 /** The limbs in force at `at`: now for today, sunrise for another date. */
 function limbsAt<T extends Limb>(
   day: Record<'tithis' | 'nakshatras' | 'yogas' | 'karanas', T[]>,

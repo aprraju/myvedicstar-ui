@@ -52,7 +52,7 @@ export {
   type PeriodTone,
   type TimelineEntry,
   toneForClassification,
-  withLimbsInForce,
+  withNightBefore,
 } from './day-dashboard';
 export {
   buildDaySummary,
