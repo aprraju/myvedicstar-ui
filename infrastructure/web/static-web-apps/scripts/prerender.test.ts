@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { GATED_PATHS, PUBLIC_PAGE_PATHS } from '../../../../apps/web/src/shared/routing/served-routes.ts';
 import { publicPageMetadata } from '../../../../apps/web/src/shared/seo/page-metadata.ts';
-import { prerenderPublicPages, renderPage } from './prerender.ts';
+import { HELP_ENTRIES, prerenderPublicPages, renderPage } from './prerender.ts';
 
 const site = 'https://www.myvedicstar.com';
 const dirs: string[] = [];
@@ -78,6 +78,22 @@ describe('prerender', () => {
       expect(html).toContain('<div id="root">');
       expect(html).toContain('<main id="main-content">');
     }
+  });
+
+  it('carries the text of the pages that have no Markdown source', () => {
+    const out = fakeBuild();
+    prerenderPublicPages(out, site);
+    const read = (path: string) => readFileSync(join(out, path, 'index.html'), 'utf8');
+    expect(read('.')).toContain('<h1>Find Auspicious Moments for a Happier Life</h1>');
+    expect(read('contact')).toContain('href="mailto:contact@myvedicstar.com"');
+    const help = read('help');
+    const graph = JSON.parse(/ld\+json">(.*?)<\/script>/.exec(help)?.[1] ?? '') as {
+      '@graph': { '@type': string; mainEntity?: { name: string }[] }[];
+    };
+    const faq = graph['@graph'].find((entity) => entity['@type'] === 'FAQPage');
+    expect(faq?.mainEntity).toHaveLength(HELP_ENTRIES.length);
+    for (const { question, answer } of HELP_ENTRIES)
+      expect(help.replaceAll('&#39;', "'")).toContain(`<h2>${question}</h2><p>${answer}</p>`);
   });
 
   it('never emits a gated path as a canonical or in the page set', () => {

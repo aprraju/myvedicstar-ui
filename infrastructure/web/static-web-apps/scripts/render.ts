@@ -7,8 +7,11 @@
  *   sitemap.xml               the ten public pages
  *   robots.txt                the same policy, pointing at this deployment's sitemap
  *   llms.txt                  plain-text summary for AI crawlers
+ *   panchang/, hindu-festivals/, guide/   public Panchang pages, only when PUBLIC_PAGES_DATA names their data file
  *
  *   tsx render.ts --out <staged-dist-dir> [--expect-environment production]
+ *
+ * PUBLIC_PAGES_DATA is the only switch for the public Panchang pages. No environment sets it, so they are off.
  *
  * Reads MVS_* variables from the process environment (see runtime-config.ts). Exits non-zero, naming every problem
  * (never echoing values), when the configuration is incomplete or invalid.
@@ -19,6 +22,7 @@ import { parseArgs } from 'node:util';
 
 import { NOT_FOUND_FILE, renderNotFoundPage } from './not-found-page.ts';
 import { prerenderPublicPages } from './prerender.ts';
+import { loadPublicPages, writePublicPages } from './public-pages.ts';
 import { renderRuntimeConfig } from './runtime-config.ts';
 import { renderLlmsTxt, renderRobots, renderSitemap } from './sitemap.ts';
 import { buildStaticWebAppConfig } from './static-web-app-config.ts';
@@ -49,11 +53,11 @@ if (expected && result.config.environment !== expected) {
   process.exit(1);
 }
 
-/** The hashed stylesheet Vite emitted for the not-found document (`assets/not-found-<hash>.css`). */
-function findNotFoundStylesheet(out: string): string {
+/** The hashed stylesheet Vite emitted for a document without JavaScript (`assets/<name>-<hash>.css`). */
+function findStylesheet(out: string, prefix: 'not-found' | 'public-pages'): string {
   const assets = join(out, 'assets');
-  const match = readdirSync(assets).find((name) => /^not-found-.*\.css$/.test(name));
-  if (!match) throw new Error(`No not-found stylesheet in ${assets} (run npm run web:build first)`);
+  const match = readdirSync(assets).find((name) => name.startsWith(`${prefix}-`) && name.endsWith('.css'));
+  if (!match) throw new Error(`No ${prefix} stylesheet in ${assets} (run npm run web:build first)`);
   return `/assets/${match}`;
 }
 
@@ -63,12 +67,22 @@ if (!values['skip-prerender']) {
   const { files } = prerenderPublicPages(values.out, result.siteUrl);
   console.log(`  Pre-rendered     ${files.length} public pages`);
 }
-writeFileSync(join(values.out, 'sitemap.xml'), renderSitemap(result.siteUrl));
+const publicPagesData = process.env.PUBLIC_PAGES_DATA?.trim();
+const publicPages = publicPagesData
+  ? loadPublicPages(publicPagesData, {
+      siteUrl: result.siteUrl,
+      stylesheetHref: findStylesheet(values.out, 'public-pages'),
+      now: new Date(),
+    })
+  : [];
+writePublicPages(values.out, publicPages);
+console.log(`  Public Panchang  ${publicPages.length ? `${publicPages.length} pages` : 'off'}`);
+writeFileSync(join(values.out, 'sitemap.xml'), renderSitemap(result.siteUrl, publicPages));
 writeFileSync(join(values.out, 'robots.txt'), renderRobots(result.siteUrl));
-writeFileSync(join(values.out, 'llms.txt'), renderLlmsTxt(result.siteUrl));
+writeFileSync(join(values.out, 'llms.txt'), renderLlmsTxt(result.siteUrl, publicPages));
 writeFileSync(
   join(values.out, NOT_FOUND_FILE),
-  renderNotFoundPage({ stylesheetHref: findNotFoundStylesheet(values.out) }),
+  renderNotFoundPage({ stylesheetHref: findStylesheet(values.out, 'not-found') }),
 );
 writeFileSync(
   join(values.out, 'staticwebapp.config.json'),

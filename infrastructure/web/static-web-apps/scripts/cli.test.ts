@@ -4,7 +4,7 @@
  * against a local server that behaves like Azure Static Web Apps).
  */
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -12,6 +12,8 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
+
+import { publicPagesFixture } from './public-pages.fixture.ts';
 
 const SCRIPTS = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(SCRIPTS, '../../../..');
@@ -62,6 +64,7 @@ const goodBuild = () =>
     // The entry stylesheet index.html links, and the not-found stylesheet 404.html links.
     'assets/index-def456.css': '.app{display:grid}\n',
     'assets/not-found-def456.css': '.not-found-main{display:grid}\n',
+    'assets/public-pages-def456.css': '.public-main{display:grid}\n',
   });
 
 describe('validate-build.ts', () => {
@@ -69,8 +72,8 @@ describe('validate-build.ts', () => {
     'passes a clean production build and reports its size',
     async () => {
       const { code, output } = await runScript('validate-build.ts', [goodBuild()]);
-      // index.html + entry script + entry stylesheet + not-found stylesheet.
-      expect(output).toMatch(/Build validation passed: 4 files/);
+      // index.html + entry script + entry stylesheet + the two document stylesheets.
+      expect(output).toMatch(/Build validation passed: 5 files/);
       expect(code).toBe(0);
     },
     TIMEOUT,
@@ -202,6 +205,44 @@ describe('render.ts', () => {
       });
       const swa = JSON.parse(readFileSync(join(out, 'staticwebapp.config.json'), 'utf8'));
       expect(swa.globalHeaders['Content-Security-Policy']).toContain('https://api.myvedicstar.example');
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'publishes the public Panchang pages only when their data file is named',
+    async () => {
+      const env = siteEnv('https://test.myvedicstar.example');
+      const off = goodBuild();
+      expect((await runScript('render.ts', ['--out', off], env)).output).toMatch(/Public Panchang\s+off/);
+      expect(existsSync(join(off, 'panchang'))).toBe(false);
+      expect(readFileSync(join(off, 'sitemap.xml'), 'utf8')).not.toContain('/panchang/');
+
+      // Switched on without data, the deployment stops instead of publishing without the pages.
+      const missing = { ...env, PUBLIC_PAGES_DATA: join(off, 'missing.json') };
+      expect((await runScript('render.ts', ['--out', goodBuild()], missing)).code).not.toBe(0);
+
+      const on = goodBuild();
+      const today = new Date();
+      const days = [-1, 0, 1].map((offset) =>
+        new Date(today.getTime() + offset * 86_400_000).toISOString().slice(0, 10),
+      );
+      const data = {
+        ...publicPagesFixture,
+        cities: publicPagesFixture.cities.map((city) => ({
+          ...city,
+          days: city.days.map((day, index) => ({ ...day, date: days[index] })),
+        })),
+      };
+      writeFileSync(join(on, 'data.json'), JSON.stringify(data));
+      const { code } = await runScript('render.ts', ['--out', on], {
+        ...env,
+        PUBLIC_PAGES_DATA: join(on, 'data.json'),
+      });
+      expect(code).toBe(0);
+      expect(readFileSync(join(on, 'panchang', 'austin', 'index.html'), 'utf8')).toContain(
+        'href="/assets/public-pages-def456.css"',
+      );
     },
     TIMEOUT,
   );
