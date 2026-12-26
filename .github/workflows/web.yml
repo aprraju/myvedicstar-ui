@@ -37,6 +37,12 @@ on:
         '.github/workflows/web.yml',
         'infrastructure/web/**',
       ]
+  # Publishes the live build again with the public Panchang pages of the new day, soon after midnight in India (18:30 UTC),
+  # London, and the Eastern, Central and Pacific time zones, in winter and in summer. The data is in the repository: no API is called.
+  # GitHub switches schedules off after 60 days without a commit; Actions → Web → Enable workflow turns it on again.
+  schedule:
+    - cron: '37 18 * * *'
+    - cron: '7 0,4,5,6,7,8,23 * * *'
   workflow_dispatch:
     inputs:
       artifact-run-id:
@@ -48,12 +54,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: web-${{ github.ref }}
-  cancel-in-progress: true
+  # A refresh never cancels the verification of a change, or the other way round.
+  group: web-${{ github.event_name == 'schedule' && 'refresh' || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
   verify:
-    if: inputs.artifact-run-id == ''
+    if: github.event_name != 'schedule' && inputs.artifact-run-id == ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -124,7 +131,7 @@ jobs:
     needs: verify
     if: >-
       !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
-      (needs.verify.result == 'success' || (needs.verify.result == 'skipped' && inputs.artifact-run-id != ''))
+      (needs.verify.result == 'success' || (needs.verify.result == 'skipped' && (inputs.artifact-run-id != '' || github.event_name == 'schedule')))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # The GitHub environment of the same name: its protection rules apply, and Azure trusts this job through the
@@ -161,7 +168,21 @@ jobs:
       MVS_TELEMETRY_ENABLED: ${{ vars.MVS_TELEMETRY_ENABLED }}
       MVS_TELEMETRY_SAMPLE_RATE: ${{ vars.MVS_TELEMETRY_SAMPLE_RATE }}
     steps:
+      # Inside this job, so no other deployment can finish between the search and the refresh. A rollback keeps the older
+      # build it deployed (below), so it is found here too.
       - uses: actions/checkout@v5
+        if: github.event_name == 'schedule'
+      - name: Find the live build
+        id: live
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash infrastructure/web/static-web-apps/scripts/find-live-build.sh
+
+      - uses: actions/checkout@v5
+        with:
+          # A refresh uses the scripts and data that belong to the live build.
+          ref: ${{ steps.live.outputs.sha || github.sha }}
 
       # Fail fast with a precise message before any install or Azure call.
       - name: Check settings
@@ -193,20 +214,20 @@ jobs:
 
       # Same run: the artifact uploaded by the verify job.
       - name: Download build artifact
-        if: inputs.artifact-run-id == ''
+        if: github.event_name != 'schedule' && inputs.artifact-run-id == ''
         uses: actions/download-artifact@v5
         with:
           name: web-dist
           path: apps/web/dist
 
-      # Redeploy / rollback: the artifact of an earlier Web run.
-      - name: Download build artifact from run ${{ inputs.artifact-run-id }}
-        if: inputs.artifact-run-id != ''
+      # Redeploy / rollback / refresh: the artifact of an earlier Web run.
+      - name: Download build artifact from run ${{ inputs.artifact-run-id || steps.live.outputs.run-id }}
+        if: github.event_name == 'schedule' || inputs.artifact-run-id != ''
         uses: actions/download-artifact@v5
         with:
           name: web-dist
           path: apps/web/dist
-          run-id: ${{ inputs.artifact-run-id }}
+          run-id: ${{ inputs.artifact-run-id || steps.live.outputs.run-id }}
           github-token: ${{ github.token }}
 
       # The identity holds one role on the Static Web App only (read + deployment token), whose subscription comes from
@@ -230,6 +251,15 @@ jobs:
           bash infrastructure/web/static-web-apps/scripts/deploy.sh --environment "$TARGET_ENVIRONMENT"
           --dist apps/web/dist --env-file "$SETTINGS_FILE"
 
+      # So the next refresh continues with this older build instead of undoing the rollback.
+      - name: Keep the redeployed build
+        if: inputs.artifact-run-id != ''
+        uses: actions/upload-artifact@v5
+        with:
+          name: web-dist
+          path: apps/web/dist
+          retention-days: 90
+
       - name: Upload smoke verification log
         if: always()
         uses: actions/upload-artifact@v5
@@ -247,4 +277,21 @@ jobs:
             echo "See the 'Validate, deploy and smoke test' log for the failing step."
             echo "To restore the last good release: Actions → **Web** → Run workflow (main) →"
             echo "artifact run ID of the last successful **Web** run."
+            echo "If the rollback run itself is red, run it again until it is green: the scheduled refresh returns to the"
+            echo "last deployment that succeeded. To stop refreshes meanwhile: Actions → **Web** → Disable workflow."
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # A failed scheduled run is what GitHub tells people about; a warning in a green run is not. The pages were still
+      # refreshed above.
+      - name: Public Panchang data must be renewed
+        if: github.event_name == 'schedule'
+        run: |
+          set -euo pipefail
+          grep -q '^PUBLIC_PAGES_DATA=.' "$SETTINGS_FILE" || { echo "The public pages are off."; exit 0; }
+          last=$(gzip -dc infrastructure/web/static-web-apps/public-pages/data.json.gz | jq -r '[.cities[].days[-1].date] | min')
+          left=$(( ($(date -u -d "$last" +%s) - $(date -u +%s)) / 86400 ))
+          echo "The data reaches $last ($left days left)."
+          if (( left < 30 )); then
+            echo "::error title=Public Panchang data::Export it again before $last, or every web deployment stops (README.md, Public Panchang pages)."
+            exit 1
+          fi

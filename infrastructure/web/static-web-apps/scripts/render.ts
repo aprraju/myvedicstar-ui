@@ -11,7 +11,8 @@
  *
  *   tsx render.ts --out <staged-dist-dir> [--expect-environment production]
  *
- * PUBLIC_PAGES_DATA is the only switch for the public Panchang pages. No environment sets it, so they are off.
+ * PUBLIC_PAGES_DATA is the only switch for the public Panchang pages: environments/production.env sets it, and without
+ * it they are off.
  *
  * Reads MVS_* variables from the process environment (see runtime-config.ts). Exits non-zero, naming every problem
  * (never echoing values), when the configuration is incomplete or invalid.

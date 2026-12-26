@@ -11,12 +11,21 @@
  * The values come from one data file that the MyVedicDay repository writes (`npm run export:public`). The pages load no
  * JavaScript and call no API, so every API endpoint keeps its sign-in.
  *
- * Off unless a deployment names the data file (PUBLIC_PAGES_DATA, see render.ts).
+ * Off unless a deployment names the data file (PUBLIC_PAGES_DATA, see render.ts). The scheduled run of the Web workflow
+ * renders them again after midnight in each region.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 
 const SITE_NAME = 'My Vedic Star';
+
+/** The data covers a year; each city gets the dates around its own today. */
+const PAST_DAYS = 30;
+const COMING_DAYS = 60;
+/** Fewer days left than this, and every deployment warns that the data must be exported again. */
+const RENEW_BEFORE_DAYS = 60;
+const DAY_MS = 86_400_000;
 
 interface Span {
   readonly name: string;
@@ -245,6 +254,13 @@ export function renderPublicPages(data: PublicPagesData, options: PublicPagesOpt
     }),
   );
   const todayIn = (city: City) => required(today.get(city.slug), `today for ${city.slug}`);
+  const datesOf = (city: City) => {
+    const now = utc(todayIn(city).date).getTime();
+    return city.days.filter(({ date }) => {
+      const distance = (utc(date).getTime() - now) / DAY_MS;
+      return distance >= -PAST_DAYS && distance <= COMING_DAYS;
+    });
+  };
   const term = (key: string) => {
     const entry = data.glossary[key];
     if (!entry) throw new PublicPagesError(`The data does not explain ${key}`);
@@ -334,9 +350,9 @@ export function renderPublicPages(data: PublicPagesData, options: PublicPagesOpt
         .join('')}</ol></nav>
       <h1>${e(page.h1)}</h1>
       ${page.body.join('\n      ')}
-      <p class="public-note">Last updated ${e(updated)}. Times are calculated from each city's own sunrise and sunset; see ${link('/how-it-works', 'how the Panchang is calculated')}. Traditions and publications can differ by a day or by some minutes. This is general information, not personal advice: read the ${link('/disclaimer', 'disclaimer')}.</p>
+      <p class="public-note">Calculated on ${e(updated)}, from each city's own sunrise and sunset; see ${link('/how-it-works', 'how the Panchang is calculated')}. Traditions and publications can differ by a day or by some minutes. This is general information, not personal advice: read the ${link('/disclaimer', 'disclaimer')}.</p>
     </main>
-    <footer class="public-footer"><nav aria-label="Footer">${link('/about', 'About')} ${link('/help', 'Help')} ${link('/contact', 'Contact')} ${link('/privacy', 'Privacy')} ${link('/terms', 'Terms')}</nav></footer>
+    <footer class="public-footer"><nav aria-label="Footer">${link('/about', 'About')} ${link('/help', 'Help')} ${link('/contact', 'Contact')} ${link('/privacy', 'Privacy')} ${link('/terms', 'Terms')}</nav><p class="public-note">Place data © <a href="https://www.geonames.org">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</p></footer>
   </body>
 </html>
 `,
@@ -410,8 +426,9 @@ export function renderPublicPages(data: PublicPagesData, options: PublicPagesOpt
     const place = placeOf(city);
     const cityPath = `/panchang/${city.slug}/`;
     const cityTrail = [['/panchang/', 'Panchang']] as const;
-    const upcoming = city.days.filter((candidate) => candidate.date > day.date && candidate.festivals.length);
-    const months = groupBy(city.days, (candidate) => candidate.date.slice(0, 7));
+    const days = datesOf(city);
+    const upcoming = days.filter((candidate) => candidate.date > day.date && candidate.festivals.length);
+    const months = groupBy(days, (candidate) => candidate.date.slice(0, 7));
     add({
       path: cityPath,
       title: `Today's Panchang in ${place}`,
@@ -434,8 +451,8 @@ export function renderPublicPages(data: PublicPagesData, options: PublicPagesOpt
           : []),
         `<h2>Panchang by date</h2>${[...months.values()]
           .map(
-            (days) =>
-              `<h3>${escapeHtml(MONTH.format(utc(required(days[0], 'day').date)))}</h3><p class="public-dates">${days
+            (month) =>
+              `<h3>${escapeHtml(MONTH.format(utc(required(month[0], 'day').date)))}</h3><p class="public-dates">${month
                 .map((each) => link(`${cityPath}${each.date}/`, shortDate(each.date)))
                 .join(' ')}</p>`,
           )
@@ -443,9 +460,9 @@ export function renderPublicPages(data: PublicPagesData, options: PublicPagesOpt
         `<p>${link('/panchang/', 'Panchang in other cities')} · ${link(`/hindu-festivals/${year}/`, `Hindu festivals ${year}`)}</p>`,
       ],
     });
-    city.days.forEach((each, index) => {
-      const previous = city.days[index - 1];
-      const next = city.days[index + 1];
+    days.forEach((each, index) => {
+      const previous = days[index - 1];
+      const next = days[index + 1];
       add({
         path: `${cityPath}${each.date}/`,
         title: `Panchang ${longDate(each.date)}, ${place}`,
@@ -651,7 +668,21 @@ export function renderPublicPages(data: PublicPagesData, options: PublicPagesOpt
 
 /** Reads the data file a deployment named and renders every page. Fails loudly: a switched-on site never ships without. */
 export function loadPublicPages(file: string, options: PublicPagesOptions): PublicPage[] {
-  return renderPublicPages(JSON.parse(readFileSync(file, 'utf8')) as PublicPagesData, options);
+  const bytes = readFileSync(file);
+  const text = (file.endsWith('.gz') ? gunzipSync(bytes) : bytes).toString('utf8');
+  const data = JSON.parse(text) as PublicPagesData;
+  const warning = renewalWarning(data, options.now);
+  if (warning) console.log(`::warning title=Public Panchang data::${warning}`);
+  return renderPublicPages(data, options);
+}
+
+/** Said in good time, because a deployment stops once the data no longer reaches today. */
+export function renewalWarning(data: PublicPagesData, now: Date): string | undefined {
+  const last = data.cities.map((city) => city.days.at(-1)?.date ?? '').toSorted()[0] ?? '';
+  const left = Math.floor((utc(last).getTime() - now.getTime()) / DAY_MS);
+  return left >= RENEW_BEFORE_DAYS
+    ? undefined
+    : `The data ends on ${last}. Export it again (README.md, "Public Panchang pages").`;
 }
 
 /** Writes `<path>/index.html` for each page into `out`. */

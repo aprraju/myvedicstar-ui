@@ -10,6 +10,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -234,10 +235,10 @@ describe('render.ts', () => {
           days: city.days.map((day, index) => ({ ...day, date: days[index] })),
         })),
       };
-      writeFileSync(join(on, 'data.json'), JSON.stringify(data));
+      writeFileSync(join(on, 'data.json.gz'), gzipSync(JSON.stringify(data)));
       const { code } = await runScript('render.ts', ['--out', on], {
         ...env,
-        PUBLIC_PAGES_DATA: join(on, 'data.json'),
+        PUBLIC_PAGES_DATA: join(on, 'data.json.gz'),
       });
       expect(code).toBe(0);
       expect(readFileSync(join(on, 'panchang', 'austin', 'index.html'), 'utf8')).toContain(
