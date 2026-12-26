@@ -102,6 +102,14 @@ describe('home page tiles', () => {
     expect(within(panchang).getByText('until 05:42 AM · then Krishna Panchami')).toBeInTheDocument();
   });
 
+  it('name what follows before sunrise when it only starts after sunrise', async () => {
+    await atInstant('2026-12-26T09:00:00Z');
+    window.localStorage.setItem('mvs.home-city', '"dallas"');
+    renderRoute('/');
+    const panchang = await screen.findByRole('region', { name: 'December 26 Panchang' });
+    expect(within(panchang).getByText('until 08:34 AM · then Krishna Chaturthi')).toBeInTheDocument();
+  });
+
   it('keep the page and the city list when a file cannot be loaded, and try again', async () => {
     await atInstant('2026-12-26T18:00:00Z');
     window.localStorage.setItem('mvs.home-city', '"mumbai"');

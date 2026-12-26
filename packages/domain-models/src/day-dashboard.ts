@@ -146,7 +146,7 @@ export function buildDayOverview(
 ): DayOverview {
   const isToday = todayIn(timeZone, now) === day.date;
   // A day's limbs start with the one in force at sunrise; before that, the day before still holds.
-  const source = isToday && previous && now < toEpochMs(day.sunrise) ? previous : day;
+  const source = isToday && previous && now < toEpochMs(day.sunrise) ? joinLimbs(previous, day) : day;
   const limbs = limbsAt(source, isToday ? now : toEpochMs(day.sunrise));
   return {
     summary: { date: day.date, paksha: pakshaOf(limbs.tithi?.current) },
@@ -156,6 +156,22 @@ export function buildDayOverview(
     nextSunrise: day.nextSunrise,
     limbs,
     auspicious: periodItems(day.auspiciousPeriods, isToday, now),
+  };
+}
+
+/** Two days' limbs as one list each; the limb in force at the sunrise between them is in both days. */
+function joinLimbs(previous: DayOverviewSource, day: DayOverviewSource) {
+  const join = (before: Limb[], after: Limb[]) => {
+    const last = before.at(-1);
+    return last
+      ? [...before, ...after.filter(({ start }) => toEpochMs(start) > toEpochMs(last.start))]
+      : after;
+  };
+  return {
+    tithis: join(previous.tithis, day.tithis),
+    nakshatras: join(previous.nakshatras, day.nakshatras),
+    yogas: join(previous.yogas, day.yogas),
+    karanas: join(previous.karanas, day.karanas),
   };
 }
 
