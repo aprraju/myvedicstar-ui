@@ -313,7 +313,7 @@ export const en = {
       },
       birthLocation: 'Birth location',
       gender: 'Gender',
-      occupation: 'Occupation',
+      occupation: 'Occupation (optional)',
       relationship: 'Relationship',
       customRelationship: 'Custom relationship',
       choose: 'Choose…',

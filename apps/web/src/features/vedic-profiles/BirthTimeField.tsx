@@ -15,18 +15,16 @@ export const EMPTY_BIRTH_TIME: BirthTimeValue = { mode: 'known', from: '', to: '
 /** The parts of a draft that decide whether Save may be pressed. Testable without rendering the page. */
 export interface SavableDraft {
   name: string;
-  occupation: string;
   relationship: string;
   customRelationship: string;
 }
 
-/** Occupation is mandatory: Save stays disabled while it is blank (owner decision, #28). */
+/** Occupation is optional (owner decision, replaces #28), so it does not decide whether Save may be pressed. */
 export function isDraftSavable(draft: SavableDraft): boolean {
   const nameOk = draft.name.trim().length > 0;
-  const occupationOk = draft.occupation.trim().length > 0;
   // "Other" is not a relationship on its own: it needs the free-text value.
   const relationshipOk = draft.relationship !== 'other' || draft.customRelationship.trim().length > 0;
-  return nameOk && occupationOk && relationshipOk;
+  return nameOk && relationshipOk;
 }
 
 interface BirthTimeFieldProps {
