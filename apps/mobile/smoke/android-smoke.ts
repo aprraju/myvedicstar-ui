@@ -244,11 +244,12 @@ async function run(device: AndroidDevice) {
     await connection('disable');
     try {
       await expect(offline).toBeVisible();
-      await open('/calendar');
+      // No page load here: the test sign-in ends with one, which clears the saved Panchang. native-app.spec.ts
+      // covers opening the app again without a connection.
       await expect(page.getByText(/^Offline — showing saved results/)).toBeVisible();
       await expect(page.getByRole('heading', { name: "Today's summary" })).toBeVisible();
       await checkPage(device, page, 'offline-calendar');
-      await open('/festivals');
+      await page.locator('nav a[href^="/festivals"]').filter({ visible: true }).last().click();
       await expect(page.getByRole('alert')).toContainText('Check your connection');
       await checkPage(device, page, 'offline-festivals');
     } finally {
