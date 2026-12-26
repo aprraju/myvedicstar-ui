@@ -5,7 +5,9 @@
  * Every city has two dates, its own today and tomorrow, each named in full. So the page still holds the right day until
  * the next daily refresh (web.yml), wherever the reader is. Limbs are those from the day's sunrise on.
  */
+import { rahuKalamRows, US_CITIES } from '../../../../apps/web/src/features/home/rahu-kalam-week.ts';
 import { addDays, formatTime, todayIn } from '../../../../packages/date-time/src/index.ts';
+import { en } from '../../../../packages/localization/src/catalogs/en.ts';
 import { COUNTRIES, daysOf, type Period, type Span, zoneLabel } from './daily-panchang.ts';
 
 const escapeHtml = (value: string): string =>
@@ -65,4 +67,27 @@ export function homeValuesHtml(now: number): string {
   return ['<h2>Panchang by city</h2>', '<p>All times are local to the city.</p>', ...cities].join(
     '\n        ',
   );
+}
+
+/** The table of the Rahu Kalam guide: seven days from today in the four US time zones. The app shows the same one. */
+export function rahuKalamWeekHtml(now: number): string {
+  const first = todayIn('America/New_York', now);
+  const dates = Array.from({ length: 7 }, (_, index) => addDays(first, index));
+  const rows = rahuKalamRows(
+    US_CITIES.map((city) => daysOf(city.id)),
+    dates,
+  );
+  if (rows.length === 0) return '';
+  const zone = (key: string) => en.home.panchang.zones[key.split('.').at(-1) as 'eastern'];
+  const head = US_CITIES.map((city) => `<th>${zone(city.zone)} (${city.name})</th>`).join('');
+  const body = rows.map(({ date, periods }) => {
+    const cells = US_CITIES.map(({ timeZone }, index) => {
+      const time = (instant: string) => formatTime(instant, { timeZone, locale: 'en' }).replace(/\s/g, ' ');
+      const period = periods[index];
+      return `<td>${period ? `${time(period.start)} – ${time(period.end)}` : ''}</td>`;
+    });
+    return `<tr><th>${longDate(date)}</th>${cells.join('')}</tr>`;
+  });
+  const { rahuWeek, date } = en.pages.learn;
+  return `<table><caption>${escapeHtml(rahuWeek)}</caption><tr><th>${date}</th>${head}</tr>${body.join('')}</table>`;
 }

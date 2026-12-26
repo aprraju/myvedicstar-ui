@@ -1,6 +1,6 @@
 /**
  * Minimal Markdown parser for the site's content pages (`src/content/pages/*.md`). Supports what those documents use:
- * `#`–`###` headings, paragraphs, `- ` bullet lists — the block structure only; inline emphasis is applied by the
+ * `#`–`###` headings, paragraphs, `- ` bullet lists, and `{{name}}` for calculated content — the block structure only; inline emphasis is applied by the
  * renderer.
  *
  * Deliberately framework-free and dependency-free: it is used by the SPA (`markdown.tsx`) and by the deployment's
@@ -9,7 +9,8 @@
 export type MarkdownBlock =
   | { type: 'heading'; level: 1 | 2 | 3; text: string }
   | { type: 'paragraph'; text: string }
-  | { type: 'list'; items: string[] };
+  | { type: 'list'; items: string[] }
+  | { type: 'insert'; name: string };
 
 export function parseMarkdown(source: string): MarkdownBlock[] {
   const blocks: MarkdownBlock[] = [];
@@ -29,6 +30,9 @@ export function parseMarkdown(source: string): MarkdownBlock[] {
     const bullet = /^[-*]\s+(.*)$/.exec(line);
     if (!line) {
       flush();
+    } else if (/^\{\{[a-z-]+\}\}$/.test(line)) {
+      flush();
+      blocks.push({ type: 'insert', name: line.slice(2, -2) });
     } else if (heading) {
       flush();
       const [, hashes = '#', text = ''] = heading;

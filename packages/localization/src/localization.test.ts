@@ -11,7 +11,7 @@ describe('createTranslator', () => {
 
   it('interpolates parameters and formats numbers for the locale', () => {
     // Years are identifiers, not quantities: pass them as strings so they are not grouped ("2,026").
-    expect(t.t('footer.rights', { year: '2026' })).toBe('© 2026 MyVedicStar. All rights reserved.');
+    expect(t.t('footer.rights', { year: '2026' })).toBe('© 2026 My Vedic Star. All rights reserved.');
     const catalog = { states: { empty: '{count} results' } } as PartialMessages;
     expect(createTranslator('en-IN', catalog).t('states.empty', { count: 1234567 })).toBe(
       '12,34,567 results',

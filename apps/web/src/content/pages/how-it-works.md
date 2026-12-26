@@ -1,6 +1,6 @@
 # How It Works
 
-MyVedicStar turns traditional Panchang calculations into simple, location-aware guidance.
+My Vedic Star turns traditional Panchang calculations into simple, location-aware guidance.
 
 ## 1. Choose your location
 

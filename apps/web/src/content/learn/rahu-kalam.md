@@ -18,6 +18,8 @@ These times are for a day with sunrise at 6:00 AM and sunset at 6:00 PM. On a re
 - **Saturday:** 9:00 AM – 10:30 AM
 - **Sunday:** 4:30 PM – 6:00 PM
 
+{{rahu-kalam-week}}
+
 ## What people do
 
 Many families do not begin a journey, a purchase, a contract or a ceremony during Rahu Kalam. Work that has already started, and everyday tasks, continue as usual. It is also called Rahu Kaal in North India.

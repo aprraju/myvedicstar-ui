@@ -16,7 +16,7 @@ describe('llms.txt', () => {
     for (const page of publicPageMetadata) {
       expect(llms).toContain(`](${new URL(page.path, site).href})`);
     }
-    expect(llms.match(/^- \[[^\]]+\]\(https:\/\/[^)]+\):/gm)).toHaveLength(21);
+    expect(llms.match(/^- \[[^\]]+\]\(https:\/\/[^)]+\):/gm)).toHaveLength(23);
   });
 
   it('says the Panchang is account-gated rather than missing', () => {

@@ -10,7 +10,8 @@ import {
   PUBLIC_PAGE_PATHS,
 } from '../../../../apps/web/src/shared/routing/served-routes.ts';
 import { publicPageMetadata } from '../../../../apps/web/src/shared/seo/page-metadata.ts';
-import { HELP_ENTRIES, prerenderPublicPages, renderPage } from './prerender.ts';
+import { rahuKalamWeekHtml } from './home-values.ts';
+import { guideQuestions, HELP_ENTRIES, prerenderPublicPages, renderPage } from './prerender.ts';
 
 const site = 'https://www.myvedicstar.com';
 const dirs: string[] = [];
@@ -47,9 +48,34 @@ describe('prerender', () => {
   it('writes one document per public page', () => {
     const out = fakeBuild();
     const { files } = prerenderPublicPages(out, site);
-    expect(files).toHaveLength(21);
+    expect(files).toHaveLength(23);
     expect(readFileSync(join(out, 'index.html'), 'utf8')).toContain('<h1>');
     expect(readFileSync(join(out, 'about', 'index.html'), 'utf8')).toContain('<h1>About Us</h1>');
+  });
+
+  it('marks up the questions a guide answers, with the text shown on the page', () => {
+    const questions = guideQuestions('/learn/panchang-dates-usa-india');
+    expect(questions.map(({ question }) => question)).toEqual([
+      'Why Do Hindu Festival Dates Differ Between the USA and India?',
+      'How often do the dates differ?',
+      'Should I follow India time or local time?',
+    ]);
+    for (const path of LEARN_PATHS)
+      for (const { question, answer } of guideQuestions(path)) {
+        expect(answer.length, question).toBeGreaterThan(40);
+        expect(answer, question).not.toMatch(/\*|\]\(|\{\{/);
+      }
+    expect(guideQuestions('/learn/rahu-kalam')[0]?.answer).toMatch(/^Rahu Kalam is a part of each day/);
+    expect(guideQuestions('/about')).toEqual([]);
+  });
+
+  it('writes the Rahu Kalam week of the four US time zones into the guide', () => {
+    const html = rahuKalamWeekHtml(Date.parse('2026-12-30T18:00:00Z'));
+    expect(html.match(/<tr>/g)).toHaveLength(8);
+    expect(html).toContain('<th>Pacific (Los Angeles)</th>');
+    expect(html).toContain('<th>Wednesday, December 30, 2026</th>');
+    expect(html).toContain('<th>Tuesday, January 5, 2027</th>');
+    expect(rahuKalamWeekHtml(Date.parse('2035-01-01T00:00:00Z'))).toBe('');
   });
 
   it('links every learn page from the home page, and only to pages that exist', () => {
