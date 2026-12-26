@@ -138,9 +138,16 @@ export function buildDayDashboardForDay(day: DailyPanchang, timeZone: string, no
 }
 
 /** The day's Panchang and auspicious times alone, for a page that has no rating to show (the public home page). */
-export function buildDayOverview(day: DayOverviewSource, timeZone: string, now: number): DayOverview {
+export function buildDayOverview(
+  day: DayOverviewSource,
+  timeZone: string,
+  now: number,
+  previous?: DayOverviewSource,
+): DayOverview {
   const isToday = todayIn(timeZone, now) === day.date;
-  const limbs = limbsAt(day, isToday ? now : toEpochMs(day.sunrise));
+  // A day's limbs start with the one in force at sunrise; before that, the day before still holds.
+  const source = isToday && previous && now < toEpochMs(day.sunrise) ? previous : day;
+  const limbs = limbsAt(source, isToday ? now : toEpochMs(day.sunrise));
   return {
     summary: { date: day.date, paksha: pakshaOf(limbs.tithi?.current) },
     weekdayName: day.weekdayName,

@@ -131,6 +131,7 @@ export const en = {
         mountain: 'Mountain',
         pacific: 'Pacific',
       },
+      failed: 'We couldn’t load these times. Check your connection and try again, or choose another city.',
       note: 'Times are local to {city}. Log in to see them for your own location.',
     },
     findGoodTime: 'Find a Good Time',

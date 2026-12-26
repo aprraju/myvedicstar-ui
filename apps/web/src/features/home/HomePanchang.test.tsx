@@ -1,8 +1,10 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { atInstant } from '../../test/location-fixtures';
+import { server } from '../../test/msw/server';
 import { renderRoute } from '../../test/render';
 import { cityFor, HOME_CITIES } from './cities';
 
@@ -25,7 +27,13 @@ describe('cityFor', () => {
     ['America/Phoenix', SUMMER, 'los-angeles'],
     ['Asia/Calcutta', WINTER, 'hyderabad'],
     ['Asia/Dubai', WINTER, 'hyderabad'],
-    ['Europe/London', WINTER, 'new-york'],
+    ['Europe/London', WINTER, 'hyderabad'],
+    ['Europe/London', SUMMER, 'hyderabad'],
+    // The hour in which Chicago's clock equals New York's, because only New York has gone back to winter time.
+    ['America/Chicago', Date.parse('2027-11-07T06:30:00Z'), 'dallas'],
+    ['Etc/Unknown', WINTER, 'new-york'],
+    ['UTC', WINTER, 'new-york'],
+    ['America/Nowhere', WINTER, 'new-york'],
   ])('%s', (timeZone, now, id) => {
     expect(cityFor({ timeZone }, now).id).toBe(id);
   });
@@ -59,6 +67,8 @@ describe('the data files', () => {
 });
 
 describe('home page tiles', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it("show today's times for the chosen city, and remember the choice", async () => {
     await atInstant('2026-12-26T18:00:00Z');
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
@@ -82,10 +92,43 @@ describe('home page tiles', () => {
     expect(await screen.findByRole('combobox', { name: 'City' })).toHaveValue('hyderabad');
   });
 
+  it('show the Tithi of the day before until sunrise', async () => {
+    // 3:00 AM on December 27 in Dallas: Krishna Panchami only starts at 5:42 AM.
+    await atInstant('2026-12-27T09:00:00Z');
+    window.localStorage.setItem('mvs.home-city', '"dallas"');
+    renderRoute('/');
+    const panchang = await screen.findByRole('region', { name: 'December 27 Panchang' });
+    expect(within(panchang).getByText('Krishna Chaturthi')).toBeInTheDocument();
+    expect(within(panchang).getByText('until 05:42 AM · then Krishna Panchami')).toBeInTheDocument();
+  });
+
+  it('keep the page and the city list when a file cannot be loaded, and try again', async () => {
+    await atInstant('2026-12-26T18:00:00Z');
+    window.localStorage.setItem('mvs.home-city', '"mumbai"');
+    server.use(http.get(/mumbai/, () => HttpResponse.error(), { once: true }));
+    renderRoute('/');
+    expect(await screen.findByText(/couldn’t load these times/)).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'City' })).toHaveValue('mumbai');
+    screen.getByRole('button', { name: 'Try again' }).click();
+    expect(await screen.findByRole('region', { name: 'December 26 Panchang' })).toBeInTheDocument();
+  });
+
+  it('do not take the page down when the browser does not know its time zone', async () => {
+    await atInstant('2026-12-26T18:00:00Z');
+    const resolved = Intl.DateTimeFormat.prototype.resolvedOptions;
+    vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockImplementation(function (
+      this: Intl.DateTimeFormat,
+    ) {
+      return { ...resolved.call(this), timeZone: 'Etc/Unknown' };
+    });
+    renderRoute('/');
+    expect(await screen.findByRole('combobox', { name: 'City' })).toHaveValue('new-york');
+  });
+
   it('are left out after the last day of the data', async () => {
     await atInstant('2031-01-01T18:00:00Z');
     renderRoute('/');
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
-    await vi.waitFor(() => expect(screen.queryByRole('combobox', { name: 'City' })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('combobox', { name: 'City' })).not.toBeInTheDocument());
   });
 });

@@ -51,6 +51,8 @@ export const HOME_CITIES = [
   zone?: MessageKey;
 }[];
 
+const [NEW_YORK, , , , HYDERABAD] = HOME_CITIES;
+
 export type HomeCity = (typeof HOME_CITIES)[number];
 
 interface Place {
@@ -59,7 +61,7 @@ interface Place {
   longitude?: number;
 }
 
-/** Minutes east of UTC at `now`. */
+/** Minutes east of UTC at `now`. Throws for a zone the browser does not know. */
 function offsetOf(timeZone: string, now: number): number {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone,
@@ -76,22 +78,35 @@ function offsetOf(timeZone: string, now: number): number {
 }
 
 /**
- * The city to show first: the one whose clock is closest to the visitor's, and among those the nearest one when the
- * place is known. Comparing clocks also covers Arizona, Canada and older zone names such as Asia/Calcutta.
+ * The city to show first. A visitor in one of the cities' time zones gets that zone, and the nearest of its cities when
+ * the place is known. Elsewhere in the Americas it is the United States city whose clock is closest (so Arizona and
+ * Canada get the right one), and in the rest of the world the first city in India, whatever the season.
  */
 export function cityFor({ timeZone, latitude, longitude }: Place, now: number): HomeCity {
-  const own = offsetOf(timeZone, now);
-  const distance = (city: HomeCity): number => {
-    const clock = Math.abs(offsetOf(city.timeZone, now) - own);
-    const away =
+  // Older browsers call it Asia/Calcutta.
+  const zone = timeZone === 'Asia/Calcutta' ? 'Asia/Kolkata' : timeZone;
+  const sameZone = HOME_CITIES.filter((city) => city.timeZone === zone);
+  if (sameZone.length > 0) {
+    return closest(sameZone, (city) =>
       latitude === undefined || longitude === undefined
         ? 0
-        : Math.hypot(city.latitude - latitude, city.longitude - longitude);
-    // Degrees apart never reach 1,000, so they only decide between cities with the same clock.
-    return Math.min(clock, 1440 - clock) * 1000 + away;
-  };
-  return HOME_CITIES.reduce<HomeCity>(
-    (best, city) => (distance(city) < distance(best) ? city : best),
-    HOME_CITIES[0],
-  );
+        : Math.hypot(city.latitude - latitude, city.longitude - longitude),
+    );
+  }
+  const american = HOME_CITIES.filter((city) => city.timeZone.startsWith('America/'));
+  if (/^(America|US|Canada)\/|^Pacific\/Honolulu$/.test(zone)) {
+    try {
+      const own = offsetOf(zone, now);
+      return closest(american, (city) => Math.abs(offsetOf(city.timeZone, now) - own));
+    } catch {
+      return NEW_YORK;
+    }
+  }
+  // No usable zone at all, such as Etc/Unknown or UTC.
+  if (!/^[A-Z][A-Za-z]+\//.test(zone) || zone.startsWith('Etc/')) return NEW_YORK;
+  return HYDERABAD;
+}
+
+function closest(cities: readonly HomeCity[], distance: (city: HomeCity) => number): HomeCity {
+  return cities.reduce((best, city) => (distance(city) < distance(best) ? city : best));
 }

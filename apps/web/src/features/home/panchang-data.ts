@@ -1,23 +1,47 @@
 import type { Glossary } from '@myvedicstar/contracts';
-import type { LocalDate } from '@myvedicstar/date-time';
+import { addDays, type LocalDate } from '@myvedicstar/date-time';
 import type { DayOverviewSource } from '@myvedicstar/domain-models';
 
-/** Each file becomes its own download, so a visitor loads one city's month. No API is called. */
-const MONTHS = import.meta.glob<{ days: DayOverviewSource[] }>('./panchang-data/*.*.json', {
+/** Addresses of the data files, which ship with this website. They are data, not code, so no script holds them. */
+const FILES = import.meta.glob<string>('./panchang-data/*.json', {
+  query: '?url',
   import: 'default',
+  eager: true,
 });
-const loadGlossary = () => import('./panchang-data/glossary.json');
 
 export interface HomeDay {
   day: DayOverviewSource;
+  /** The day before; its Tithi, Nakshatra, Yoga and Karana are in force until sunrise. */
+  previous: DayOverviewSource | undefined;
   glossary: Glossary;
 }
 
-/** One city's Panchang on a date, or undefined when the files do not reach that date. */
-export async function loadHomeDay(cityId: string, date: LocalDate): Promise<HomeDay | undefined> {
-  const load = MONTHS[`./panchang-data/${cityId}.${date.slice(0, 7)}.json`];
-  if (!load) return undefined;
-  const [month, glossary] = await Promise.all([load(), loadGlossary()]);
-  const day = month.days.find((candidate) => candidate.date === date);
-  return day && { day, glossary: glossary.default as unknown as Glossary };
+const urlOf = (name: string) => FILES[`./panchang-data/${name}.json`];
+const monthOf = (cityId: string, date: LocalDate) => urlOf(`${cityId}.${date.slice(0, 7)}`);
+
+/** Whether the files reach a date. */
+export const hasHomeDay = (cityId: string, date: LocalDate): boolean => monthOf(cityId, date) !== undefined;
+
+/** One city's Panchang on a date. The files come from this website's own address; no API is called. */
+export async function loadHomeDay(
+  cityId: string,
+  date: LocalDate,
+  request: typeof fetch = window.fetch.bind(window),
+): Promise<HomeDay> {
+  const read = async <T>(url: string | undefined): Promise<T | undefined> => {
+    if (!url) return undefined;
+    const response = await request(new URL(url, window.location.href));
+    if (!response.ok) throw new Error(`HTTP ${response.status} loading the home page's Panchang`);
+    return (await response.json()) as T;
+  };
+  const before = addDays(date, -1);
+  const urls = new Set([monthOf(cityId, before), monthOf(cityId, date)]);
+  const [glossary, ...months] = await Promise.all([
+    read<Glossary>(urlOf('glossary')),
+    ...[...urls].map((url) => read<{ days: DayOverviewSource[] }>(url)),
+  ]);
+  const days = months.flatMap((month) => month?.days ?? []);
+  const day = days.find((candidate) => candidate.date === date);
+  if (!day || !glossary) throw new Error(`No Panchang for ${cityId} on ${date}`);
+  return { day, previous: days.find((candidate) => candidate.date === before), glossary };
 }

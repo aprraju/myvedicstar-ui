@@ -3,6 +3,7 @@ import { buildDayOverview } from '@myvedicstar/domain-models';
 import { useEffect, useId, useState } from 'react';
 import { z } from 'zod';
 
+import { Button } from '../../shared/components/Button';
 import { Skeleton } from '../../shared/components/states';
 import { useNow } from '../../shared/hooks/useNow';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
@@ -12,7 +13,7 @@ import { PanchangPanel, PeriodList } from '../dashboard';
 import { useLocationState } from '../location';
 import { cityFor, HOME_CITIES, type HomeCity } from './cities';
 import styles from './HomePanchang.module.css';
-import { type HomeDay, loadHomeDay } from './panchang-data';
+import { hasHomeDay, type HomeDay, loadHomeDay } from './panchang-data';
 
 const CITY_KEY = 'home-city';
 const cityIdSchema = z.enum(HOME_CITIES.map(({ id }) => id));
@@ -33,11 +34,11 @@ export default function HomePanchang() {
   const city =
     chosen ?? cityFor(location ?? { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }, now);
   const date = todayIn(city.timeZone, now);
-  const loaded = useHomeDay(city.id, date);
+  const { loaded, retry } = useHomeDay(city.id, date);
 
   // The files end one day; then the page is as it was without the tiles.
-  if (loaded === null) return null;
-  const overview = loaded && buildDayOverview(loaded.day, city.timeZone, now);
+  if (!hasHomeDay(city.id, date)) return null;
+  const overview = loaded && buildDayOverview(loaded.day, city.timeZone, now, loaded.previous);
 
   const option = (item: HomeCity) => (
     <option key={item.id} value={item.id}>
@@ -65,8 +66,15 @@ export default function HomePanchang() {
           </optgroup>
         </select>
       </div>
-      <div className={styles.tiles} aria-busy={!overview}>
-        {overview ? (
+      <div className={styles.tiles} aria-busy={loaded === undefined}>
+        {loaded === null ? (
+          <div className={styles.failed} role="alert">
+            <p>{t('home.panchang.failed')}</p>
+            <Button variant="secondary" onClick={retry}>
+              {t('states.retry')}
+            </Button>
+          </div>
+        ) : overview ? (
           <>
             <PeriodList
               id="home-auspicious"
@@ -92,19 +100,21 @@ export default function HomePanchang() {
   );
 }
 
-/** The day's data; undefined while loading, null when there is none (or it could not be loaded). */
-function useHomeDay(cityId: string, date: string): HomeDay | null | undefined {
-  const key = `${cityId}.${date}`;
+/** The day's data: undefined while loading, null when it could not be loaded. */
+function useHomeDay(cityId: string, date: string) {
+  const [attempt, setAttempt] = useState(0);
+  const key = `${cityId}.${date}.${attempt}`;
   const [result, setResult] = useState<{ key: string; day: HomeDay | null }>();
   useEffect(() => {
+    if (!hasHomeDay(cityId, date)) return;
     let current = true;
     loadHomeDay(cityId, date).then(
-      (day) => current && setResult({ key, day: day ?? null }),
+      (day) => current && setResult({ key, day }),
       () => current && setResult({ key, day: null }),
     );
     return () => {
       current = false;
     };
   }, [cityId, date, key]);
-  return result?.key === key ? result.day : undefined;
+  return { loaded: result?.key === key ? result.day : undefined, retry: () => setAttempt(attempt + 1) };
 }

@@ -9,8 +9,8 @@ import { useTranslation } from '../../shared/i18n/I18nProvider';
 import { DEFAULT_AUTHENTICATED_PATH } from '../../shared/routing/paths';
 import styles from './HomePage.module.css';
 
-/** Loaded after the page itself, so the heading and Login never wait for it. */
-const HomePanchang = lazy(() => import('./HomePanchang'));
+/** Loaded after the page itself, so the heading and Login never wait for it, and work without it. */
+const HomePanchang = lazy(() => import('./HomePanchang').catch(() => ({ default: () => null })));
 
 /** Hero highlights; markers alternate as in the myvedicstar-default theme. */
 const HERO_POINTS: { id: string; marker: 'diamond' | 'half' }[] = [

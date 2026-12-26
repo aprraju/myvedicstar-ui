@@ -14,6 +14,11 @@ const isHyderabad = (url: URL) =>
 
 /** Default happy-path handlers backed by responses captured from the real API. */
 export const handlers = [
+  // The home page's Panchang files, served from the source folder as the website serves them.
+  http.get(/\/panchang-data\/[^/]+\.json$/, async ({ request }) => {
+    const { readFile } = await import('node:fs/promises');
+    return HttpResponse.json(JSON.parse(await readFile(`.${new URL(request.url).pathname}`, 'utf8')));
+  }),
   http.get(api('/panchang/today'), ({ request }) => {
     const url = new URL(request.url);
     apiRequests.push(url);

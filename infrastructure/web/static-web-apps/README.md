@@ -108,7 +108,8 @@ data" fails 45 days ahead; after the last day the home page simply shows no tile
 npm run export:home -- --out <this repo>/apps/web/src/features/home/panchang-data --from 2027-12-01 --to 2028-12-31
 ```
 
-Then delete the files of past months.
+Then delete the files of past months, and move the December 2026 dates in `HomePanchang.test.tsx` and
+`public-experience.spec.ts` to a day the files still hold.
 
 ## Failure handling
 
