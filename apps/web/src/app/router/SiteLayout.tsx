@@ -6,6 +6,7 @@ import { useRouteHandle } from '../../shared/accessibility/usePageTitle';
 import { useAuth } from '../../shared/auth';
 import { OfflineBanner } from '../../shared/components/states';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
+import { pageMetadataFor } from '../../shared/seo/page-metadata';
 import { StructuredDataScript } from '../../shared/seo/StructuredData';
 import { useServices } from '../../shared/services/ServicesContext';
 import { MobileBottomNavigation } from './MobileBottomNavigation';
@@ -42,10 +43,16 @@ export function SiteLayout() {
     };
   }, []);
 
+  // A public page keeps the search title it was served with; the app must not swap it for the short menu name.
+  const documentTitle = pageMetadataFor(pathname)?.title ?? title;
+
   useEffect(() => {
-    document.title = title === t('app.name') ? title : `${title} · ${t('app.name')}`;
+    document.title = documentTitle === t('app.name') ? documentTitle : `${documentTitle} · ${t('app.name')}`;
+  }, [documentTitle, t]);
+
+  useEffect(() => {
     analytics.trackScreen(screen);
-  }, [title, screen, t, analytics]);
+  }, [title, screen, analytics]);
 
   return (
     <div

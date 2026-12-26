@@ -1,13 +1,13 @@
 import { Link, useLocation } from 'react-router';
 
 import { useAuth, useStartSignIn } from '../auth';
+import { CONTACT_EMAIL } from '../contact-email';
 import { useTranslation } from '../i18n/I18nProvider';
 import { routes } from '../routing/paths';
 import styles from './GuestMenu.module.css';
 import { Icon, type IconName } from './Icon';
 
 /** Where signed-out visitors can write to us (`mailto:` opens the device's own mail app on phones). */
-export const CONTACT_EMAIL = 'contact@myvedicstar.com';
 
 /** The three things the app offers, each opening its page after sign-in. */
 const FEATURES: { id: 'panchang' | 'goodTimes' | 'festivals'; to: string; icon: IconName }[] = [

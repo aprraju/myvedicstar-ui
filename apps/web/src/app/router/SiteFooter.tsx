@@ -2,8 +2,8 @@ import type { MessageKey } from '@myvedicstar/localization';
 import { Link } from 'react-router';
 
 import { useAuth } from '../../shared/auth';
-import { CONTACT_EMAIL } from '../../shared/components/GuestMenu';
 import { Icon, type IconName } from '../../shared/components/Icon';
+import { CONTACT_EMAIL } from '../../shared/contact-email';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
 import { routes } from '../../shared/routing/paths';
 import styles from './SiteFooter.module.css';
