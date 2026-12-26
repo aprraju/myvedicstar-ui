@@ -3,7 +3,17 @@ import type { MessageKey } from '@myvedicstar/localization';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
 import styles from './ContentPages.module.css';
 
-const HELP_TOPICS = ['location', 'tradition', 'times', 'caution'] as const;
+const HELP_TOPICS = [
+  'rahu',
+  'local',
+  'dates',
+  'tithi',
+  'star',
+  'location',
+  'tradition',
+  'times',
+  'caution',
+] as const;
 
 export function HelpPage() {
   const { t } = useTranslation();

@@ -14,6 +14,10 @@ describe('content pages', () => {
     ['/disclaimer', 'Disclaimer'],
     ['/cookies', 'Cookie Policy'],
     ['/accessibility', 'Accessibility'],
+    ['/learn', 'Learn About the Panchang'],
+    ['/learn/rahu-kalam', 'What Is Rahu Kalam?'],
+    ['/muhurat', 'Find a Good Time (Muhurat)'],
+    ['/free-kundali', 'Free Kundali by Date of Birth'],
   ])('%s renders its document', async (url, heading) => {
     const { container } = renderRoute(url);
     expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();

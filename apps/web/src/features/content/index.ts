@@ -5,6 +5,7 @@ export {
   CookiePolicyPage,
   DisclaimerPage,
   HowItWorksPage,
+  LearnPage,
   PrivacyPage,
   TermsPage,
 } from './DocumentPage';

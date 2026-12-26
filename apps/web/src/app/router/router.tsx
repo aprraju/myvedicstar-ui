@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 
 import type { RouteHandle } from '../../shared/accessibility/usePageTitle';
 import { DEFAULT_AUTHENTICATED_PATH, routes } from '../../shared/routing/paths';
+import { LEARN_PATHS } from '../../shared/routing/served-routes';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { RouteErrorPage } from '../pages/RouteErrorPage';
 import { StartupFallback } from '../pages/StartupFallback';
@@ -85,6 +86,14 @@ export const appRoutes: RouteObject[] = [
         handle: handle('Help', 'pages.help.title'),
         lazy: async () => ({ Component: (await routeModules.content()).HelpPage }),
       },
+      ...LEARN_PATHS.map((path) => ({
+        path,
+        handle: handle('Learn', 'pages.learn.title'),
+        lazy: async () => {
+          const { LearnPage } = await routeModules.content();
+          return { Component: () => <LearnPage path={path} /> };
+        },
+      })),
       {
         path: routes.authCallback,
         handle: handle('AuthCallback', 'pages.authCallback.title'),

@@ -12,11 +12,11 @@ describe('llms.txt', () => {
     expect(llms).toMatch(/^> .+$/m);
   });
 
-  it('links every one of the ten public pages, absolutely', () => {
+  it('links every one of the public pages, absolutely', () => {
     for (const page of publicPageMetadata) {
       expect(llms).toContain(`](${new URL(page.path, site).href})`);
     }
-    expect(llms.match(/^- \[[^\]]+\]\(https:\/\/[^)]+\):/gm)).toHaveLength(10);
+    expect(llms.match(/^- \[[^\]]+\]\(https:\/\/[^)]+\):/gm)).toHaveLength(21);
   });
 
   it('says the Panchang is account-gated rather than missing', () => {

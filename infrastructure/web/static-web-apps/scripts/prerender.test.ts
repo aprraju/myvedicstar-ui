@@ -4,7 +4,11 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { GATED_PATHS, PUBLIC_PAGE_PATHS } from '../../../../apps/web/src/shared/routing/served-routes.ts';
+import {
+  GATED_PATHS,
+  LEARN_PATHS,
+  PUBLIC_PAGE_PATHS,
+} from '../../../../apps/web/src/shared/routing/served-routes.ts';
 import { publicPageMetadata } from '../../../../apps/web/src/shared/seo/page-metadata.ts';
 import { HELP_ENTRIES, prerenderPublicPages, renderPage } from './prerender.ts';
 
@@ -43,9 +47,22 @@ describe('prerender', () => {
   it('writes one document per public page', () => {
     const out = fakeBuild();
     const { files } = prerenderPublicPages(out, site);
-    expect(files).toHaveLength(10);
+    expect(files).toHaveLength(21);
     expect(readFileSync(join(out, 'index.html'), 'utf8')).toContain('<h1>');
     expect(readFileSync(join(out, 'about', 'index.html'), 'utf8')).toContain('<h1>About Us</h1>');
+  });
+
+  it('links every learn page from the home page, and only to pages that exist', () => {
+    const out = fakeBuild();
+    const { files } = prerenderPublicPages(out, site);
+    const known = new Set<string>(PUBLIC_PAGE_PATHS);
+    const links = (html: string) =>
+      [...html.matchAll(/<a href="(\/[^"]*)"/g)].map((match) => match[1] as string);
+    const home = links(readFileSync(join(out, 'index.html'), 'utf8'));
+    for (const path of LEARN_PATHS) expect(home, path).toContain(path);
+    for (const file of files)
+      for (const link of links(readFileSync(file, 'utf8')))
+        expect(known.has(link), `${file}: ${link}`).toBe(true);
   });
 
   it('never writes a gated route', () => {

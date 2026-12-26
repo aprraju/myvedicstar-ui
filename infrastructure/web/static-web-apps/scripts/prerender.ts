@@ -1,5 +1,5 @@
 /**
- * Pre-renders the ten public content pages into real static HTML at build time (SEO-3A, design:
+ * Pre-renders the public content pages into real static HTML at build time (SEO-3A, design:
  * docs/design/ssg-static-pages.md).
  *
  * Why: the SPA ships one 1.4 KB shell for every URL, so a crawler that does not run JavaScript sees no content. Each
@@ -18,16 +18,16 @@ import { dirname, join } from 'node:path';
 
 import { parseMarkdown } from '../../../../apps/web/src/features/content/markdown-parser.ts';
 import { CONTACT_EMAIL } from '../../../../apps/web/src/shared/contact-email.ts';
-import { PUBLIC_PAGE_PATHS } from '../../../../apps/web/src/shared/routing/served-routes.ts';
+import { LEARN_PAGES, PUBLIC_PAGE_PATHS } from '../../../../apps/web/src/shared/routing/served-routes.ts';
 import { publicPageMetadata } from '../../../../apps/web/src/shared/seo/page-metadata.ts';
 import { en } from '../../../../packages/localization/src/catalogs/en.ts';
 import { homeValuesHtml } from './home-values.ts';
 
 const SITE_NAME = 'My Vedic Star';
-const CONTENT_DIR = 'apps/web/src/content/pages';
+const CONTENT_DIR = 'apps/web/src/content';
 
 /**
- * Route → Markdown file under `content/pages/`. Mirrors the keys in `features/content/documents.ts`, which cannot be
+ * Route → Markdown file under `content/`. Mirrors the keys in `features/content/documents.ts`, which cannot be
  * imported here: it uses `?raw` imports that only the bundler understands.
  */
 const CONTENT_SOURCES: Record<string, string> = {
@@ -39,9 +39,16 @@ const CONTENT_SOURCES: Record<string, string> = {
   '/cookies': 'cookie-policy.md',
   '/accessibility': 'accessibility.md',
 };
+for (const [path, file] of Object.entries(CONTENT_SOURCES)) CONTENT_SOURCES[path] = `pages/${file}`;
+for (const [path, file] of Object.entries(LEARN_PAGES)) CONTENT_SOURCES[path] = `learn/${file}`;
 
 /** Questions of the help page, in page order (features/help shows the same catalog entries). */
 export const HELP_ENTRIES = [
+  { question: en.pages.help.rahuQ, answer: en.pages.help.rahuA },
+  { question: en.pages.help.localQ, answer: en.pages.help.localA },
+  { question: en.pages.help.datesQ, answer: en.pages.help.datesA },
+  { question: en.pages.help.tithiQ, answer: en.pages.help.tithiA },
+  { question: en.pages.help.starQ, answer: en.pages.help.starA },
   { question: en.pages.help.locationQ, answer: en.pages.help.locationA },
   { question: en.pages.help.traditionQ, answer: en.pages.help.traditionA },
   { question: en.pages.help.timesQ, answer: en.pages.help.timesA },
@@ -66,6 +73,10 @@ const CATALOG_BODIES: Record<string, (description: string, now: number) => PageB
         (feature) => `<h3>${escapeHtml(feature.title)}</h3><p>${escapeHtml(feature.body)}</p>`,
       ),
       homeValuesHtml(now),
+      `<h2>${escapeHtml(en.footer.links.learn)}</h2><ul>${publicPageMetadata
+        .filter(({ path }) => path in LEARN_PAGES)
+        .map(({ path, title }) => `<li><a href="${path}">${escapeHtml(title)}</a></li>`)
+        .join('')}</ul>`,
     ].join('\n        '),
   }),
   '/help': (description) => ({
@@ -94,9 +105,10 @@ const escapeHtml = (value: string): string =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
-/** `**bold**` / `*italic*` → tags; the text itself is always escaped first. */
+/** `**bold**` / `*italic*` / `[text](/path)` → tags; the text itself is always escaped first. */
 function inline(text: string): string {
   return escapeHtml(text)
+    .replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, '<a href="$2">$1</a>')
     .split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g)
     .map((part) => {
       if (part.startsWith('**') && part.endsWith('**')) return `<strong>${part.slice(2, -2)}</strong>`;

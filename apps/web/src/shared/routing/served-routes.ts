@@ -13,7 +13,25 @@
 /** Path for the pre-rendered not-found document served with HTTP 404. */
 export const NOT_FOUND_FILE = '404.html';
 
-/** The ten public content pages — the only pages search engines may index. */
+/** Pages that explain the Panchang, each with its text in `src/content/learn/<file>`. */
+export const LEARN_PAGES = {
+  '/learn': 'index.md',
+  '/learn/tithi': 'tithi.md',
+  '/learn/panchang-dates-usa-india': 'panchang-dates-usa-india.md',
+  '/learn/rahu-kalam': 'rahu-kalam.md',
+  '/learn/yamagandam': 'yamagandam.md',
+  '/learn/gulika-kalam': 'gulika-kalam.md',
+  '/learn/varjyam': 'varjyam.md',
+  '/learn/abhijit-muhurat': 'abhijit-muhurat.md',
+  '/learn/choghadiya': 'choghadiya.md',
+  '/muhurat': 'muhurat.md',
+  '/free-kundali': 'free-kundali.md',
+} as const;
+
+export type LearnPath = keyof typeof LEARN_PAGES;
+export const LEARN_PATHS = Object.keys(LEARN_PAGES) as LearnPath[];
+
+/** The public content pages — the only pages search engines may index. */
 export const PUBLIC_PAGE_PATHS = [
   '/',
   '/about',
@@ -25,6 +43,7 @@ export const PUBLIC_PAGE_PATHS = [
   '/disclaimer',
   '/cookies',
   '/accessibility',
+  ...LEARN_PATHS,
 ] as const;
 
 /** Routes the SPA owns that are gated behind sign-in. They are known paths, never a 404. */

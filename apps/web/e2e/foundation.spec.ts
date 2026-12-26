@@ -12,7 +12,7 @@ test.describe('foundation', () => {
     expect(response?.headers()['x-content-type-options']).toBe('nosniff');
 
     await expect(page.getByRole('heading', { level: 1, name: /find auspicious moments/i })).toBeVisible();
-    await expect(page).toHaveTitle('Hindu Panchang for Your Location — Daily Timings · My Vedic Star');
+    await expect(page).toHaveTitle('Hindu Panchang Today — Tithi, Rahu Kalam · My Vedic Star');
 
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])

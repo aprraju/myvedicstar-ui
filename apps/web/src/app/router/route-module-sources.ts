@@ -1,4 +1,5 @@
 import { routes } from '../../shared/routing/paths';
+import { LEARN_PATHS } from '../../shared/routing/served-routes';
 
 /**
  * Which lazily loaded page modules each URL needs, as data: the source file of each module (relative to apps/web) and
@@ -30,6 +31,7 @@ const CONTENT_PATHS: readonly string[] = [
   routes.cookies,
   routes.accessibility,
   routes.help,
+  ...LEARN_PATHS,
 ];
 
 /** Sign-in-gated pages: the page module and the auth feature (ProtectedRoute). */

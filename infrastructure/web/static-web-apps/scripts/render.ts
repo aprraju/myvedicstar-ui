@@ -3,8 +3,8 @@
  *   config.json               runtime configuration (validated)
  *   staticwebapp.config.json  Azure Static Web Apps routing, caching and security headers
  *   404.html                  pre-rendered not-found document served with HTTP 404 for unknown paths
- *   <route>/index.html        the ten public pages pre-rendered as real static HTML (SEO-3A)
- *   sitemap.xml               the ten public pages
+ *   <route>/index.html        the public pages pre-rendered as real static HTML (SEO-3A)
+ *   sitemap.xml               the public pages
  *   robots.txt                the same policy, pointing at this deployment's sitemap
  *   <key>.txt                 production only: the public IndexNow key (indexnow.ts)
  *   llms.txt                  plain-text summary for AI crawlers

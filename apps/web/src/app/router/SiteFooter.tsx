@@ -33,6 +33,8 @@ const COLUMNS: FooterColumn[] = [
     links: [
       { label: 'footer.links.about', to: routes.about },
       { label: 'footer.links.howItWorks', to: routes.howItWorks },
+      { label: 'footer.links.learn', to: '/learn' },
+      { label: 'footer.links.freeKundali', to: '/free-kundali' },
     ],
   },
   {
