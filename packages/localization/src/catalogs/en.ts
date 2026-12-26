@@ -90,7 +90,7 @@ export const en = {
     heroTitle: 'Find Auspicious Moments for a Happier Life',
     /** Phone layout. */
     mobile: {
-      body: 'Your daily Panchang, good times and festivals — personalized for your location.',
+      body: 'Your daily Panchang, Kundali, good times and festivals — personalized for you.',
       cta: 'Login / Sign Up',
       free: 'Free to get started',
       featuresLabel: 'What you can do',
@@ -99,8 +99,11 @@ export const en = {
         panchang: 'Daily Panchang',
         goodTimes: 'Good Times',
         festivals: 'Festivals',
+        kundali: 'Kundali',
       },
       links: {
+        about: 'About',
+        features: 'Features',
         privacy: 'Privacy',
         terms: 'Terms',
         help: 'Help',
@@ -112,6 +115,7 @@ export const en = {
       today: "Today's Panchang at a glance",
       goodTimes: 'Good times for your activities',
       festivals: 'Festivals, observances and reminders',
+      kundali: 'Kundali (birth chart) from your birth details',
       anywhere: 'Works anywhere in the world',
     },
     findGoodTime: 'Find a Good Time',
@@ -134,6 +138,10 @@ export const en = {
         title: 'Festivals & Observances',
         body: 'Ekadashi, Purnima, Amavasya and regional festivals with reminders',
       },
+      kundali: {
+        title: 'Kundali',
+        body: 'Birth chart, dashas, yogas and a PDF report from your birth details',
+      },
       locations: {
         title: 'Global Support',
         body: 'Works for any city, state or country with automatic location',
@@ -150,6 +158,7 @@ export const en = {
         registration: 'Quick and easy registration',
         locations: 'Save multiple locations',
         personalized: 'Personalized experience',
+        kundali: 'Kundali for you and your family',
         reminders: 'Optional festival reminders',
         devices: 'Access on all your devices',
       },

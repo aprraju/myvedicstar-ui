@@ -93,12 +93,21 @@ test.describe('responsive layout', () => {
       // The home page's menu, fixed at the bottom: features (sign in first) and Privacy · Terms · Help · Contact.
       const bar = page.getByRole('list', { name: 'What you can do' });
       await expect(bar.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
-      for (const name of ['Daily Panchang', 'Good Times', 'Festivals']) {
+      for (const name of ['Daily Panchang', 'Good Times', 'Festivals', 'Kundali']) {
         await expect(bar.getByRole('button', { name })).toBeVisible();
       }
       const links = page.getByRole('navigation', { name: 'Policies and help' });
       const barBox = (await links.boundingBox())!;
       expect(barBox.y + barBox.height).toBeGreaterThan(800 - 60); // at the bottom of the screen
+      await expect(links.getByRole('link').allTextContents()).resolves.toEqual([
+        'About',
+        'Features',
+        'Privacy',
+        'Terms',
+        'Help',
+        'Contact',
+      ]);
+      await expect(links.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
       await expect(links.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
       await expect(links.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
       await expect(links.getByRole('link', { name: 'Help' })).toHaveAttribute('href', '/help');
@@ -124,7 +133,7 @@ test.describe('responsive layout', () => {
     ).toBeVisible();
     await expect(page.getByText('Free to get started')).toBeVisible();
     const features = page.getByRole('list', { name: 'What you can do' });
-    for (const name of ['Daily Panchang', 'Good Times', 'Festivals']) {
+    for (const name of ['Daily Panchang', 'Good Times', 'Festivals', 'Kundali']) {
       await expect(features.getByRole('button', { name })).toBeVisible();
     }
     await expect(page.getByRole('link', { name: 'Contact' })).toHaveAttribute(
@@ -142,6 +151,29 @@ test.describe('responsive layout', () => {
     await features.getByRole('button', { name: 'Good Times' }).click();
     await expect(page).toHaveURL(/\/good-time$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Find a Good Time' })).toHaveCount(1);
+  });
+
+  test('phones and tablets: Features opens the feature tiles, from the home page and from another page', async ({
+    page,
+  }) => {
+    for (const [width, from] of [
+      [320, '/'],
+      [390, '/about'],
+      [820, '/'],
+    ] as const) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(from);
+      const links = page.getByRole('navigation', { name: 'Policies and help' });
+      await expect(links.getByRole('link', { name: 'Features' })).toBeVisible();
+      const tops = await links
+        .getByRole('link')
+        .evaluateAll((all) => new Set(all.map((link) => Math.round(link.getBoundingClientRect().top))).size);
+      expect(tops).toBe(1); // one line
+      await links.getByRole('link', { name: 'Features' }).click();
+      const tiles = page.getByRole('region', { name: 'Everything You Need in One Place' });
+      await expect(tiles.getByRole('heading', { level: 3 })).toHaveCount(7);
+      await expect(tiles.getByRole('heading', { level: 2 })).toBeInViewport();
+    }
   });
 
   test('phones: Login / Sign Up on the home page signs in to Home (the Panchang page)', async ({ page }) => {
