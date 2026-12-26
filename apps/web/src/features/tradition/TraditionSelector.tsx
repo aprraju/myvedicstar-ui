@@ -13,7 +13,8 @@ export function TraditionSelector({ showHint = false }: { showHint?: boolean }) 
   const { t } = useTranslation();
   const { isAuthenticated, loading } = useAuth();
   const { tradition, setTradition } = useTradition();
-  const { data, isError, isFetching } = useTraditions();
+  const { data, isError: failed, isFetching } = useTraditions();
+  const isError = failed && !data;
   const id = useId();
   const hintId = useId();
 

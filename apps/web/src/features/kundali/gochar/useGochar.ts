@@ -3,6 +3,7 @@ import type { KundaliGochar } from '@myvedicstar/contracts';
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '../../../shared/auth/useAuth';
+import { hasBlockingError } from '../../../shared/errors/query-error';
 import { useServices } from '../../../shared/services/ServicesContext';
 
 export interface GocharState {
@@ -29,7 +30,7 @@ export function useGochar(profileId: string, at: string | null): GocharState {
   });
 
   const reload = () => void query.refetch();
-  if (query.isError) {
+  if (hasBlockingError(query)) {
     return {
       status: 'error',
       section: null,

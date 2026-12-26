@@ -2,6 +2,7 @@ import { isApiError, queryKeys } from '@myvedicstar/api-client';
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '../../../shared/auth/useAuth';
+import { hasBlockingError } from '../../../shared/errors/query-error';
 import { useServices } from '../../../shared/services/ServicesContext';
 
 type ApiClient = ReturnType<typeof useServices>['api'];
@@ -41,7 +42,7 @@ export function useDetailsSection<T>(
   if (profileId === null || userId === null || query.isPending) {
     return { status: 'loading', data: null, errorKind: null, reload };
   }
-  if (query.isError) {
+  if (hasBlockingError(query)) {
     return {
       status: 'error',
       data: null,

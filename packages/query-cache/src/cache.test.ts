@@ -217,6 +217,15 @@ describe('shared web and mobile cache', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it('answers offline requests with a failure instead of waiting, for reads and changes', async () => {
+    const cache = client();
+    onlineManager.setOnline(false);
+    const fail = async () => Promise.reject(new ApiError({ kind: 'authorization', status: 403 }));
+    await expect(cache.fetchQuery({ queryKey: ['never-loaded'], queryFn: fail })).rejects.toThrow();
+    const change = cache.getMutationCache().build(cache, { mutationFn: fail });
+    await expect(change.execute(undefined)).rejects.toThrow();
+  });
+
   it('respects rate limits and never retries unauthorized or invalid requests', () => {
     for (const [status, kind] of [
       [400, 'validation'],

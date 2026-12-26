@@ -4,6 +4,7 @@ import { toAccountLocation, useAccountSettings } from '@myvedicstar/query-cache'
 import { useEffect, useId, useState } from 'react';
 
 import { useAuth } from '../../../shared/auth';
+import { hasBlockingError } from '../../../shared/errors/query-error';
 import { useTranslation } from '../../../shared/i18n/I18nProvider';
 import { useFormatters } from '../../../shared/i18n/useFormatters';
 import { useServices } from '../../../shared/services/ServicesContext';
@@ -95,7 +96,7 @@ function RulingPlanets() {
         <div className={styles.ruling}>
           <p className={styles.lede}>{t('kundali.kp.rulingIntro', { place: location.label })}</p>
           {query.isPending && <p className={styles.note}>{t('kundali.kp.rulingLoading')}</p>}
-          {query.isError && (
+          {hasBlockingError(query) && (
             <p className={styles.note} role="alert">
               {t('kundali.kp.rulingError')}
             </p>

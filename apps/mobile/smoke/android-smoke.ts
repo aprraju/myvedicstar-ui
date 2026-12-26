@@ -232,6 +232,32 @@ async function run(device: AndroidDevice) {
     await shell(device, 'cmd uimode night no');
   });
 
+  await step('works without a connection and recovers by itself', async () => {
+    const connection = async (state: 'enable' | 'disable') => {
+      await shell(device, `svc wifi ${state}`);
+      await shell(device, `svc data ${state}`);
+    };
+    const offline = page.getByText("You're offline.");
+    await open('/calendar');
+    await expect(page.getByRole('heading', { name: "Today's summary" })).toBeVisible();
+    await expect(offline).toHaveCount(0);
+    await connection('disable');
+    try {
+      await expect(offline).toBeVisible();
+      await open('/calendar');
+      await expect(page.getByText(/^Offline — showing saved results/)).toBeVisible();
+      await expect(page.getByRole('heading', { name: "Today's summary" })).toBeVisible();
+      await checkPage(device, page, 'offline-calendar');
+      await open('/festivals');
+      await expect(page.getByRole('alert')).toContainText('Check your connection');
+      await checkPage(device, page, 'offline-festivals');
+    } finally {
+      await connection('enable');
+    }
+    await expect(offline).toHaveCount(0, { timeout: 60_000 });
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });
+
   await step('has no page errors or blocked resources', () => {
     assert.deepEqual(problems, []);
     return Promise.resolve();
