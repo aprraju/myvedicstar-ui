@@ -14,7 +14,8 @@ const HERO_POINTS: { id: string; marker: 'diamond' | 'half' }[] = [
   { id: 'today', marker: 'diamond' },
   { id: 'goodTimes', marker: 'half' },
   { id: 'festivals', marker: 'diamond' },
-  { id: 'anywhere', marker: 'half' },
+  { id: 'kundali', marker: 'half' },
+  { id: 'anywhere', marker: 'diamond' },
 ];
 
 /** Informational feature cards — configuration, not logic. Accents follow the myvedicstar-default theme. */
@@ -23,11 +24,12 @@ const FEATURES: { id: string; icon: IconName; accent: 'orange' | 'teal' | 'pink'
   { id: 'goodTime', icon: 'star', accent: 'orange' },
   { id: 'calendar', icon: 'calendar', accent: 'teal' },
   { id: 'festivals', icon: 'bell', accent: 'pink' },
+  { id: 'kundali', icon: 'chartGrid', accent: 'teal' },
   { id: 'locations', icon: 'pin', accent: 'blue' },
   { id: 'traditions', icon: 'sun', accent: 'orange' },
 ];
 
-const BENEFITS = ['registration', 'locations', 'personalized', 'reminders', 'devices'] as const;
+const BENEFITS = ['registration', 'locations', 'personalized', 'kundali', 'reminders', 'devices'] as const;
 
 /** Phones and small tablets get the mockup layout (same breakpoint as the mobile header). */
 const MOBILE_MAX_WIDTH = 1024;
@@ -63,23 +65,7 @@ export function HomePage() {
       </section>
 
       <section id="features" className={styles.features} aria-labelledby="features-title" tabIndex={-1}>
-        <div className={styles.featuresHeading}>
-          <h2 id="features-title" className={styles.featuresTitle}>
-            {t('home.featuresTitle')}
-          </h2>
-          <p className={styles.featuresSubtitle}>{t('home.featuresSubtitle')}</p>
-        </div>
-        <ul className={styles.featureList}>
-          {FEATURES.map(({ id, icon, accent }) => (
-            <li key={id} className={styles.feature} data-accent={accent}>
-              <span className={styles.featureIcon}>
-                <Icon name={icon} size={22} />
-              </span>
-              <h3 className={styles.featureTitle}>{t(`home.features.${id}.title` as MessageKey)}</h3>
-              <p className={styles.featureBody}>{t(`home.features.${id}.body` as MessageKey)}</p>
-            </li>
-          ))}
-        </ul>
+        <FeatureTiles />
 
         {enabled && !isAuthenticated && (
           <section className={styles.getStarted} aria-labelledby="get-started-title">
@@ -124,6 +110,7 @@ function MobileHome() {
   const { t } = useTranslation();
   const { enabled } = useAuth();
   const { start, pending } = useStartSignIn();
+  const { hash } = useLocation();
   return (
     <div className={styles.mobileHome}>
       <div className={styles.mobileHero} aria-hidden="true" />
@@ -152,7 +139,39 @@ function MobileHome() {
       <div className={styles.mobileMenu}>
         <GuestMenu />
       </div>
+      {/* Opened by the menu's Features link; otherwise the home page stays one screen, as in the mockup. */}
+      {hash === '#features' && (
+        <section id="features" className={styles.features} aria-labelledby="features-title" tabIndex={-1}>
+          <FeatureTiles />
+        </section>
+      )}
     </div>
+  );
+}
+
+/** Heading and one tile per feature. */
+function FeatureTiles() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <div className={styles.featuresHeading}>
+        <h2 id="features-title" className={styles.featuresTitle}>
+          {t('home.featuresTitle')}
+        </h2>
+        <p className={styles.featuresSubtitle}>{t('home.featuresSubtitle')}</p>
+      </div>
+      <ul className={styles.featureList}>
+        {FEATURES.map(({ id, icon, accent }) => (
+          <li key={id} className={styles.feature} data-accent={accent}>
+            <span className={styles.featureIcon}>
+              <Icon name={icon} size={22} />
+            </span>
+            <h3 className={styles.featureTitle}>{t(`home.features.${id}.title` as MessageKey)}</h3>
+            <p className={styles.featureBody}>{t(`home.features.${id}.body` as MessageKey)}</p>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 

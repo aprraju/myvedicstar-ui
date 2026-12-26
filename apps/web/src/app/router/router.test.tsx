@@ -39,12 +39,15 @@ describe('routing', () => {
       'Find a Good Time',
       'Panchang View',
       'Festivals & Observances',
+      'Kundali',
       'Global Support',
       'Multiple Traditions',
     ]) {
       expect(within(features).getByRole('heading', { level: 3, name: title })).toBeInTheDocument();
     }
+    expect(screen.getByText('Kundali (birth chart) from your birth details')).toBeInTheDocument();
     const getStarted = within(features).getByRole('region', { name: 'Get Started for Free' });
+    expect(within(getStarted).getByText('Kundali for you and your family')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Register' })).not.toBeInTheDocument();
     expect(within(getStarted).getByRole('button', { name: 'Login' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Dashboard' })).not.toBeInTheDocument();

@@ -10,6 +10,19 @@ MyVedicStar makes the Hindu Panchang easy to understand. Beginners see simple gu
 - Upcoming festivals and observances in your chosen regional tradition
 - Clear explanations of why a day is rated as it is
 
+## Kundali (birth chart)
+
+Save the birth details of you and your family, and open a Kundali for each person:
+
+- Birth chart and divisional charts in North, South or East Indian style
+- Planet positions, houses and strengths
+- Vimshottari, Yogini and Chara dashas with their dates
+- Yogas and doshas, with the reason each one is present
+- Current transits, Sade Sati and the yearly chart (Varshaphal)
+- A PDF report to download
+
+A Kundali needs a free account. Birth details are kept in your account and are never shown on public pages.
+
 ## Our approach
 
 Timings are calculated for your exact location and time zone using astronomical methods. Regional traditions — for example Telugu, Tamil, Kannada, Malayalam and North Indian — can show different names and periods, and you can choose the one you follow.
