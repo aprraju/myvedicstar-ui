@@ -1,6 +1,6 @@
 import { type PanchangParams } from '@myvedicstar/api-client';
 import { buildCalendarMonth, panchangLocationParams, type YearMonth } from '@myvedicstar/domain-models';
-import { panchangMonthOptions } from '@myvedicstar/query-cache';
+import { type CalculationContext, panchangMonthOptions } from '@myvedicstar/query-cache';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
@@ -30,18 +30,18 @@ export function useCalendarMonth(yearMonth: YearMonth) {
   );
   const { year, month } = yearMonth;
 
-  const query = useQuery(
-    panchangMonthOptions(
-      { api, params, userId: user?.id ?? null, enabled: isAuthenticated && !loading, settings: config.cache },
-      client,
-      year,
-      month,
-    ),
-  );
+  const context: CalculationContext = {
+    api,
+    params,
+    userId: user?.id ?? null,
+    enabled: isAuthenticated && !loading,
+    settings: config.cache,
+  };
+  const query = useQuery(panchangMonthOptions(context, client, year, month));
 
   const calendar = useMemo(
     () => buildCalendarMonth(query.data, { year, month }, now),
     [query.data, year, month, now],
   );
-  return { query, location, calendar, glossary: query.data?.glossary };
+  return { query, context, location, calendar, glossary: query.data?.glossary };
 }

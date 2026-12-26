@@ -1,8 +1,9 @@
 import { type ApiClient, ApiError, type PanchangParams, queryKeys } from '@myvedicstar/api-client';
-import type { PanchangResponse } from '@myvedicstar/contracts';
+import type { DailyPanchang, PanchangResponse } from '@myvedicstar/contracts';
 import { addDays, startOfLocalDate } from '@myvedicstar/date-time';
+import { isBeforeSunrise, withLimbsInForce } from '@myvedicstar/domain-models';
 import { type QueryClient, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import { scopedKey } from './keys';
 import { useLocalDate } from './local-date';
@@ -56,6 +57,25 @@ export function usePanchangDate(context: CalculationContext, date: string) {
 export function useTomorrow(context: CalculationContext) {
   const today = useLocalDate(context.params?.location.timeZone);
   return usePanchangDate(context, today ? addDays(today, 1) : '');
+}
+
+/**
+ * `day` with the Tithi, Nakshatra, Yoga and Karana that hold at `now`. Before today's sunrise those are still the day
+ * before's, which is read from the shared day cache (a month response fills it) and requested only when it is missing.
+ */
+export function useLimbsInForce(
+  context: CalculationContext,
+  day: DailyPanchang | undefined,
+  now: number,
+): DailyPanchang | undefined {
+  const timeZone = context.params?.location.timeZone;
+  const before = day && timeZone && isBeforeSunrise(day, timeZone, now) ? addDays(day.date, -1) : '';
+  const { data } = usePanchangDate(context, before);
+  const previous = before ? data?.days.find(({ date }) => date === before) : undefined;
+  return useMemo(
+    () => (day && timeZone ? withLimbsInForce(day, timeZone, now, previous) : day),
+    [day, timeZone, now, previous],
+  );
 }
 
 export function usePanchangRange(context: CalculationContext, start: string, days: number) {

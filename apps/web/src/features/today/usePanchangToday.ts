@@ -1,9 +1,10 @@
 import { type PanchangParams } from '@myvedicstar/api-client';
 import { panchangLocationParams } from '@myvedicstar/domain-models';
-import { useToday } from '@myvedicstar/query-cache';
+import { useLimbsInForce, useToday } from '@myvedicstar/query-cache';
 import { useMemo } from 'react';
 
 import { useAuth } from '../../shared/auth';
+import { useNow } from '../../shared/hooks/useNow';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
 import { useServices } from '../../shared/services/ServicesContext';
 import { useLocationState } from '../location';
@@ -25,13 +26,16 @@ export function usePanchangToday() {
     [location, tradition, language],
   );
 
-  const query = useToday({
+  const context = {
     api,
     params,
     userId: user?.id ?? null,
     enabled: !loading && !!user,
     settings: config.cache,
-  });
+  };
+  const query = useToday(context);
+  // Its limbs are the ones in force now, also before sunrise.
+  const day = useLimbsInForce(context, query.data?.days[0], useNow());
 
-  return { query, location };
+  return { query, day, location };
 }

@@ -1,4 +1,4 @@
-import { buildDaySummary, groupFestivalsByMonth } from '@myvedicstar/domain-models';
+import { buildDaySummaryForDay, groupFestivalsByMonth } from '@myvedicstar/domain-models';
 import { useMemo, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -61,11 +61,12 @@ export function FestivalsPage() {
 
   // Wide windows: the Panchang page's day banner for today (imported by file, not through the dashboard / today
   // indexes, which import this feature).
-  const { query: todayQuery } = usePanchangToday();
+  const { day: todayPanchang } = usePanchangToday();
   const now = useNow();
   const todaySummary = useMemo(
-    () => (todayQuery.data ? buildDaySummary(todayQuery.data, now) : undefined),
-    [todayQuery.data, now],
+    () =>
+      todayPanchang && location ? buildDaySummaryForDay(todayPanchang, location.timeZone, now) : undefined,
+    [todayPanchang, location, now],
   );
 
   if (mobile && location) {
