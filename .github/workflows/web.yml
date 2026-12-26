@@ -269,20 +269,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      # A failed scheduled run is what GitHub tells people about; a warning in a green run is not. The pages were still
-      # refreshed above.
-      - name: Public Panchang data must be renewed
-        if: github.event_name == 'schedule'
-        run: |
-          set -euo pipefail
-          last=$(gzip -dc infrastructure/web/static-web-apps/public-pages/data.json.gz | jq -r '[.cities[].days[-1].date] | min')
-          left=$(( ($(date -u -d "$last" +%s) - $(date -u +%s)) / 86400 ))
-          echo "The data reaches $last ($left days left)."
-          if (( left < 30 )); then
-            echo "::error title=Public Panchang data::Export it again before $last, or every web deployment stops (README.md, Public Panchang pages)."
-            exit 1
-          fi
-
       - name: Rollback instructions
         if: failure()
         run: |
@@ -294,3 +280,18 @@ jobs:
             echo "If the rollback run itself is red, run it again until it is green: the scheduled refresh returns to the"
             echo "last deployment that succeeded. To stop refreshes meanwhile: Actions → **Web** → Disable workflow."
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # A failed scheduled run is what GitHub tells people about; a warning in a green run is not. The pages were still
+      # refreshed above.
+      - name: Public Panchang data must be renewed
+        if: github.event_name == 'schedule'
+        run: |
+          set -euo pipefail
+          grep -q '^PUBLIC_PAGES_DATA=.' "$SETTINGS_FILE" || { echo "The public pages are off."; exit 0; }
+          last=$(gzip -dc infrastructure/web/static-web-apps/public-pages/data.json.gz | jq -r '[.cities[].days[-1].date] | min')
+          left=$(( ($(date -u -d "$last" +%s) - $(date -u +%s)) / 86400 ))
+          echo "The data reaches $last ($left days left)."
+          if (( left < 30 )); then
+            echo "::error title=Public Panchang data::Export it again before $last, or every web deployment stops (README.md, Public Panchang pages)."
+            exit 1
+          fi

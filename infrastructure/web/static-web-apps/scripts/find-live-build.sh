@@ -9,7 +9,7 @@ set -euo pipefail
 api="repos/$GITHUB_REPOSITORY/actions"
 runs=""
 for event in push workflow_dispatch; do
-  runs+=$(gh api "$api/workflows/web.yml/runs?branch=main&event=$event&per_page=20" \
+  runs+=$(gh api "$api/workflows/web.yml/runs?branch=main&event=$event&per_page=50" \
     --jq '.workflow_runs[] | "\(.id) \(.head_sha)"')$'\n'
 done
 
