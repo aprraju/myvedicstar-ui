@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { GATED_PATH_PREFIXES, GATED_PATHS } from '../../../../apps/web/src/shared/routing/served-routes.ts';
 import { publicPagesFixture as data } from './public-pages.fixture.ts';
-import { renderPublicPages } from './public-pages.ts';
+import { renderPublicPages, renewalWarning } from './public-pages.ts';
 import { renderLlmsTxt, renderSitemap } from './sitemap.ts';
 
 const site = 'https://www.myvedicstar.com';
@@ -33,6 +33,28 @@ describe('public Panchang pages', () => {
   it('shows each city its own today', () => {
     expect(page('/panchang/austin/')).toContain('Panchang for Friday, January 1, 2027');
     expect(page('/panchang/chennai/')).toContain('Panchang for Saturday, January 2, 2027');
+  });
+
+  it('publishes the dates around today, not the whole data file', () => {
+    const template = data.cities[0]!.days[0]!;
+    const days = Array.from({ length: 200 }, (_, index) => ({
+      ...template,
+      date: new Date(Date.UTC(2026, 9, 1 + index)).toISOString().slice(0, 10),
+    }));
+    const long = { ...data, cities: data.cities.map((city) => ({ ...city, days })) };
+    const dates = renderPublicPages(long, options)
+      .map(({ path }) => /^\/panchang\/austin\/(.+)\/$/.exec(path)?.[1])
+      .filter(Boolean);
+    expect([dates[0], dates.at(-1)]).toEqual(['2026-12-02', '2027-03-02']);
+  });
+
+  it('warns in good time before the data ends', () => {
+    expect(renewalWarning(data, options.now)).toContain('2027-01-03');
+    expect(renewalWarning(data, new Date('2026-10-01T00:00:00Z'))).toBeUndefined();
+  });
+
+  it('credits GeoNames on every page', () => {
+    for (const { html } of pages) expect(html).toContain('https://www.geonames.org');
   });
 
   it('refuses to publish when the data does not reach today', () => {
