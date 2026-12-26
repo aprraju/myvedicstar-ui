@@ -90,6 +90,8 @@ export function useAccountSettings(api: ApiClient, userId: string | undefined) {
   });
   return { query, save };
 }
+const SAVED_LOCATIONS_FRESH_MS = 5 * 60_000;
+
 export function useSavedLocations(api: ApiClient, userId: string | undefined) {
   const cache = useQueryClient();
   const account = useRef(userId);
@@ -101,8 +103,9 @@ export function useSavedLocations(api: ApiClient, userId: string | undefined) {
     queryKey: key,
     queryFn: ({ signal }) => api.settings.locations({ signal }),
     enabled: !!userId,
-    // Adding and removing update this list, so returning to the tab does not ask the API for it again.
-    staleTime: Infinity,
+    // Adding and removing update this list, so returning to the tab does not ask the API for it again. A page opened
+    // later still picks up a change made on another device.
+    staleTime: SAVED_LOCATIONS_FRESH_MS,
     retry: false,
     refetchOnWindowFocus: false,
   });
@@ -141,6 +144,9 @@ export function useSavedLocations(api: ApiClient, userId: string | undefined) {
     onMutate: () => ({ userId }),
     mutationFn: (id: string) => api.settings.deleteLocation(id),
     retry: false,
+    // For example already removed on another device: show what the account really holds.
+    onError: (_error, _id, context) =>
+      cache.invalidateQueries({ queryKey: savedLocationsKey(context?.userId) }),
     onSuccess: (settings, id, context) => {
       if (context?.userId !== account.current) return;
       cache.setQueryData<SavedLocation[]>(key, (current) =>

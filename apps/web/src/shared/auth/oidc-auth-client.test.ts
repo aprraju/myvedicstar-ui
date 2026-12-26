@@ -426,6 +426,14 @@ describe('sign-in after Logout', () => {
     });
   });
 
+  it('can sign in again when Logout itself failed', async () => {
+    const client = createOidcAuthClient(config, 'https://x.example');
+    mocks.manager.removeUser.mockRejectedValueOnce(new Error('storage'));
+    await expect(client.signOut()).rejects.toThrow('storage');
+    await client.signIn({ intent: 'login', returnTo: '/calendar' });
+    expect(mocks.manager.signinRedirect).toHaveBeenCalledOnce();
+  });
+
   it('keeps the sign-up page for Register after Logout', async () => {
     let client = createOidcAuthClient(config, 'https://x.example');
     await client.signOut();

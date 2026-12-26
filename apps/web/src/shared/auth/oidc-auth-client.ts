@@ -309,7 +309,12 @@ function createClient(settings: OidcClientSettings, host?: SignInHost): AuthClie
       // the next sign-in asks for credentials, so the provider session left in place is never reused silently.
       signingOut = true;
       reauthenticate.set(true);
-      await endSession();
+      try {
+        await endSession();
+      } catch (error) {
+        signingOut = false; // Still on this page, so Login must work.
+        throw error;
+      }
       await manager.clearStaleState().catch(() => undefined);
       if (host) host.onSignedOut();
       else replacePage(settings.postLogoutRedirectUri);

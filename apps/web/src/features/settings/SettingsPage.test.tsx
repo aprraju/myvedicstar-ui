@@ -120,6 +120,20 @@ describe('Settings', () => {
     ).not.toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Default Location' })).toHaveValue('');
   });
+  it('drops a location that was already removed on another device', async () => {
+    backend();
+    renderRoute('/settings', { auth: auth() });
+    const remove = await screen.findByRole('button', { name: 'Delete Liberty Hill, Texas, United States' });
+    server.use(
+      http.get(`${TEST_API_BASE_URL}/api/v1/settings/locations`, () => HttpResponse.json([location])),
+      http.delete(`${TEST_API_BASE_URL}/api/v1/settings/locations/:id`, () =>
+        HttpResponse.json({ title: 'Not found', status: 404 }, { status: 404 }),
+      ),
+    );
+    await userEvent.click(remove);
+    await waitFor(() => expect(remove).not.toBeInTheDocument());
+  });
+
   it('puts Profile before Settings and Log out and navigates to Settings', async () => {
     backend();
     const { router } = renderRoute('/about', { auth: auth() });
