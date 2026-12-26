@@ -31,6 +31,8 @@ function idToken(nonce?: string, loginHint?: string) {
 }
 
 interface EntraRecord {
+  /** Downloads of the endpoint list. */
+  discovery: string[];
   authorize: URLSearchParams[];
   token: URLSearchParams[];
   endSession: URLSearchParams[];
@@ -49,7 +51,7 @@ export async function simulateEntra(
     redirectUri = `${baseURL}/auth/callback`,
   }: { accessTokenLifetime?: number; loginHint?: string; redirectUri?: string } = {},
 ) {
-  const record: EntraRecord = { authorize: [], token: [], endSession: [] };
+  const record: EntraRecord = { discovery: [], authorize: [], token: [], endSession: [] };
   let issued = 0;
   const cors = { 'Access-Control-Allow-Origin': baseURL };
 
@@ -77,6 +79,7 @@ export async function simulateEntra(
   await page.route(`${E2E_AUTHORITY}/**`, async (route: Route) => {
     const url = new URL(route.request().url());
     if (url.pathname === `/${TENANT}/v2.0/.well-known/openid-configuration`) {
+      record.discovery.push(url.pathname);
       return route.fulfill({
         headers: cors,
         json: {
