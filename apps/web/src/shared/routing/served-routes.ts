@@ -33,6 +33,22 @@ export const LEARN_PAGES = {
 export type LearnPath = keyof typeof LEARN_PAGES;
 export const LEARN_PATHS = Object.keys(LEARN_PAGES) as LearnPath[];
 
+/** The cities with a public page of their own; the same ones as in `features/home/cities.ts`. */
+export const CITY_NAMES = {
+  'new-york': 'New York',
+  dallas: 'Dallas',
+  denver: 'Denver',
+  'los-angeles': 'Los Angeles',
+  hyderabad: 'Hyderabad',
+  bengaluru: 'Bengaluru',
+  chennai: 'Chennai',
+  mumbai: 'Mumbai',
+} as const;
+export const CITY_IDS = Object.keys(CITY_NAMES) as (keyof typeof CITY_NAMES)[];
+/** Not under `/panchang`: browsers and search engines may remember the redirect of the pages that were there. */
+export const cityPath = <T extends string>(id: T) => `/panchang-today/${id}` as const;
+export const CITY_PATHS = CITY_IDS.map(cityPath);
+
 /** The public content pages — the only pages search engines may index. */
 export const PUBLIC_PAGE_PATHS = [
   '/',
@@ -46,6 +62,7 @@ export const PUBLIC_PAGE_PATHS = [
   '/cookies',
   '/accessibility',
   ...LEARN_PATHS,
+  ...CITY_PATHS,
 ] as const;
 
 /** Routes the SPA owns that are gated behind sign-in. They are known paths, never a 404. */

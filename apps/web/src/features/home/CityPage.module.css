@@ -1,0 +1,19 @@
+.page {
+  display: grid;
+  gap: var(--space-md);
+  padding-block: var(--space-lg) var(--space-xxxl);
+  color: var(--color-text-primary);
+}
+
+.heading {
+  margin-block: var(--space-md) var(--space-sm);
+  font-size: var(--font-size-lg);
+}
+
+.cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+  padding: 0;
+  list-style: none;
+}

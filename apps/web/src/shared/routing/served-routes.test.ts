@@ -47,6 +47,6 @@ describe('served routes', () => {
   });
 
   it('keeps exactly the public pages', () => {
-    expect(PUBLIC_PAGE_PATHS).toHaveLength(23);
+    expect(PUBLIC_PAGE_PATHS).toHaveLength(31);
   });
 });

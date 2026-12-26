@@ -1925,6 +1925,13 @@ export const en = {
       rahuWeek: 'Rahu Kalam this week in the USA, in the local time of each city',
       date: 'Date',
     },
+    city: {
+      title: "Today's Panchang",
+      heading: 'Panchang Today in {city}',
+      intro:
+        "Today's Tithi, Nakshatra, sunrise, Rahu Kalam and good times, calculated for {city} and shown in its local time.",
+      others: 'Panchang in other cities',
+    },
     contact: { title: 'Contact Us' },
     privacy: { title: 'Privacy Policy' },
     terms: { title: 'Terms of Use' },

@@ -13,7 +13,7 @@ function publicRouterPaths(): string[] {
 
 describe('page metadata', () => {
   it('covers exactly the public content pages', () => {
-    expect(publicPageMetadata).toHaveLength(23);
+    expect(publicPageMetadata).toHaveLength(31);
     expect(publicPageMetadata.map((page) => page.path).sort()).toEqual([...PUBLIC_PAGE_PATHS].sort());
   });
 
@@ -32,8 +32,8 @@ describe('page metadata', () => {
   });
 
   it('gives every page unique copy', () => {
-    expect(new Set(publicPageMetadata.map((page) => page.title)).size).toBe(23);
-    expect(new Set(publicPageMetadata.map((page) => page.description)).size).toBe(23);
+    expect(new Set(publicPageMetadata.map((page) => page.title)).size).toBe(31);
+    expect(new Set(publicPageMetadata.map((page) => page.description)).size).toBe(31);
   });
 
   it('resolves metadata by path and ignores trailing slashes', () => {

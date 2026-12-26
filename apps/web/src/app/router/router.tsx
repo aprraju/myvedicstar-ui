@@ -3,7 +3,7 @@ import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 
 import type { RouteHandle } from '../../shared/accessibility/usePageTitle';
 import { DEFAULT_AUTHENTICATED_PATH, routes } from '../../shared/routing/paths';
-import { LEARN_PATHS } from '../../shared/routing/served-routes';
+import { CITY_IDS, cityPath, LEARN_PATHS } from '../../shared/routing/served-routes';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { RouteErrorPage } from '../pages/RouteErrorPage';
 import { StartupFallback } from '../pages/StartupFallback';
@@ -92,6 +92,14 @@ export const appRoutes: RouteObject[] = [
         lazy: async () => {
           const { LearnPage } = await routeModules.content();
           return { Component: () => <LearnPage path={path} /> };
+        },
+      })),
+      ...CITY_IDS.map((id) => ({
+        path: cityPath(id),
+        handle: handle('CityPanchang', 'pages.city.title'),
+        lazy: async () => {
+          const { CityPage } = await routeModules.home();
+          return { Component: () => <CityPage id={id} /> };
         },
       })),
       {

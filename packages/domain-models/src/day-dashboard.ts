@@ -64,7 +64,10 @@ export type DayOverviewSource = Pick<
   DailyPanchang,
   'date' | 'weekdayName' | 'sunrise' | 'sunset' | 'nextSunrise'
 > &
-  Record<'tithis' | 'nakshatras' | 'yogas' | 'karanas', Limb[]> & { auspiciousPeriods: Period[] };
+  Record<'tithis' | 'nakshatras' | 'yogas' | 'karanas', Limb[]> & {
+    auspiciousPeriods: Period[];
+    inauspiciousPeriods: Period[];
+  };
 
 /** A day's Panchang and auspicious times, without its rating. A `DayDashboard` has them all. */
 export interface DayOverview {
@@ -75,6 +78,7 @@ export interface DayOverview {
   nextSunrise: string;
   limbs: Record<LimbKey, ElementNow<Limb> | undefined>;
   auspicious: PeriodItem[];
+  avoid: PeriodItem[];
 }
 
 export interface DayDashboard {
@@ -157,6 +161,13 @@ export function buildDayOverview(
     nextSunrise: day.nextSunrise,
     limbs,
     auspicious: periodItems(day.auspiciousPeriods, isToday, now),
+    avoid: periodItems(
+      isBeforeSunrise(day, timeZone, now)
+        ? joinNight(previous?.inauspiciousPeriods ?? [], day.inauspiciousPeriods, now)
+        : day.inauspiciousPeriods,
+      isToday,
+      now,
+    ),
   };
 }
 
@@ -210,14 +221,7 @@ export function withNightBefore(
 ): DailyPanchang {
   const current = withLimbsInForce(day, timeZone, now, previous);
   if (!previous || !isBeforeSunrise(day, timeZone, now)) return current;
-  const join = (before: readonly TimePeriod[], after: readonly TimePeriod[]): TimePeriod[] => [
-    ...before.filter(
-      ({ kind, start, end }) =>
-        toEpochMs(end) > now &&
-        !after.some((other) => other.kind === kind && toEpochMs(other.start) === toEpochMs(start)),
-    ),
-    ...after,
-  ];
+  const join = (before: readonly TimePeriod[], after: readonly TimePeriod[]) => joinNight(before, after, now);
   return {
     ...current,
     inauspiciousPeriods: join(previous.inauspiciousPeriods, day.inauspiciousPeriods),
@@ -227,6 +231,18 @@ export function withNightBefore(
       cautionWindows: join(previous.guidance.cautionWindows, day.guidance.cautionWindows),
     },
   };
+}
+
+/** The night's periods that are not over at `now`, then the day's. One in both is taken from the day. */
+function joinNight<T extends Period>(before: readonly T[], after: readonly T[], now: number): T[] {
+  return [
+    ...before.filter(
+      ({ kind, start, end }) =>
+        toEpochMs(end) > now &&
+        !after.some((other) => other.kind === kind && toEpochMs(other.start) === toEpochMs(start)),
+    ),
+    ...after,
+  ];
 }
 
 /** The limbs in force at `at`: now for today, sunrise for another date. */

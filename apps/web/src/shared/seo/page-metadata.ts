@@ -11,6 +11,8 @@
  * Copy is English-only, matching the current UI default; translations belong in the localization catalog.
  */
 
+import { CITY_IDS, CITY_NAMES, cityPath } from '../routing/served-routes';
+
 export interface PageMetadata {
   /** Site path, exactly as registered in the router. */
   readonly path: string;
@@ -184,6 +186,12 @@ export const publicPageMetadata: readonly PageMetadata[] = [
       'Create a free Kundali (Vedic birth chart) from date, time and place of birth: charts, Nakshatra, Rashi, dashas, yogas, doshas and a PDF report.',
     updated: '2026-12-26',
   },
+  ...CITY_IDS.map((id) => ({
+    path: cityPath(id),
+    title: `Panchang Today in ${CITY_NAMES[id]} — Rahu Kalam, Tithi`,
+    // No `updated`: the values change every day, as on the home page.
+    description: `Today’s Panchang in ${CITY_NAMES[id]}: Tithi, Nakshatra, sunrise and sunset, Rahu Kalam, Yamagandam and good times, in local time. Free, no account needed.`,
+  })),
 ] as const;
 
 /** Metadata for one path, or `undefined` when the path is not a public content page. */

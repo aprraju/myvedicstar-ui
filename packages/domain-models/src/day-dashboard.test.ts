@@ -1,7 +1,13 @@
 import { fixtures } from '@myvedicstar/testing';
 import { describe, expect, it } from 'vitest';
 
-import { buildDayDashboard, periodState, toneForClassification, withNightBefore } from './index';
+import {
+  buildDayDashboard,
+  buildDayOverview,
+  periodState,
+  toneForClassification,
+  withNightBefore,
+} from './index';
 
 const at = (localTime: string, date = '2026-09-29') => Date.parse(`${date}T${localTime}:00-05:00`); // Austin, CDT
 const austin = fixtures.panchang.austinTelugu;
@@ -160,6 +166,14 @@ describe('withNightBefore', () => {
     expect(joined.inauspiciousPeriods).toEqual([night[1], night[2], ...today.inauspiciousPeriods]);
     expect(joined.guidance.avoidWindows).toEqual([night[1], night[2], ...today.guidance.avoidWindows]);
     expect(joined.guidance.cautionWindows).toEqual(today.guidance.cautionWindows);
+  });
+
+  it('lists the same times to avoid in the overview of a public page', () => {
+    const kinds = (now: number) =>
+      buildDayOverview(today, zone, now, withPeriods(night)).avoid.map(({ period: { start } }) => start);
+    const own = kinds(at('10:00'));
+    expect(own).toHaveLength(today.inauspiciousPeriods.length);
+    expect(kinds(at('03:00'))).toEqual([night[1]!.start, night[2]!.start, ...own]);
   });
 
   it('lists one that lasts past sunrise once', () => {

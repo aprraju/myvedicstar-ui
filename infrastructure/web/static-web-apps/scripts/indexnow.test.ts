@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { CITY_PATHS } from '../../../../apps/web/src/shared/routing/served-routes.ts';
 import { changedUrls, INDEXNOW_KEY, submit } from './indexnow.ts';
 import { renderSitemap } from './sitemap.ts';
 
@@ -7,15 +8,17 @@ const site = 'https://www.myvedicstar.com';
 const day = (date: string) => renderSitemap(site, Date.parse(`${date}T12:00:00Z`));
 
 describe('IndexNow', () => {
-  it('finds only the home page on the next day, and nothing on the same day', () => {
-    expect(changedUrls(day('2026-12-26'), day('2026-12-27'))).toEqual([`${site}/`]);
+  it('finds only the home and city pages on the next day, and nothing on the same day', () => {
+    expect(changedUrls(day('2026-12-26'), day('2026-12-27'))).toEqual(
+      ['/', ...CITY_PATHS].map((path) => `${site}${path}`),
+    );
     expect(changedUrls(day('2026-12-26'), day('2026-12-26'))).toEqual([]);
   });
 
   it('finds every page when the live sitemap had no dates yet', () => {
     expect(
       changedUrls(day('2026-12-26').replace(/<lastmod>.*?<\/lastmod>/g, ''), day('2026-12-26')),
-    ).toHaveLength(23);
+    ).toHaveLength(31);
   });
 
   it('sends nothing when the live sitemap could not be read', () => {

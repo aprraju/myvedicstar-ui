@@ -1,5 +1,5 @@
 import { routes } from '../../shared/routing/paths';
-import { LEARN_PATHS } from '../../shared/routing/served-routes';
+import { CITY_PATHS, LEARN_PATHS } from '../../shared/routing/served-routes';
 
 /**
  * Which lazily loaded page modules each URL needs, as data: the source file of each module (relative to apps/web) and
@@ -50,7 +50,7 @@ const PROTECTED: Readonly<Record<string, RouteModule>> = {
 /** The page modules the router will load for `pathname` (no trailing slash handling beyond one). */
 export function routeModulesFor(pathname: string): RouteModule[] {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  if (path === routes.home) return ['home'];
+  if (path === routes.home || (CITY_PATHS as readonly string[]).includes(path)) return ['home'];
   if (path === routes.contact) return ['contact'];
   if (path === routes.authCallback) return ['auth'];
   if (CONTENT_PATHS.includes(path)) return ['content'];
