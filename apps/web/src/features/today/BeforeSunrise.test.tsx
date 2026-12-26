@@ -52,6 +52,25 @@ describe('Before sunrise', () => {
     );
   });
 
+  it('the calendar lists the times to avoid of the night before until they are over', async () => {
+    // Every synthetic day has a Durmuhurtham from 12:08 to 12:57 AM on the night after it.
+    await atInstant('2026-09-29T00:30:00-05:00');
+    const { unmount } = renderRoute('/calendar', { auth: signedIn() });
+    const avoid = await screen.findByRole('region', { name: 'Times to avoid on September 29' });
+    const running = await within(avoid).findByText(/^12:08 AM – 12:57 AM$/);
+    expect(running.closest('li')).toHaveAttribute('data-state', 'now');
+    expect(within(avoid).getByText(/^12:08 AM \(next day\)/)).toBeInTheDocument();
+    const summary = screen.getByRole('region', { name: "Today's summary" });
+    expect(within(summary).getByText('Use caution now')).toBeInTheDocument();
+    expect(summary).toHaveTextContent('Durmuhurtham');
+    unmount();
+
+    await atInstant('2026-09-29T03:00:00-05:00');
+    renderRoute('/calendar', { auth: signedIn() });
+    const later = await screen.findByRole('region', { name: 'Times to avoid on September 29' });
+    expect(within(later).queryByText(/^12:08 AM – 12:57 AM$/)).not.toBeInTheDocument();
+  });
+
   it('the calendar loads the last day of the month before on the 1st', async () => {
     await atInstant('2026-10-01T03:00:00-05:00');
     renderRoute('/calendar', { auth: signedIn() });

@@ -1,6 +1,6 @@
 import { type PanchangParams } from '@myvedicstar/api-client';
 import { panchangLocationParams } from '@myvedicstar/domain-models';
-import { useLimbsInForce, useToday } from '@myvedicstar/query-cache';
+import { useDayInForce, useToday } from '@myvedicstar/query-cache';
 import { useMemo } from 'react';
 
 import { useAuth } from '../../shared/auth';
@@ -35,7 +35,7 @@ export function usePanchangToday() {
   };
   const query = useToday(context);
   // Its limbs are the ones in force now, also before sunrise.
-  const day = useLimbsInForce(context, query.data?.days[0], useNow());
+  const day = useDayInForce(context, query.data?.days[0], useNow());
 
   return { query, day, location };
 }

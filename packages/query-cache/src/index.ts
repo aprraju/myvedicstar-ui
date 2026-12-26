@@ -16,7 +16,7 @@ export {
   panchangDateOptions,
   panchangMonthOptions,
   seedPanchangDays,
-  useLimbsInForce,
+  useDayInForce,
   useNextTenDays,
   usePanchangDate,
   usePanchangRange,

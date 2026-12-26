@@ -1,7 +1,7 @@
 import { fixtures } from '@myvedicstar/testing';
 import { describe, expect, it } from 'vitest';
 
-import { buildDayDashboard, periodState, toneForClassification } from './index';
+import { buildDayDashboard, periodState, toneForClassification, withNightBefore } from './index';
 
 const at = (localTime: string, date = '2026-09-29') => Date.parse(`${date}T${localTime}:00-05:00`); // Austin, CDT
 const austin = fixtures.panchang.austinTelugu;
@@ -136,5 +136,41 @@ describe('period helpers', () => {
     expect(periodState(period, at('09:59'))).toBe('upcoming');
     expect(periodState(period, at('10:30'))).toBe('now');
     expect(periodState(period, at('11:00'))).toBe('past');
+  });
+});
+
+describe('withNightBefore', () => {
+  const today = austin.days[0]!;
+  const zone = austin.location.timeZone;
+  const varjyam = today.inauspiciousPeriods[0]!;
+  const period = (start: string, end: string) => ({
+    ...varjyam,
+    start: `2026-09-29T${start}:00-05:00`,
+    end: `2026-09-29T${end}:00-05:00`,
+  });
+  const night = [period('01:00', '02:00'), period('02:30', '04:00'), period('05:00', '06:00')];
+  const withPeriods = (periods: typeof night) => ({
+    ...today,
+    inauspiciousPeriods: periods,
+    guidance: { ...today.guidance, avoidWindows: periods, cautionWindows: [] },
+  });
+
+  it('adds the times to avoid that are running or still to come before sunrise', () => {
+    const joined = withNightBefore(today, zone, at('03:00'), withPeriods(night));
+    expect(joined.inauspiciousPeriods).toEqual([night[1], night[2], ...today.inauspiciousPeriods]);
+    expect(joined.guidance.avoidWindows).toEqual([night[1], night[2], ...today.guidance.avoidWindows]);
+    expect(joined.guidance.cautionWindows).toEqual(today.guidance.cautionWindows);
+  });
+
+  it('lists one that lasts past sunrise once', () => {
+    const lasting = period('06:30', '08:00');
+    const joined = withNightBefore(withPeriods([lasting]), zone, at('07:00'), withPeriods([lasting]));
+    expect(joined.inauspiciousPeriods).toEqual([lasting]);
+    expect(joined.guidance.avoidWindows).toEqual([lasting]);
+  });
+
+  it('leaves the day as it is after sunrise and on another date', () => {
+    expect(withNightBefore(today, zone, at('10:00'), withPeriods(night))).toBe(today);
+    expect(withNightBefore(today, zone, at('03:00', '2026-09-30'), withPeriods(night))).toBe(today);
   });
 });

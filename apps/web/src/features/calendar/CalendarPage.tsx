@@ -11,7 +11,7 @@ import {
   type YearMonth,
   yearMonthOf,
 } from '@myvedicstar/domain-models';
-import { useLimbsInForce } from '@myvedicstar/query-cache';
+import { useDayInForce } from '@myvedicstar/query-cache';
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -76,7 +76,7 @@ export function CalendarPage() {
     calendar.days[0];
 
   // The selected day's view model, shared by its timeline (under the calendar) and its details panel.
-  const selectedPanchang = useLimbsInForce(context, selected?.panchang, now);
+  const selectedPanchang = useDayInForce(context, selected?.panchang, now);
   const timeZone = location?.timeZone;
   const selectedDashboard = useMemo(
     () =>
