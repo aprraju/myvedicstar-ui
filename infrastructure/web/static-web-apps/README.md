@@ -122,16 +122,17 @@ the home page's data (`scripts/daily-panchang.ts`). No token is needed, and no A
 
 A date without data answers 404. Each entry of `cities` has:
 
-| Field                                  | Meaning                                                                                                                                   |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`, `timeZone`, `timeZoneLabel`    | The city and its clock on that date, such as `EST`, `EDT` or `IST`                                                                        |
-| `weekday`, `paksha`                    | Paksha at sunrise                                                                                                                         |
-| `sunrise`, `sunset`, `nextSunrise`     | Every time is local to the city, with its offset: `2026-12-26T07:27:52-06:00`                                                             |
-| `tithi`, `nakshatra`, `yoga`, `karana` | Lists of `name`, `start`, `end`: first the one at sunrise, then those that follow                                                         |
-| `auspicious`                           | `kind`, `name`, `start`, `end` of Brahma Muhurta, Abhijit Muhurta and Amrit Kalam. `overlaps` lists the parts that a time to avoid covers |
-| `avoid`                                | The same for Rahu Kalam, Yamagandam, Gulika Kalam, Dur Muhurtam and Varjyam. Some occur twice a day, and Varjyam not every day            |
+| Field                                     | Meaning                                                                                                                                   |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`, `name`, `timeZone`, `timeZoneLabel` | The city and its clock at sunrise, such as `EST`, `EDT` or `IST`                                                                          |
+| `weekday`, `paksha`                       | Paksha at sunrise                                                                                                                         |
+| `sunrise`, `sunset`, `nextSunrise`        | Every time is local to the city, with its offset: `2026-12-26T07:27:52-06:00`                                                             |
+| `tithi`, `nakshatra`, `yoga`, `karana`    | Lists of `name`, `start`, `end`: first the one at sunrise, then those that follow                                                         |
+| `auspicious`                              | `kind`, `name`, `start`, `end` of Brahma Muhurta, Abhijit Muhurta and Amrit Kalam. `overlaps` lists the parts that a time to avoid covers |
+| `avoid`                                   | The same for Rahu Kalam, Yamagandam, Gulika Kalam, Dur Muhurtam and Varjyam. Some occur twice a day, and Varjyam not every day            |
 
-A period can start or end on the next calendar day, so compare its date with the file's date. To the minute, the app cuts
+A period can start or end on the next calendar day, so compare its date with the file's date. On the day before a clock
+change in the United States, next-day times use the other clock than `timeZoneLabel`: follow the offset of each time. To the minute, the app cuts
 the seconds off (07:27:52 is shown as 07:27).
 
 ## Failure handling

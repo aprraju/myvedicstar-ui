@@ -80,17 +80,22 @@ function daysOf(cityId: string): Day[] {
 /** Writes every file under `out` and returns how many dates each country has. */
 export function writeDailyPanchang(out: string): number {
   const root = join(out, DAILY_PANCHANG_PATH);
-  let dates: string[] = [];
+  let dates: string[] | undefined;
   for (const { code, name, cities } of COUNTRIES) {
     const byCity = cities.map((city) => ({
       city,
       days: new Map(daysOf(city.id).map((day) => [day.date, day])),
     }));
     // Only dates that every city has, so a file is never missing one.
-    dates = [...(byCity[0]?.days.keys() ?? [])].filter((date) => byCity.every(({ days }) => days.has(date)));
-    if (dates.length === 0) throw new Error(`No Panchang data for ${name}`);
+    const own = [...(byCity[0]?.days.keys() ?? [])].filter((date) =>
+      byCity.every(({ days }) => days.has(date)),
+    );
+    if (own.length === 0) throw new Error(`No Panchang data for ${name}`);
+    // The index promises one range of dates for every country.
+    if (dates && String(dates) !== String(own)) throw new Error(`${name} has other dates than the rest`);
+    dates = own;
     mkdirSync(join(root, code), { recursive: true });
-    for (const date of dates) {
+    for (const date of own) {
       const content = {
         formatVersion: 1,
         country: code,
@@ -123,8 +128,8 @@ export function writeDailyPanchang(out: string): number {
   }
   const index = {
     formatVersion: 1,
-    firstDate: dates[0],
-    lastDate: dates.at(-1),
+    firstDate: dates?.[0],
+    lastDate: dates?.at(-1),
     countries: COUNTRIES.map(({ code, name, cities }) => ({
       code,
       name,
@@ -133,5 +138,5 @@ export function writeDailyPanchang(out: string): number {
     })),
   };
   writeFileSync(join(root, 'index.json'), `${JSON.stringify(index, null, 2)}\n`);
-  return dates.length;
+  return dates?.length ?? 0;
 }
