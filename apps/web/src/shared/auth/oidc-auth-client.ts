@@ -2,6 +2,7 @@ import { type AuthConfig, entraIssuer, type IdentityProvider } from '@myvedicsta
 import {
   ErrorResponse,
   InMemoryWebStorage,
+  type OidcMetadata,
   type User,
   UserManager,
   type UserManagerSettings,
@@ -38,6 +39,43 @@ const reauthenticate = {
       else window.localStorage.removeItem(REAUTHENTICATE_KEY);
     } catch {
       // Storage unavailable (private mode): sign-in then follows the provider session.
+    }
+  },
+};
+/**
+ * The provider's public endpoint list (its discovery document), kept for this tab so the return from sign-in does not
+ * download it a second time. No token, user or secret is in it. A stored copy is used only for the same provider and
+ * for a short time, so a change at the provider is picked up.
+ */
+const METADATA_KEY = 'mvs.auth.metadata';
+const METADATA_LIFETIME_MS = 60 * 60 * 1000;
+const metadataCache = {
+  get(authority: string): Partial<OidcMetadata> | undefined {
+    try {
+      const stored = JSON.parse(window.sessionStorage.getItem(METADATA_KEY) ?? 'null') as {
+        authority?: unknown;
+        savedAt?: unknown;
+        metadata?: Partial<OidcMetadata>;
+      } | null;
+      if (stored?.authority !== authority || typeof stored.savedAt !== 'number') return undefined;
+      const age = Date.now() - stored.savedAt;
+      if (age < 0 || age > METADATA_LIFETIME_MS) return undefined;
+      const { metadata } = stored;
+      return metadata?.issuer && metadata.authorization_endpoint && metadata.token_endpoint
+        ? metadata
+        : undefined;
+    } catch {
+      return undefined;
+    }
+  },
+  set(authority: string, metadata: Partial<OidcMetadata>) {
+    try {
+      window.sessionStorage.setItem(
+        METADATA_KEY,
+        JSON.stringify({ authority, savedAt: Date.now(), metadata }),
+      );
+    } catch {
+      // Storage unavailable: the return from sign-in downloads it again.
     }
   },
 };
@@ -109,8 +147,10 @@ export function createEntraAuthClient(config: EntraConfig, host?: SignInHost): A
  */
 function createClient(settings: OidcClientSettings, host?: SignInHost): AuthClient {
   const tabStorage = window.sessionStorage;
+  const metadata = host ? undefined : metadataCache.get(settings.authority);
   const options: UserManagerSettings = {
     authority: settings.authority,
+    ...(metadata ? { metadata } : {}),
     client_id: settings.clientId,
     redirect_uri: settings.redirectUri,
     post_logout_redirect_uri: settings.postLogoutRedirectUri,
@@ -191,6 +231,19 @@ function createClient(settings: OidcClientSettings, host?: SignInHost): AuthClie
     .then(restore)
     .then(publishRestored, () => publishRestored(null));
 
+  /** Downloads the endpoint list once and keeps it for the return page. A failure is left to the sign-in itself. */
+  let remembering: Promise<void> | undefined;
+  const rememberMetadata = () =>
+    (remembering ??=
+      host || metadata
+        ? Promise.resolve()
+        : manager.metadataService.getMetadata().then(
+            (loaded) => metadataCache.set(settings.authority, loaded),
+            () => {
+              remembering = undefined;
+            },
+          ));
+
   return {
     enabled: true,
     providers: settings.providers,
@@ -213,11 +266,13 @@ function createClient(settings: OidcClientSettings, host?: SignInHost): AuthClie
       return renewed && !renewed.expired ? renewed.access_token : null;
     },
     async signIn({ returnTo, intent, provider, loginHint }) {
-      // Signing out of a protected page makes it ask for sign-in while the page is being replaced. A browser drops that
-      // request with the page; a phone would open the provider's page.
-      if (state.user || (host && signingOut)) return;
+      // Signing out of a protected page makes it ask for sign-in while the page is being replaced. That request must
+      // not win the race and open the provider's page.
+      if (state.user || signingOut) return;
       sessionRejected = false;
       publish(null);
+      // Already downloaded or on its way: this waits for the same request that the redirect needs.
+      await rememberMetadata();
       await manager.signinRedirect({
         state: { returnTo },
         ...(loginHint ? { login_hint: loginHint } : {}),

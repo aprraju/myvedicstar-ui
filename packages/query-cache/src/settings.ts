@@ -101,8 +101,10 @@ export function useSavedLocations(api: ApiClient, userId: string | undefined) {
     queryKey: key,
     queryFn: ({ signal }) => api.settings.locations({ signal }),
     enabled: !!userId,
-    staleTime: 60_000,
+    // Adding and removing update this list, so returning to the tab does not ask the API for it again.
+    staleTime: Infinity,
     retry: false,
+    refetchOnWindowFocus: false,
   });
   const add = useMutation({
     // One add at a time per account, each checked against the latest list, so quick repeated picks never duplicate.

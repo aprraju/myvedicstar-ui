@@ -48,6 +48,9 @@ test.describe('Entra External ID: authorization code + PKCE', () => {
     );
     expect(authorize.get('prompt')).toBeNull();
 
+    // The endpoint list from the Login click is used again on the return page.
+    expect(entra.discovery).toHaveLength(1);
+
     const exchange = entra.token[0]!;
     expect(exchange.get('grant_type')).toBe('authorization_code');
     expect(exchange.get('code')).toBe('auth-code-1');

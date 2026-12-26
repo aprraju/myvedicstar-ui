@@ -24,6 +24,7 @@ const mocks = vi.hoisted(() => {
     removeUser: vi.fn(),
     signoutRedirect: vi.fn(),
     clearStaleState: vi.fn(async () => undefined),
+    metadataService: { getMetadata: vi.fn() },
   };
   return { manager, ErrorResponse, replacePage: vi.fn() };
 });
@@ -81,6 +82,43 @@ describe('createOidcAuthClient', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.manager.getUser.mockResolvedValue(null);
+    mocks.manager.metadataService.getMetadata.mockResolvedValue(metadata);
+    window.sessionStorage.clear();
+  });
+
+  const metadata = {
+    issuer: 'https://issuer.example',
+    authorization_endpoint: 'https://issuer.example/authorize',
+    token_endpoint: 'https://issuer.example/token',
+  };
+  const signIn = () =>
+    createOidcAuthClient(config, 'https://x.example').signIn({ intent: 'login', returnTo: '/' });
+  const usedMetadata = (authority = config.authority) => {
+    createOidcAuthClient({ ...config, authority }, 'https://x.example');
+    return (mocks.manager.settings as { metadata?: unknown }).metadata;
+  };
+
+  it('reuses the endpoint list on the return page, for the same provider only', async () => {
+    expect(usedMetadata()).toBeUndefined();
+    await signIn();
+    expect(usedMetadata()).toEqual(metadata);
+    expect(usedMetadata('https://other.example')).toBeUndefined();
+  });
+
+  it('downloads the endpoint list again after an hour or when the stored copy is damaged', async () => {
+    await signIn();
+    const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61 * 60 * 1000);
+    expect(usedMetadata()).toBeUndefined();
+    now.mockRestore();
+    window.sessionStorage.setItem('mvs.auth.metadata', '{broken');
+    expect(usedMetadata()).toBeUndefined();
+  });
+
+  it('still starts the sign-in when the endpoint list could not be stored', async () => {
+    mocks.manager.metadataService.getMetadata.mockRejectedValue(new TypeError('offline'));
+    await signIn();
+    expect(mocks.manager.signinRedirect).toHaveBeenCalledOnce();
+    expect(usedMetadata()).toBeUndefined();
   });
 
   it('uses authorization code + PKCE settings with tab-scoped storage and refresh tokens', () => {
@@ -356,9 +394,14 @@ describe('sign-in after Logout', () => {
 
   it('asks for credentials (prompt=login) until a sign-in succeeds', async () => {
     mocks.manager.getUser.mockResolvedValue(user());
-    const client = createOidcAuthClient(config, 'https://x.example');
+    let client = createOidcAuthClient(config, 'https://x.example');
     await client.signOut();
+    // A page that is logging out starts no new sign-in; the page that replaces it does.
+    const before = mocks.manager.signinRedirect.mock.calls.length;
+    await client.signIn({ intent: 'login', returnTo: '/calendar' });
+    expect(mocks.manager.signinRedirect).toHaveBeenCalledTimes(before);
     mocks.manager.getUser.mockResolvedValue(null);
+    client = createOidcAuthClient(config, 'https://x.example');
 
     await client.signIn({ intent: 'login', returnTo: '/calendar' });
     expect(mocks.manager.signinRedirect).toHaveBeenLastCalledWith({
@@ -384,8 +427,9 @@ describe('sign-in after Logout', () => {
   });
 
   it('keeps the sign-up page for Register after Logout', async () => {
-    const client = createOidcAuthClient(config, 'https://x.example');
+    let client = createOidcAuthClient(config, 'https://x.example');
     await client.signOut();
+    client = createOidcAuthClient(config, 'https://x.example');
     await client.signIn({ intent: 'register', returnTo: '/calendar' });
     expect(mocks.manager.signinRedirect).toHaveBeenLastCalledWith(
       expect.objectContaining({ extraQueryParams: expect.not.objectContaining({ prompt: 'login' }) }),
