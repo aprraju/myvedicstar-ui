@@ -103,7 +103,7 @@ export function HomePage() {
 }
 
 /**
- * Phones: hero image, heading, one-line intro, Login / Sign Up, the three features and a short footer — as in the
+ * Phones: hero image, heading, one-line intro, Login / Sign Up, the four features and a short footer — as in the
  * home mockup. Colors stay the app's own.
  */
 function MobileHome() {

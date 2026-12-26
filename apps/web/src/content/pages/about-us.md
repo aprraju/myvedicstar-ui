@@ -17,7 +17,7 @@ Save the birth details of you and your family, and open a Kundali for each perso
 - Birth chart and divisional charts in North, South or East Indian style
 - Planet positions, houses and strengths
 - Vimshottari, Yogini and Chara dashas with their dates
-- Yogas and doshas, with the reason each one is present
+- Yogas and doshas, with an explanation where one is available
 - Current transits, Sade Sati and the yearly chart (Varshaphal)
 - A PDF report to download
 
