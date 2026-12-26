@@ -21,6 +21,7 @@ import { CONTACT_EMAIL } from '../../../../apps/web/src/shared/contact-email.ts'
 import { PUBLIC_PAGE_PATHS } from '../../../../apps/web/src/shared/routing/served-routes.ts';
 import { publicPageMetadata } from '../../../../apps/web/src/shared/seo/page-metadata.ts';
 import { en } from '../../../../packages/localization/src/catalogs/en.ts';
+import { homeValuesHtml } from './home-values.ts';
 
 const SITE_NAME = 'My Vedic Star';
 const CONTENT_DIR = 'apps/web/src/content/pages';
@@ -51,8 +52,8 @@ export const HELP_ENTRIES = [
  * Pages with no Markdown source. Their text comes from the catalog the app itself shows, so the HTML and the app say the
  * same thing.
  */
-const CATALOG_BODIES: Record<string, (description: string) => PageBody> = {
-  '/': (description) => ({
+const CATALOG_BODIES: Record<string, (description: string, now: number) => PageBody> = {
+  '/': (description, now) => ({
     h1: en.home.heroTitle,
     html: [
       `<p>${escapeHtml(en.home.heroBody)}</p>`,
@@ -64,6 +65,7 @@ const CATALOG_BODIES: Record<string, (description: string) => PageBody> = {
       ...Object.values(en.home.features).map(
         (feature) => `<h3>${escapeHtml(feature.title)}</h3><p>${escapeHtml(feature.body)}</p>`,
       ),
+      homeValuesHtml(now),
     ].join('\n        '),
   }),
   '/help': (description) => ({
@@ -111,12 +113,12 @@ interface PageBody {
 }
 
 /** Body markup for one route: the Markdown document when one exists, otherwise the registry description as a lead. */
-function pageBody(path: string, description: string): PageBody {
+function pageBody(path: string, description: string, now: number): PageBody {
   const file = CONTENT_SOURCES[path];
   if (!file) {
     const body = CATALOG_BODIES[path];
     if (!body) throw new PrerenderError(`No body source for public page ${path}`);
-    return body(description);
+    return body(description, now);
   }
 
   const sourcePath = join(CONTENT_DIR, file);
@@ -279,6 +281,8 @@ export function renderPage(options: {
   stylesheets: readonly string[];
   modulePreloads?: readonly string[];
   asyncScripts?: readonly string[];
+  /** The instant whose Panchang the home page holds. */
+  now?: number;
 }): string {
   const {
     path,
@@ -289,9 +293,10 @@ export function renderPage(options: {
     stylesheets,
     modulePreloads = [],
     asyncScripts = [],
+    now = Date.now(),
   } = options;
   const canonical = new URL(path, siteUrl).href;
-  const body = pageBody(path, description);
+  const body = pageBody(path, description, now);
   const h1 = body.h1 || title;
   const structuredData = pageStructuredData({ path, title, description, canonical, siteUrl });
   return `<!doctype html>

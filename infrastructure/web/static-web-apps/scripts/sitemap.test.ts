@@ -30,6 +30,13 @@ describe('sitemap.xml', () => {
     expect(sitemap).not.toContain('/good-time');
   });
 
+  it('dates every page: today for the home page, the last change of its text for the others', () => {
+    const dated = renderSitemap(site, Date.parse('2026-12-26T12:00:00Z'));
+    expect(dated).toContain(`<loc>${site}/</loc><lastmod>2026-12-26</lastmod>`);
+    expect(dated).toContain(`<loc>${site}/privacy</loc><lastmod>2026-10-08</lastmod>`);
+    expect(dated.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)).toHaveLength(10);
+  });
+
   it('uses the deployment origin it is given, without a double slash', () => {
     const staging = renderSitemap('https://staging.example.test/');
     expect(staging).toContain('<loc>https://staging.example.test/about</loc>');

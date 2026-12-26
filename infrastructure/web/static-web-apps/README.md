@@ -97,8 +97,8 @@ Azure side (already configured):
 ## Panchang on the home page
 
 Signed-out visitors see today's auspicious times and Panchang for one of eight cities. The values are files of the web app
-(`apps/web/src/features/home/panchang-data/`, one per city and month), so no API is open to the public and nothing has to
-run every day: the browser picks today's entry.
+(`apps/web/src/features/home/panchang-data/`, one per city and month), so no API is open to the public. The browser picks
+today's entry.
 
 **New data** is needed before the files end, and after a change to the calculation. The weekly workflow "Home Panchang
 data" fails 45 days ahead; after the last day the home page simply shows no tiles. In a checkout of `myvedicday`, in
@@ -110,6 +110,19 @@ npm run export:home -- --out <this repo>/apps/web/src/features/home/panchang-dat
 
 Then delete the files of past months, and move the December 2026 dates in `HomePanchang.test.tsx` and
 `public-experience.spec.ts` to a day the files still hold.
+
+## Search engines and AI crawlers
+
+- **Panchang in the HTML:** most AI crawlers do not run JavaScript, so the pre-rendered home page also lists every city's
+  Panchang for its today and tomorrow (`scripts/home-values.ts`). The app replaces it with the tiles when it starts.
+- **Daily refresh:** a scheduled run of the Web workflow deploys the live build again at 09:17 UTC, with the new day's
+  values. Nothing is built and no API is called. A rollback stays in place: the refresh continues with the build whose
+  deployment succeeded last, so run a failed rollback again until it is green, or disable the workflow meanwhile. A
+  changed GitHub variable also goes live with the next refresh.
+- **Sitemap dates:** `updated` in `apps/web/src/shared/seo/page-metadata.ts`. Change it together with a page's text; the
+  home page always has the day of the deployment.
+- **IndexNow:** after a successful production deployment, `scripts/indexnow.ts` sends Bing and others the pages whose
+  sitemap date changed. The key is public by design and served at `/<key>.txt`. A failure is only a warning.
 
 ## Daily Panchang files
 

@@ -19,12 +19,12 @@ const SOURCE = fileURLToPath(
 );
 const DAILY_PANCHANG_PATH = '/data/panchang';
 
-interface Span {
+export interface Span {
   readonly name: string;
   readonly start: string;
   readonly end: string;
 }
-interface Period extends Span {
+export interface Period extends Span {
   readonly kind: string;
   readonly classification: string;
   readonly overlaps?: readonly Period[];
@@ -44,7 +44,7 @@ interface Day {
 }
 
 /** The first city is the one to use when a post shows a single city. */
-const COUNTRIES = [
+export const COUNTRIES = [
   { code: 'us', name: 'United States', zone: /^America\// },
   { code: 'in', name: 'India', zone: /^Asia\/Kolkata$/ },
 ].map(({ zone, ...country }) => ({
@@ -53,7 +53,7 @@ const COUNTRIES = [
 }));
 
 /** `CST`, `EDT`, `IST`: the clock in use in that zone at an instant. */
-function zoneLabel(timeZone: string, instant: string): string {
+export function zoneLabel(timeZone: string, instant: string): string {
   if (timeZone === 'Asia/Kolkata') return 'IST';
   const parts = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'short' }).formatToParts(
     new Date(instant),
@@ -70,7 +70,7 @@ const period = (item: Period) => ({
   ...(item.overlaps ? { overlaps: item.overlaps.map(({ kind, ...rest }) => ({ kind, ...span(rest) })) } : {}),
 });
 
-function daysOf(cityId: string): Day[] {
+export function daysOf(cityId: string): Day[] {
   return readdirSync(SOURCE)
     .filter((file) => file.startsWith(`${cityId}.`))
     .sort()
