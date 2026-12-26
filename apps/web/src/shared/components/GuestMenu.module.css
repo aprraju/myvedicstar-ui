@@ -8,7 +8,7 @@
 
 .features {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--space-xs);
   margin: 0;
   padding: var(--space-md) 0 0;
@@ -21,7 +21,7 @@
   justify-items: center;
   gap: var(--space-xs);
   inline-size: 100%;
-  padding: var(--space-xs);
+  padding: var(--space-xs) 0;
   border: 0;
   border-radius: var(--radius-md);
   background: none;
@@ -29,8 +29,10 @@
   font: inherit;
   font-size: clamp(0.6875rem, 2.9vw, var(--font-size-xs));
   font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
   letter-spacing: -0.01em;
-  white-space: nowrap;
+  /* Five across: two-word labels take two lines on narrow phones. */
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
@@ -48,8 +50,9 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-xs) var(--space-md);
-  font-size: var(--font-size-sm);
+  /* Six links on one line down to 320px. */
+  gap: var(--space-xs) clamp(var(--space-xs), 2.4vw, var(--space-md));
+  font-size: clamp(0.75rem, 3.6vw, var(--font-size-sm));
 }
 
 .links a {

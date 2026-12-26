@@ -59,8 +59,8 @@ export function MobileBottomNavigation() {
 }
 
 /**
- * Signed-out visitors: the home page's menu, fixed at the bottom — Daily Panchang · Good Times · Festivals (each signs
- * in like Login, then opens its page) and Privacy · Terms · Help · Contact.
+ * Signed-out visitors: the home page's menu, fixed at the bottom — Daily Panchang · Good Times · Festivals · Kundali
+ * (each signs in like Login, then opens its page) and Privacy · Terms · Help · Contact.
  */
 function GuestBottomNavigation() {
   return (

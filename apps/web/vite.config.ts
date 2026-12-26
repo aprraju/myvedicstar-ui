@@ -21,9 +21,9 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 
 /**
  * Extra stylesheet entry, built to its own hashed file under /assets/ so the deployment can link it from the
- * pre-rendered 404.html, which loads no JavaScript and therefore cannot rely on a chunk's stylesheet.
+ * pre-rendered 404.html and the public Panchang pages, which load no JavaScript and cannot rely on a chunk's stylesheet.
  */
-const NOT_FOUND_STYLESHEET_ENTRY = 'not-found.css';
+const DOCUMENT_STYLESHEETS = ['not-found.css', 'public-pages.css'];
 
 /** Local API origin used by preview/E2E. Must match public/config.json; E2E fixtures answer it, nothing real runs. */
 const LOCAL_API_ORIGIN = 'http://localhost:5275';
@@ -248,13 +248,14 @@ export default defineConfig(({ mode, command, isPreview }) => ({
         // /assets/not-found-<hash>.css so 404.html can link it without loading any JavaScript.
         index: 'index.html',
         'not-found': 'src/styles/not-found.css',
+        'public-pages': 'src/styles/public-pages.css',
       },
       output: {
-        // The 404 document links this file directly; keep a readable prefix so the deploy script can find it.
-        assetFileNames: (asset) =>
-          asset.names?.some((name) => name.endsWith(NOT_FOUND_STYLESHEET_ENTRY))
-            ? 'assets/not-found-[hash][extname]'
-            : 'assets/[name]-[hash][extname]',
+        // Those documents link their file directly; keep a readable prefix so the deploy script can find it.
+        assetFileNames: (asset) => {
+          const sheet = DOCUMENT_STYLESHEETS.find((file) => asset.names?.some((name) => name.endsWith(file)));
+          return `assets/${sheet ? sheet.replace('.css', '') : '[name]'}-[hash][extname]`;
+        },
         codeSplitting: {
           groups: [
             // Zod and src/zod-config.ts share one chunk so jitless mode is on before any chunk can create a schema;

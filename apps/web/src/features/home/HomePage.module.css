@@ -146,6 +146,7 @@
   display: grid;
   gap: var(--space-xl);
   justify-items: center;
+  inline-size: 100%;
   scroll-margin-block-start: 8rem;
   text-align: center;
 }
@@ -169,7 +170,7 @@
   color: var(--color-text-secondary);
 }
 
-/* Six across on wide windows, three on medium, one on compact. */
+/* All seven in one row wherever this layout is shown (1024px and wider), three on medium, one on compact. */
 .featureList {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -179,9 +180,9 @@
   list-style: none;
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .featureList {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 }
 
