@@ -38,7 +38,10 @@ export {
 export {
   buildDayDashboard,
   buildDayDashboardForDay,
+  buildDayOverview,
   type DayDashboard,
+  type DayOverview,
+  type DayOverviewSource,
   type DayTimeline,
   type LimbKey,
   type PeriodItem,

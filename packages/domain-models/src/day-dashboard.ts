@@ -1,16 +1,22 @@
 import type {
   DailyPanchang,
   GuidanceFactor,
+  PanchangElement,
   PanchangResponse,
   PeriodOverlapInfo,
   TimePeriod,
 } from '@myvedicstar/contracts';
-import { isWithin, toEpochMs } from '@myvedicstar/date-time';
+import { isWithin, todayIn, toEpochMs } from '@myvedicstar/date-time';
 
-import { buildDaySummaryForDay, type DaySummary, elementAt, type ElementNow } from './day-summary';
+import { buildDaySummaryForDay, type DaySummary, elementAt, type ElementNow, pakshaOf } from './day-summary';
 
 /** The part of a favorable period inside an unfavorable one, as resolved by the backend (`overlaps`). */
-export type PeriodOverlap = PeriodOverlapInfo;
+export type PeriodOverlap = Omit<PeriodOverlapInfo, 'startDisplay' | 'endDisplay'>;
+
+/** A period as the UI shows it: times are formatted here, so the backend's display texts are not needed. */
+export type Period = Pick<TimePeriod, 'kind' | 'name' | 'classification' | 'start' | 'end'> & {
+  overlaps?: PeriodOverlap[] | undefined;
+};
 
 /**
  * View model for the authenticated Today dashboard. Like the day summary, everything comes from the backend response;
@@ -25,7 +31,7 @@ export type PeriodTone = 'favorable' | 'warning' | 'neutral' | 'caution';
 export type PeriodState = 'past' | 'now' | 'upcoming';
 
 export interface PeriodItem {
-  period: TimePeriod;
+  period: Period;
   tone: PeriodTone;
   state: PeriodState;
   /** For auspicious periods: the backend-resolved overlaps with unfavorable periods (then `tone` is `warning`). */
@@ -50,6 +56,26 @@ export interface DayTimeline {
 }
 
 export type LimbKey = 'tithi' | 'nakshatra' | 'yoga' | 'karana';
+
+type Limb = Pick<PanchangElement, 'number' | 'name' | 'start' | 'end'>;
+
+/** The parts of a day that its Panchang and auspicious times need; a `DailyPanchang` has them all. */
+export type DayOverviewSource = Pick<
+  DailyPanchang,
+  'date' | 'weekdayName' | 'sunrise' | 'sunset' | 'nextSunrise'
+> &
+  Record<'tithis' | 'nakshatras' | 'yogas' | 'karanas', Limb[]> & { auspiciousPeriods: Period[] };
+
+/** A day's Panchang and auspicious times, without its rating. A `DayDashboard` has them all. */
+export interface DayOverview {
+  summary: Pick<DaySummary, 'date' | 'paksha'>;
+  weekdayName: string;
+  sunrise: string;
+  sunset: string;
+  nextSunrise: string;
+  limbs: Record<LimbKey, ElementNow<Limb> | undefined>;
+  auspicious: PeriodItem[];
+}
 
 export interface DayDashboard {
   summary: DaySummary;
@@ -92,21 +118,9 @@ export function buildDayDashboard(
 
 export function buildDayDashboardForDay(day: DailyPanchang, timeZone: string, now: number): DayDashboard {
   const summary = buildDaySummaryForDay(day, timeZone, now);
-  // Another date: show its limbs at sunrise and treat every period as upcoming.
   const reference = summary.isToday ? now : toEpochMs(day.sunrise);
-  const byStart = (a: TimePeriod, b: TimePeriod) => toEpochMs(a.start) - toEpochMs(b.start);
-  const inauspicious = [...day.inauspiciousPeriods].sort(byStart);
-  const item = (period: TimePeriod, overlaps: PeriodOverlap[] = []): PeriodItem => ({
-    period,
-    tone: overlaps.length > 0 ? 'warning' : toneForClassification(period.classification),
-    state: summary.isToday ? periodState(period, now) : 'upcoming',
-    overlaps,
-  });
-
-  const auspicious = [...day.auspiciousPeriods]
-    .sort(byStart)
-    .map((period) => item(period, period.overlaps ?? []));
-  const avoid = inauspicious.map((period) => item(period));
+  const auspicious = periodItems(day.auspiciousPeriods, summary.isToday, now);
+  const avoid = periodItems(day.inauspiciousPeriods, summary.isToday, now);
 
   return {
     summary,
@@ -114,18 +128,63 @@ export function buildDayDashboardForDay(day: DailyPanchang, timeZone: string, no
     sunrise: day.sunrise,
     sunset: day.sunset,
     nextSunrise: day.nextSunrise,
-    limbs: {
-      tithi: elementAt(day.tithis, reference),
-      nakshatra: elementAt(day.nakshatras, reference),
-      yoga: elementAt(day.yogas, reference),
-      karana: elementAt(day.karanas, reference),
-    },
+    limbs: limbsAt(day, reference),
     auspicious,
     avoid,
     timeline: buildTimeline(day, [...auspicious, ...avoid], summary.isToday ? now : undefined),
     ratingName: day.guidance.ratingName,
     factors: day.guidance.factors,
   };
+}
+
+/** The day's Panchang and auspicious times alone, for a page that has no rating to show (the public home page). */
+export function buildDayOverview(
+  day: DayOverviewSource,
+  timeZone: string,
+  now: number,
+  previous?: DayOverviewSource,
+): DayOverview {
+  const isToday = todayIn(timeZone, now) === day.date;
+  // A day's limbs start with the one in force at sunrise; before that, the day before still holds.
+  const source = isToday && previous && now < toEpochMs(day.sunrise) ? previous : day;
+  const limbs = limbsAt(source, isToday ? now : toEpochMs(day.sunrise));
+  return {
+    summary: { date: day.date, paksha: pakshaOf(limbs.tithi?.current) },
+    weekdayName: day.weekdayName,
+    sunrise: day.sunrise,
+    sunset: day.sunset,
+    nextSunrise: day.nextSunrise,
+    limbs,
+    auspicious: periodItems(day.auspiciousPeriods, isToday, now),
+  };
+}
+
+/** The limbs in force at `at`: now for today, sunrise for another date. */
+function limbsAt<T extends Limb>(
+  day: Record<'tithis' | 'nakshatras' | 'yogas' | 'karanas', T[]>,
+  at: number,
+): Record<LimbKey, ElementNow<T> | undefined> {
+  return {
+    tithi: elementAt(day.tithis, at),
+    nakshatra: elementAt(day.nakshatras, at),
+    yoga: elementAt(day.yogas, at),
+    karana: elementAt(day.karanas, at),
+  };
+}
+
+/** Periods in time order. On another date than today every period is upcoming. */
+function periodItems(periods: readonly Period[], isToday: boolean, now: number): PeriodItem[] {
+  return [...periods]
+    .sort((a, b) => toEpochMs(a.start) - toEpochMs(b.start))
+    .map((period) => {
+      const overlaps = period.overlaps ?? [];
+      return {
+        period,
+        tone: overlaps.length > 0 ? 'warning' : toneForClassification(period.classification),
+        state: isToday ? periodState(period, now) : 'upcoming',
+        overlaps,
+      };
+    });
 }
 
 export function periodState(period: Pick<TimePeriod, 'start' | 'end'>, now: number): PeriodState {

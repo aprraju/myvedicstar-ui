@@ -22,6 +22,38 @@ test.describe('public home', () => {
     expect(results.violations.map((result) => result.id)).toEqual([]);
   });
 
+  for (const { device, width, height, beside } of [
+    { device: 'phone', width: 390, height: 844, beside: false },
+    { device: 'tablet', width: 820, height: 1180, beside: true },
+    { device: 'desktop', width: 1440, height: 900, beside: true },
+  ]) {
+    test(`today's Panchang tiles need no sign-in and no API on a ${device}`, async ({
+      page,
+      apiRequests,
+    }) => {
+      await page.setViewportSize({ width, height });
+      // An evening in Dallas, so the good times of the morning are over.
+      await page.clock.setFixedTime(new Date('2026-12-27T01:00:00Z'));
+      await page.goto('/');
+      const city = page.getByRole('combobox', { name: 'City' });
+      await city.selectOption('Dallas (Central)');
+      const good = page.getByRole('region', { name: 'Auspicious times on December 26' });
+      const panchang = page.getByRole('region', { name: 'December 26 Panchang' });
+      await expect(good).toContainText('12:07 PM – 12:47 PM');
+      await expect(panchang).toContainText('Krishna Paksha');
+
+      const [left, right] = [await good.boundingBox(), await panchang.boundingBox()];
+      expect(Math.abs(left!.y - right!.y) < 2).toBe(beside);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
+      expect(apiRequests).toHaveLength(0);
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+      expect(results.violations.map((result) => result.id)).toEqual([]);
+
+      await page.reload();
+      await expect(city).toHaveValue('dallas');
+    });
+  }
+
   test('logout return with sid stays on the signed-out landing page without API requests', async ({
     page,
     apiRequests,

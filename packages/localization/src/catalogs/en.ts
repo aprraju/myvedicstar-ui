@@ -119,6 +119,21 @@ export const en = {
       kundali: 'Kundali (birth chart) from your birth details',
       anywhere: 'Works anywhere in the world',
     },
+    /** Today's auspicious times and Panchang for one of eight cities. */
+    panchang: {
+      label: "Today's Panchang and auspicious times",
+      city: 'City',
+      unitedStates: 'United States',
+      india: 'India',
+      zones: {
+        eastern: 'Eastern',
+        central: 'Central',
+        mountain: 'Mountain',
+        pacific: 'Pacific',
+      },
+      failed: 'We couldn’t load these times. Check your connection and try again, or choose another city.',
+      note: 'Times are local to {city}. Log in to see them for your own location.',
+    },
     findGoodTime: 'Find a Good Time',
     featuresTitle: 'Everything You Need in One Place',
     featuresSubtitle: 'Traditional wisdom. Modern experience.',

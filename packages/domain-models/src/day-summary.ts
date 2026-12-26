@@ -28,9 +28,9 @@ export type GoodTimeStatus = WindowStatus<GoodTimeSegment | GoodTimeWindow> | { 
 
 export type Paksha = 'shukla' | 'krishna';
 
-export interface ElementNow {
-  current: PanchangElement;
-  next: PanchangElement | undefined;
+export interface ElementNow<T = PanchangElement> {
+  current: T;
+  next: T | undefined;
 }
 
 export type WindowStatus<T> =
@@ -118,11 +118,14 @@ export function buildDaySummaryForDay(
 }
 
 /** The element in force at `at` (or the first one) and the one that follows it. */
-export function elementAt(elements: readonly PanchangElement[], at: number): ElementNow | undefined {
+export function elementAt<T extends Pick<PanchangElement, 'start' | 'end'>>(
+  elements: readonly T[],
+  at: number,
+): ElementNow<T> | undefined {
   if (elements.length === 0) return undefined;
   const index = elements.findIndex((e) => isWithin(at, e.start, e.end));
   const i = index === -1 ? 0 : index;
-  return { current: elements[i] as PanchangElement, next: elements[i + 1] };
+  return { current: elements[i] as T, next: elements[i + 1] };
 }
 
 /** Whether `at` is inside one of the windows, otherwise the next one to start. */
@@ -138,7 +141,7 @@ export function windowStatus<T extends { start: string; end: string }>(
 }
 
 /** Tithi 1–15 are the waxing (Shukla) fortnight, 16–30 the waning (Krishna) — a definition, not a calculation. */
-export function pakshaOf(tithi: PanchangElement | undefined): Paksha | undefined {
+export function pakshaOf(tithi: Pick<PanchangElement, 'number'> | undefined): Paksha | undefined {
   if (!tithi) return undefined;
   if (tithi.number >= 1 && tithi.number <= 15) return 'shukla';
   if (tithi.number >= 16 && tithi.number <= 30) return 'krishna';

@@ -94,25 +94,22 @@ Azure side (already configured):
 
   Options: `--dist <dir>`, `--dry-run`, `--skip-smoke-test`, `--skip-cors-check`.
 
-## Public Panchang pages
+## Panchang on the home page
 
-`/panchang/`, `/hindu-festivals/` and `/guide/` are finished HTML files for visitors who are not signed in. They have no
-script and call no API; `scripts/public-pages.ts` makes them during each deployment from
-`public-pages/data.json.gz`, which holds one year of calculated values for a fixed list of cities.
+Signed-out visitors see today's auspicious times and Panchang for one of eight cities. The values are files of the web app
+(`apps/web/src/features/home/panchang-data/`, one per city and month), so no API is open to the public and nothing has to
+run every day: the browser picks today's entry.
 
-- **On / off:** `PUBLIC_PAGES_DATA` in `environments/production.env`. Remove the line and deploy to switch them off.
-- **Daily refresh:** the scheduled runs of the Web workflow deploy the live build again after midnight in each region, so
-  "today" moves on. Nothing is rebuilt or verified again. A release whose deployment job
-  failed does not count as live: the next refresh returns to the last one that succeeded. So run a rollback again until
-  it is green, or disable the workflow meanwhile. A changed GitHub variable also goes live with the next refresh.
-- **New data:** needed before the data ends (deployments warn 60 days ahead, scheduled runs fail 30 days
-  ahead, and after the last day every web deployment stops), for a new festival year, and after a change
-  to the calculation. In a checkout of `myvedicday`, in `tests/playwright-api`:
+**New data** is needed before the files end, and after a change to the calculation. The weekly workflow "Home Panchang
+data" fails 45 days ahead; after the last day the home page simply shows no tiles. In a checkout of `myvedicday`, in
+`tests/playwright-api`:
 
-  ```bash
-  npm run export:public -- --out data.json --from 2026-12-20 --days 366 --year 2027
-  gzip -9 -n data.json   # then copy data.json.gz over public-pages/data.json.gz here
-  ```
+```bash
+npm run export:home -- --out <this repo>/apps/web/src/features/home/panchang-data --from 2027-12-01 --to 2028-12-31
+```
+
+Then delete the files of past months, and move the December 2026 dates in `HomePanchang.test.tsx` and
+`public-experience.spec.ts` to a day the files still hold.
 
 ## Failure handling
 

@@ -1,0 +1,55 @@
+.panchang {
+  display: grid;
+  gap: var(--space-sm);
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: start;
+}
+
+.city {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.city select {
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  padding-inline: var(--space-md);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+}
+
+/* Side by side where both fit, otherwise the auspicious times above the Panchang. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+  gap: var(--space-md);
+}
+
+.note {
+  justify-self: end;
+  padding: var(--space-xxs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-background) 85%, transparent);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.failed {
+  display: grid;
+  gap: var(--space-md);
+  justify-items: start;
+  padding: var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}

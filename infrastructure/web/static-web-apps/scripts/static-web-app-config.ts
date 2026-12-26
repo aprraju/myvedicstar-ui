@@ -24,6 +24,9 @@ const BUILT_IN_AUTH_ROUTES = [
   '/.auth/login/twitter',
 ];
 
+/** Folders of public Panchang pages that were online for a short time in December 2026; the home page replaced them. */
+const REMOVED_FOLDERS = ['/panchang', '/hindu-festivals', '/guide'];
+
 const IMMUTABLE = 'public, max-age=31536000, immutable';
 
 /**
@@ -84,6 +87,9 @@ export function buildStaticWebAppConfig(config: AppConfig): Record<string, unkno
         route,
         headers: { 'Cache-Control': REVALIDATE },
       })),
+      ...REMOVED_FOLDERS.flatMap((folder) =>
+        [folder, `${folder}/*`].map((route) => ({ route, redirect: '/', statusCode: 301 })),
+      ),
       ...BUILT_IN_AUTH_ROUTES.map((route) => ({ route, statusCode: 404 })),
       // Hidden source maps are stripped before upload; never serve one if it slips through.
       { route: '/assets/*.map', statusCode: 404 },

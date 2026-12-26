@@ -1,5 +1,5 @@
 import type { MessageKey } from '@myvedicstar/localization';
-import { useEffect, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
 import { Navigate, useLocation } from 'react-router';
 
 import { useAuth, useStartSignIn } from '../../shared/auth';
@@ -8,6 +8,9 @@ import { Icon, type IconName } from '../../shared/components/Icon';
 import { useTranslation } from '../../shared/i18n/I18nProvider';
 import { DEFAULT_AUTHENTICATED_PATH } from '../../shared/routing/paths';
 import styles from './HomePage.module.css';
+
+/** Loaded after the page itself, so the heading and Login never wait for it, and work without it. */
+const HomePanchang = lazy(() => import('./HomePanchang').catch(() => ({ default: () => null })));
 
 /** Hero highlights; markers alternate as in the myvedicstar-default theme. */
 const HERO_POINTS: { id: string; marker: 'diamond' | 'half' }[] = [
@@ -62,6 +65,11 @@ export function HomePage() {
     <div className={styles.page}>
       <section className={styles.hero} aria-labelledby="home-title">
         <HeroIntro />
+        <div className={styles.heroTiles}>
+          <Suspense fallback={null}>
+            <HomePanchang />
+          </Suspense>
+        </div>
       </section>
 
       <section id="features" className={styles.features} aria-labelledby="features-title" tabIndex={-1}>
@@ -136,6 +144,9 @@ function MobileHome() {
           </p>
         </>
       )}
+      <Suspense fallback={null}>
+        <HomePanchang />
+      </Suspense>
       <div className={styles.mobileMenu}>
         <GuestMenu />
       </div>

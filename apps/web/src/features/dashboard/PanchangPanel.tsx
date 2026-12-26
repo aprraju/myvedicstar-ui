@@ -1,5 +1,5 @@
 import type { Glossary } from '@myvedicstar/contracts';
-import type { DayDashboard, ElementNow, LimbKey } from '@myvedicstar/domain-models';
+import type { DayOverview, LimbKey } from '@myvedicstar/domain-models';
 import type { MessageKey } from '@myvedicstar/localization';
 
 import { Icon, type IconName } from '../../shared/components/Icon';
@@ -23,7 +23,7 @@ export function PanchangPanel({
   glossary,
   timeZone,
   title,
-}: Readonly<{ dashboard: DayDashboard; glossary: Glossary; timeZone: string; title?: string }>) {
+}: Readonly<{ dashboard: DayOverview; glossary: Glossary; timeZone: string; title?: string }>) {
   const { t } = useTranslation();
   const format = useFormatters();
   return (
@@ -44,7 +44,7 @@ export function PanchangDetails({
   glossary,
   timeZone,
 }: Readonly<{
-  dashboard: DayDashboard;
+  dashboard: DayOverview;
   glossary: Glossary | undefined;
   timeZone: string;
 }>) {
@@ -115,7 +115,7 @@ function LimbRow({
   accent: string;
   label: string;
   hint: string | undefined;
-  element: ElementNow | undefined;
+  element: DayOverview['limbs'][LimbKey];
   timeZone: string;
 }>) {
   const { t } = useTranslation();
