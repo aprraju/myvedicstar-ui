@@ -97,7 +97,7 @@ export const publicPageMetadata: readonly PageMetadata[] = [
     path: '/learn',
     title: 'Learn About the Panchang',
     description:
-      'Plain explanations of the Hindu Panchang: Tithi, Rahu Kalam, Yamagandam, Gulika, Varjyam, Abhijit Muhurat, Choghadiya and dates in the USA.',
+      'Plain explanations of the Hindu Panchang: Tithi, Nakshatra, Ekadashi, Rahu Kalam, Varjyam, Abhijit Muhurat, Choghadiya and dates in the USA.',
     updated: '2026-12-26',
   },
   {
@@ -108,8 +108,22 @@ export const publicPageMetadata: readonly PageMetadata[] = [
     updated: '2026-12-26',
   },
   {
+    path: '/learn/nakshatra',
+    title: 'What Is a Nakshatra? The 27 Birth Stars',
+    description:
+      'A Nakshatra is one of 27 equal parts of the sky that the Moon crosses in about a day. All 27 names, how it is calculated and what a birth star is.',
+    updated: '2026-12-26',
+  },
+  {
+    path: '/learn/ekadashi',
+    title: 'What Is Ekadashi? Fasting Day and Dates',
+    description:
+      'Ekadashi is the eleventh lunar day, when many Hindus fast for Lord Vishnu. How the date is chosen, how people fast and why it differs in the USA.',
+    updated: '2026-12-26',
+  },
+  {
     path: '/learn/panchang-dates-usa-india',
-    title: 'Why Panchang Dates Differ in USA and India',
+    title: 'Why Hindu Festival Dates Differ in USA and India',
     description:
       'Why Ekadashi and other Hindu dates can fall a day earlier in the USA than in India, with a real example, and whether to follow local or India time.',
     updated: '2026-12-26',

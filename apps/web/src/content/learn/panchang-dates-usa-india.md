@@ -1,4 +1,4 @@
-# Why Panchang Dates Differ Between the USA and India
+# Why Do Hindu Festival Dates Differ Between the USA and India?
 
 **A Hindu date depends on the Tithi at your own sunrise. The sun rises in the USA about 9 to 14 hours after it rises in India, and by then the Tithi may have changed.** So a fast or festival can fall a day earlier in America.
 
@@ -11,7 +11,7 @@ The Ekadashi of early January 2027 begins on January 2 at 2:53 AM in Dallas, whi
 
 Both dates are correct for the people who live there.
 
-## How often does it happen?
+## How often do the dates differ?
 
 Often. We compared the Tithi at sunrise in Dallas and Hyderabad for the Ekadashi, Purnima and Amavasya days from December 2026 to December 2027. About half of them did not fall on the same date.
 

@@ -21,9 +21,11 @@ import { CONTACT_EMAIL } from '../../../../apps/web/src/shared/contact-email.ts'
 import { LEARN_PAGES, PUBLIC_PAGE_PATHS } from '../../../../apps/web/src/shared/routing/served-routes.ts';
 import { publicPageMetadata } from '../../../../apps/web/src/shared/seo/page-metadata.ts';
 import { en } from '../../../../packages/localization/src/catalogs/en.ts';
-import { homeValuesHtml } from './home-values.ts';
+import { homeValuesHtml, rahuKalamWeekHtml } from './home-values.ts';
 
 const SITE_NAME = 'My Vedic Star';
+/** The name written as one word (see StructuredData.tsx). */
+const ALTERNATE_NAME = 'MyVedicStar';
 const CONTENT_DIR = 'apps/web/src/content';
 
 /**
@@ -95,6 +97,27 @@ const CATALOG_BODIES: Record<string, (description: string, now: number) => PageB
   }),
 };
 
+/** The questions a guide answers: each heading that asks one, with the text below it as the answer. */
+export function guideQuestions(path: string): { question: string; answer: string }[] {
+  if (!(path in LEARN_PAGES)) return [];
+  const plain = (text: string) => text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*+/g, '');
+  const questions: { question: string; answer: string }[] = [];
+  let open = false;
+  for (const block of parseMarkdown(
+    readFileSync(join(CONTENT_DIR, CONTENT_SOURCES[path] as string), 'utf8'),
+  )) {
+    if (block.type === 'heading') {
+      open = block.text.endsWith('?');
+      if (open) questions.push({ question: block.text, answer: '' });
+    } else if (open && block.type !== 'insert') {
+      const last = questions.at(-1);
+      const text = plain(block.type === 'list' ? block.items.join('; ') : block.text);
+      if (last) last.answer = `${last.answer} ${text}`.trim();
+    }
+  }
+  return questions;
+}
+
 class PrerenderError extends Error {}
 
 const escapeHtml = (value: string): string =>
@@ -147,6 +170,11 @@ function pageBody(path: string, description: string, now: number): PageBody {
       if (block.type === 'heading') {
         const tag = `h${block.level}`;
         return `<${tag}>${inline(block.text)}</${tag}>`;
+      }
+      if (block.type === 'insert') {
+        if (block.name !== 'rahu-kalam-week')
+          throw new PrerenderError(`${sourcePath}: unknown {{${block.name}}}`);
+        return rahuKalamWeekHtml(now);
       }
       if (block.type === 'list') {
         return `<ul>${block.items.map((item) => `<li>${inline(item)}</li>`).join('')}</ul>`;
@@ -226,6 +254,7 @@ function pageStructuredData(options: {
 }): string {
   const { path, title, description, canonical, siteUrl } = options;
   const origin = siteUrl.replace(/\/+$/, '');
+  const questions = path === '/help' ? HELP_ENTRIES : guideQuestions(path);
   const graph =
     path === '/'
       ? [
@@ -233,6 +262,7 @@ function pageStructuredData(options: {
             '@type': 'Organization',
             '@id': `${origin}/#organization`,
             name: SITE_NAME,
+            alternateName: ALTERNATE_NAME,
             url: `${origin}/`,
             logo: `${origin}/favicon.svg`,
           },
@@ -240,6 +270,7 @@ function pageStructuredData(options: {
             '@type': 'WebSite',
             '@id': `${origin}/#website`,
             name: SITE_NAME,
+            alternateName: ALTERNATE_NAME,
             url: `${origin}/`,
             inLanguage: 'en',
             publisher: { '@id': `${origin}/#organization` },
@@ -265,12 +296,12 @@ function pageStructuredData(options: {
               { '@type': 'ListItem', position: 2, name: title, item: canonical },
             ],
           },
-          ...(path === '/help'
+          ...(questions.length > 0
             ? [
                 {
                   '@type': 'FAQPage',
                   '@id': `${canonical}#faq`,
-                  mainEntity: HELP_ENTRIES.map(({ question, answer }) => ({
+                  mainEntity: questions.map(({ question, answer }) => ({
                     '@type': 'Question',
                     name: question,
                     acceptedAnswer: { '@type': 'Answer', text: answer },

@@ -2,7 +2,7 @@
 
 **Last Updated: October 1, 2026**
 
-MyVedicStar is designed to be usable by everyone. We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA.
+My Vedic Star is designed to be usable by everyone. We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA.
 
 ## What we do
 

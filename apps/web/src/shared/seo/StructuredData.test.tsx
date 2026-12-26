@@ -34,6 +34,7 @@ describe('site structured data', () => {
       '@type',
       '@id',
       'name',
+      'alternateName',
       'url',
       'logo',
       'description',

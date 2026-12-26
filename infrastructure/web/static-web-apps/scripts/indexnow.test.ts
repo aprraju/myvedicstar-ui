@@ -15,7 +15,7 @@ describe('IndexNow', () => {
   it('finds every page when the live sitemap had no dates yet', () => {
     expect(
       changedUrls(day('2026-12-26').replace(/<lastmod>.*?<\/lastmod>/g, ''), day('2026-12-26')),
-    ).toHaveLength(21);
+    ).toHaveLength(23);
   });
 
   it('sends nothing when the live sitemap could not be read', () => {

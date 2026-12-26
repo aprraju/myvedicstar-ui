@@ -1,6 +1,6 @@
 # About Us
 
-MyVedicStar makes the Hindu Panchang easy to understand. Beginners see simple guidance about the day; experienced users can open every detail.
+My Vedic Star makes the Hindu Panchang easy to understand. Beginners see simple guidance about the day; experienced users can open every detail.
 
 ## What we offer
 

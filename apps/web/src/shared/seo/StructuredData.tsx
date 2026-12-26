@@ -15,6 +15,8 @@ import { useServices } from '../services/ServicesContext';
 import { pageMetadataFor } from './page-metadata';
 import { siteOrigin } from './site-origin';
 
+/** The name written as one word, as in the address, which people also search for. */
+const ALTERNATE_NAME = 'MyVedicStar';
 const SCRIPT_ID = 'site-jsonld';
 
 export interface StructuredData {
@@ -33,6 +35,7 @@ export function buildSiteStructuredData(siteUrl: string, name = 'My Vedic Star')
         '@type': 'Organization',
         '@id': `${origin}/#organization`,
         name,
+        alternateName: ALTERNATE_NAME,
         url: `${origin}/`,
         logo: `${origin}/favicon.svg`,
       },
@@ -40,6 +43,7 @@ export function buildSiteStructuredData(siteUrl: string, name = 'My Vedic Star')
         '@type': 'WebSite',
         '@id': `${origin}/#website`,
         name,
+        alternateName: ALTERNATE_NAME,
         url: `${origin}/`,
         inLanguage: 'en',
         publisher: { '@id': `${origin}/#organization` },

@@ -8,7 +8,7 @@ import { renderRoute } from '../../test/render';
 const footer = () => screen.getByRole('contentinfo');
 
 describe('Site footer', () => {
-  it('shows MyVedicStar, Help and Legal links, copyright and the informational notice to everyone', async () => {
+  it('shows My Vedic Star, Help and Legal links, copyright and the informational notice to everyone', async () => {
     const { container } = renderRoute('/about');
     await screen.findByRole('heading', { level: 1, name: 'About Us' });
     const link = (name: string) => within(footer()).getByRole('link', { name });
@@ -22,10 +22,10 @@ describe('Site footer', () => {
     expect(link('Disclaimer')).toHaveAttribute('href', '/disclaimer');
     expect(link('Cookie Policy')).toHaveAttribute('href', '/cookies');
     expect(link('Accessibility')).toHaveAttribute('href', '/accessibility');
-    expect(footer()).toHaveTextContent(`© ${new Date().getFullYear()} MyVedicStar. All rights reserved.`);
+    expect(footer()).toHaveTextContent(`© ${new Date().getFullYear()} My Vedic Star. All rights reserved.`);
     expect(footer()).toHaveTextContent('Traditional Vedic guidance for informational purposes.');
     expect(footer()).toHaveTextContent(
-      'Important decisions should not rely solely on information provided by MyVedicStar.',
+      'Important decisions should not rely solely on information provided by My Vedic Star.',
     );
     expect(await axeViolations(container)).toEqual([]);
   });

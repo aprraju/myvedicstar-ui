@@ -17,7 +17,7 @@ describe('sitemap.xml', () => {
 
   it('contains EXACTLY the public URLs — set equality', () => {
     const expected = publicPageMetadata.map((page) => new URL(page.path, site).href);
-    expect(locs).toHaveLength(21);
+    expect(locs).toHaveLength(23);
     expect(new Set(locs)).toEqual(new Set(expected));
   });
 
@@ -34,7 +34,7 @@ describe('sitemap.xml', () => {
     const dated = renderSitemap(site, Date.parse('2026-12-26T12:00:00Z'));
     expect(dated).toContain(`<loc>${site}/</loc><lastmod>2026-12-26</lastmod>`);
     expect(dated).toContain(`<loc>${site}/privacy</loc><lastmod>2026-10-08</lastmod>`);
-    expect(dated.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)).toHaveLength(21);
+    expect(dated.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)).toHaveLength(23);
   });
 
   it('uses the deployment origin it is given, without a double slash', () => {

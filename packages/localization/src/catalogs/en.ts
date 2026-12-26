@@ -1586,7 +1586,7 @@ export const en = {
     mobile: {
       open: 'Your account',
       title: 'Your Account',
-      subtitle: 'Manage your MyVedicStar account',
+      subtitle: 'Manage your My Vedic Star account',
       profileHint: 'Personal and contact information',
       vedicProfilesHint: 'Birth details for family and friends',
       kundaliHint: 'Charts from your saved profiles',
@@ -1768,9 +1768,9 @@ export const en = {
     errorTitle: "We couldn't send your message. Please try again.",
   },
   footer: {
-    rights: '© {year} MyVedicStar. All rights reserved.',
+    rights: '© {year} My Vedic Star. All rights reserved.',
     informational: 'Traditional Vedic guidance for informational purposes.',
-    decisions: 'Important decisions should not rely solely on information provided by MyVedicStar.',
+    decisions: 'Important decisions should not rely solely on information provided by My Vedic Star.',
     navigation: 'Footer',
     shortNavigation: 'Policies and help',
     actions: {
@@ -1780,7 +1780,7 @@ export const en = {
       contact: 'Contact',
     },
     columns: {
-      company: 'MyVedicStar',
+      company: 'My Vedic Star',
       explore: 'Explore',
       help: 'Help',
       legal: 'Legal',
@@ -1920,7 +1920,11 @@ export const en = {
     register: { title: 'Register' },
     authCallback: { title: 'Signing in' },
     howItWorks: { title: 'How It Works' },
-    learn: { title: 'Learn' },
+    learn: {
+      title: 'Learn',
+      rahuWeek: 'Rahu Kalam this week in the USA, in the local time of each city',
+      date: 'Date',
+    },
     contact: { title: 'Contact Us' },
     privacy: { title: 'Privacy Policy' },
     terms: { title: 'Terms of Use' },

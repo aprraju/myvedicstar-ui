@@ -1,9 +1,12 @@
 import { useMemo } from 'react';
 
 import { LEARN_PAGES, type LearnPath } from '../../shared/routing/served-routes';
+import { RahuKalamWeek } from '../home/RahuKalamWeek';
 import styles from './ContentPages.module.css';
 import { type DocumentId, documents, learnDocuments } from './documents';
 import { MarkdownDocument, parseMarkdown } from './markdown';
+
+const INSERTS = { 'rahu-kalam-week': <RahuKalamWeek /> };
 
 /** A content page rendered from its Markdown file (About Us, How It Works, Privacy Policy, Terms of Use, …). */
 function DocumentPage({ id, text = documents[id as DocumentId] }: Readonly<{ id: string; text?: string }>) {
@@ -14,6 +17,7 @@ function DocumentPage({ id, text = documents[id as DocumentId] }: Readonly<{ id:
       <MarkdownDocument
         blocks={blocks}
         titleId={titleId}
+        inserts={INSERTS}
         classNames={{
           title: 'page-title',
           h2: styles.h2 ?? '',

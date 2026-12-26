@@ -22,25 +22,31 @@ const monthOf = (cityId: string, date: LocalDate) => urlOf(`${cityId}.${date.sli
 /** Whether the files reach a date. */
 export const hasHomeDay = (cityId: string, date: LocalDate): boolean => monthOf(cityId, date) !== undefined;
 
-/** One city's Panchang on a date. The files come from this website's own address; no API is called. */
-export async function loadHomeDay(
+/** Reads one file. It comes from this website's own address; no API is called. */
+async function read<T>(url: string | undefined): Promise<T | undefined> {
+  if (!url) return undefined;
+  const response = await window.fetch(new URL(url, window.location.href));
+  if (!response.ok) throw new Error(`HTTP ${response.status} loading the home page's Panchang`);
+  return (await response.json()) as T;
+}
+
+/** One city's days in the months of `dates`; a month that the files do not reach is left out. */
+export async function loadHomeDays(
   cityId: string,
-  date: LocalDate,
-  request: typeof fetch = window.fetch.bind(window),
-): Promise<HomeDay> {
-  const read = async <T>(url: string | undefined): Promise<T | undefined> => {
-    if (!url) return undefined;
-    const response = await request(new URL(url, window.location.href));
-    if (!response.ok) throw new Error(`HTTP ${response.status} loading the home page's Panchang`);
-    return (await response.json()) as T;
-  };
+  dates: readonly LocalDate[],
+): Promise<DayOverviewSource[]> {
+  const urls = new Set(dates.map((date) => monthOf(cityId, date)));
+  const months = await Promise.all([...urls].map((url) => read<{ days: DayOverviewSource[] }>(url)));
+  return months.flatMap((month) => month?.days ?? []);
+}
+
+/** One city's Panchang on a date. */
+export async function loadHomeDay(cityId: string, date: LocalDate): Promise<HomeDay> {
   const before = addDays(date, -1);
-  const urls = new Set([monthOf(cityId, before), monthOf(cityId, date)]);
-  const [glossary, ...months] = await Promise.all([
+  const [glossary, days] = await Promise.all([
     read<Glossary>(urlOf('glossary')),
-    ...[...urls].map((url) => read<{ days: DayOverviewSource[] }>(url)),
+    loadHomeDays(cityId, [before, date]),
   ]);
-  const days = months.flatMap((month) => month?.days ?? []);
   const day = days.find((candidate) => candidate.date === date);
   if (!day || !glossary) throw new Error(`No Panchang for ${cityId} on ${date}`);
   return { day, previous: days.find((candidate) => candidate.date === before), glossary };

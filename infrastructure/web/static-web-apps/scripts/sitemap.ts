@@ -41,7 +41,7 @@ export function renderLlmsTxt(siteUrl: string): string {
 
 > My Vedic Star publishes a clear daily Hindu Panchang (Tithi, Nakshatra, Yoga, Karana, Vara, sunrise and sunset,
 > Rahu Kalam, Yamagandam, Gulika, Varjyam and Durmuhurtam) calculated for the reader's own location and time zone.
-> This file describes the public, indexable part of the site.
+> The name is also written MyVedicStar. This file describes the public, indexable part of the site.
 
 ## Public pages
 

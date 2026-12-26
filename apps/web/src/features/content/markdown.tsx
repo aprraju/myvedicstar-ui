@@ -34,10 +34,13 @@ export function MarkdownDocument({
   blocks,
   titleId,
   classNames,
+  inserts = {},
 }: Readonly<{
   blocks: readonly MarkdownBlock[];
   titleId: string;
   classNames: { title: string; h2: string; h3: string; list: string };
+  /** What each `{{name}}` line of the document shows. */
+  inserts?: Readonly<Record<string, ReactNode>>;
 }>) {
   return (
     <>
@@ -68,6 +71,8 @@ export function MarkdownDocument({
                 ))}
               </ul>
             );
+          case 'insert':
+            return <Fragment key={i}>{inserts[block.name]}</Fragment>;
           default:
             return <p key={i}>{renderInline(block.text)}</p>;
         }

@@ -17,7 +17,7 @@ Some festivals follow another moment, such as sunset or midnight, so their date 
 - **Shukla Paksha:** 15 Tithis from new moon to full moon (Purnima)
 - **Krishna Paksha:** 15 Tithis from full moon to new moon (Amavasya)
 
-Ekadashi, the eleventh Tithi of each half, is a day of fasting for many families.
+[Ekadashi](/learn/ekadashi), the eleventh Tithi of each half, is a day of fasting for many families.
 
 ## The same moment, a different date
 

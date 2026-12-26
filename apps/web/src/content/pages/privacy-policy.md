@@ -2,13 +2,13 @@
 
 **Last Updated: October 1, 2026**
 
-MyVedicStar respects your privacy and is committed to protecting the personal information you provide when using our website, mobile applications, and related services (“Services”).
+My Vedic Star respects your privacy and is committed to protecting the personal information you provide when using our website, mobile applications, and related services (“Services”).
 
 This Privacy Policy explains what information we collect, why we collect it, how we use and protect it, and the choices available to you.
 
 ## 1. Information We Collect
 
-Depending on how you use MyVedicStar, we may collect the following information.
+Depending on how you use My Vedic Star, we may collect the following information.
 
 ### Account Information
 
@@ -25,7 +25,7 @@ When you create an account, we may collect information such as:
 
 Authentication may be provided through Microsoft Entra External ID or other identity providers that we support.
 
-We do not store your account password in the MyVedicStar application database when authentication is handled by an external identity provider.
+We do not store your account password in the My Vedic Star application database when authentication is handled by an external identity provider.
 
 ### Location Information
 
@@ -85,7 +85,7 @@ We may use collected information to:
 - Maintain account and login security
 - Detect abuse, fraud, or unauthorized access
 - Diagnose technical problems
-- Improve the reliability and usability of MyVedicStar
+- Improve the reliability and usability of My Vedic Star
 - Respond to customer support requests
 - Comply with applicable legal obligations
 
@@ -93,7 +93,7 @@ We do not use information for purposes materially different from those described
 
 ## 3. Astrology and Panchang Information
 
-MyVedicStar may process information you provide to generate Panchang, Muhurta, astrology, compatibility, or related results.
+My Vedic Star may process information you provide to generate Panchang, Muhurta, astrology, compatibility, or related results.
 
 These calculations and interpretations are based on traditional Vedic systems, computational rules, and the information provided to the Service.
 
@@ -117,7 +117,7 @@ No method of transmitting or storing information can be guaranteed to be complet
 
 ## 5. Service Providers
 
-We may use third-party service providers to operate and support MyVedicStar.
+We may use third-party service providers to operate and support My Vedic Star.
 
 These providers may include services for:
 
@@ -138,7 +138,7 @@ We do not sell your personal information.
 
 We may disclose information:
 
-- To service providers supporting MyVedicStar
+- To service providers supporting My Vedic Star
 - When you direct or authorize us to do so
 - When reasonably necessary to protect the security and integrity of the Service
 - To investigate fraud, abuse, or security incidents
@@ -166,7 +166,7 @@ Some information may need to be retained when required for security, fraud preve
 
 ## 9. Location Permissions
 
-MyVedicStar may request access to your device location when a feature requires location-dependent calculations.
+My Vedic Star may request access to your device location when a feature requires location-dependent calculations.
 
 You may deny or revoke location permission through your browser or device settings.
 
@@ -174,13 +174,13 @@ If location access is disabled, you may still be able to manually provide a city
 
 ## 10. Cookies and Similar Technologies
 
-MyVedicStar may use cookies, local storage, or similar technologies where necessary for authentication, security, preferences, application functionality, and other disclosed purposes.
+My Vedic Star may use cookies, local storage, or similar technologies where necessary for authentication, security, preferences, application functionality, and other disclosed purposes.
 
 Where required by applicable law, additional consent will be requested before using non-essential cookies or similar technologies.
 
 ## 11. Children's Privacy
 
-MyVedicStar is not intended for children below the minimum age permitted to independently use the Service under applicable law.
+My Vedic Star is not intended for children below the minimum age permitted to independently use the Service under applicable law.
 
 We do not knowingly collect personal information from children in violation of applicable law.
 
@@ -188,18 +188,18 @@ If you believe that a child has provided personal information improperly, please
 
 ## 12. International Processing
 
-Depending on where you access MyVedicStar and where our service providers operate, information may be processed in countries other than your country of residence.
+Depending on where you access My Vedic Star and where our service providers operate, information may be processed in countries other than your country of residence.
 
 Where required, we take appropriate measures concerning international transfers of personal information.
 
 ## 13. Changes to This Privacy Policy
 
-We may update this Privacy Policy as MyVedicStar evolves.
+We may update this Privacy Policy as My Vedic Star evolves.
 
 When material changes are made, we will update the “Last Updated” date and provide additional notice where required.
 
 ## 14. Contact Us
 
-If you have questions about this Privacy Policy, your personal information, or a privacy request, please use the **Contact Us** section of MyVedicStar.
+If you have questions about this Privacy Policy, your personal information, or a privacy request, please use the **Contact Us** section of My Vedic Star.
 
-© 2026 MyVedicStar. All rights reserved.
+© 2026 My Vedic Star. All rights reserved.

@@ -5,7 +5,9 @@ Short, plain explanations of the words and timings in a Hindu Panchang, and how 
 ## The basics
 
 - [What is a Tithi?](/learn/tithi)
-- [Why Panchang dates differ between the USA and India](/learn/panchang-dates-usa-india)
+- [What is a Nakshatra?](/learn/nakshatra)
+- [What is Ekadashi?](/learn/ekadashi)
+- [Why Hindu festival dates differ between the USA and India](/learn/panchang-dates-usa-india)
 - [How the Panchang is calculated](/how-it-works)
 
 ## Times to avoid

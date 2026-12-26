@@ -17,6 +17,8 @@ export const NOT_FOUND_FILE = '404.html';
 export const LEARN_PAGES = {
   '/learn': 'index.md',
   '/learn/tithi': 'tithi.md',
+  '/learn/nakshatra': 'nakshatra.md',
+  '/learn/ekadashi': 'ekadashi.md',
   '/learn/panchang-dates-usa-india': 'panchang-dates-usa-india.md',
   '/learn/rahu-kalam': 'rahu-kalam.md',
   '/learn/yamagandam': 'yamagandam.md',

@@ -2,15 +2,15 @@
 
 **Last Updated: October 1, 2026**
 
-Welcome to MyVedicStar.
+Welcome to My Vedic Star.
 
-These Terms of Use (“Terms”) govern your access to and use of the MyVedicStar website, mobile applications, APIs where applicable, and related services (“Services”).
+These Terms of Use (“Terms”) govern your access to and use of the My Vedic Star website, mobile applications, APIs where applicable, and related services (“Services”).
 
 By accessing or using the Services, you agree to these Terms.
 
-## 1. About MyVedicStar
+## 1. About My Vedic Star
 
-MyVedicStar provides informational tools and content relating to Vedic calendars and traditions, which may include:
+My Vedic Star provides informational tools and content relating to Vedic calendars and traditions, which may include:
 
 - Panchang information
 - Tithi
@@ -29,7 +29,7 @@ Available features may change over time.
 
 ## 2. Informational and Traditional Guidance
 
-MyVedicStar provides calculations and interpretations based on traditional Vedic systems and computational methods.
+My Vedic Star provides calculations and interpretations based on traditional Vedic systems and computational methods.
 
 Results may vary depending on factors including:
 
@@ -43,11 +43,11 @@ Results may vary depending on factors including:
 
 Different traditions, astrologers, Panchang systems, or calculation methods may produce different results.
 
-MyVedicStar does not guarantee that its calculations or interpretations will agree with every tradition, astrologer, publication, or Panchang provider.
+My Vedic Star does not guarantee that its calculations or interpretations will agree with every tradition, astrologer, publication, or Panchang provider.
 
 ## 3. Important Decisions
 
-Information provided through MyVedicStar is intended for informational, cultural, educational, and spiritual purposes.
+Information provided through My Vedic Star is intended for informational, cultural, educational, and spiritual purposes.
 
 It should not be treated as professional medical, legal, financial, investment, psychological, safety, or other regulated professional advice.
 
@@ -76,7 +76,7 @@ You are responsible for reviewing the information you provide.
 
 ## 6. Location and Time Calculations
 
-Many MyVedicStar calculations depend on geographic location, local time, time zone, sunrise, sunset, and astronomical data.
+Many My Vedic Star calculations depend on geographic location, local time, time zone, sunrise, sunset, and astronomical data.
 
 A result calculated for one location may not apply to another location.
 
@@ -86,7 +86,7 @@ Users should verify that the selected location and date are correct before relyi
 
 You may not:
 
-- Use MyVedicStar for unlawful purposes
+- Use My Vedic Star for unlawful purposes
 - Attempt unauthorized access to accounts or systems
 - Circumvent authentication, authorization, rate limits, or security controls
 - Introduce malware or malicious code
@@ -98,13 +98,13 @@ You may not:
 
 ## 8. Intellectual Property
 
-MyVedicStar's software, design, branding, original content, graphics, interfaces, and other proprietary materials are protected by applicable intellectual-property laws.
+My Vedic Star's software, design, branding, original content, graphics, interfaces, and other proprietary materials are protected by applicable intellectual-property laws.
 
-Traditional Vedic concepts, terminology, practices, and information that are in the public domain are not claimed as exclusive property merely because they are referenced by MyVedicStar.
+Traditional Vedic concepts, terminology, practices, and information that are in the public domain are not claimed as exclusive property merely because they are referenced by My Vedic Star.
 
 ## 9. Third-Party Services
 
-MyVedicStar may depend on or integrate with third-party services for functions such as authentication, hosting, maps, payments, communications, or other functionality.
+My Vedic Star may depend on or integrate with third-party services for functions such as authentication, hosting, maps, payments, communications, or other functionality.
 
 Those services may be governed by their own terms and privacy policies.
 
@@ -125,13 +125,13 @@ The Service may occasionally be unavailable because of:
 
 ## 11. Changes to the Service
 
-We may add, modify, suspend, or discontinue features as MyVedicStar evolves.
+We may add, modify, suspend, or discontinue features as My Vedic Star evolves.
 
 Where required by applicable law, appropriate notice will be provided for material changes affecting users.
 
 ## 12. Disclaimer of Warranties
 
-To the extent permitted by applicable law, MyVedicStar is provided on an “as is” and “as available” basis.
+To the extent permitted by applicable law, My Vedic Star is provided on an “as is” and “as available” basis.
 
 We do not guarantee that every calculation, interpretation, recommendation, or result will be error-free, complete, or suitable for a particular purpose.
 
@@ -139,13 +139,13 @@ Nothing in these Terms excludes warranties or rights that cannot lawfully be exc
 
 ## 13. Limitation of Liability
 
-To the extent permitted by applicable law, MyVedicStar and its operators will not be liable for indirect, incidental, special, consequential, or similar damages arising from use of or inability to use the Service.
+To the extent permitted by applicable law, My Vedic Star and its operators will not be liable for indirect, incidental, special, consequential, or similar damages arising from use of or inability to use the Service.
 
 Nothing in these Terms limits liability where limitation or exclusion is prohibited by applicable law.
 
 ## 14. Privacy
 
-Use of personal information is described in the **MyVedicStar Privacy Policy**.
+Use of personal information is described in the **My Vedic Star Privacy Policy**.
 
 ## 15. Suspension and Termination
 
@@ -168,6 +168,6 @@ Where legally required, we will provide additional notice of material changes.
 
 ## 17. Contact Us
 
-Questions regarding these Terms may be submitted through the **Contact Us** section of MyVedicStar.
+Questions regarding these Terms may be submitted through the **Contact Us** section of My Vedic Star.
 
-© 2026 MyVedicStar. All rights reserved.
+© 2026 My Vedic Star. All rights reserved.
