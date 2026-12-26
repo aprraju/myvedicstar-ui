@@ -30,7 +30,8 @@ export function homeValuesHtml(now: number): string {
     const days = daysOf(city.id).filter(({ date }) => dates.includes(date));
     return days.map((day) => {
       const time = (instant: string) => {
-        const text = formatTime(instant, { timeZone, locale: 'en' });
+        // Plain spaces: the formatter puts a narrow no-break space before AM and PM.
+        const text = formatTime(instant, { timeZone, locale: 'en' }).replace(/\s/g, ' ');
         const date = todayIn(timeZone, Date.parse(instant));
         return date === day.date ? text : `${text} on ${monthDay(date)}`;
       };
