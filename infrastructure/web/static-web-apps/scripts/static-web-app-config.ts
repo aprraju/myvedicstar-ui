@@ -98,6 +98,8 @@ export function buildStaticWebAppConfig(config: AppConfig): Record<string, unkno
       // Runtime config and every HTML response revalidate, so a release or config change is visible immediately.
       { route: '/config.json', headers: { 'Cache-Control': 'no-store' } },
       { route: '/favicon.svg', headers: { 'Cache-Control': 'public, max-age=86400' } },
+      // Data for social media posts: public, but not a page for search results.
+      { route: '/data/*', headers: { 'Cache-Control': 'public, max-age=3600', 'X-Robots-Tag': NOINDEX } },
       { route: '/robots.txt', headers: { 'Cache-Control': 'public, max-age=3600' } },
       { route: '/*', headers: { 'Cache-Control': REVALIDATE } },
     ],
